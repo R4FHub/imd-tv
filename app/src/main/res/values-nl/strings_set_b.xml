@@ -258,7 +258,7 @@
     <string name="set_b_install_failed">De update is niet geïnstalleerd (%1$s).</string>
     <string name="set_b_install_error">fout %1$d</string>
     <string name="set_b_update_available">IMD TV %1$s is beschikbaar</string>
-    <string name="set_b_update_ready">Een nieuwe versie van IMD TV staat klaar om te installeren.</string>
+    <string name="set_b_update_ready">Een nieuwe versie van IMD TV staat klaar om te installeren. IMD TV sluit tijdens het bijwerken: open het daarna opnieuw vanaf het startscherm.</string>
     <string name="set_b_hide">Verbergen</string>
     <string name="set_b_try_again">Opnieuw proberen</string>
     <string name="set_b_update_now">Nu bijwerken</string>

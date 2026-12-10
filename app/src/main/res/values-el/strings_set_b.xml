@@ -258,7 +258,7 @@
     <string name="set_b_install_failed">Η ενημέρωση δεν εγκαταστάθηκε (%1$s).</string>
     <string name="set_b_install_error">σφάλμα %1$d</string>
     <string name="set_b_update_available">Διαθέσιμο το IMD TV %1$s</string>
-    <string name="set_b_update_ready">Μια νέα έκδοση του IMD TV είναι έτοιμη για εγκατάσταση.</string>
+    <string name="set_b_update_ready">Μια νέα έκδοση του IMD TV είναι έτοιμη για εγκατάσταση. Το IMD TV κλείνει κατά την ενημέρωση: ανοίξτε το ξανά από την αρχική οθόνη.</string>
     <string name="set_b_hide">Απόκρυψη</string>
     <string name="set_b_try_again">Δοκιμή ξανά</string>
     <string name="set_b_update_now">Ενημέρωση τώρα</string>

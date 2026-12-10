@@ -258,7 +258,7 @@
     <string name="set_b_install_failed">L\'aggiornamento non è stato installato (%1$s).</string>
     <string name="set_b_install_error">errore %1$d</string>
     <string name="set_b_update_available">IMD TV %1$s è disponibile</string>
-    <string name="set_b_update_ready">Una nuova versione di IMD TV è pronta per l\'installazione.</string>
+    <string name="set_b_update_ready">Una nuova versione di IMD TV è pronta per l\'installazione. IMD TV si chiude durante l\'aggiornamento: riaprilo dalla schermata Home.</string>
     <string name="set_b_hide">Nascondi</string>
     <string name="set_b_try_again">Riprova</string>
     <string name="set_b_update_now">Aggiorna ora</string>

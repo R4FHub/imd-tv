@@ -167,6 +167,24 @@ private fun SendLogsRow() {
     if (open) SendLogsPage { open = false }
 }
 
+private val EXIT_REASONS = listOf("unknown", "exited", "killed", "low memory", "crash", "native crash", "not responding",
+    "start-up failure", "permission change", "too much resource use", "user requested", "user stopped", "dependency died",
+    "other", "frozen", "package state change", "package updated")
+
+/** Install and update times, and (Android 11+) why the last runs ended: tells a reinstall, a data clear or a crash apart. */
+internal fun installHistory(ctx: android.content.Context): String = runCatching {
+    val f = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.ROOT)
+    val p = ctx.packageManager.getPackageInfo(ctx.packageName, 0)
+    val s = StringBuilder("Installed: ${f.format(p.firstInstallTime)}, updated: ${f.format(p.lastUpdateTime)}\n")
+    if (Build.VERSION.SDK_INT >= 30) ctx.getSystemService(android.app.ActivityManager::class.java)
+        .getHistoricalProcessExitReasons(ctx.packageName, 0, 5).forEach { e ->
+            s.append("Ended ${f.format(e.timestamp)}: ${EXIT_REASONS.getOrElse(e.reason) { "reason ${e.reason}" }}")
+            e.description?.let { s.append(" (").append(it).append(')') }
+            s.append('\n')
+        }
+    s.toString()
+}.getOrDefault("")
+
 /** The Send logs page; [extraSecrets] are scrubbed too (e.g. a login typed into an add that failed, so never saved). */
 @Composable
 fun SendLogsPage(extraSecrets: List<String> = emptyList(), onClose: () -> Unit) {
@@ -183,7 +201,8 @@ fun SendLogsPage(extraSecrets: List<String> = emptyList(), onClose: () -> Unit) 
                 val providers = c.db.providerDao().all()
                 val (prev, cur) = LogCollector.read(ctx)
                 val header = "IMD TV ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})\n${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE}\n" +
-                    "Theme: ${c.settings.settings.first().theme}\nPlaylists: ${providers.size} ${providers.map { it.type }}\n\n"
+                    "Theme: ${c.settings.settings.first().theme}\nPlaylists: ${providers.size} ${providers.map { it.type }}\n" +
+                    installHistory(ctx) + "\n"
                 // Stalker passwords hold "serial\ndeviceId": each line is a secret.
                 val secrets = (providers.flatMap { listOfNotNull(it.username, it.password) } + extraSecrets).flatMap { it.lines() }
                 LogServer(addr, (header + scrubLog(prev + cur, secrets)).toByteArray()).also {
