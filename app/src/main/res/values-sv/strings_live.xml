@@ -121,6 +121,7 @@
     <string name="live_menu_merge_options">Sammanslagning</string>
     <string name="live_menu_merge_options_title">Sammanslagning · %1$s</string>
     <string name="live_rail_jump_hint">Håll upp: toppen / föregående spellista\nHåll ner: nästa spellista / botten</string>
+    <string name="live_rail_jump_hint_sides">Håll vänster: toppen / föregående spellista\nHåll höger: nästa spellista / botten</string>
     <string name="live_menu_change_number">Ändra kanalnummer</string>
     <string name="live_menu_parental_on">Aktivera föräldralås</string>
     <string name="live_menu_parental_off">Inaktivera föräldralås</string>

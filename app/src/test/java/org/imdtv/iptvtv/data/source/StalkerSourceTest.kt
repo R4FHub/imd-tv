@@ -106,6 +106,24 @@ class StalkerSourceTest {
         assertEquals(listOf("Paged"), source().liveChannels().map { it.name })
     }
 
+    @Test fun channelsOfAnotherShapeFallBackToPagedGenres() = runTest {
+        allChannels = """{"js":[{"id":"1","name":"Array, not data"}]}"""
+        assertEquals(listOf("Paged"), source().liveChannels().map { it.name })
+    }
+
+    @Test fun channelsNumbersAndExtraFieldsAreRead() = runTest {
+        allChannels = """{"js":{"total_items":1,"data":[{"id":5,"name":"Num","number":7,"cmd":"ffrt http://localhost/ch/5_","tv_genre_id":10,"logo":"","censored":1,"epg":[]}]}}"""
+        val ch = source().liveChannels().single()
+        assertEquals("5", ch.remoteId); assertEquals(7, ch.number); assertEquals("10", ch.categoryRemoteId); assertEquals(null, ch.logo)
+    }
+
+    @Test fun channelsHandshakeAgainWhenTheTokenRunsOut() = runTest {
+        val s = source(); s.liveCategories() // logged in
+        expireOnce = true
+        assertEquals(listOf("BBC One"), s.liveChannels().map { it.name })
+        assertEquals(2, tokens)
+    }
+
     @Test fun vodPagesAndSplitsOldStyleSeries() = runTest {
         val s = source()
         assertEquals(listOf("Film A", "Film B"), s.movies().map { it.name })

@@ -121,6 +121,7 @@
     <string name="live_menu_merge_options">Samenvoegopties</string>
     <string name="live_menu_merge_options_title">Samenvoegopties · %1$s</string>
     <string name="live_rail_jump_hint">Houd omhoog: boven / vorige afspeellijst\nHoud omlaag: volgende afspeellijst / onder</string>
+    <string name="live_rail_jump_hint_sides">Houd links: boven / vorige afspeellijst\nHoud rechts: volgende afspeellijst / onder</string>
     <string name="live_menu_change_number">Zendernummer wijzigen</string>
     <string name="live_menu_parental_on">Ouderlijk toezicht inschakelen</string>
     <string name="live_menu_parental_off">Ouderlijk toezicht uitschakelen</string>

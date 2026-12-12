@@ -30,6 +30,8 @@ import org.imdtv.iptvtv.data.settings.LogoKind
 val LocalShowNumbers = androidx.compose.runtime.staticCompositionLocalOf { true }
 /** Settings › Channels & categories › Hold to jump (#35). */
 val LocalRailHoldJump = androidx.compose.runtime.staticCompositionLocalOf { true }
+/** #129: the rail's hold jump is on Left/Right; their short presses then act on release. */
+val LocalRailHoldSides = androidx.compose.runtime.staticCompositionLocalOf { false }
 
 /** Appearance › Title size: multiply a title's sp by this (font scale itself stays pinned to 1.0). */
 val LocalTitleScale = androidx.compose.runtime.staticCompositionLocalOf { 1f }

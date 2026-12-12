@@ -91,6 +91,9 @@
     <string name="set_b_confirm_exit_expl">Press Back twice at the top menu to leave the app</string>
     <string name="set_b_show_ping">Show ping</string>
     <string name="set_b_show_ping_expl">Connection time to Cloudflare (1.1.1.1) in the top bar, checked every 30 seconds</string>
+    <string name="set_b_clear_history">Clear watch history</string>
+    <string name="set_b_clear_history_expl">Remove Recently watched channels and Continue watching, with resume points and watched ticks, for every playlist</string>
+    <string name="set_b_clear_history_confirm">Press OK again to clear your watch history</string>
     <string name="set_b_backup_restore">Backup &amp; restore</string>
     <string name="set_b_backup_restore_expl">Back up now, choose the backup folder, or restore a backup</string>
     <string name="set_b_sync">Sync</string>

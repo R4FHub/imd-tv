@@ -91,6 +91,9 @@
     <string name="set_b_confirm_exit_expl">Druk in het hoofdmenu twee keer op Terug om de app te verlaten</string>
     <string name="set_b_show_ping">Ping tonen</string>
     <string name="set_b_show_ping_expl">Verbindingstijd naar Cloudflare (1.1.1.1) in de bovenbalk, elke 30 seconden gemeten</string>
+    <string name="set_b_clear_history">Kijkgeschiedenis wissen</string>
+    <string name="set_b_clear_history_expl">Verwijdert recent bekeken zenders en Verder kijken, met hervatpunten en bekeken-vinkjes, voor alle playlists</string>
+    <string name="set_b_clear_history_confirm">Druk nogmaals op OK om je kijkgeschiedenis te wissen</string>
     <string name="set_b_backup_restore">Back-up &amp; herstel</string>
     <string name="set_b_backup_restore_expl">Nu een back-up maken, de back-upmap kiezen of een back-up herstellen</string>
     <string name="set_b_sync">Synchronisatie</string>

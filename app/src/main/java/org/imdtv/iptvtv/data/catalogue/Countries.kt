@@ -124,8 +124,25 @@ fun detectCountry(categoryName: String): String? {
         // A bare "CODE " only counts after noise like "4K-", so "USA Network" stays null.
         if (country != null && (opener.isNotEmpty() || (next.isNotEmpty() && next[0] in SEPARATORS) || noise != null)) return country
     }
+    regionCountry(s)?.let { return it }
     LANGUAGE_WORD.find(categoryName)?.let { return "lang:" + it.value.lowercase().replaceFirstChar(Char::uppercase) }
     return dominantScript(categoryName)
+}
+
+/** "EU| SCHWEIZ" (#123): a region code, then a country named in English or its own language. */
+private val REGION = Regex("^[\\[(|]?\\s*(?:EU|EUR|EUROPE)\\s*[|:\\-\\])]\\s*(.+)")
+private val COUNTRY_NAMES: Map<String, String> = COUNTRIES.entries.filter { it.key != "SA" }.associate { (code, c) -> c.label.uppercase() to code } + mapOf(
+    "UK" to "GB", "ENGLAND" to "GB", "SCHWEIZ" to "CH", "SUISSE" to "CH", "SVIZZERA" to "CH", "DEUTSCHLAND" to "DE", "ÖSTERREICH" to "AT",
+    "OSTERREICH" to "AT", "BELGIQUE" to "BE", "BELGIË" to "BE", "BELGIE" to "BE", "ESPAÑA" to "ES", "ESPANA" to "ES", "ITALIA" to "IT",
+    "NEDERLAND" to "NL", "HOLLAND" to "NL", "POLSKA" to "PL", "TÜRKIYE" to "TR", "TURKIYE" to "TR", "SVERIGE" to "SE", "NORGE" to "NO",
+    "DANMARK" to "DK", "SUOMI" to "FI", "SHQIPERI" to "AL", "SHQIPËRI" to "AL", "SRBIJA" to "RS", "HRVATSKA" to "HR",
+    "MAGYARORSZÁG" to "HU", "MAGYARORSZAG" to "HU", "ČESKO" to "CZ", "CESKO" to "CZ", "CZECH REPUBLIC" to "CZ", "ROMÂNIA" to "RO",
+)
+
+private fun regionCountry(s: String): String? {
+    val rest = REGION.find(s)?.groupValues?.get(1)?.uppercase() ?: return null
+    return COUNTRY_NAMES.entries.filter { (name) -> rest.startsWith(name) && rest.getOrNull(name.length)?.isLetter() != true }
+        .maxByOrNull { it.key.length }?.value
 }
 
 private fun dominantScript(s: String): String? {

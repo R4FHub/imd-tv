@@ -91,6 +91,9 @@
     <string name="set_b_confirm_exit_expl">Uygulamadan çıkmak için ana menüde Geri\'ye iki kez basın</string>
     <string name="set_b_show_ping">Ping göster</string>
     <string name="set_b_show_ping_expl">Üst çubukta Cloudflare (1.1.1.1) bağlantı süresi, her 30 saniyede bir ölçülür</string>
+    <string name="set_b_clear_history">İzleme geçmişini temizle</string>
+    <string name="set_b_clear_history_expl">Son izlenen kanalları ve İzlemeye devam et listesini, kaldığı yerler ve izlendi işaretleriyle birlikte, tüm listelerden kaldırır</string>
+    <string name="set_b_clear_history_confirm">İzleme geçmişini temizlemek için tekrar OK’e basın</string>
     <string name="set_b_backup_restore">Yedekleme &amp; geri yükleme</string>
     <string name="set_b_backup_restore_expl">Şimdi yedekle, yedek klasörünü seç veya bir yedeği geri yükle</string>
     <string name="set_b_sync">Eşitleme</string>

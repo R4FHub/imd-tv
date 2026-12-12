@@ -121,6 +121,7 @@
     <string name="live_menu_merge_options">Options de fusion</string>
     <string name="live_menu_merge_options_title">Options de fusion · %1$s</string>
     <string name="live_rail_jump_hint">Maintenir haut : début / playlist précédente\nMaintenir bas : playlist suivante / fin</string>
+    <string name="live_rail_jump_hint_sides">Maintenir gauche : début / playlist précédente\nMaintenir droite : playlist suivante / fin</string>
     <string name="live_menu_change_number">Modifier le numéro de chaîne</string>
     <string name="live_menu_parental_on">Activer le contrôle parental</string>
     <string name="live_menu_parental_off">Désactiver le contrôle parental</string>

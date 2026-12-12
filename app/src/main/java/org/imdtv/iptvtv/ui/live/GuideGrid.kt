@@ -113,6 +113,14 @@ fun GridStyle.forGuide(multiLine: Boolean, epgScale: Float = 1f): GridStyle {
     return copy(textScale = if (two) minOf(shrink, fit) else shrink, lines = if (two) 2 else 1)
 }
 
+/**
+ * Guide text takes the font's own line height. The TV theme's 24sp body line height made 2 lines of 14sp text need
+ * about 41dp, so multi-line names fell back to 1 line in rows [forGuide] had sized for two (#130). One line looks the same.
+ */
+@Composable
+fun GuideLines(content: @Composable () -> Unit) =
+    CompositionLocalProvider(androidx.tv.material3.LocalTextStyle provides androidx.tv.material3.LocalTextStyle.current.copy(lineHeight = androidx.compose.ui.unit.TextUnit.Unspecified), content = content)
+
 /** Wide channel names (#20): twice the channel column; the programmes give up that width, so the grid's width stays the same. */
 fun GridStyle.wideChannels() = copy(channelCol = channelCol * 2, dpPerMin = (dpPerMin * windowMin - channelCol) / windowMin)
 
@@ -205,14 +213,14 @@ fun GuideGrid(
     val strip by vm.strip.collectAsState()
     val marks by vm.marks.collectAsState()
     val recordingOnChannel by vm.liveRecordingChannels.collectAsState()
-    Column(modifier) {
+    GuideLines { Column(modifier) {
         Row(Modifier.height(25.dp).drawBehind { drawRect(Color(0x33FFFFFF), Offset(0f, size.height - 1.dp.toPx()), Size(size.width, 1.dp.toPx())) },
             verticalAlignment = Alignment.Bottom) {
             Text(if (windowStart - now > 12 * 3600_000) stringResource(R.string.live_later) else if (past && org.imdtv.iptvtv.ui.dayDate(windowStart) != org.imdtv.iptvtv.ui.dayDate(now)) org.imdtv.iptvtv.ui.dayDate(windowStart) else stringResource(R.string.live_today), fontSize = 13.sp * epg, fontWeight = FontWeight.SemiBold,
                 color = style.headerColor ?: Color.White, modifier = Modifier.width(style.channelCol).padding(bottom = 5.dp))
             for (i in 0 until style.windowMin / 30) {
                 Text(clockTime(windowStart + i * LiveViewModel.HALF_HOUR), fontSize = 11.sp * epg, color = style.headerColor ?: LocalTheme.current.colors.muted,
-                    fontWeight = if (style.headerColor != null) FontWeight.Bold else null,
+                    fontWeight = if (style.headerColor != null) FontWeight.Bold else null, softWrap = false, // the last label runs off the screen
                     modifier = Modifier.width(style.dpPerMin * 30).padding(bottom = 5.dp))
             }
         }
@@ -319,7 +327,7 @@ fun GuideGrid(
                 Box(Modifier.offset(x = style.channelCol + style.dpPerMin * nowMin.toInt()).width(1.dp).fillMaxHeight().background(Color(0xB3FFFFFF)))
             }
         }
-    }
+    } }
 }
 
 /**

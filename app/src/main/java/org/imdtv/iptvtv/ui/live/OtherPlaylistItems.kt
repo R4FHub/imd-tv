@@ -70,7 +70,11 @@ class RailKeys internal constructor(private val state: androidx.compose.foundati
     internal var keys: List<String> = emptyList()
     internal var starts: List<Int> = emptyList()
     internal var holdJump = true
+    internal var holdSides = false
     private var focused: String? = null
+    /** Left/Right mode: the side key pressed in this rail (a hold that opened the rail isn't one) and whether it jumped. */
+    private var sidePress: Key? = null
+    private var sideJumped = false
     private var holdFrom = -1
     internal var jumpKey by androidx.compose.runtime.mutableStateOf<String?>(null)
     internal val jumpFocus = androidx.compose.ui.focus.FocusRequester()
@@ -85,20 +89,41 @@ class RailKeys internal constructor(private val state: androidx.compose.foundati
             if (down && at >= 0) jumpKey = keys[(at + d * (state.layoutInfo.visibleItemsInfo.size - 1).coerceAtLeast(1)).coerceIn(0, keys.lastIndex)]
             return true
         }
-        if (e.key != Key.DirectionUp && e.key != Key.DirectionDown || !down || !holdJump) return false
+        if (holdSides && (e.key == Key.DirectionLeft || e.key == Key.DirectionRight)) return sideKey(e, down)
+        if (holdSides || e.key != Key.DirectionUp && e.key != Key.DirectionDown || !down || !holdJump) return false
         val r = e.nativeKeyEvent.repeatCount
         // Remember where the press started: its first step already moved focus a row before the hold shows.
         if (r == 0) { holdFrom = keys.indexOf(focused); return false }
         if (r == 1 && holdFrom >= 0) jumpKey = keys[railJump(starts, keys.size, holdFrom, e.key == Key.DirectionUp)]
         return true // the rest of the hold does nothing
     }
+
+    /**
+     * #129, hold Left/Right: Left as Up (top / previous playlist), Right as Down. A short press passes its key-up on (rows
+     * and the rail then act on release, see [LocalRailHoldSides]); key-ups after a jump, or of a hold begun outside, stop here.
+     */
+    private fun sideKey(e: androidx.compose.ui.input.key.KeyEvent, down: Boolean): Boolean {
+        val r = e.nativeKeyEvent.repeatCount
+        if (down && r == 0) { sidePress = e.key; sideJumped = false; holdFrom = keys.indexOf(focused); return true }
+        if (sidePress != e.key) return true
+        if (down) {
+            if (r == 1 && holdFrom >= 0) { jumpKey = keys[railJump(starts, keys.size, holdFrom, e.key == Key.DirectionLeft)]; sideJumped = true }
+            return true
+        }
+        sidePress = null
+        return sideJumped
+    }
 }
+
+/** A rail row's Right (acts like OK) or the rail's Left (closes): on press, or on release when [sides] (#129, see RailKeys). */
+fun androidx.compose.ui.input.key.KeyEvent.railSide(key: Key, sides: Boolean): Boolean =
+    this.key == key && type == (if (sides) KeyEventType.KeyUp else KeyEventType.KeyDown) && (sides || nativeKeyEvent.repeatCount == 0 || key == Key.DirectionRight)
 
 /** [keys] and [starts] as in [RailKeys]; the jump scrolls the target into view, then focuses it. */
 @Composable
 fun rememberRailKeys(state: androidx.compose.foundation.lazy.LazyListState, keys: List<String>, starts: List<Int>): RailKeys {
     val k = androidx.compose.runtime.remember(state) { RailKeys(state) }
-    k.keys = keys; k.starts = starts; k.holdJump = org.imdtv.iptvtv.ui.LocalRailHoldJump.current
+    k.keys = keys; k.starts = starts; k.holdJump = org.imdtv.iptvtv.ui.LocalRailHoldJump.current; k.holdSides = org.imdtv.iptvtv.ui.LocalRailHoldSides.current
     androidx.compose.runtime.LaunchedEffect(k.jumpKey) {
         val target = k.jumpKey ?: return@LaunchedEffect
         state.scrollToItem((k.keys.indexOf(target) - 3).coerceAtLeast(0)); androidx.compose.runtime.withFrameNanos { }

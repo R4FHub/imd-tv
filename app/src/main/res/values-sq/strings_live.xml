@@ -121,6 +121,7 @@
     <string name="live_menu_merge_options">Opsionet e bashkimit</string>
     <string name="live_menu_merge_options_title">Opsionet e bashkimit · %1$s</string>
     <string name="live_rail_jump_hint">Mbani lart: në krye / lista e mëparshme\nMbani poshtë: lista tjetër / në fund</string>
+    <string name="live_rail_jump_hint_sides">Mbani majtas: në krye / lista e mëparshme\nMbani djathtas: lista tjetër / në fund</string>
     <string name="live_menu_change_number">Ndrysho numrin e kanalit</string>
     <string name="live_menu_parental_on">Aktivizo Kyçjen prindërore</string>
     <string name="live_menu_parental_off">Çaktivizo Kyçjen prindërore</string>

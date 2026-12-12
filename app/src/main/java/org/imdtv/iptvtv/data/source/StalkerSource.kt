@@ -14,6 +14,7 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.decodeFromStream
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -98,11 +99,17 @@ class StalkerClient(
     private class Expired : Exception()
 
     /** The `js` part of the answer to [params] (type, action, …). */
-    suspend fun call(vararg params: Pair<String, String>): JsonElement {
+    suspend fun call(vararg params: Pair<String, String>): JsonElement = call(params.toList(), ::readJs)
+
+    /** Every live channel in one answer; empty when the portal doesn't offer that (callers then page per genre). */
+    suspend fun allChannels(): List<StalkerChannelRow> = call(listOf("type" to "itv", "action" to "get_all_channels"), ::readAllChannels)
+
+    /** Like [call], with [read] turning the answer into a value; it throws [Expired] when the answer isn't one. */
+    private suspend fun <T> call(params: List<Pair<String, String>>, read: (okhttp3.ResponseBody) -> T): T {
         val (ep, tok) = session(null)
-        return try { request(ep, tok, params.toList()) } catch (e: Expired) {
+        return try { request(ep, tok, params, read) } catch (e: Expired) {
             val (ep2, tok2) = session(tok) // the token ran out or the portal restarted: one fresh login, then give up
-            try { request(ep2, tok2, params.toList()) } catch (e: Expired) { throw StalkerException("The portal stopped accepting this box. Check the MAC address.", R.string.set_b_st_stopped) }
+            try { request(ep2, tok2, params, read) } catch (e: Expired) { throw StalkerException("The portal stopped accepting this box. Check the MAC address.", R.string.set_b_st_stopped) }
         }
     }
 
@@ -139,7 +146,29 @@ class StalkerClient(
         (o.str("block_msg") ?: o.str("msg").takeIf { o.str("id") == null })?.let { throw StalkerException("Portal: $it", R.string.set_b_st_portal_says, listOf(it)) }
     }
 
-    private suspend fun request(ep: String, tok: String?, params: List<Pair<String, String>>): JsonElement = withContext(Dispatchers.IO) {
+    private suspend fun request(ep: String, tok: String?, params: List<Pair<String, String>>): JsonElement = request(ep, tok, params, ::readJs)
+
+    private fun readJs(body: okhttp3.ResponseBody): JsonElement {
+        val text = body.string()
+        if ("Authorization failed" in text) throw Expired()
+        val root = runCatching { json.parseToJsonElement(text) }.getOrNull() as? JsonObject ?: throw Expired() // HTML/text: not (or no longer) logged in
+        return root["js"] ?: JsonNull
+    }
+
+    /**
+     * get_all_channels read straight from the stream into small rows: a big portal's list as one string and JSON tree
+     * took 200+ MB and crashed 384 MB boxes (email 10 Dec). Not JSON: Expired, as for [readJs]; JSON of another shape: empty.
+     */
+    @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
+    private fun readAllChannels(body: okhttp3.ResponseBody): List<StalkerChannelRow> {
+        val source = body.source()
+        val head = source.peek().apply { request(256) }.buffer.snapshot().utf8().trimStart()
+        if (!head.startsWith("{") || "Authorization failed" in head) throw Expired()
+        return try { json.decodeFromStream(StalkerAllChannels.serializer(), source.inputStream()).js?.data.orEmpty() }
+            catch (e: kotlinx.serialization.SerializationException) { emptyList() }
+    }
+
+    private suspend fun <T> request(ep: String, tok: String?, params: List<Pair<String, String>>, read: (okhttp3.ResponseBody) -> T): T = withContext(Dispatchers.IO) {
         val url = ep.toHttpUrl().newBuilder().apply {
             params.forEach { (k, v) -> addQueryParameter(k, v) }
             addQueryParameter("JsHttpRequest", "1-xml")
@@ -154,10 +183,7 @@ class StalkerClient(
         http.newCall(req).execute().use { resp ->
             if (resp.code == 401 || resp.code == 403) throw Expired()
             if (!resp.isSuccessful) throw IOException("HTTP ${resp.code}")
-            val text = resp.body!!.string()
-            if ("Authorization failed" in text) throw Expired()
-            val root = runCatching { json.parseToJsonElement(text) }.getOrNull() as? JsonObject ?: throw Expired() // HTML/text: not (or no longer) logged in
-            root["js"] ?: JsonNull
+            read(resp.body!!)
         }
     }
 
@@ -220,14 +246,16 @@ class StalkerSource(
     override suspend fun liveCategories() = categories(client.call("type" to "itv", "action" to "get_genres"), Kind.LIVE)
 
     override suspend fun liveChannels(): List<Channel> {
-        val all = runCatching { client.call("type" to "itv", "action" to "get_all_channels").list() }
-            .getOrElse { if (it is StalkerException) throw it else emptyList() }
-        val rows = all.ifEmpty { liveCategories().flatMap { g -> client.paged("type" to "itv", "genre" to g.remoteId) } }
+        val all = try { client.allChannels() } catch (e: java.io.IOException) { emptyList() }
+        val rows = all.ifEmpty {
+            liveCategories().flatMap { g -> client.paged("type" to "itv", "genre" to g.remoteId) }.map { r ->
+                StalkerChannelRow(r.str("id"), r.str("name"), r.str("cmd"), r.str("tv_genre_id"), r.str("logo"), r.str("number"), r.str("xmltv_id"))
+            }
+        }
         return rows.mapNotNull { r ->
-            val id = r.str("id") ?: return@mapNotNull null
-            val cmd = r.str("cmd") ?: return@mapNotNull null
-            Channel(id, r.str("tv_genre_id"), r.str("name") ?: id, logo(r.str("logo")), r.str("number")?.toIntOrNull(),
-                r.str("xmltv_id"), StalkerLink(providerId, "itv", cmd).toString())
+            val id = r.id ?: return@mapNotNull null
+            val cmd = r.cmd ?: return@mapNotNull null
+            Channel(id, r.genre, r.name ?: id, logo(r.logo), r.number?.toIntOrNull(), r.xmltvId, StalkerLink(providerId, "itv", cmd).toString())
         }
     }
 
@@ -332,3 +360,17 @@ class StalkerLinks(
 
 /** Stalker's "added" ("2024-05-01 18:30:00", portal time taken as UTC: only the order matters); null when absent or odd. */
 internal fun addedMs(s: String?): Long? = runCatching { java.time.LocalDateTime.parse(s!!.trim().replace(' ', 'T')).toEpochSecond(java.time.ZoneOffset.UTC) * 1000 }.getOrNull()
+
+@kotlinx.serialization.Serializable
+private class StalkerAllChannels(val js: StalkerAllChannelsJs? = null)
+
+@kotlinx.serialization.Serializable
+private class StalkerAllChannelsJs(val data: List<StalkerChannelRow> = emptyList())
+
+/** One get_all_channels row: only the fields a [Channel] needs, so a 50k-channel portal stays small in memory. */
+@kotlinx.serialization.Serializable
+class StalkerChannelRow(
+    val id: LString = null, val name: LString = null, val cmd: LString = null,
+    @kotlinx.serialization.SerialName("tv_genre_id") val genre: LString = null, val logo: LString = null,
+    val number: LString = null, @kotlinx.serialization.SerialName("xmltv_id") val xmltvId: LString = null,
+)

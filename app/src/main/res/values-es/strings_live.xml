@@ -121,6 +121,7 @@
     <string name="live_menu_merge_options">Opciones de fusión</string>
     <string name="live_menu_merge_options_title">Opciones de fusión · %1$s</string>
     <string name="live_rail_jump_hint">Mantén arriba: inicio / lista anterior\nMantén abajo: lista siguiente / final</string>
+    <string name="live_rail_jump_hint_sides">Mantén izquierda: inicio / lista anterior\nMantén derecha: lista siguiente / final</string>
     <string name="live_menu_change_number">Cambiar número de canal</string>
     <string name="live_menu_parental_on">Activar el control parental</string>
     <string name="live_menu_parental_off">Desactivar el control parental</string>

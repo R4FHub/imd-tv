@@ -121,6 +121,7 @@
     <string name="live_menu_merge_options">Birleştirme seçenekleri</string>
     <string name="live_menu_merge_options_title">Birleştirme seçenekleri · %1$s</string>
     <string name="live_rail_jump_hint">Yukarı basılı tut: başa / önceki liste\nAşağı basılı tut: sonraki liste / sona</string>
+    <string name="live_rail_jump_hint_sides">Sola basılı tut: başa / önceki liste\nSağa basılı tut: sonraki liste / sona</string>
     <string name="live_menu_change_number">Kanal numarasını değiştir</string>
     <string name="live_menu_parental_on">Ebeveyn Kilidini etkinleştir</string>
     <string name="live_menu_parental_off">Ebeveyn Kilidini devre dışı bırak</string>

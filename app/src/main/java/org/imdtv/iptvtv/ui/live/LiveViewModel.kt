@@ -122,7 +122,7 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Makes [providerId] the active playlist (as Settings › Use this playlist does) and opens its live category [categoryId]. */
     fun usePlaylistAt(providerId: Long, categoryId: Long?) {
-        player.stop()
+        // #119: what's playing keeps playing (and stays the previewed channel) while the other playlist is browsed.
         resetForPlaylistSwitch()
         pendingEntryKey = categoryId?.let { "c$it" }
         viewModelScope.launch { c.providerRepository.setActive(providerId) }
@@ -251,7 +251,6 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
         // Entry null until the new rail arrives: keys such as "recent" exist in every playlist and would keep the old list.
         entry.value = null
         focused.value = null
-        previewed.value = null
         history.clear()
         guidePos = null
         leavePast()

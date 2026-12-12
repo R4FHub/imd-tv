@@ -91,6 +91,9 @@
     <string name="set_b_confirm_exit_expl">Apasă Înapoi de două ori în meniul principal pentru a ieși din aplicație</string>
     <string name="set_b_show_ping">Arată ping</string>
     <string name="set_b_show_ping_expl">Timpul de conectare la Cloudflare (1.1.1.1) în bara de sus, verificat la fiecare 30 de secunde</string>
+    <string name="set_b_clear_history">Șterge istoricul</string>
+    <string name="set_b_clear_history_expl">Elimină canalele vizionate recent și „Continuă vizionarea”, cu punctele de reluare și bifele de vizionat, pentru toate listele</string>
+    <string name="set_b_clear_history_confirm">Apasă din nou OK pentru a șterge istoricul</string>
     <string name="set_b_backup_restore">Backup &amp; restaurare</string>
     <string name="set_b_backup_restore_expl">Fă o copie acum, alege folderul de backup sau restaurează o copie</string>
     <string name="set_b_sync">Sincronizare</string>

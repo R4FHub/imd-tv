@@ -184,6 +184,8 @@
     <string name="set_a_recently_watched_expl">Kategorie „Zuletzt gesehen“ im TV-Programm anzeigen</string>
     <string name="set_a_rail_hold_jump">Zum Springen halten</string>
     <string name="set_a_rail_hold_jump_expl">Halten von Hoch oder Runter in der Kategorienliste springt zum Anfang, zum Ende oder zur nächsten Playlist. Aus: Es wird eine Zeile nach der anderen gescrollt</string>
+    <string name="set_a_rail_hold_updown">Hoch und runter</string>
+    <string name="set_a_rail_hold_sides">Links und rechts</string>
     <string name="set_a_matching_logos">Open-Source-Logos werden deinen Sendern zugeordnet…</string>
     <string name="set_a_my_logo_pack">Mein Logopaket</string>
     <string name="set_a_show_all">Alle einblenden</string>

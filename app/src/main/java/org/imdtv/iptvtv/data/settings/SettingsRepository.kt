@@ -104,6 +104,7 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
     private val showPing = booleanPreferencesKey("show_ping")
     private val showRecent = booleanPreferencesKey("show_recent")
     private val railHoldJump = booleanPreferencesKey("rail_hold_jump")
+    private val railHoldSides = booleanPreferencesKey("rail_hold_sides")
     private val wideGuideNames = booleanPreferencesKey("wide_guide_names")
     private val multiPip = booleanPreferencesKey("multi_pip")
     private val timeshiftMinutes = intPreferencesKey("timeshift_minutes")
@@ -209,6 +210,7 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
             showPing = this[showPing] ?: d.showPing,
             showRecent = this[showRecent] ?: d.showRecent,
             railHoldJump = this[railHoldJump] ?: d.railHoldJump,
+            railHoldSides = this[railHoldSides] ?: d.railHoldSides,
             wideGuideNames = this[wideGuideNames] ?: d.wideGuideNames,
             multiPip = this[multiPip] ?: d.multiPip,
             timeshiftMinutes = this[timeshiftMinutes] ?: d.timeshiftMinutes,
@@ -300,6 +302,7 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
         this[showPing] = s.showPing
         this[showRecent] = s.showRecent
         this[railHoldJump] = s.railHoldJump
+        this[railHoldSides] = s.railHoldSides
         this[wideGuideNames] = s.wideGuideNames
         this[markPlaying] = s.markPlaying
         this[playlistInPlayer] = s.playlistInPlayer; this[playlistInGuide] = s.playlistInGuide; this[railDocked] = s.railDocked

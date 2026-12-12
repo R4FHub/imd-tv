@@ -121,6 +121,7 @@
     <string name="live_menu_merge_options">Opțiuni de combinare</string>
     <string name="live_menu_merge_options_title">Opțiuni de combinare · %1$s</string>
     <string name="live_rail_jump_hint">Ține sus: început / lista anterioară\nȚine jos: lista următoare / sfârșit</string>
+    <string name="live_rail_jump_hint_sides">Ține stânga: început / lista anterioară\nȚine dreapta: lista următoare / sfârșit</string>
     <string name="live_menu_change_number">Schimbă numărul canalului</string>
     <string name="live_menu_parental_on">Activează controlul parental</string>
     <string name="live_menu_parental_off">Dezactivează controlul parental</string>

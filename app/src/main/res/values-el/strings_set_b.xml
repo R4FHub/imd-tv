@@ -91,6 +91,9 @@
     <string name="set_b_confirm_exit_expl">Πατήστε Πίσω δύο φορές στο κύριο μενού για έξοδο από την εφαρμογή</string>
     <string name="set_b_show_ping">Εμφάνιση ping</string>
     <string name="set_b_show_ping_expl">Χρόνος σύνδεσης με το Cloudflare (1.1.1.1) στην επάνω γραμμή, έλεγχος ανά 30 δευτερόλεπτα</string>
+    <string name="set_b_clear_history">Διαγραφή ιστορικού</string>
+    <string name="set_b_clear_history_expl">Αφαίρεση των πρόσφατων καναλιών και του «Συνέχεια παρακολούθησης», με σημεία συνέχισης και σημάδια προβολής, για όλες τις λίστες</string>
+    <string name="set_b_clear_history_confirm">Πατήστε ξανά OK για διαγραφή του ιστορικού</string>
     <string name="set_b_backup_restore">Αντίγραφα &amp; επαναφορά</string>
     <string name="set_b_backup_restore_expl">Δημιουργία αντιγράφου τώρα, επιλογή φακέλου αντιγράφων ή επαναφορά αντιγράφου</string>
     <string name="set_b_sync">Συγχρονισμός</string>

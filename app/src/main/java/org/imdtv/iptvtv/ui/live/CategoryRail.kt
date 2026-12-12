@@ -100,6 +100,7 @@ internal fun Rail(
     if (docked) LaunchedEffect(start, enterable) {
         if (!enterable && start !in state.layoutInfo.visibleItemsInfo.map { it.index }.drop(1).dropLast(1)) state.scrollToItem((start - 3).coerceAtLeast(0))
     }
+    val sides = org.imdtv.iptvtv.ui.LocalRailHoldSides.current
     Column(
         Modifier.fillMaxHeight().width(260.dp).railFocusTrap(enterable)
             // Docked beside the grid it takes the grid's look (#101): Liquid's plain glass panel, or Glass's cell colour.
@@ -123,7 +124,7 @@ internal fun Rail(
                 if (railKeys.onKey(e)) return@onPreviewKeyEvent true
                 // Left only on a fresh press: the repeats of the hold that opened the rail would close it again at once.
                 if (down && e.key == Key.Back) { onBack(); true }
-                else if (down && e.key == Key.DirectionLeft && e.nativeKeyEvent.repeatCount == 0) { onClose(); true } else false
+                else if (e.railSide(Key.DirectionLeft, sides)) { onClose(); true } else false
             },
     ) {
         if (!docked) Row(Modifier.fillMaxWidth().padding(bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -131,7 +132,7 @@ internal fun Rail(
                 modifier = Modifier.weight(1f))
             AppLogo(Modifier.size(60.dp))
         }
-        if (move == null && !docked && org.imdtv.iptvtv.ui.LocalRailHoldJump.current) Text(stringResource(R.string.live_rail_jump_hint), fontSize = 11.sp, color = LocalTheme.current.colors.muted,
+        if (move == null && !docked && org.imdtv.iptvtv.ui.LocalRailHoldJump.current) Text(stringResource(if (sides) R.string.live_rail_jump_hint_sides else R.string.live_rail_jump_hint), fontSize = 11.sp, color = LocalTheme.current.colors.muted,
             modifier = Modifier.padding(bottom = 8.dp))
         if (move != null) Text(stringResource(R.string.live_rail_move_hint), fontSize = 11.sp, color = LocalTheme.current.colors.muted,
             modifier = Modifier.padding(bottom = 8.dp))
@@ -146,7 +147,7 @@ internal fun Rail(
                         .then(track(rc.entry.key))
                         // Every entry but Recently watched has a menu.
                         .then(if (rc.entry != RailEntry.Recent && rc.entry != RailEntry.CatchUp) Modifier.onLongOk { onLongPress(rc.entry) } else Modifier)
-                        .onPreviewKeyEvent { e -> if (e.type == KeyEventType.KeyDown && e.key == Key.DirectionRight) { onPick(rc.entry); true } else false },
+                        .onPreviewKeyEvent { e -> if (e.railSide(Key.DirectionRight, sides)) { onPick(rc.entry); true } else false },
                 ) { f ->
                     Row(
                         Modifier.fillMaxWidth().clip(RoundedCornerShape(5.dp))
@@ -237,8 +238,9 @@ internal fun Modifier.backOpensRail(vm: LiveViewModel, state: GuideState): Modif
 /** A playlist header or nested category row in a rail's playlist sections; Right acts like OK, as on the other rows. */
 @Composable
 internal fun SectionRowBox(title: String, trailing: String, header: Boolean, nested: Boolean, onClick: () -> Unit, focusBg: Color, focusFg: Color) {
+    val sides = org.imdtv.iptvtv.ui.LocalRailHoldSides.current
     FocusBox(onClick = onClick, modifier = Modifier.padding(top = if (header) 10.dp else 0.dp)
-        .onPreviewKeyEvent { e -> if (e.type == KeyEventType.KeyDown && e.key == Key.DirectionRight) { onClick(); true } else false }) { f ->
+        .onPreviewKeyEvent { e -> if (e.railSide(Key.DirectionRight, sides)) { onClick(); true } else false }) { f ->
         Row(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(5.dp)).background(if (f) focusBg else Color.Transparent)
                 .padding(start = if (nested) 25.dp else 11.dp, end = 11.dp, top = 8.dp, bottom = 8.dp),

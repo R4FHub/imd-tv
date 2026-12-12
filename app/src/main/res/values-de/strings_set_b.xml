@@ -91,6 +91,9 @@
     <string name="set_b_confirm_exit_expl">Im Hauptmenü zweimal Zurück drücken, um die App zu verlassen</string>
     <string name="set_b_show_ping">Ping anzeigen</string>
     <string name="set_b_show_ping_expl">Verbindungszeit zu Cloudflare (1.1.1.1) in der oberen Leiste, alle 30 Sekunden geprüft</string>
+    <string name="set_b_clear_history">Verlauf löschen</string>
+    <string name="set_b_clear_history_expl">Zuletzt gesehene Sender und „Weiterschauen“ entfernen, mit Fortsetzungspunkten und Gesehen-Häkchen, für alle Playlists</string>
+    <string name="set_b_clear_history_confirm">Zum Löschen des Verlaufs erneut OK drücken</string>
     <string name="set_b_backup_restore">Backup &amp; Wiederherstellung</string>
     <string name="set_b_backup_restore_expl">Jetzt sichern, Backup-Ordner wählen oder ein Backup wiederherstellen</string>
     <string name="set_b_sync">Sync</string>

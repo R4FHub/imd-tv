@@ -91,6 +91,9 @@
     <string name="set_b_confirm_exit_expl">Appuyez deux fois sur Retour dans le menu principal pour quitter l\'application</string>
     <string name="set_b_show_ping">Afficher le ping</string>
     <string name="set_b_show_ping_expl">Temps de connexion à Cloudflare (1.1.1.1) dans la barre du haut, vérifié toutes les 30 secondes</string>
+    <string name="set_b_clear_history">Effacer l’historique</string>
+    <string name="set_b_clear_history_expl">Supprime les chaînes regardées récemment et « Reprendre », avec les points de reprise et les coches « vu », pour toutes les playlists</string>
+    <string name="set_b_clear_history_confirm">Appuyez de nouveau sur OK pour effacer l’historique</string>
     <string name="set_b_backup_restore">Sauvegarde &amp; restauration</string>
     <string name="set_b_backup_restore_expl">Sauvegarder maintenant, choisir le dossier de sauvegarde ou restaurer une sauvegarde</string>
     <string name="set_b_sync">Synchro</string>

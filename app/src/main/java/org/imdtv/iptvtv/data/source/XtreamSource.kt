@@ -127,9 +127,9 @@ class XtreamSource(
 
     /** List endpoints sometimes return `{}` or `null` instead of `[]`. */
     @OptIn(ExperimentalSerializationApi::class)
-    private suspend fun <T> list(action: String, item: kotlinx.serialization.KSerializer<T>): List<T> {
+    private suspend fun <T> list(action: String, item: kotlinx.serialization.KSerializer<T>, vararg params: Pair<String, String>): List<T> {
         ensureAuth()
-        return withBody(action) { body ->
+        return withBody(action, *params) { body ->
             if (firstNonBlankByte(body) == '['.code.toByte()) {
                 json.decodeFromStream(ListSerializer(item), body.inputStream())
             } else {
@@ -160,7 +160,7 @@ class XtreamSource(
     private val liveExt get() = if (streamFormat == StreamFormat.HLS) "m3u8" else "ts"
 
     override suspend fun liveChannels() =
-        list("get_live_streams", XLiveStream.serializer()).also { all ->
+        list("get_live_streams", XLiveStream.serializer()).let { it + leftOut(it) }.also { all ->
             val archive = all.filter { it.tvArchive == 1 }
             android.util.Log.i("Xtream", "${all.size} live channels, ${archive.size} with catch-up (${archive.count { (it.tvArchiveDuration ?: 0) <= 0 }} without a length)")
         }.mapNotNull { s ->
@@ -177,6 +177,22 @@ class XtreamSource(
                 archiveDays = if (s.tvArchive == 1) s.tvArchiveDuration?.takeIf { it > 0 } ?: 7 else null,
             )
         }
+
+    /**
+     * Some panels leave a category's channels (often adult ones) out of the full list and only give them when asked for
+     * that category (email 11 Dec: "For Adults", 0 channels here, full in other players). Each empty category is asked once.
+     */
+    private suspend fun leftOut(all: List<XLiveStream>): List<XLiveStream> {
+        val have = all.mapNotNullTo(HashSet()) { it.categoryId }
+        val seen = all.mapNotNullTo(HashSet()) { it.streamId }
+        // shortcut: at most 40 empty categories asked, so a panel full of empty ones isn't hit hundreds of times; raise if one needs more.
+        val empty = runCatching { liveCategories() }.getOrDefault(emptyList()).map { it.remoteId }.filter { it !in have }.take(40)
+        return empty.flatMap { id ->
+            try { list("get_live_streams", XLiveStream.serializer(), "category_id" to id).map { if (it.categoryId == null) it.copy(categoryId = id) else it } }
+            catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { emptyList() }
+        }.filter { it.streamId != null && seen.add(it.streamId) }
+            .also { if (it.isNotEmpty()) android.util.Log.i("Xtream", "${it.size} live channels only given per category (${empty.size} asked)") }
+    }
 
     /** Xtream dates are unix seconds as text; 0 or junk = none. */
     private fun unixMs(s: String?): Long? = s?.trim()?.toLongOrNull()?.takeIf { it > 0 }?.times(1000)

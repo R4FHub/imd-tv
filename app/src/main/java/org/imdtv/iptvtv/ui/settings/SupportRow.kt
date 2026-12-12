@@ -201,6 +201,8 @@ fun SendLogsPage(extraSecrets: List<String> = emptyList(), onClose: () -> Unit) 
                 val providers = c.db.providerDao().all()
                 val (prev, cur) = LogCollector.read(ctx)
                 val header = "IMD TV ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})\n${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE}\n" +
+                    // Guide layout reports (multi-line names, email 11 Dec) depend on these.
+                    ctx.resources.configuration.let { "Screen: ${it.screenWidthDp}x${it.screenHeightDp} dp, ${it.densityDpi} dpi, font ${it.fontScale}\n" } +
                     "Theme: ${c.settings.settings.first().theme}\nPlaylists: ${providers.size} ${providers.map { it.type }}\n" +
                     installHistory(ctx) + "\n"
                 // Stalker passwords hold "serial\ndeviceId": each line is a secret.

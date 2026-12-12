@@ -3,7 +3,7 @@ package org.imdtv.iptvtv.player
 import kotlin.math.roundToInt
 
 /** What the playing stream is, as far as the player knows; null = not known (yet). */
-/** [measuredFrameRate]: timed from the first frames when the stream doesn't say ([frameRate] null); used by Match frame rate (#100), not the badges. */
+/** [measuredFrameRate]: timed from the first frames when the stream doesn't say ([frameRate] null); used by Match frame rate (#100) and the FPS badge (#127). */
 data class StreamFormats(val height: Int?, val frameRate: Float?, val audioChannels: Int?, val measuredFrameRate: Float? = null) {
     companion object { val UNKNOWN = StreamFormats(null, null, null) }
 }
@@ -14,7 +14,7 @@ fun resolutionLabel(height: Int): String = when { height < 720 -> "SD"; height =
 
 fun badges(f: StreamFormats): List<String> = listOfNotNull(
     f.height?.let(::resolutionLabel),
-    f.frameRate?.let { "${it.roundToInt()} FPS" },
+    (f.frameRate ?: f.measuredFrameRate)?.let { "${it.roundToInt()} FPS" }, // most IPTV streams don't say: the measured rate (#127)
     when (f.audioChannels) { 1 -> "MONO"; 2 -> "STEREO"; 6 -> "5.1"; 8 -> "7.1"; else -> null },
 )
 

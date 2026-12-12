@@ -10,6 +10,8 @@ class BadgesTest {
     @Test fun frameRateRounded() {
         assertEquals(listOf("FULL HD", "25 FPS"), badges(StreamFormats(1080, 25f, null)))
         assertEquals(listOf("30 FPS"), badges(StreamFormats(null, 29.97f, null)))
+        assertEquals(listOf("HD", "25 FPS", "STEREO"), badges(StreamFormats(720, null, 2, measuredFrameRate = 25f))) // #127: measured when the stream doesn't say
+        assertEquals(listOf("50 FPS"), badges(StreamFormats(null, 50f, null, measuredFrameRate = 25f))) // declared wins
     }
 
     @Test fun audio() = mapOf(1 to "MONO", 2 to "STEREO", 6 to "5.1", 8 to "7.1")

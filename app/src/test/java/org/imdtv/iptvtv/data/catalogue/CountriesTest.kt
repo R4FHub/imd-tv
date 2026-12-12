@@ -19,6 +19,13 @@ class CountriesTest {
         assertEquals("script:Grek", detectCountry("Ταινίες"))
     }
 
+    /** #123: "EU| SCHWEIZ" had no country, so Switzerland was missing from Languages & countries. */
+    @Test fun regionThenCountryName() = mapOf(
+        "EU| SCHWEIZ" to "CH", "EU | Suisse" to "CH", "EU: FRANCE SPORT" to "FR", "EU| ÖSTERREICH" to "AT", "EU| UNITED KINGDOM" to "GB",
+    ).forEach { (name, code) -> assertEquals(name, code, detectCountry(name)) }
+
+    @Test fun regionWithoutCountryName() = listOf("EU| SPORTS", "EU| FRANCEINFO TV", "EUROSPORT").forEach { assertNull(it, detectCountry(it)) }
+
     @Test fun noCountry() = listOf("Sports", "Movies 2024", "Kids", "UKTV Play", "USA Network").forEach { assertNull(it, detectCountry(it)) }
 
     @Test fun cyprusIsGreekNotOther() {

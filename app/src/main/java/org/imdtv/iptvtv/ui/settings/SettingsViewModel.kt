@@ -127,6 +127,9 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
 
     fun clearGuideData() { viewModelScope.launch { clearGuide(c.db) } }
 
+    /** #126: Recently watched channels and Continue watching (resume points, watched ticks), every playlist. */
+    fun clearWatchHistory() { viewModelScope.launch { c.db.recentDao().deleteAll(); c.db.progressDao().deleteAll() } }
+
     /** The playlist page Edit was opened from; Settings reopens it when it comes back. */
     var playlistToReopen: Long? = null
 

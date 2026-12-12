@@ -33,7 +33,11 @@ class XtreamSourceTest {
                 return when (url.queryParameter("action")) {
                     null -> MockResponse().setResponseCode(authCode).setBody(fixture(authFixture))
                     "get_live_categories" -> MockResponse().setBody(fixture("live_categories.json"))
-                    "get_live_streams" -> MockResponse().setBody(fixture("live_streams.json"))
+                    "get_live_streams" -> MockResponse().setBody(when (url.queryParameter("category_id")) {
+                        null -> fixture("live_streams.json")
+                        "6" -> """[{"name":"Only per category","stream_id":601},{"name":"BBC One HD","stream_id":101,"category_id":"6"}]"""
+                        else -> "[]"
+                    })
                     "get_vod_streams" -> MockResponse().setBody(fixture("vod_streams.json"))
                     "get_series_info" -> MockResponse().setBody(fixture("series_info.json"))
                     else -> MockResponse().setBody("[]")
@@ -52,6 +56,15 @@ class XtreamSourceTest {
 
     private suspend fun channel(id: String, format: StreamFormat = StreamFormat.TS): Channel =
         source(format).liveChannels().single { it.remoteId == id }
+
+    /** Email 11 Dec: a panel that leaves a category out of the full list gives it when asked for that category. */
+    @Test
+    fun emptyCategoryAskedOnItsOwn() = runTest {
+        val all = source().liveChannels()
+        assertEquals("6", all.single { it.remoteId == "601" }.categoryRemoteId)
+        assertEquals("5", all.single { it.remoteId == "101" }.categoryRemoteId) // already listed: not duplicated or moved
+        assertEquals(5, all.size)
+    }
 
     /** #75: an archive with no length is still catch-up. */
     @Test

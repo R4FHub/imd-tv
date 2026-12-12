@@ -91,6 +91,9 @@
     <string name="set_b_confirm_exit_expl">Premi Indietro due volte nel menu principale per uscire dall\'app</string>
     <string name="set_b_show_ping">Mostra ping</string>
     <string name="set_b_show_ping_expl">Tempo di connessione a Cloudflare (1.1.1.1) nella barra in alto, controllato ogni 30 secondi</string>
+    <string name="set_b_clear_history">Cancella cronologia</string>
+    <string name="set_b_clear_history_expl">Rimuove i canali visti di recente e «Continua a guardare», con punti di ripresa e spunte di visto, per tutte le playlist</string>
+    <string name="set_b_clear_history_confirm">Premi di nuovo OK per cancellare la cronologia</string>
     <string name="set_b_backup_restore">Backup &amp; ripristino</string>
     <string name="set_b_backup_restore_expl">Esegui un backup, scegli la cartella dei backup o ripristina un backup</string>
     <string name="set_b_sync">Sincronizzazione</string>

@@ -121,6 +121,7 @@
     <string name="live_menu_merge_options">Opzioni di unione</string>
     <string name="live_menu_merge_options_title">Opzioni di unione · %1$s</string>
     <string name="live_rail_jump_hint">Tieni su: inizio / playlist precedente\nTieni giù: playlist successiva / fine</string>
+    <string name="live_rail_jump_hint_sides">Tieni sinistra: inizio / playlist precedente\nTieni destra: playlist successiva / fine</string>
     <string name="live_menu_change_number">Cambia numero del canale</string>
     <string name="live_menu_parental_on">Attiva il controllo parentale</string>
     <string name="live_menu_parental_off">Disattiva il controllo parentale</string>

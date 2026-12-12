@@ -91,6 +91,9 @@
     <string name="set_b_confirm_exit_expl">Naciśnij Wstecz dwa razy w menu głównym, aby opuścić aplikację</string>
     <string name="set_b_show_ping">Pokazuj ping</string>
     <string name="set_b_show_ping_expl">Czas połączenia z Cloudflare (1.1.1.1) na górnym pasku, sprawdzany co 30 sekund</string>
+    <string name="set_b_clear_history">Wyczyść historię</string>
+    <string name="set_b_clear_history_expl">Usuwa ostatnio oglądane kanały i „Oglądaj dalej”, z punktami wznowienia i znacznikami obejrzenia, dla wszystkich playlist</string>
+    <string name="set_b_clear_history_confirm">Naciśnij OK ponownie, aby wyczyścić historię</string>
     <string name="set_b_backup_restore">Kopia zapasowa &amp; przywracanie</string>
     <string name="set_b_backup_restore_expl">Utwórz kopię teraz, wybierz folder kopii lub przywróć kopię</string>
     <string name="set_b_sync">Synchronizacja</string>

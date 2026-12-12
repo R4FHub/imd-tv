@@ -503,6 +503,8 @@ interface RuleDao {
 @Dao
 abstract class ProgressDao {
     @Upsert abstract suspend fun upsert(p: ProgressEntity)
+    /** App behaviour › Clear watch history (#126). */
+    @Query("DELETE FROM progress") abstract suspend fun deleteAll()
     @Query("DELETE FROM progress WHERE providerId = :providerId") abstract suspend fun deleteForProvider(providerId: Long)
     @Query("SELECT * FROM progress WHERE providerId = :providerId ORDER BY updatedAt DESC")
     abstract suspend fun all(providerId: Long): List<ProgressEntity>
@@ -613,6 +615,8 @@ const val RECENT_CAP = 8
 @Dao
 abstract class RecentDao {
     @Upsert protected abstract suspend fun upsert(r: RecentChannelEntity)
+    /** App behaviour › Clear watch history (#126). */
+    @Query("DELETE FROM recent_channel") abstract suspend fun deleteAll()
 
     @Query(
         // Hidden channels don't count towards the cap (Recents doesn't show them); their rows go too.

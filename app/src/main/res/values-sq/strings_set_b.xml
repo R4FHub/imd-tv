@@ -91,6 +91,9 @@
     <string name="set_b_confirm_exit_expl">Shtypni Prapa dy herë në menynë kryesore për të dalë nga aplikacioni</string>
     <string name="set_b_show_ping">Shfaq ping</string>
     <string name="set_b_show_ping_expl">Koha e lidhjes me Cloudflare (1.1.1.1) në shiritin e sipërm, kontrollohet çdo 30 sekonda</string>
+    <string name="set_b_clear_history">Pastro historikun</string>
+    <string name="set_b_clear_history_expl">Heq kanalet e para së fundi dhe «Vazhdo shikimin», me pikat e rifillimit dhe shenjat e parë, për të gjitha listat</string>
+    <string name="set_b_clear_history_confirm">Shtyp OK përsëri për të pastruar historikun</string>
     <string name="set_b_backup_restore">Kopja rezervë &amp; rikthimi</string>
     <string name="set_b_backup_restore_expl">Bëni kopje tani, zgjidhni dosjen e kopjeve ose rikthni një kopje</string>
     <string name="set_b_sync">Sinkronizimi</string>

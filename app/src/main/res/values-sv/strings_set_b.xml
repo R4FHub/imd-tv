@@ -91,6 +91,9 @@
     <string name="set_b_confirm_exit_expl">Tryck på Tillbaka två gånger i toppmenyn för att lämna appen</string>
     <string name="set_b_show_ping">Visa ping</string>
     <string name="set_b_show_ping_expl">Anslutningstid till Cloudflare (1.1.1.1) i det övre fältet, kontrolleras var 30:e sekund</string>
+    <string name="set_b_clear_history">Rensa tittarhistorik</string>
+    <string name="set_b_clear_history_expl">Tar bort senast sedda kanaler och Fortsätt titta, med återupptagningspunkter och sedd-markeringar, för alla spellistor</string>
+    <string name="set_b_clear_history_confirm">Tryck OK igen för att rensa tittarhistoriken</string>
     <string name="set_b_backup_restore">Säkerhetskopiera &amp; återställ</string>
     <string name="set_b_backup_restore_expl">Säkerhetskopiera nu, välj mapp för säkerhetskopior eller återställ en säkerhetskopia</string>
     <string name="set_b_sync">Synk</string>

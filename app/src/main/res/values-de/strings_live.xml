@@ -121,6 +121,7 @@
     <string name="live_menu_merge_options">Zusammenführen</string>
     <string name="live_menu_merge_options_title">Zusammenführen · %1$s</string>
     <string name="live_rail_jump_hint">Hoch halten: oben / vorige Playlist\nRunter halten: nächste Playlist / unten</string>
+    <string name="live_rail_jump_hint_sides">Links halten: oben / vorige Playlist\nRechts halten: nächste Playlist / unten</string>
     <string name="live_menu_change_number">Sendernummer ändern</string>
     <string name="live_menu_parental_on">Kindersicherung aktivieren</string>
     <string name="live_menu_parental_off">Kindersicherung deaktivieren</string>

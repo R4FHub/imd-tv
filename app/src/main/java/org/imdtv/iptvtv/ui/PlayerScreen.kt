@@ -233,6 +233,17 @@ fun PlayerScreen(player: PlayerManager, title: String, liveVm: LiveViewModel? = 
         if (shifting && !overlay) ShiftBadge(player, recent, Modifier.align(Alignment.TopStart).padding(top = 27.dp, start = 48.dp))
         // The info overlay has its own clock in the same place.
         if (showClock && !overlay) PlayerClock(Modifier.align(Alignment.TopEnd).padding(top = 27.dp, end = 48.dp))
+        // #117: a zap (also Previous, or a pick in the overlay) shows the channel and what's on for 4 s; keys keep zapping.
+        if (liveVm != null) {
+            var zapBanner by remember { mutableStateOf(false) }
+            var bannerFor by remember { mutableStateOf(focused?.id) } // not for the channel full screen opened on
+            LaunchedEffect(focused?.id) {
+                val id = focused?.id
+                if (id == null || id == bannerFor) return@LaunchedEffect
+                bannerFor = id; zapBanner = true; delay(4_000); zapBanner = false
+            }
+            if (zapBanner && !overlay) org.imdtv.iptvtv.ui.live.ZapBanner(liveVm, Modifier.align(Alignment.BottomStart))
+        }
         error?.let {
             Text(it, color = Color.White, modifier = Modifier.align(Alignment.Center).background(Color(0xCC000000)).padding(24.dp))
         }

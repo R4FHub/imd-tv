@@ -121,6 +121,7 @@
     <string name="live_menu_merge_options">Επιλογές συγχώνευσης</string>
     <string name="live_menu_merge_options_title">Επιλογές συγχώνευσης · %1$s</string>
     <string name="live_rail_jump_hint">Κρατήστε πάνω: αρχή / προηγούμενη λίστα\nΚρατήστε κάτω: επόμενη λίστα / τέλος</string>
+    <string name="live_rail_jump_hint_sides">Κρατήστε αριστερά: αρχή / προηγούμενη λίστα\nΚρατήστε δεξιά: επόμενη λίστα / τέλος</string>
     <string name="live_menu_change_number">Αλλαγή αριθμού καναλιού</string>
     <string name="live_menu_parental_on">Ενεργοποίηση γονικού ελέγχου</string>
     <string name="live_menu_parental_off">Απενεργοποίηση γονικού ελέγχου</string>

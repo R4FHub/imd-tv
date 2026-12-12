@@ -121,6 +121,7 @@
     <string name="live_menu_merge_options">Opcje scalania</string>
     <string name="live_menu_merge_options_title">Opcje scalania · %1$s</string>
     <string name="live_rail_jump_hint">Przytrzymaj w górę: początek / poprzednia lista\nPrzytrzymaj w dół: następna lista / koniec</string>
+    <string name="live_rail_jump_hint_sides">Przytrzymaj w lewo: początek / poprzednia lista\nPrzytrzymaj w prawo: następna lista / koniec</string>
     <string name="live_menu_change_number">Zmień numer kanału</string>
     <string name="live_menu_parental_on">Włącz kontrolę rodzicielską</string>
     <string name="live_menu_parental_off">Wyłącz kontrolę rodzicielską</string>
