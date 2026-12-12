@@ -397,4 +397,8 @@
     <string name="set_b_stremio_addon_another">Ajouter une autre extension</string>
     <string name="set_b_stremio_addons_done">Continuer</string>
     <string name="set_b_web_page">Le serveur a renvoyé une page web au lieu de la playlist. Vérifiez l\'adresse. Si les mêmes identifiants fonctionnent sur un autre appareil, ce réseau bloque peut-être le serveur.</string>
+    <string name="set_b_vod_all_one">Tout en une liste</string>
+    <string name="set_b_vod_all_one_expl">Films et Séries affichent tout dans une grille sous Tout, dans l\'ordre de tri, au lieu d\'une rangée par catégorie</string>
+    <string name="set_b_timeshift_page_expl">Mettre en pause et revenir en arrière en direct, et où c\'est conservé</string>
+    <string name="set_b_shift_to_expl">Où la pause du direct conserve la chaîne. Une clé USB ou un partage réseau épargne le stockage de cet appareil. Le partage réseau est celui de l\'enregistrement.</string>
 </resources>

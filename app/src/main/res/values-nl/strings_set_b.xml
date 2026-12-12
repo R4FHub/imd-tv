@@ -397,4 +397,8 @@
     <string name="set_b_stremio_addon_another">Nog een add-on toevoegen</string>
     <string name="set_b_stremio_addons_done">Doorgaan</string>
     <string name="set_b_web_page">De server stuurde een webpagina in plaats van de playlist. Controleer het adres. Werkt dezelfde login op een ander apparaat, dan blokkeert dit netwerk de server misschien.</string>
+    <string name="set_b_vod_all_one">Alles als één lijst</string>
+    <string name="set_b_vod_all_one_expl">Films en Series tonen alles in één raster onder Alles, in de sorteervolgorde, in plaats van een rij per categorie</string>
+    <string name="set_b_timeshift_page_expl">Live tv pauzeren en terugspoelen, en waar het wordt bewaard</string>
+    <string name="set_b_shift_to_expl">Waar live pauze de zender bewaart. Een USB-schijf of netwerkshare spaart de opslag van dit apparaat. De netwerkshare is dezelfde als bij Opnemen.</string>
 </resources>

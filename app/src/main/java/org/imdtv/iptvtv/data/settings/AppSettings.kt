@@ -194,6 +194,8 @@ data class AppSettings(
     val autoplayNext: Boolean = true,
     /** Live pause (#79): minutes of the channel watched kept on disk; 0 = off. */
     val timeshiftMinutes: Int = 0,
+    /** #131: where live pause keeps the channel: this box, the Recording USB drive or the Recording network share. */
+    val shiftTo: org.imdtv.iptvtv.recording.RecStorage = org.imdtv.iptvtv.recording.RecStorage.INTERNAL,
     /** Multi-Watch as picture in picture (#81); off = tiles. */
     val multiPip: Boolean = false,
     /** Movies and series open in another video player app (#77). */
@@ -284,6 +286,8 @@ data class AppSettings(
     val nameGuideChannels: Set<String> = emptySet(),
     /** Movies & Series › Show Movies & Series tabs (#95): off for live-TV-only use. */
     val vodTabs: Boolean = true,
+    /** #134: Movies and Series' All is one poster grid of every shown category, in [vodSort] order, instead of a row per category. */
+    val vodAllOneList: Boolean = false,
     /** Sport keys (data.sports.Sport.key) Change sport cycles through. */
     val sports: Set<String> = org.imdtv.iptvtv.data.sports.Sport.entries.map { it.key }.toSet(),
     /** The sport SportsHub shows. */

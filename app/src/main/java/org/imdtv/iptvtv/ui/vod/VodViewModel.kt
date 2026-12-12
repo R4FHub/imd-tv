@@ -158,8 +158,12 @@ class VodViewModel(private val app: Application) : AndroidViewModel(app) {
         serverGrid = cat.id; gridCategory.value = cat; focused.value = null
         return false
     }
-    val grid: StateFlow<List<VodItem>> = gridCategory
-        .flatMapLatest { cat -> if (cat?.id == CONTINUE_ID) continueWatching else kotlinx.coroutines.flow.flow { emit(cat?.let { inCategory(it.id, GRID_LIMIT) } ?: emptyList()) } }
+    /** #134: All shows one grid (Settings › Movies & Series › All as one list). */
+    val allOneList: StateFlow<Boolean> = c.settings.settings.map { it.vodAllOneList }.distinctUntilChanged().stateIn(viewModelScope, SharingStarted.Eagerly, false)
+    val grid: StateFlow<List<VodItem>> = combine(gridCategory, allOneList, categories) { cat, one, cats -> Triple(cat, one, cats) }
+        .flatMapLatest { (cat, one, cats) -> if (cat?.id == CONTINUE_ID) continueWatching else kotlinx.coroutines.flow.flow {
+            emit(cat?.let { inCategory(it.id, GRID_LIMIT) } ?: if (one) inCategories(cats.map { it.category.id } - CONTINUE_ID) else emptyList())
+        } }
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     /** The in-category search bar's text; [matches] null = no query, show the normal rows/grid. */
@@ -209,6 +213,14 @@ class VodViewModel(private val app: Application) : AndroidViewModel(app) {
         val sort = c.settings.settings.first().vodSort.name // Settings › Movies & Series › Sort by
         return if (kind.value == Kind.MOVIE) c.db.movieDao().inCategory(categoryId, limit, sort).map { it.item() }
         else c.db.seriesDao().inCategory(categoryId, limit, sort).map { it.item() }
+    }
+
+    // shortcut: All as one list covers this playlist only (the rows view adds the other playlists in use); widen if asked.
+    private suspend fun inCategories(ids: List<Long>): List<VodItem> {
+        if (ids.isEmpty()) return emptyList()
+        val sort = c.settings.settings.first().vodSort.name
+        return if (kind.value == Kind.MOVIE) c.db.movieDao().inCategories(ids, GRID_LIMIT, sort).map { it.item() }
+        else c.db.seriesDao().inCategories(ids, GRID_LIMIT, sort).map { it.item() }
     }
 
     private suspend fun items(k: Kind, ids: List<Long>): List<VodItem> {

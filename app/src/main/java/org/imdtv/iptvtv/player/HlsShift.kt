@@ -24,7 +24,7 @@ interface LiveBuffer {
 }
 
 /**
- * Live pause on HLS channels (#79): one thread follows the channel's playlist and saves its segments in [dir]; the player is
+ * Live pause on HLS channels (#79): one thread follows the channel's playlist and saves its segments in [files]; the player is
  * given a playlist of everything kept ([ROOT]/index.m3u8), so pausing and rewinding are plain seeks in a long live window and
  * the provider only ever sees this thread. Segments are listed as soon as they are known and read while they arrive.
  *
@@ -32,7 +32,7 @@ interface LiveBuffer {
  * or a changing connection need live pause (those with separate audio or subtitles, or DRM, play without it: [broken]).
  */
 @OptIn(UnstableApi::class)
-class HlsShift(private val dir: File, private val http: DataSource.Factory, private val url: Uri, private val maxMs: Long, private val maxBytes: Long,
+class HlsShift(private val files: ShiftFiles, private val http: DataSource.Factory, private val url: Uri, private val maxMs: Long, private val maxBytes: Long,
                private val bandwidth: () -> Long, private val onBroken: () -> Unit, private val clock: () -> Long = System::currentTimeMillis) : LiveBuffer {
     private class Segment(val n: Long, ext: String, val durationUs: Long, val discontinuity: Boolean, val keys: String) {
         val name = "s$n$ext"
@@ -77,7 +77,6 @@ class HlsShift(private val dir: File, private val http: DataSource.Factory, priv
     private fun fail(e: IOException) = synchronized(lock) { failure = e; lock.notifyAll() }
 
     private fun follow() {
-        dir.mkdirs()
         val parser = HlsPlaylistParser()
         var address = url
         var last = -1L // the newest upstream segment taken
@@ -212,13 +211,13 @@ class HlsShift(private val dir: File, private val http: DataSource.Factory, priv
                 val left = if (s.byteRangeLength == C.LENGTH_UNSET.toLong()) s.byteRangeLength else s.byteRangeLength - seg.written
                 if (left == 0L) return@retrying
                 reading(DataSpec(uri, s.byteRangeOffset + seg.written, left)) { source ->
-                    val out = try { RandomAccessFile(File(dir, seg.name), "rw") } catch (e: IOException) { throw storage(e) }
+                    val out = try { files.writer(seg.name) } catch (e: IOException) { throw storage(e) }
                     out.use {
                         val buf = ByteArray(64 * 1024)
                         while (!closed) {
                             val n = source.read(buf, 0, buf.size)
                             if (n == C.RESULT_END_OF_INPUT) break
-                            try { out.seek(seg.written); out.write(buf, 0, n) } catch (e: IOException) { throw storage(e) }
+                            try { out.write(seg.written, buf, 0, n) } catch (e: IOException) { throw storage(e) }
                             synchronized(lock) { seg.written += n; lock.notifyAll() }
                         }
                     }
@@ -240,7 +239,7 @@ class HlsShift(private val dir: File, private val http: DataSource.Factory, priv
             if (!first.done && !first.failed) return
             if (segments.sumOf { it.durationUs } - first.durationUs < maxMs * 1000 && segments.sumOf { it.written } <= maxBytes) return
             segments.removeFirst()
-            File(dir, first.name).delete()
+            files.delete(first.name)
             if (first.discontinuity) discontinuities++
         }
     }
@@ -278,7 +277,7 @@ class HlsShift(private val dir: File, private val http: DataSource.Factory, priv
         private var pos = 0L
         private var bytes: ByteArray? = null
         private var seg: Segment? = null
-        private var file: RandomAccessFile? = null
+        private var file: ShiftFiles.Reader? = null
 
         override fun addTransferListener(transferListener: TransferListener) = Unit
 
@@ -311,9 +310,8 @@ class HlsShift(private val dir: File, private val http: DataSource.Factory, priv
                 }
                 minOf(length.toLong(), s.written - pos).toInt()
             }
-            val f = file ?: RandomAccessFile(File(dir, s.name), "r").also { file = it }
-            f.seek(pos)
-            f.readFully(buffer, offset, n)
+            val f = file ?: files.reader(s.name).also { file = it }
+            f.read(pos, buffer, offset, n)
             pos += n
             n
         }
@@ -335,7 +333,7 @@ class HlsShift(private val dir: File, private val http: DataSource.Factory, priv
         Thread({
             pump.join(300)
             if (pump.isAlive) { runCatching { current?.close() }; pump.join(5_000) }
-            dir.deleteRecursively()
+            runCatching { files.deleteAll() }
         }, "hls-shift-close").apply { isDaemon = true }.start()
     }
 

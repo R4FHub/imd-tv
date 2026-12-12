@@ -53,7 +53,7 @@ class HlsShiftTest {
 
     @After fun end() { shift?.close() }
 
-    private fun begin(path: String, maxMs: Long = 60_000) = HlsShift(tmp.root.resolve("h"), http, Uri.parse("http://x/$path"), maxMs, 1_000_000,
+    private fun begin(path: String, maxMs: Long = 60_000) = HlsShift(LocalShiftFiles(tmp.root.resolve("h")), http, Uri.parse("http://x/$path"), maxMs, 1_000_000,
         { 5_000_000L }, { brokenLatch.countDown() }).start().also { shift = it }
 
     private fun HlsShift.get(name: String): ByteArray = source().let { s ->

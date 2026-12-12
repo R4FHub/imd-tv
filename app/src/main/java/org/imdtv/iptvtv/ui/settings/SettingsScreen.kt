@@ -88,6 +88,9 @@ fun SettingsScreen(vm: SettingsViewModel, onAddPlaylist: () -> Unit, onEditPlayl
     var recordingOpen by remember { mutableStateOf(false) }
     var reopenRecording by remember { mutableStateOf(false) }
     val recordingOpener = remember { FocusRequester() }
+    var shiftOpen by remember { mutableStateOf(false) }
+    var reopenShift by remember { mutableStateOf(false) }
+    val shiftOpener = remember { FocusRequester() }
     var syncOpen by remember { mutableStateOf(false) }
     var reopenSync by remember { mutableStateOf(false) }
     val syncOpener = remember { FocusRequester() }
@@ -129,6 +132,14 @@ fun SettingsScreen(vm: SettingsViewModel, onAddPlaylist: () -> Unit, onEditPlayl
         runCatching { recordingOpener.requestFocus() }
         enterTarget.value = null
         reopenRecording = false
+    }
+    LaunchedEffect(shiftOpen) {
+        if (shiftOpen || !reopenShift) return@LaunchedEffect
+        enterTarget.value = shiftOpener
+        withFrameNanos { }
+        runCatching { shiftOpener.requestFocus() }
+        enterTarget.value = null
+        reopenShift = false
     }
     LaunchedEffect(syncOpen) {
         if (syncOpen || !reopenSync) return@LaunchedEffect
@@ -185,7 +196,7 @@ fun SettingsScreen(vm: SettingsViewModel, onAddPlaylist: () -> Unit, onEditPlayl
                     FocusBox(
                         onClick = { runCatching { rowsFocus.requestFocus() } },
                         modifier = if (g == group) Modifier.focusRequester(groupFocus) else Modifier,
-                        onFocused = { if (g != group) { page = null; playlist = null; sourcesOpen = false; recordingOpen = false; syncOpen = false; backupOpen = false; server = null }; group = g },
+                        onFocused = { if (g != group) { page = null; playlist = null; sourcesOpen = false; recordingOpen = false; shiftOpen = false; syncOpen = false; backupOpen = false; server = null }; group = g },
                     ) { f ->
                         Text(
                             stringResource(g.labelRes), fontSize = 15.sp, color = if (f && !parked) Color.Black else if (g == group) Color.White else LocalTheme.current.colors.muted,
@@ -228,9 +239,10 @@ fun SettingsScreen(vm: SettingsViewModel, onAddPlaylist: () -> Unit, onEditPlayl
             }
             if (sourcesOpen) EpgSourcesPage(vm, pane, rowsFocus, { park() }) { park(); reopenSources = true; sourcesOpen = false }
             if (recordingOpen) org.imdtv.iptvtv.recording.RecordingPage(vm, pane, rowsFocus) { park(); reopenRecording = true; recordingOpen = false }
+            if (shiftOpen) org.imdtv.iptvtv.recording.LivePausePage(vm, pane, rowsFocus) { park(); reopenShift = true; shiftOpen = false }
             if (syncOpen) SyncPage(vm, pane, rowsFocus) { park(); reopenSync = true; syncOpen = false }
             if (backupOpen) BackupPage(vm, pane, rowsFocus) { park(); reopenBackup = true; backupOpen = false }
-            if (page == null && playlist == null && server == null && !sourcesOpen && !recordingOpen && !syncOpen && !backupOpen) Column(pane.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            if (page == null && playlist == null && server == null && !sourcesOpen && !recordingOpen && !shiftOpen && !syncOpen && !backupOpen) Column(pane.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 val syncNow by vm.sync.state.collectAsState()
                 syncNow.master?.takeIf { syncNow.role == org.imdtv.iptvtv.data.sync.SyncRole.FOLLOWER }?.let {
                     Text(stringResource(R.string.set_b_following, it.name), fontSize = 14.sp, color = LocalTheme.current.colors.muted)
@@ -246,6 +258,7 @@ fun SettingsScreen(vm: SettingsViewModel, onAddPlaylist: () -> Unit, onEditPlayl
                         SwitchRow(stringResource(R.string.set_b_vod_tabs), stringResource(R.string.set_b_vod_tabs_expl), s.vodTabs, first) { on -> vm.update { it.copy(vodTabs = on) } }
                         ChoiceRow(stringResource(R.string.set_b_vod_sort), stringResource(R.string.set_b_vod_sort_expl), org.imdtv.iptvtv.data.settings.VodSort.entries, s.vodSort,
                             { stringResource(it.labelRes) }, default = AppSettings().vodSort) { v -> vm.update { it.copy(vodSort = v) } }
+                        SwitchRow(stringResource(R.string.set_b_vod_all_one), stringResource(R.string.set_b_vod_all_one_expl), s.vodAllOneList) { on -> vm.update { it.copy(vodAllOneList = on) } }
                     }
                     SettingsGroup.PLAYBACK -> {
                         SwitchRow(stringResource(R.string.set_b_autoplay_title), stringResource(R.string.set_b_autoplay_expl),
@@ -263,8 +276,9 @@ fun SettingsScreen(vm: SettingsViewModel, onAddPlaylist: () -> Unit, onEditPlayl
                         ChoiceRow(stringResource(R.string.set_b_buffer), stringResource(R.string.set_b_buffer_expl), listOf(0, 5, 10, 15, 30), s.bufferSeconds,
                             { if (it == 0) stringResource(R.string.set_b_buffer_default) else stringResource(R.string.set_b_buffer_s, it) },
                             ) { v -> vm.update { it.copy(bufferSeconds = v) } } // no "(Default)" tag: the option is already called Default
-                        ChoiceRow(stringResource(R.string.set_b_timeshift), stringResource(R.string.set_b_timeshift_expl), listOf(0, 15, 30, 60), s.timeshiftMinutes,
-                            { if (it == 0) stringResource(R.string.set_b_off) else stringResource(R.string.set_b_timeshift_min, it) }, default = AppSettings().timeshiftMinutes) { v -> vm.update { it.copy(timeshiftMinutes = v) } }
+                        SettingRow(stringResource(R.string.set_b_timeshift), stringResource(R.string.set_b_timeshift_page_expl),
+                            (if (s.timeshiftMinutes == 0) stringResource(R.string.set_b_off) else stringResource(R.string.set_b_timeshift_min, s.timeshiftMinutes)) + "  ›",
+                            Modifier.focusRequester(shiftOpener)) { park(); shiftOpen = true }
                         // Each arrow's own action (#21). The old "Change channel with" pair is gone: a saved choice still shows
                         // here as the arrow's action, and the default pair is tagged (Default).
                         val dpad = org.imdtv.iptvtv.data.settings.parseDpadKeys(s.dpadKeys)

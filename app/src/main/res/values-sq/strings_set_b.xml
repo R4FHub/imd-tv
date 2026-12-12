@@ -397,4 +397,8 @@
     <string name="set_b_stremio_addon_another">Shto një shtesë tjetër</string>
     <string name="set_b_stremio_addons_done">Vazhdo</string>
     <string name="set_b_web_page">Serveri dërgoi një faqe interneti në vend të listës. Kontrollo adresën. Nëse të njëjtat të dhëna funksionojnë në një pajisje tjetër, ky rrjet mund ta bllokojë serverin.</string>
+    <string name="set_b_vod_all_one">Të gjitha në një listë</string>
+    <string name="set_b_vod_all_one_expl">Filmat dhe Serialet shfaqin gjithçka në një rrjetë te Të gjitha, sipas renditjes, në vend të një rreshti për kategori</string>
+    <string name="set_b_timeshift_page_expl">Ndalo dhe kthe pas TV-në live, dhe ku ruhet</string>
+    <string name="set_b_shift_to_expl">Ku e ruan kanalin pauza live. Një disk USB ose dosje rrjeti kursen hapësirën e kësaj pajisjeje. Dosja e rrjetit është e njëjta me Regjistrimin.</string>
 </resources>

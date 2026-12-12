@@ -397,4 +397,8 @@
     <string name="set_b_stremio_addon_another">Weiteres Add-on hinzufügen</string>
     <string name="set_b_stremio_addons_done">Weiter</string>
     <string name="set_b_web_page">Der Server hat statt der Playlist eine Webseite gesendet. Prüfe die Adresse. Wenn dieselben Zugangsdaten auf einem anderen Gerät funktionieren, blockiert dieses Netzwerk den Server womöglich.</string>
+    <string name="set_b_vod_all_one">Alle als eine Liste</string>
+    <string name="set_b_vod_all_one_expl">Filme und Serien zeigen unter Alle alles in einem Raster, in der Sortierreihenfolge, statt einer Reihe pro Kategorie</string>
+    <string name="set_b_timeshift_page_expl">Live-TV pausieren und zurückspulen, und wo es gespeichert wird</string>
+    <string name="set_b_shift_to_expl">Wo Live-Pause den Sender speichert. Ein USB-Laufwerk oder eine Netzwerkfreigabe schont den Speicher dieses Geräts. Die Netzwerkfreigabe ist dieselbe wie bei Aufnahmen.</string>
 </resources>

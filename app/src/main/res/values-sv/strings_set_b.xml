@@ -397,4 +397,8 @@
     <string name="set_b_stremio_addon_another">Lägg till ett tillägg till</string>
     <string name="set_b_stremio_addons_done">Fortsätt</string>
     <string name="set_b_web_page">Servern skickade en webbsida i stället för spellistan. Kontrollera adressen. Om samma inloggning fungerar på en annan enhet kan det här nätverket blockera servern.</string>
+    <string name="set_b_vod_all_one">Allt i en lista</string>
+    <string name="set_b_vod_all_one_expl">Filmer och Serier visar allt i ett rutnät under Alla, i sorteringsordningen, i stället för en rad per kategori</string>
+    <string name="set_b_timeshift_page_expl">Pausa och spola tillbaka live-tv, och var det sparas</string>
+    <string name="set_b_shift_to_expl">Var livepaus sparar kanalen. En USB-enhet eller nätverksresurs sparar enhetens lagring. Nätverksresursen är samma som för Inspelning.</string>
 </resources>

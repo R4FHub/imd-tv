@@ -38,7 +38,7 @@ class TimeshiftTest {
 
     private val spec = DataSpec(Uri.parse("http://x/1.ts"))
     private fun shift(feed: Feed, maxMs: Long = 60_000, maxBytes: Long = 1_000) =
-        Timeshift(tmp.root.resolve("a"), feed, spec, maxMs, maxBytes, segmentBytes = 100, clock = { now }).start()
+        Timeshift(LocalShiftFiles(tmp.root.resolve("a")), feed, spec, maxMs, maxBytes, segmentBytes = 100, clock = { now }).start()
 
     private fun source(t: Timeshift, from: Long) = TimeshiftDataSource(t, from).also { it.open(spec) }
     private fun TimeshiftDataSource.take(n: Int) = ByteArray(n).also { b -> var got = 0; while (got < n) got += read(b, got, n - got) }

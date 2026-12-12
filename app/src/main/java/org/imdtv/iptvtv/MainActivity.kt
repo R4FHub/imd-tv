@@ -123,6 +123,16 @@ class MainActivity : ComponentActivity() {
         lifecycleScope.launch {
             (application as IptvApp).container.settings.settings.map { it.timeshiftMinutes }.distinctUntilChanged().collect { app.player.timeshiftMinutes = it }
         }
+        lifecycleScope.launch {
+            val c = (application as IptvApp).container
+            c.settings.settings.map { s -> Triple(s.shiftTo, s.recordUsbPath, c.smbSettings(s)) }.distinctUntilChanged().collect { (to, usb, smb) ->
+                val place = shiftPlace(to, usb, smb)
+                // A drive newly chosen: what an earlier run left there goes (not on every settings change: a channel may be saving there).
+                if (place is org.imdtv.iptvtv.player.ShiftPlace.Folder && place != app.player.shiftPlace)
+                    java.io.File(place.dir, "timeshift").listFiles()?.let { old -> Thread { old.forEach { it.deleteRecursively() } }.start() }
+                app.player.shiftPlace = place
+            }
+        }
         // Cold start only: not on coming back, a language change or the crash screen.
         opening = org.imdtv.iptvtv.ui.Opening(play = savedInstanceState == null && !opened)
         opened = true
@@ -455,3 +465,14 @@ class MainActivity : ComponentActivity() {
 
 internal fun isTv(c: android.content.Context) =
     (c.getSystemService(android.content.Context.UI_MODE_SERVICE) as? android.app.UiModeManager)?.currentModeType == android.content.res.Configuration.UI_MODE_TYPE_TELEVISION
+
+/** Live pause › Save to as the player's [org.imdtv.iptvtv.player.ShiftPlace]; a missing drive or unset share falls back to this box. */
+private fun android.app.Activity.shiftPlace(to: org.imdtv.iptvtv.recording.RecStorage, usb: String?, smb: org.imdtv.iptvtv.recording.SmbSettings) = when (to) {
+    org.imdtv.iptvtv.recording.RecStorage.INTERNAL -> org.imdtv.iptvtv.player.ShiftPlace.Internal
+    org.imdtv.iptvtv.recording.RecStorage.USB -> org.imdtv.iptvtv.recording.usbDirs(this).let { d -> d.firstOrNull { it.path == usb } ?: d.firstOrNull() }
+        ?.let { org.imdtv.iptvtv.player.ShiftPlace.Folder(it) }
+        ?: org.imdtv.iptvtv.player.ShiftPlace.Internal
+    org.imdtv.iptvtv.recording.RecStorage.SMB -> if (!smb.complete) org.imdtv.iptvtv.player.ShiftPlace.Internal
+        else org.imdtv.iptvtv.player.ShiftPlace.Smb(smb, android.provider.Settings.Secure.getString(contentResolver, android.provider.Settings.Secure.ANDROID_ID) ?: android.os.Build.MODEL)
+}
+

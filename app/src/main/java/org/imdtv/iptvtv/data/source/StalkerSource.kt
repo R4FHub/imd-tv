@@ -247,16 +247,32 @@ class StalkerSource(
 
     override suspend fun liveChannels(): List<Channel> {
         val all = try { client.allChannels() } catch (e: java.io.IOException) { emptyList() }
-        val rows = all.ifEmpty {
-            liveCategories().flatMap { g -> client.paged("type" to "itv", "genre" to g.remoteId) }.map { r ->
-                StalkerChannelRow(r.str("id"), r.str("name"), r.str("cmd"), r.str("tv_genre_id"), r.str("logo"), r.str("number"), r.str("xmltv_id"))
-            }
-        }
+        val genres = liveCategories().map { it.remoteId }
+        val rows = if (all.isEmpty()) genres.flatMap { genre(it) } else all + leftOut(all, genres)
         return rows.mapNotNull { r ->
             val id = r.id ?: return@mapNotNull null
             val cmd = r.cmd ?: return@mapNotNull null
             Channel(id, r.genre, r.name ?: id, logo(r.logo), r.number?.toIntOrNull(), r.xmltvId, StalkerLink(providerId, "itv", cmd).toString())
         }
+    }
+
+    private suspend fun genre(id: String) = client.paged("type" to "itv", "genre" to id).map { r ->
+        StalkerChannelRow(r.str("id"), r.str("name"), r.str("cmd"), r.str("tv_genre_id") ?: id, r.str("logo"), r.str("number"), r.str("xmltv_id"))
+    }
+
+    /**
+     * Some portals leave censored genres (often adult ones) out of get_all_channels and only give them per genre
+     * (email 12 Dec: "For Adults", 0 channels on a Stalker portal). Each empty genre is asked once, as for Xtream.
+     */
+    private suspend fun leftOut(all: List<StalkerChannelRow>, genres: List<String>): List<StalkerChannelRow> {
+        val have = all.mapNotNullTo(HashSet()) { it.genre }
+        val seen = all.mapNotNullTo(HashSet()) { it.id }
+        // shortcut: at most 40 empty genres asked, so a portal full of empty ones isn't hit hundreds of times; raise if one needs more.
+        val empty = genres.filter { it !in have }.take(40)
+        return empty.flatMap { id ->
+            try { genre(id) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { emptyList() }
+        }.filter { it.id != null && seen.add(it.id) }
+            .also { if (it.isNotEmpty()) android.util.Log.i("Stalker", "${it.size} live channels only given per genre (${empty.size} asked)") }
     }
 
     private class Vod(val categories: List<Category>, val movies: List<Movie>, val series: List<Series>, val seriesCategories: List<Category>)

@@ -397,4 +397,8 @@
     <string name="set_b_stremio_addon_another">Dodaj kolejny dodatek</string>
     <string name="set_b_stremio_addons_done">Kontynuuj</string>
     <string name="set_b_web_page">Serwer wysłał stronę internetową zamiast playlisty. Sprawdź adres. Jeśli te same dane działają na innym urządzeniu, ta sieć może blokować serwer.</string>
+    <string name="set_b_vod_all_one">Wszystko na jednej liście</string>
+    <string name="set_b_vod_all_one_expl">Filmy i Seriale pokazują wszystko w jednej siatce w Wszystkie, w wybranej kolejności, zamiast rzędu na kategorię</string>
+    <string name="set_b_timeshift_page_expl">Pauzowanie i cofanie telewizji na żywo oraz miejsce zapisu</string>
+    <string name="set_b_shift_to_expl">Gdzie pauza na żywo przechowuje kanał. Dysk USB lub udział sieciowy oszczędza pamięć tego urządzenia. Udział sieciowy jest ten sam co w Nagrywaniu.</string>
 </resources>

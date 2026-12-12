@@ -14,6 +14,7 @@ import org.junit.Assert.fail
 import org.junit.Before
 import org.junit.Test
 
+@org.junit.runner.RunWith(org.robolectric.RobolectricTestRunner::class) // android.util.Log
 /** A fake Ministra portal at /stalker_portal/server/load.php; /portal.php is missing and /server/load.php is a web page. */
 class StalkerSourceTest {
     private val server = MockWebServer()
@@ -23,6 +24,7 @@ class StalkerSourceTest {
     private var allChannels = """{"js":{"data":[
         {"id":"1","name":"BBC One","number":"101","cmd":"ffmpeg http://localhost/ch/1_","logo":"/stalker_portal/misc/logos/1.png","tv_genre_id":"10","xmltv_id":"bbc1.uk"},
         {"id":"2","name":"No cmd"}]}}"""
+    private var genres = """{"js":[{"id":"*","title":"All"},{"id":"10","title":"UK News"}]}"""
     private val requests = mutableListOf<RecordedRequest>()
 
     private fun js(body: String) = MockResponse().setBody(body)
@@ -45,7 +47,7 @@ class StalkerSourceTest {
                 val type = u.queryParameter("type")
                 return js(when ("$type/$action") {
                     "stb/get_profile" -> profile
-                    "itv/get_genres" -> """{"js":[{"id":"*","title":"All"},{"id":"10","title":"UK News"}]}"""
+                    "itv/get_genres" -> genres
                     "itv/get_all_channels" -> allChannels
                     "itv/get_ordered_list" -> """{"js":{"total_items":1,"max_page_items":14,"data":[{"id":"9","name":"Paged","cmd":"ffrt http://localhost/ch/9_"}]}}"""
                     "vod/get_categories" -> """{"js":[{"id":"*","title":"All"},{"id":"5","title":"Films"}]}"""
@@ -115,6 +117,14 @@ class StalkerSourceTest {
         allChannels = """{"js":{"total_items":1,"data":[{"id":5,"name":"Num","number":7,"cmd":"ffrt http://localhost/ch/5_","tv_genre_id":10,"logo":"","censored":1,"epg":[]}]}}"""
         val ch = source().liveChannels().single()
         assertEquals("5", ch.remoteId); assertEquals(7, ch.number); assertEquals("10", ch.categoryRemoteId); assertEquals(null, ch.logo)
+    }
+
+    @Test fun channelsLeftOutOfTheFullListAreAskedPerGenre() = runTest {
+        genres = """{"js":[{"id":"10","title":"UK News"},{"id":"66","title":"For Adults"}]}"""
+        val chs = source().liveChannels()
+        assertEquals(listOf("BBC One", "Paged"), chs.map { it.name })
+        assertEquals("66", chs.last().categoryRemoteId)
+        assertEquals(listOf("66"), requests.filter { it.requestUrl!!.queryParameter("action") == "get_ordered_list" }.map { it.requestUrl!!.queryParameter("genre") })
     }
 
     @Test fun channelsHandshakeAgainWhenTheTokenRunsOut() = runTest {

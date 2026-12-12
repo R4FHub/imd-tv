@@ -397,4 +397,8 @@
     <string name="set_b_stremio_addon_another">Adaugă altă extensie</string>
     <string name="set_b_stremio_addons_done">Continuă</string>
     <string name="set_b_web_page">Serverul a trimis o pagină web în loc de playlist. Verifică adresa. Dacă aceleași date funcționează pe alt dispozitiv, este posibil ca această rețea să blocheze serverul.</string>
+    <string name="set_b_vod_all_one">Totul într-o listă</string>
+    <string name="set_b_vod_all_one_expl">Filme și Seriale arată totul într-o grilă la Toate, în ordinea aleasă, în loc de un rând pe categorie</string>
+    <string name="set_b_timeshift_page_expl">Pauză și derulare înapoi la TV în direct, și unde se păstrează</string>
+    <string name="set_b_shift_to_expl">Unde păstrează pauza în direct canalul. O unitate USB sau un folder de rețea cruță spațiul acestui dispozitiv. Folderul de rețea este același ca la Înregistrare.</string>
 </resources>

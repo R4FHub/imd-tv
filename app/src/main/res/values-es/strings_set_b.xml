@@ -397,4 +397,8 @@
     <string name="set_b_stremio_addon_another">Añadir otro complemento</string>
     <string name="set_b_stremio_addons_done">Continuar</string>
     <string name="set_b_web_page">El servidor envió una página web en lugar de la lista. Comprueba la dirección. Si los mismos datos funcionan en otro dispositivo, puede que esta red esté bloqueando el servidor.</string>
+    <string name="set_b_vod_all_one">Todo en una lista</string>
+    <string name="set_b_vod_all_one_expl">Películas y Series muestran todo en una cuadrícula en Todo, en el orden elegido, en lugar de una fila por categoría</string>
+    <string name="set_b_timeshift_page_expl">Pausar y retroceder la TV en directo, y dónde se guarda</string>
+    <string name="set_b_shift_to_expl">Dónde guarda la pausa en directo el canal. Una unidad USB o una carpeta de red ahorra el almacenamiento de este dispositivo. La carpeta de red es la misma que usa Grabación.</string>
 </resources>

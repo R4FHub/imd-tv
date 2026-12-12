@@ -417,13 +417,13 @@ class PlayerManager(private val context: Context) {
                 val meter = androidx.media3.exoplayer.upstream.DefaultBandwidthMeter.getSingletonInstance(context)
                 http.setTransferListener(meter)
                 lateinit var hls: HlsShift
-                hls = HlsShift(java.io.File(shiftDir, "${System.nanoTime()}"), http, android.net.Uri.parse(req.url), timeshiftMinutes * 60_000L, keepBytes,
+                hls = HlsShift(newShiftFiles(), http, android.net.Uri.parse(req.url), timeshiftMinutes * 60_000L, keepBytes,
                     { meter.bitrateEstimate }, { handler.post { if (shift === hls) { Log.i(TAG, "live pause: not on this stream"); start() } } })
                 shift = hls.start()
                 androidx.media3.datasource.DataSource.Factory { hls.source() }
             }
             keepBytes > 0 -> {
-                val ts = Timeshift(java.io.File(shiftDir, "${System.nanoTime()}"), LiveTsDataSource(http.createDataSource(), retries = 8),
+                val ts = Timeshift(newShiftFiles(), LiveTsDataSource(http.createDataSource(), retries = 8),
                     androidx.media3.datasource.DataSpec(android.net.Uri.parse(req.url)), timeshiftMinutes * 60_000L, keepBytes).start()
                 shift = ts
                 shiftBase = null
@@ -472,8 +472,24 @@ class PlayerManager(private val context: Context) {
     private var shiftBase: Long? = null
     private var shiftSource: (() -> androidx.media3.exoplayer.source.MediaSource)? = null
 
+    /** Settings › Playback › Live pause › Save to (#131). Applies from the next stream. */
+    var shiftPlace: ShiftPlace = ShiftPlace.Internal
+    private fun localShiftDir() = (shiftPlace as? ShiftPlace.Folder)?.let { java.io.File(it.dir, "timeshift") } ?: shiftDir
+
     /** The last channel's files are still being deleted after a zap: they count as free. */
-    private fun shiftRoom(): Long = shiftRoom(context.cacheDir.usableSpace + shiftDir.walkBottomUp().sumOf { it.takeIf(java.io.File::isFile)?.length() ?: 0L })
+    private fun shiftRoom(): Long {
+        // shortcut: a share's free space isn't asked (a network call, and this runs on the main thread); the minutes are the limit
+        // and a full share stops live pause like full storage does. Ask it from the saving thread if shares fill up.
+        if (shiftPlace is ShiftPlace.Smb) return 1L shl 40
+        val dir = localShiftDir()
+        val free = generateSequence(dir) { it.parentFile }.firstOrNull { it.exists() }?.usableSpace ?: 0L
+        return shiftRoom(free + dir.walkBottomUp().sumOf { it.takeIf(java.io.File::isFile)?.length() ?: 0L })
+    }
+
+    private fun newShiftFiles(): ShiftFiles = when (val p = shiftPlace) {
+        is ShiftPlace.Smb -> SmbShiftFiles(p.settings, p.box, "${System.nanoTime()}")
+        else -> LocalShiftFiles(java.io.File(localShiftDir(), "${System.nanoTime()}"))
+    }
 
     private fun closeShift() {
         stopScan()
@@ -809,3 +825,11 @@ internal fun shiftRoom(free: Long): Long = minOf(free / 2, free - (250L shl 20))
 
 /** The next rewind/fast-forward speed after a press towards [dir]: 2x, 3x, 4x (then stays); the other way starts at 2x. */
 internal fun nextScan(speed: Int, dir: Int): Int = if (speed * dir > 0) minOf(kotlin.math.abs(speed) + 1, 4) * dir else 2 * dir
+
+/** Where live pause keeps its files (#131): the app's cache, a USB drive's app folder, or the Recording network share. */
+sealed interface ShiftPlace {
+    data object Internal : ShiftPlace
+    data class Folder(val dir: java.io.File) : ShiftPlace
+    /** [box]: this box's own folder there, so two boxes on one share never delete each other's files. */
+    data class Smb(val settings: org.imdtv.iptvtv.recording.SmbSettings, val box: String) : ShiftPlace
+}

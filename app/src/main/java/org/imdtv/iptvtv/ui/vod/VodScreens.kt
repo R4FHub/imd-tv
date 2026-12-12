@@ -99,6 +99,7 @@ fun VodHomeScreen(vm: VodViewModel, nav: @Composable () -> Unit, onOpen: (VodIte
     val favs by vm.favourites.collectAsState()
     val gridCat by vm.gridCategory.collectAsState()
     val grid by vm.grid.collectAsState()
+    val allOneList by vm.allOneList.collectAsState()
     val focused by vm.focused.collectAsState()
     val details by vm.details.collectAsState()
     val query by vm.query.collectAsState()
@@ -176,7 +177,7 @@ fun VodHomeScreen(vm: VodViewModel, nav: @Composable () -> Unit, onOpen: (VodIte
                         Poster(item, Modifier.then(if (i == home) Modifier.focusRequester(firstItem) else Modifier).onPreviewKeyEvent { if (i % 7 == 0 && leftKey(it)) { openRail(); true } else false }, onFocused = { vm.focused.value = item }, onClick = { onOpen(item) })
                     }
                 } }
-            } else if (gridCat != null) {
+            } else if (gridCat != null || allOneList) {
                 androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides rowToTop) { LazyVerticalGrid(GridCells.Fixed(7), verticalArrangement = Arrangement.spacedBy(14.dp),
                     contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 8.dp, top = 6.dp, end = 42.dp, bottom = 20.dp),
                     state = gridState, modifier = Modifier.fillMaxSize().offset(x = (-8).dp)) {

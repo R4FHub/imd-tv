@@ -191,11 +191,13 @@ fun GuideMenus(vm: LiveViewModel, state: GuideState) {
         }
         is GuideMenu.EpgOffset -> {
             // −12 h … +12 h in 30-minute steps; overrides the EPG source's offset for this channel only.
+            // "Use guide offset" sits between −0:30 and 0:00 (#131: the positive offsets were behind 24 negative ones).
             val steps = (-720..720 step 30).toList()
-            val items = listOf(stringResource(R.string.live_menu_use_guide_offset) to { vm.setEpgOffset(m.ch, null); state.menu = null }) +
-                steps.map { s -> formatOffset(s) to { vm.setEpgOffset(m.ch, s); state.menu = null } }
+            val mid = steps.indexOf(0)
+            val offsets = steps.map { s -> formatOffset(s) to { vm.setEpgOffset(m.ch, s); state.menu = null } }
+            val items = offsets.take(mid) + (stringResource(R.string.live_menu_use_guide_offset) to { vm.setEpgOffset(m.ch, null); state.menu = null }) + offsets.drop(mid)
             ContextMenu(stringResource(R.string.live_menu_epg_offset_title, m.ch.displayName(strip)), items,
-                m.ch.epgOffsetMinutes?.let { steps.indexOf(it) + 1 } ?: 0) { state.menu = null } // on the current value, else Use guide offset: OK on 0:00 pinned the channel to 0, so the guide's offset no longer reached it
+                m.ch.epgOffsetMinutes?.let { steps.indexOf(it).let { i -> if (i < mid) i else i + 1 } } ?: mid) { state.menu = null } // on the current value, else Use guide offset: OK on 0:00 pinned the channel to 0, so the guide's offset no longer reached it
         }
         is GuideMenu.AudioSync -> {
             val own = vm.channelAudioDelay(m.ch)

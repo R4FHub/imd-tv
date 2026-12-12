@@ -397,4 +397,8 @@
     <string name="set_b_stremio_addon_another">Add another add-on</string>
     <string name="set_b_stremio_addons_done">Continue</string>
     <string name="set_b_web_page">The server sent a web page instead of the playlist. Check the address. If the same login works on another device, this network may be blocking the server.</string>
+    <string name="set_b_vod_all_one">All as one list</string>
+    <string name="set_b_vod_all_one_expl">Movies and Series show everything in one grid under All, in the Sort by order, instead of a row per category</string>
+    <string name="set_b_timeshift_page_expl">Pause and rewind live TV, and where it is kept</string>
+    <string name="set_b_shift_to_expl">Where live pause keeps the channel. A USB drive or network share spares this device\'s storage. The network share is the same one Recording uses.</string>
 </resources>

@@ -397,4 +397,8 @@
     <string name="set_b_stremio_addon_another">Aggiungi un altro componente</string>
     <string name="set_b_stremio_addons_done">Continua</string>
     <string name="set_b_web_page">Il server ha inviato una pagina web invece della playlist. Controlla l\'indirizzo. Se le stesse credenziali funzionano su un altro dispositivo, questa rete potrebbe bloccare il server.</string>
+    <string name="set_b_vod_all_one">Tutto in un elenco</string>
+    <string name="set_b_vod_all_one_expl">Film e Serie mostrano tutto in una griglia sotto Tutti, nell\'ordine scelto, invece di una riga per categoria</string>
+    <string name="set_b_timeshift_page_expl">Metti in pausa e riavvolgi la TV in diretta, e dove viene salvata</string>
+    <string name="set_b_shift_to_expl">Dove la pausa in diretta salva il canale. Un\'unità USB o una cartella di rete risparmia la memoria di questo dispositivo. La cartella di rete è la stessa della Registrazione.</string>
 </resources>
