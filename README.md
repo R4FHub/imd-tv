@@ -517,3 +517,12 @@ Release builds are signed with the key described in `~/.config/iptv-tv/keystore.
 ## Licence
 
 [GPL-3.0](LICENSE). You may use, study, change and share IMD TV; shared changes must stay under the same licence.
+
+### Credit
+
+If IMD TV helps your project, whether you use its code, design, features or ideas, please credit it. A line in
+your README or About screen is plenty, for example:
+
+> Based on / inspired by [IMD TV](https://github.com/majorleeevil/imd-tv) by majorleeevil.
+
+If you copy the code itself, the GPL also requires you to keep the existing copyright and licence notices.
