@@ -48,6 +48,9 @@ data class VodItem(
     val providerId: Long,
 )
 
+/** Movies and series have their own tables, so ids repeat across the two kinds: key per-item caches by both. */
+val VodItem.detailKey get() = kind to id
+
 /** Fetched on demand from the provider (Xtream get_vod_info / get_series_info). */
 data class VodDetail(
     val backdrop: String?, val plot: String?, val genre: String?, val director: String?, val cast: String?,
@@ -187,7 +190,7 @@ class VodViewModel(private val app: Application) : AndroidViewModel(app) {
     /** #55: the title opened from the rows/grid, so Back lands on it (the screen is rebuilt after the detail page). */
     data class Reopen(val kind: Kind, val gridId: Long?, val row: Any?, val index: Int, val listIndex: Int, val listOffset: Int)
     var reopen: Reopen? = null
-    val details = MutableStateFlow<Map<Long, VodDetail>>(emptyMap())
+    val details = MutableStateFlow<Map<Pair<Kind, Long>, VodDetail>>(emptyMap())
 
     init {
         viewModelScope.launch { clearQueryOnScopeChange(searchScope, query) }
@@ -232,7 +235,7 @@ class VodViewModel(private val app: Application) : AndroidViewModel(app) {
 
     /** Loads plot/backdrop/episodes once per item; failures are logged and leave the hero without them. */
     fun loadDetail(item: VodItem) {
-        if (details.value.containsKey(item.id)) return
+        if (details.value.containsKey(item.detailKey)) return
         viewModelScope.launch {
             val p = providerOf(item) ?: return@launch
             // M3U has no movie details, and asking would download and hold the whole playlist; Stalker has no detail call.
@@ -243,7 +246,7 @@ class VodViewModel(private val app: Application) : AndroidViewModel(app) {
                 } else source(p).seriesDetail(item.remoteId).let {
                     VodDetail(it.backdrop, it.plot, it.genre, null, null, null, it.episodes)
                 }
-            }.onSuccess { d -> details.value = details.value + (item.id to d) }
+            }.onSuccess { d -> details.value = details.value + (item.detailKey to d) }
                 .onFailure { Log.w("IptvVod", "Detail failed for ${item.name}", it) }
         }
     }
@@ -305,7 +308,7 @@ class VodViewModel(private val app: Application) : AndroidViewModel(app) {
 
     /** The episode after the one playing from [url]; null = the last one, or not an episode. */
     fun nextAfter(url: String?): org.imdtv.iptvtv.data.model.Episode? = playing?.takeIf { it.first == url }
-        ?.let { (_, item, id) -> org.imdtv.iptvtv.player.episodeAfter(details.value[item.id]?.episodes.orEmpty(), id) }
+        ?.let { (_, item, id) -> org.imdtv.iptvtv.player.episodeAfter(details.value[item.detailKey]?.episodes.orEmpty(), id) }
 
     /** Back on the Next episode button: this episode ends without starting the next. */
     fun stayOn(url: String) { stayedOn = url }
@@ -351,7 +354,7 @@ class VodViewModel(private val app: Application) : AndroidViewModel(app) {
         val s = c.settings.settings.first()
         val src = runCatching { org.imdtv.iptvtv.data.source.OnlineSubs.valueOf(s.onlineSubs) }.getOrDefault(org.imdtv.iptvtv.data.source.OnlineSubs.OFF)
         if (src == org.imdtv.iptvtv.data.source.OnlineSubs.OFF) return emptyList()
-        val ep = details.value[item.id]?.episodes?.firstOrNull { it.remoteId == episode }
+        val ep = details.value[item.detailKey]?.episodes?.firstOrNull { it.remoteId == episode }
         return c.onlineSubtitles.find(src, s.onlineSubsKey, org.imdtv.iptvtv.data.source.subtitleQuery(item.name), item.year,
             ep?.season, ep?.number, s.subtitleLanguage ?: java.util.Locale.getDefault().language)
     }

@@ -81,6 +81,7 @@ import org.imdtv.iptvtv.ui.live.rememberGuideState
 import org.imdtv.iptvtv.ui.onLongOk
 import org.imdtv.iptvtv.ui.settings.SettingsGroup
 import org.imdtv.iptvtv.ui.vod.VodItem
+import org.imdtv.iptvtv.ui.vod.detailKey
 import org.imdtv.iptvtv.ui.vod.VodViewModel
 
 private val CLOCK get() = DateTimeFormatter.ofPattern(org.imdtv.iptvtv.ui.shortDatePattern() + " H:mm")
@@ -340,7 +341,7 @@ fun XmbScreen(
                         Box(Modifier.size(150.dp, 225.dp).clip(RoundedCornerShape(6.dp)).background(Color(0x26FFFFFF))) {
                             v.poster?.let { AsyncImage(it, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) }
                         }
-                        Text(details[v.id]?.plot.orEmpty(), fontSize = 13.sp, lineHeight = 18.sp, color = Color.White, maxLines = 6,
+                        Text(details[v.detailKey]?.plot.orEmpty(), fontSize = 13.sp, lineHeight = 18.sp, color = Color.White, maxLines = 6,
                             overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 8.dp))
                     }
                 }
