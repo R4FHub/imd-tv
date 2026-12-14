@@ -162,6 +162,10 @@ fun ChannelPageView(
                     PageRows(listOf(ChannelPage.LANGUAGES, ChannelPage.YOUR_CATEGORIES, ChannelPage.PROVIDER_CATEGORIES, ChannelPage.CATEGORY_NAME_CLEANUP), vm, first, openers, onOpen)
                     val s by vm.settings.collectAsState()
                     SwitchRow(stringResource(R.string.set_a_recently_watched), stringResource(R.string.set_a_recently_watched_expl), s.showRecent) { on -> vm.update { it.copy(showRecent = on) } }
+                    SwitchRow(stringResource(R.string.set_a_categories_az), stringResource(R.string.set_a_categories_az_expl), s.categoriesAz) { on -> vm.update { it.copy(categoriesAz = on) } }
+                    SwitchRow(stringResource(R.string.set_a_rail_other_playlists), stringResource(R.string.set_a_rail_other_playlists_expl), s.railOtherPlaylists) { on -> vm.update { it.copy(railOtherPlaylists = on) } }
+                    SwitchRow(stringResource(R.string.set_a_global_groups), stringResource(R.string.set_a_global_groups_expl), s.globalGroups) { on -> vm.update { it.copy(globalGroups = on) } }
+                    SwitchRow(stringResource(R.string.set_a_genre_groups), stringResource(R.string.set_a_genre_groups_expl), s.genreGroups) { on -> vm.update { it.copy(genreGroups = on) } }
                     // #129: Off / Up and down / Left and right, kept as the two switches it was built from.
                     ChoiceRow(stringResource(R.string.set_a_rail_hold_jump), stringResource(R.string.set_a_rail_hold_jump_expl), listOf(0, 1, 2),
                         if (!s.railHoldJump) 0 else if (s.railHoldSides) 2 else 1,
@@ -181,7 +185,7 @@ fun ChannelPageView(
             ChannelPage.MANAGE_CHANNELS -> ManageChannelsPage(vm, first, onClose)
             ChannelPage.MERGE_OPTIONS -> { BackHandler(onBack = onClose); MergeOptionsPage(vm, first, openers, onOpen) }
             ChannelPage.MERGE_PLAYLISTS -> { BackHandler(onBack = onClose); MergePlaylistsPage(vm, first) }
-            ChannelPage.SUBTITLES -> { BackHandler(onBack = onClose); SubtitleRows(vm, first) }
+            ChannelPage.SUBTITLES -> { BackHandler(onBack = onClose); Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) { SubtitleRows(vm, first) } } // its own scroll, as #122
             ChannelPage.PARENTAL -> { BackHandler(onBack = onClose); ParentalRows(vm, first) }
             ChannelPage.DATE_TIME -> { BackHandler(onBack = onClose); DateTimeRows(vm, first) }
             ChannelPage.APPEARANCE_APP -> { BackHandler(onBack = onClose); AppearanceAppRows(vm, first, openers, onOpen) }

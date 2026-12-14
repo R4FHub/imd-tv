@@ -102,6 +102,8 @@ fun GuideMenus(vm: LiveViewModel, state: GuideState) {
             (entry as? RailEntry.Custom)?.let { e ->
                 add(stringResource(R.string.live_menu_remove_from_group, e.group.name) to { state.refocusOnChange = true; vm.removeFromGroup(m.ch, e.group.id); state.menu = null })
             }
+            if (entry == RailEntry.Recent) add(stringResource(R.string.live_menu_remove_from_group, stringResource(R.string.live_rail_recent)) to {
+                state.refocusOnChange = true; vm.removeRecent(m.ch); state.menu = null })
             if (recordingOn) add(stringResource(R.string.live_menu_recording) to { state.menu = GuideMenu.Recording(m.ch) })
             if (m.ch.hasCatchUp) add(stringResource(R.string.live_menu_catchup) to { state.menu = GuideMenu.CatchUp(m.ch) })
             if (vm.settings.value.externalPlayer && m.ch.drmType == null) add(stringResource(R.string.set_b_external_player) to { vm.openExternally(m.ch); state.menu = null })
@@ -112,7 +114,7 @@ fun GuideMenus(vm: LiveViewModel, state: GuideState) {
             if (vm.settings.value.parentalOn) add(stringResource(if (m.ch.parentalLock) R.string.live_menu_parental_off else R.string.live_menu_parental_on) to {
                 vm.setChannelLock(m.ch, !m.ch.parentalLock); state.menu = null })
             // Picks the channel up in place, as categories move: arrows carry it, OK drops, Back cancels.
-            if (state.hasGrid && entry != null && entry != RailEntry.Recent && entry != RailEntry.CatchUp) add(stringResource(R.string.live_menu_move) to {
+            if (state.hasGrid && entry != null && entry != RailEntry.Recent && entry != RailEntry.CatchUp && entry !is RailEntry.Genres) add(stringResource(R.string.live_menu_move) to {
                 if (vm.selectedSort.value == SortBy.MANUAL) { state.rowMove = RowMove(m.ch, vm.channels.value); state.menu = null } else entry?.let { state.menu = GuideMenu.ToManual(m.ch, it) }
             })
             add(stringResource(R.string.live_menu_rename) to { state.menu = GuideMenu.Rename(m.ch) })

@@ -183,7 +183,7 @@
     <string name="set_a_recently_watched">Son izlenenler</string>
     <string name="set_a_recently_watched_expl">Son izlenenler kategorisini TV rehberinde göster</string>
     <string name="set_a_rail_hold_jump">Atlamak için basılı tutun</string>
-    <string name="set_a_rail_hold_jump_expl">Kategori listesinde yukarı veya aşağı basılı tutulduğunda başa, sona ya da sonraki oynatma listesine atlanır. Kapalı: her seferinde bir satır kaydırılır</string>
+    <string name="set_a_rail_hold_jump_expl">Kategori listesinde bir yöne basılı tutulduğunda başa, sona ya da sonraki oynatma listesine atlanır. Kapalı: her seferinde bir satır kaydırılır</string>
     <string name="set_a_rail_hold_updown">Yukarı ve aşağı</string>
     <string name="set_a_rail_hold_sides">Sol ve sağ</string>
     <string name="set_a_matching_logos">Açık kaynak logolar kanallarınızla eşleştiriliyor…</string>
@@ -341,4 +341,27 @@
     <string name="set_a_time_offset_all_expl">Aşağıdaki tüm rehberlere aynı farkı uygular. Kendi farkı olan kanal onu korur</string>
     <string name="set_a_logo_size">Kanal logosu boyutu</string>
     <string name="set_a_logo_size_expl">Rehber başlığındaki ve tam ekran bilgisindeki logo. Orta başlık her boyutu biraz daha küçük gösterir; küçük başlık Orta kalır</string>
+    <string name="set_a_categories_az">Kategoriler A–Z</string>
+    <string name="set_a_categories_az_expl">Oynatma listesinin kategorileri rehberde alfabetik sırada. Kendi kategorileriniz, Favoriler ve Son izlenenler yerinde kalır</string>
+    <string name="set_a_clock_colon">Saatlerde iki nokta</string>
+    <string name="set_a_clock_colon_expl">Açık: 11:20pm. Kapalı: 11.20pm</string>
+    <string name="set_a_date_month_first">Ay önce, gün sonra</string>
+    <string name="set_a_date_month_first_expl">Açık: tarihler 12/13 gibi görünür. Kapalı: 13/12</string>
+    <string name="set_a_os_prompt">Gösterilen her ülkenin açık kaynak rehberi indirilir, bu yavaş olabilir. Yalnızca ihtiyacınız olanlar seçilsin mi?</string>
+    <string name="set_a_os_prompt_choose">Rehber seç</string>
+    <string name="set_a_os_prompt_later">Şimdi değil</string>
+    <string name="set_a_rail_other_playlists">Kategori listesinde diğer oynatma listeleri</string>
+    <string name="set_a_rail_other_playlists_expl">Açık: her oynatma listesi rehberin kategorilerinin altında listelenir ve açılıp kapatılabilir. Kapalı: yalnızca bu listenin kategorileri; üstteki liste adı başka bir listeye geçirir</string>
+    <string name="set_a_colour_custom">Özel</string>
+    <string name="set_a_custom_accent">Vurgu rengi</string>
+    <string name="set_a_custom_background">Arka plan rengi</string>
+    <string name="set_a_custom_text">Metin rengi</string>
+    <string name="set_a_custom_accent_text">Vurgu metin rengi</string>
+    <string name="set_a_custom_colour_expl">#E5A00D gibi bir hex renk. Temanın kendi rengi için boş bırakın</string>
+    <string name="set_a_theme_teletext">Teletext</string>
+    <string name="set_a_theme_tv_friend">TV Friend</string>
+    <string name="set_a_global_groups">Kategorileriniz her listede</string>
+    <string name="set_a_global_groups_expl">Tüm listelerdeki kategorileriniz kullanılan listede görünür ve birden fazla listeden kanal içerebilir. Favoriler zaten böyledir</string>
+    <string name="set_a_genre_groups">Türler</string>
+    <string name="set_a_genre_groups_expl">Listeye Tüm spor, Tüm haberler, Tüm çocuk ve daha fazlasını ekler; her biri listenin adında bunu geçen kategorilerini toplar</string>
 </resources>

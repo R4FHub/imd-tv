@@ -97,6 +97,15 @@
     <string name="live_rail_favourites">★ Ulubione</string>
     <string name="live_rail_move_hint">Góra/Dół przenosi · OK upuszcza · Wstecz anuluje</string>
     <string name="live_rail_recent">Ostatnio oglądane</string>
+    <string name="live_genre_entertainment">Wszystkie rozrywkowe</string>
+    <string name="live_genre_movies">Wszystkie filmy</string>
+    <string name="live_genre_sports">Wszystkie sportowe</string>
+    <string name="live_genre_news">Wszystkie wiadomości</string>
+    <string name="live_genre_documentaries">Wszystkie dokumentalne</string>
+    <string name="live_genre_kids">Wszystkie dla dzieci</string>
+    <string name="live_genre_music">Wszystkie muzyczne</string>
+    <string name="live_genre_religion">Wszystkie religijne</string>
+    <string name="live_genre_shopping">Wszystkie zakupowe</string>
     <string name="live_row_move_hint">Góra/Dół – przenieś · OK – upuść · Wstecz – anuluj</string>
     <string name="live_save">Zapisz</string>
     <string name="live_tab_live">Na żywo</string>
@@ -162,4 +171,9 @@
     <string name="live_no_channels">Ta playlista nie ma kanałów na żywo. Sprawdź ją w Ustawienia › Playlisty.</string>
     <string name="live_guide_waiting">"  Aktualizacja przewodnika czeka na połączenie z internetem"</string>
     <string name="live_guide_retry">"  Aktualizacja przewodnika nie powiodła się; ponowna próba o %1$s"</string>
+    <string name="live_rail_pick_playlist">Zmień playlistę</string>
+    <string name="tt_fastext_categories">◀ Kategorie</string>
+    <string name="tt_fastext_watch">OK Oglądaj</string>
+    <string name="tt_fastext_options">Przytrzymaj OK Opcje</string>
+    <string name="tt_fastext_menu">Wstecz Menu</string>
 </resources>

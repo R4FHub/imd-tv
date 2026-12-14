@@ -12,11 +12,11 @@ import androidx.compose.ui.unit.LayoutDirection
 import kotlin.random.Random
 
 /** Gamestation backdrop (spec §6A.8): deep-blue gradient, three translucent wave ribbons, sparkle dots. Drawn once per size. */
-fun waveBitmap(density: Density, size: Size): ImageBitmap {
+fun waveBitmap(density: Density, size: Size, bg: List<Color> = listOf(Color(0xFF0B2A5A), Color(0xFF0E5C8C))): ImageBitmap {
     val w = size.width; val h = size.height
     val img = ImageBitmap(w.toInt().coerceAtLeast(1), h.toInt().coerceAtLeast(1))
     CanvasDrawScope().draw(density, LayoutDirection.Ltr, androidx.compose.ui.graphics.Canvas(img), size) {
-        drawRect(Brush.linearGradient(listOf(Color(0xFF0E5C8C), Color(0xFF0B2A5A)), start = Offset(w, 0f), end = Offset(0f, h)))
+        drawRect(Brush.linearGradient(bg.reversed(), start = Offset(w, 0f), end = Offset(0f, h)))
         // Each ribbon: a band between two cubic curves across the screen.
         listOf(Triple(.42f, .10f, 0x5599D9FF), Triple(.48f, .14f, 0x3399D9FF), Triple(.55f, .07f, 0x22FFFFFF)).forEachIndexed { i, (y, t, c) ->
             val path = Path().apply {

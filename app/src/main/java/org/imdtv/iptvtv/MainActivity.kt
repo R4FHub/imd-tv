@@ -117,8 +117,8 @@ class MainActivity : ComponentActivity() {
                 .collect { (on, language, live) -> app.player.setSubtitles(on, language, live) }
         }
         lifecycleScope.launch {
-            (application as IptvApp).container.settings.settings.map { it.clock24h }.distinctUntilChanged()
-                .collect { org.imdtv.iptvtv.ui.use24Hour = it }
+            (application as IptvApp).container.settings.settings.map { Triple(it.clock24h, it.clock12Colon, it.dateMonthFirst) }.distinctUntilChanged()
+                .collect { (h24, colon, md) -> org.imdtv.iptvtv.ui.use24Hour = h24; org.imdtv.iptvtv.ui.clockColon = colon; org.imdtv.iptvtv.ui.monthFirst = md }
         }
         lifecycleScope.launch {
             (application as IptvApp).container.settings.settings.map { it.timeshiftMinutes }.distinctUntilChanged().collect { app.player.timeshiftMinutes = it }
@@ -145,10 +145,12 @@ class MainActivity : ComponentActivity() {
             val themeId = app.settings.collectAsState().value.theme
             val themeColour = app.settings.collectAsState().value.themeColour
             val themeDark = app.settings.collectAsState().value.themeDark
+            val customColours = app.settings.collectAsState().value.customColours
+            val theme = remember(themeId, themeColour, themeDark, customColours) { themeOf(themeId, themeColour, themeDark, org.imdtv.iptvtv.data.settings.CustomColours.parse(customColours)) }
             val density = androidx.compose.ui.platform.LocalDensity.current
             val conf = androidx.compose.ui.platform.LocalConfiguration.current
-            val backdrop = if (themeId != ThemeId.LIQUID_GLASS) null else remember(conf.screenWidthDp, conf.screenHeightDp, themeColour, themeDark) {
-                with(density) { glassBackdrop(this, androidx.compose.ui.geometry.Size(conf.screenWidthDp.dp.toPx(), conf.screenHeightDp.dp.toPx()), themeColour.liquid.map { org.imdtv.iptvtv.ui.theme.themeStop(it, themeDark) }, themeDark) }
+            val backdrop = if (themeId != ThemeId.LIQUID_GLASS) null else remember(conf.screenWidthDp, conf.screenHeightDp, theme) {
+                with(density) { glassBackdrop(this, androidx.compose.ui.geometry.Size(conf.screenWidthDp.dp.toPx(), conf.screenHeightDp.dp.toPx()), theme.colors.bg, themeDark) }
             }
             // Every screen is a fixed 10-foot layout in dp: a box's larger system text size (font scale) made text overrun it
             // (guide hero over the timeline, user photo 2026-11-18), so text keeps its designed size.
@@ -156,7 +158,7 @@ class MainActivity : ComponentActivity() {
             // dpi (ugoos SK4, issue #3) drew everything smaller and the guide stopped short of the right edge.
             val fit = minOf(conf.screenWidthDp / 960f, conf.screenHeightDp / 540f) * density.density
             CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(fit, 1f),
-                LocalTheme provides remember(themeId, themeColour, themeDark) { themeOf(themeId, themeColour, themeDark) }, LocalGlassBackdrop provides backdrop,
+                LocalTheme provides theme, LocalGlassBackdrop provides backdrop,
                 org.imdtv.iptvtv.ui.LocalShowNumbers provides app.settings.collectAsState().value.showChannelNumbers,
                 org.imdtv.iptvtv.ui.LocalRailHoldJump provides app.settings.collectAsState().value.railHoldJump,
                 org.imdtv.iptvtv.ui.LocalRailHoldSides provides app.settings.collectAsState().value.let { it.railHoldJump && it.railHoldSides },
@@ -172,7 +174,7 @@ class MainActivity : ComponentActivity() {
             // Celestial Glass and Liquid Glass: every TV Text in Inter (the website's font). Inside MaterialTheme, which
             // otherwise sets its own sans-serif text style over anything provided outside it.
             CompositionLocalProvider(androidx.tv.material3.LocalTextStyle provides androidx.tv.material3.LocalTextStyle.current.copy(
-                fontFamily = if (org.imdtv.iptvtv.ui.theme.usesInter(themeId)) org.imdtv.iptvtv.ui.theme.Inter else androidx.tv.material3.LocalTextStyle.current.fontFamily)) {
+                fontFamily = org.imdtv.iptvtv.ui.theme.themeFont(themeId) ?: androidx.tv.material3.LocalTextStyle.current.fontFamily)) {
                 val stack by app.stack.collectAsState()
                 val tab by app.tab.collectAsState()
                 val grid by vod.gridCategory.collectAsState()
@@ -249,8 +251,9 @@ class MainActivity : ComponentActivity() {
                 }
                 val nav = @androidx.compose.runtime.Composable {
                     TopNav(tab, onSelect = selectTab, Modifier.onFocusChanged { menuFocused = it.hasFocus }, menuFocus,
-                        showClock = settings.showDateTime,
-                        showDate = settings.showDate,
+                        // Teletext's guide has the clock in its page header.
+                        showClock = settings.showDateTime && !(tab == Tab.LIVE && settings.theme == ThemeId.TELETEXT),
+                        showDate = settings.showDate && !(tab == Tab.LIVE && settings.theme == ThemeId.TELETEXT),
                         // Glass themes' guide shows it on its hint line instead (LiveGuideScreen).
                         pingMs = pingMs.takeUnless { tab == Tab.LIVE && settings.theme in listOf(ThemeId.CELESTIAL_GLASS, ThemeId.LIQUID_GLASS) },
                         tabs = org.imdtv.iptvtv.ui.visibleTabs(settings.recordingOn, settings.sportsTab),
@@ -321,6 +324,10 @@ class MainActivity : ComponentActivity() {
                             XmbScreen(live, vod, full, app::open, app::openSettings, menuFocus, { menuFocused = it }, searchVm, searchChannel, app::playRecording)
                         } else if (top == Screen.Live) when (themeId) {
                             ThemeId.CELESTIAL_PLUS -> PlusGuideScreen(live, nav, full, pingMs)
+                            ThemeId.TELETEXT -> org.imdtv.iptvtv.ui.teletext.TeletextGuideScreen(live, nav, full, menuFocus)
+                            ThemeId.TV_FRIEND -> org.imdtv.iptvtv.ui.tvfriend.TvFriendGuideScreen(live, { m ->
+                                org.imdtv.iptvtv.ui.SideNav(tab, selectTab, m.onFocusChanged { menuFocused = it.hasFocus }, menuFocus, org.imdtv.iptvtv.ui.visibleTabs(settings.recordingOn, settings.sportsTab))
+                            }, full, menuFocus)
                             ThemeId.CELESTIAL_RETRO -> if (live.retroGuideOpen) RetroGuideScreen(live, full) else retroMenu(Tab.LIVE)
                             else -> if (card != null) XcubeLive(live, card, full) else LiveGuideScreen(live, nav, full, menuFocus, pingMs)
                         }
@@ -369,7 +376,7 @@ class MainActivity : ComponentActivity() {
                                 })
                             },
                             // Plus, Retro and Gamestation show their categories with the guide already.
-                            onCategories = { if (themeId == ThemeId.CELESTIAL_GLASS || themeId == ThemeId.LIQUID_GLASS || themeId == ThemeId.XCUBE_180) live.openRail = true; app.back() },
+                            onCategories = { if (themeId in listOf(ThemeId.CELESTIAL_GLASS, ThemeId.LIQUID_GLASS, ThemeId.XCUBE_180, ThemeId.TELETEXT, ThemeId.TV_FRIEND)) live.openRail = true; app.back() },
                             onSettings = { app.openSettings(org.imdtv.iptvtv.ui.settings.SettingsGroup.PLAYLISTS) }) } }
                     // Connection questions and recording notices, over every screen.
                     org.imdtv.iptvtv.recording.PromptHost((application as IptvApp).container.recordings) {

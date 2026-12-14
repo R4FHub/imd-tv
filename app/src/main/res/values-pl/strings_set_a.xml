@@ -183,7 +183,7 @@
     <string name="set_a_recently_watched">Ostatnio oglądane</string>
     <string name="set_a_recently_watched_expl">Pokazuj kategorię Ostatnio oglądane w przewodniku TV</string>
     <string name="set_a_rail_hold_jump">Przytrzymaj, by przeskoczyć</string>
-    <string name="set_a_rail_hold_jump_expl">Przytrzymanie strzałki w górę lub w dół na liście kategorii przeskakuje na początek, na koniec lub do następnej playlisty. Wył.: przewijanie po jednym wierszu</string>
+    <string name="set_a_rail_hold_jump_expl">Przytrzymanie kierunku na liście kategorii przeskakuje na początek, na koniec lub do następnej playlisty. Wył.: przewijanie po jednym wierszu</string>
     <string name="set_a_rail_hold_updown">Góra i dół</string>
     <string name="set_a_rail_hold_sides">Lewo i prawo</string>
     <string name="set_a_matching_logos">Dopasowywanie logo open source do Twoich kanałów…</string>
@@ -363,4 +363,27 @@
     <string name="set_a_time_offset_all_expl">Ustawia to samo przesunięcie dla wszystkich źródeł poniżej. Kanał z własnym przesunięciem je zachowuje</string>
     <string name="set_a_logo_size">Rozmiar logo kanału</string>
     <string name="set_a_logo_size_expl">Logo w nagłówku przewodnika i w informacjach na pełnym ekranie. Średni nagłówek pokazuje każdy rozmiar nieco mniejszy; mały pozostaje przy Średnim</string>
+    <string name="set_a_categories_az">Kategorie A–Z</string>
+    <string name="set_a_categories_az_expl">Kategorie playlisty w przewodniku TV w kolejności alfabetycznej. Twoje kategorie, Ulubione i Ostatnio oglądane zostają na miejscu</string>
+    <string name="set_a_clock_colon">Dwukropek w godzinach</string>
+    <string name="set_a_clock_colon_expl">Wł.: 11:20pm. Wył.: 11.20pm</string>
+    <string name="set_a_date_month_first">Miesiąc przed dniem</string>
+    <string name="set_a_date_month_first_expl">Wł.: daty wyglądają jak 12/13. Wył.: 13/12</string>
+    <string name="set_a_os_prompt">Przewodnik open source każdego pokazanego kraju jest pobierany, co może trwać. Wybrać tylko potrzebne?</string>
+    <string name="set_a_os_prompt_choose">Wybierz przewodniki</string>
+    <string name="set_a_os_prompt_later">Nie teraz</string>
+    <string name="set_a_rail_other_playlists">Inne playlisty na liście kategorii</string>
+    <string name="set_a_rail_other_playlists_expl">Wł.: każda playlista jest na liście pod kategoriami przewodnika TV i można ją otwierać i zamykać. Wył.: tylko kategorie tej playlisty; nazwa playlisty u góry przełącza na inną</string>
+    <string name="set_a_colour_custom">Własny</string>
+    <string name="set_a_custom_accent">Kolor akcentu</string>
+    <string name="set_a_custom_background">Kolor tła</string>
+    <string name="set_a_custom_text">Kolor tekstu</string>
+    <string name="set_a_custom_accent_text">Kolor tekstu akcentu</string>
+    <string name="set_a_custom_colour_expl">Kolor hex, np. #E5A00D. Zostaw puste, by użyć koloru motywu</string>
+    <string name="set_a_theme_teletext">Teletext</string>
+    <string name="set_a_theme_tv_friend">TV Friend</string>
+    <string name="set_a_global_groups">Twoje kategorie w każdej playliście</string>
+    <string name="set_a_global_groups_expl">Twoje kategorie ze wszystkich playlist są widoczne w używanej playliście i mogą zawierać kanały z kilku playlist. Ulubione już tak działają</string>
+    <string name="set_a_genre_groups">Gatunki</string>
+    <string name="set_a_genre_groups_expl">Dodaje do listy Wszystkie sportowe, Wszystkie wiadomości, Wszystkie dla dzieci i inne; każdy zbiera kategorie playlisty z tym w nazwie</string>
 </resources>

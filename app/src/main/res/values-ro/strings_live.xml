@@ -97,6 +97,15 @@
     <string name="live_rail_favourites">★ Favorite</string>
     <string name="live_rail_move_hint">Sus/Jos mută · OK plasează · Înapoi anulează</string>
     <string name="live_rail_recent">Vizionate recent</string>
+    <string name="live_genre_entertainment">Tot divertismentul</string>
+    <string name="live_genre_movies">Toate filmele</string>
+    <string name="live_genre_sports">Tot sportul</string>
+    <string name="live_genre_news">Toate știrile</string>
+    <string name="live_genre_documentaries">Toate documentarele</string>
+    <string name="live_genre_kids">Tot pentru copii</string>
+    <string name="live_genre_music">Toată muzica</string>
+    <string name="live_genre_religion">Toată religia</string>
+    <string name="live_genre_shopping">Tot shopping</string>
     <string name="live_row_move_hint">Sus/Jos pentru a muta · OK pentru a plasa · Înapoi pentru a anula</string>
     <string name="live_save">Salvează</string>
     <string name="live_tab_live">Live</string>
@@ -162,4 +171,9 @@
     <string name="live_no_channels">Acest playlist nu are canale live. Verifică-l în Setări › Playlisturi.</string>
     <string name="live_guide_waiting">"  Actualizarea ghidului așteaptă o conexiune la internet"</string>
     <string name="live_guide_retry">"  Actualizarea ghidului a eșuat; se reîncearcă la %1$s"</string>
+    <string name="live_rail_pick_playlist">Schimbă playlistul</string>
+    <string name="tt_fastext_categories">◀ Categorii</string>
+    <string name="tt_fastext_watch">OK Vezi</string>
+    <string name="tt_fastext_options">Ține OK Opțiuni</string>
+    <string name="tt_fastext_menu">Înapoi Meniu</string>
 </resources>

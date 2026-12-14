@@ -97,6 +97,15 @@
     <string name="live_rail_favourites">★ Të preferuarat</string>
     <string name="live_rail_move_hint">Lart/Poshtë zhvendos · OK lësho · Prapa anulo</string>
     <string name="live_rail_recent">Shikuar së fundmi</string>
+    <string name="live_genre_entertainment">Gjithë argëtimi</string>
+    <string name="live_genre_movies">Gjithë filmat</string>
+    <string name="live_genre_sports">Gjithë sportet</string>
+    <string name="live_genre_news">Gjithë lajmet</string>
+    <string name="live_genre_documentaries">Gjithë dokumentarët</string>
+    <string name="live_genre_kids">Gjithë për fëmijë</string>
+    <string name="live_genre_music">Gjithë muzika</string>
+    <string name="live_genre_religion">Gjithë feja</string>
+    <string name="live_genre_shopping">Gjithë blerjet</string>
     <string name="live_row_move_hint">Lart/Poshtë për të zhvendosur · OK për të lëshuar · Prapa për të anuluar</string>
     <string name="live_save">Ruaj</string>
     <string name="live_tab_live">Live</string>
@@ -162,4 +171,9 @@
     <string name="live_no_channels">Kjo listë nuk ka kanale të drejtpërdrejta. Kontrolloje te Cilësimet › Listat.</string>
     <string name="live_guide_waiting">"  Përditësimi i udhëzuesit pret një lidhje interneti"</string>
     <string name="live_guide_retry">"  Përditësimi i udhëzuesit dështoi; provohet sërish në %1$s"</string>
+    <string name="live_rail_pick_playlist">Ndërro listën</string>
+    <string name="tt_fastext_categories">◀ Kategoritë</string>
+    <string name="tt_fastext_watch">OK Shiko</string>
+    <string name="tt_fastext_options">Mbaj OK Opsione</string>
+    <string name="tt_fastext_menu">Mbrapa Menu</string>
 </resources>

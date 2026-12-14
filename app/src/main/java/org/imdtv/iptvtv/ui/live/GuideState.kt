@@ -91,7 +91,12 @@ fun rememberGuideState(vm: LiveViewModel, previews: Boolean = true): GuideState 
         state.refocus()
     }
     DisposableEffect(Unit) {
-        onDispose { vm.guidePos = GuidePos(vm.focused.value?.id, list.firstVisibleItemIndex, list.firstVisibleItemScrollOffset) }
+        // #137: Back to full screen focuses the playing channel; if the list was scrolled away from it, start on its row instead.
+        onDispose {
+            val row = channels.indexOfFirst { it.id == vm.focused.value?.id }
+            vm.guidePos = if (list.layoutInfo.visibleItemsInfo.none { it.index == row }) null
+                else GuidePos(vm.focused.value?.id, list.firstVisibleItemIndex, list.firstVisibleItemScrollOffset)
+        }
     }
     // Autoplay on: preview after focus has rested ~700ms (spec §4.1), so scrolling doesn't thrash the stream.
     LaunchedEffect(focused?.id, autoplay) {

@@ -106,6 +106,14 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
     private val showRecent = booleanPreferencesKey("show_recent")
     private val railHoldJump = booleanPreferencesKey("rail_hold_jump")
     private val railHoldSides = booleanPreferencesKey("rail_hold_sides")
+    private val genreGroups = booleanPreferencesKey("genre_groups")
+    private val onlineSubs = stringPreferencesKey("online_subs")
+    private val globalGroups = booleanPreferencesKey("global_groups")
+    private val customColours = stringPreferencesKey("custom_colours")
+    private val railOtherPlaylists = booleanPreferencesKey("rail_other_playlists")
+    private val dateMonthFirst = booleanPreferencesKey("date_month_first")
+    private val clock12Colon = booleanPreferencesKey("clock_12_colon")
+    private val categoriesAz = booleanPreferencesKey("categories_az")
     private val wideGuideNames = booleanPreferencesKey("wide_guide_names")
     private val multiPip = booleanPreferencesKey("multi_pip")
     private val timeshiftMinutes = intPreferencesKey("timeshift_minutes")
@@ -132,6 +140,7 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
     private val smbFolder = stringPreferencesKey("smb_folder")
     private val smbUser = stringPreferencesKey("smb_user")
     private val smbPassword = stringPreferencesKey("smb_password")
+    private val onlineSubsKey = stringPreferencesKey("online_subs_key")
 
     val settings: Flow<AppSettings> = prefs.data.map { it.toSettings() }.distinctUntilChanged()
 
@@ -213,6 +222,14 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
             showRecent = this[showRecent] ?: d.showRecent,
             railHoldJump = this[railHoldJump] ?: d.railHoldJump,
             railHoldSides = this[railHoldSides] ?: d.railHoldSides,
+            genreGroups = this[genreGroups] ?: d.genreGroups,
+            onlineSubs = this[onlineSubs] ?: d.onlineSubs,
+            globalGroups = this[globalGroups] ?: d.globalGroups,
+            customColours = this[customColours] ?: d.customColours,
+            railOtherPlaylists = this[railOtherPlaylists] ?: d.railOtherPlaylists,
+            dateMonthFirst = this[dateMonthFirst] ?: d.dateMonthFirst,
+            clock12Colon = this[clock12Colon] ?: d.clock12Colon,
+            categoriesAz = this[categoriesAz] ?: d.categoriesAz,
             wideGuideNames = this[wideGuideNames] ?: d.wideGuideNames,
             multiPip = this[multiPip] ?: d.multiPip,
             timeshiftMinutes = this[timeshiftMinutes] ?: d.timeshiftMinutes,
@@ -236,6 +253,7 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
             smbFolder = this[smbFolder] ?: "",
             smbUser = this[smbUser] ?: "",
             smbPassword = org.imdtv.iptvtv.data.security.Secrets.decrypt(this[smbPassword]) ?: "",
+            onlineSubsKey = org.imdtv.iptvtv.data.security.Secrets.decrypt(this[onlineSubsKey]) ?: "",
         ).clamped()
     }
 
@@ -306,6 +324,14 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
         this[showRecent] = s.showRecent
         this[railHoldJump] = s.railHoldJump
         this[railHoldSides] = s.railHoldSides
+        this[genreGroups] = s.genreGroups
+        this[onlineSubs] = s.onlineSubs
+        this[globalGroups] = s.globalGroups
+        this[customColours] = s.customColours
+        this[railOtherPlaylists] = s.railOtherPlaylists
+        this[dateMonthFirst] = s.dateMonthFirst
+        this[clock12Colon] = s.clock12Colon
+        this[categoriesAz] = s.categoriesAz
         this[wideGuideNames] = s.wideGuideNames
         this[markPlaying] = s.markPlaying
         this[playlistInPlayer] = s.playlistInPlayer; this[playlistInGuide] = s.playlistInGuide; this[railDocked] = s.railDocked
@@ -333,6 +359,9 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
         // Re-encrypt only when changed: Secrets.encrypt of the same text gives a new ciphertext each time.
         if (org.imdtv.iptvtv.data.security.Secrets.decrypt(this[smbPassword]).orEmpty() != s.smbPassword) {
             this[smbPassword] = org.imdtv.iptvtv.data.security.Secrets.encrypt(s.smbPassword).orEmpty()
+        }
+        if (org.imdtv.iptvtv.data.security.Secrets.decrypt(this[onlineSubsKey]).orEmpty() != s.onlineSubsKey) {
+            this[onlineSubsKey] = org.imdtv.iptvtv.data.security.Secrets.encrypt(s.onlineSubsKey).orEmpty()
         }
     }
 

@@ -183,7 +183,7 @@
     <string name="set_a_recently_watched">Regardées récemment</string>
     <string name="set_a_recently_watched_expl">Affiche la catégorie Regardées récemment dans le guide TV</string>
     <string name="set_a_rail_hold_jump">Maintenir pour sauter</string>
-    <string name="set_a_rail_hold_jump_expl">Maintenir haut ou bas dans la liste des catégories saute au début, à la fin ou à la playlist suivante. Désactivée : défilement d\'une ligne à la fois</string>
+    <string name="set_a_rail_hold_jump_expl">Maintenir une direction dans la liste des catégories saute au début, à la fin ou à la playlist suivante. Désactivée : défilement d\'une ligne à la fois</string>
     <string name="set_a_rail_hold_updown">Haut et bas</string>
     <string name="set_a_rail_hold_sides">Gauche et droite</string>
     <string name="set_a_matching_logos">Association des logos open source à vos chaînes…</string>
@@ -341,4 +341,27 @@
     <string name="set_a_time_offset_all_expl">Applique le même décalage à tous les guides ci-dessous. Une chaîne ayant son propre décalage le garde</string>
     <string name="set_a_logo_size">Taille du logo de la chaîne</string>
     <string name="set_a_logo_size_expl">Logo dans l\'en-tête du guide et les infos plein écran. Un en-tête moyen affiche chaque taille un peu plus petite ; un petit reste à Moyen</string>
+    <string name="set_a_categories_az">Catégories A–Z</string>
+    <string name="set_a_categories_az_expl">Les catégories de la playlist dans le guide TV par ordre alphabétique. Vos catégories, Favoris et Regardées récemment restent à leur place</string>
+    <string name="set_a_clock_colon">Deux-points dans les heures</string>
+    <string name="set_a_clock_colon_expl">Activé : 11:20pm. Désactivé : 11.20pm</string>
+    <string name="set_a_date_month_first">Mois avant le jour</string>
+    <string name="set_a_date_month_first_expl">Activé : les dates s\'affichent 12/13. Désactivé : 13/12</string>
+    <string name="set_a_os_prompt">Le guide open source de chaque pays affiché est téléchargé, ce qui peut être lent. Ne choisir que ceux dont vous avez besoin ?</string>
+    <string name="set_a_os_prompt_choose">Choisir les guides</string>
+    <string name="set_a_os_prompt_later">Pas maintenant</string>
+    <string name="set_a_rail_other_playlists">Autres playlists dans la liste des catégories</string>
+    <string name="set_a_rail_other_playlists_expl">Activé : chaque playlist est listée sous les catégories du guide TV et peut être ouverte et fermée. Désactivé : seulement les catégories de cette playlist ; le nom de la playlist en haut permet d\'en changer</string>
+    <string name="set_a_colour_custom">Personnalisé</string>
+    <string name="set_a_custom_accent">Couleur d\'accent</string>
+    <string name="set_a_custom_background">Couleur de fond</string>
+    <string name="set_a_custom_text">Couleur du texte</string>
+    <string name="set_a_custom_accent_text">Couleur du texte d\'accent</string>
+    <string name="set_a_custom_colour_expl">Une couleur hex comme #E5A00D. Laissez vide pour celle du thème</string>
+    <string name="set_a_theme_teletext">Teletext</string>
+    <string name="set_a_theme_tv_friend">TV Friend</string>
+    <string name="set_a_global_groups">Vos catégories dans chaque playlist</string>
+    <string name="set_a_global_groups_expl">Vos catégories de toutes les playlists s\'affichent dans la playlist utilisée et peuvent contenir des chaînes de plusieurs playlists. Les Favoris le font déjà</string>
+    <string name="set_a_genre_groups">Genres</string>
+    <string name="set_a_genre_groups_expl">Ajoute Tout le sport, Toute l\'actualité, Tout pour enfants et plus à la liste, chacun regroupant les catégories de la playlist qui l\'ont dans leur nom</string>
 </resources>

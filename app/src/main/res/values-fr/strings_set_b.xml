@@ -105,6 +105,11 @@
     <string name="set_b_tv_language">Langue de la TV (%1$s)</string>
     <string name="set_b_live_tv">TV en direct</string>
     <string name="set_b_live_tv_expl">Affiche les sous-titres des chaînes en direct (dans la langue des sous-titres) quand le flux en a</string>
+    <string name="set_b_online_subs">Sous-titres en ligne</string>
+    <string name="set_b_online_subs_expl">Les films et séries cherchent aussi des sous-titres sur ce site avec votre propre clé API ; ils apparaissent dans les choix de sous-titres du lecteur</string>
+    <string name="set_b_online_subs_off">Désactivé</string>
+    <string name="set_b_online_subs_key">Clé API</string>
+    <string name="set_b_online_subs_key_expl">Depuis votre compte sur le site de sous-titres. Gardée uniquement sur ce boîtier, pas dans les sauvegardes</string>
     <string name="set_b_start_boot">Démarrer au lancement</string>
     <string name="set_b_start_boot_expl">Ouvre l\'application au démarrage du boîtier TV</string>
     <string name="set_b_allow_overlay">Autoriser l\'affichage par-dessus d\'autres applications</string>

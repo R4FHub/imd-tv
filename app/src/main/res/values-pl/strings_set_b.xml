@@ -105,6 +105,11 @@
     <string name="set_b_tv_language">Język TV (%1$s)</string>
     <string name="set_b_live_tv">Telewizja na żywo</string>
     <string name="set_b_live_tv_expl">Pokazuj napisy kanałów na żywo (w języku napisów), gdy strumień je zawiera</string>
+    <string name="set_b_online_subs">Napisy online</string>
+    <string name="set_b_online_subs_expl">Filmy i seriale szukają napisów także na tej stronie z Twoim kluczem API; pojawiają się w wyborze napisów odtwarzacza</string>
+    <string name="set_b_online_subs_off">Wył.</string>
+    <string name="set_b_online_subs_key">Klucz API</string>
+    <string name="set_b_online_subs_key_expl">Z Twojego konta na stronie z napisami. Zapisany tylko na tym urządzeniu, nie w kopiach zapasowych</string>
     <string name="set_b_start_boot">Uruchamiaj przy starcie systemu</string>
     <string name="set_b_start_boot_expl">Otwórz aplikację po uruchomieniu dekodera</string>
     <string name="set_b_allow_overlay">Zezwól na wyświetlanie nad innymi aplikacjami</string>

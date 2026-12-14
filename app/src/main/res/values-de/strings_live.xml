@@ -97,6 +97,15 @@
     <string name="live_rail_favourites">★ Favoriten</string>
     <string name="live_rail_move_hint">Auf/Ab bewegen · OK ablegen · Zurück abbrechen</string>
     <string name="live_rail_recent">Zuletzt gesehen</string>
+    <string name="live_genre_entertainment">Alle Unterhaltung</string>
+    <string name="live_genre_movies">Alle Filme</string>
+    <string name="live_genre_sports">Alle Sport</string>
+    <string name="live_genre_news">Alle Nachrichten</string>
+    <string name="live_genre_documentaries">Alle Dokus</string>
+    <string name="live_genre_kids">Alle Kinder</string>
+    <string name="live_genre_music">Alle Musik</string>
+    <string name="live_genre_religion">Alle Religion</string>
+    <string name="live_genre_shopping">Alle Shopping</string>
     <string name="live_row_move_hint">Auf/Ab bewegen · OK ablegen · Zurück abbrechen</string>
     <string name="live_save">Speichern</string>
     <string name="live_tab_live">Live</string>
@@ -162,4 +171,9 @@
     <string name="live_no_channels">Diese Playlist hat keine Live-Sender. Prüfe sie unter Einstellungen › Playlists.</string>
     <string name="live_guide_waiting">"  Guide-Update wartet auf eine Internetverbindung"</string>
     <string name="live_guide_retry">"  Guide-Update fehlgeschlagen; neuer Versuch um %1$s"</string>
+    <string name="live_rail_pick_playlist">Playlist wechseln</string>
+    <string name="tt_fastext_categories">◀ Kategorien</string>
+    <string name="tt_fastext_watch">OK Ansehen</string>
+    <string name="tt_fastext_options">OK halten Optionen</string>
+    <string name="tt_fastext_menu">Zurück Menü</string>
 </resources>

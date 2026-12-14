@@ -105,6 +105,11 @@
     <string name="set_b_tv_language">TV-Sprache (%1$s)</string>
     <string name="set_b_live_tv">Live-TV</string>
     <string name="set_b_live_tv_expl">Untertitel von Live-Sendern (in der Untertitelsprache) zeigen, wenn der Stream welche hat</string>
+    <string name="set_b_online_subs">Online-Untertitel</string>
+    <string name="set_b_online_subs_expl">Filme und Serien suchen auch auf dieser Seite mit deinem eigenen API-Schlüssel nach Untertiteln; sie erscheinen in der Untertitelauswahl des Players</string>
+    <string name="set_b_online_subs_off">Aus</string>
+    <string name="set_b_online_subs_key">API-Schlüssel</string>
+    <string name="set_b_online_subs_key_expl">Aus deinem Konto auf der Untertitelseite. Wird nur auf dieser Box gespeichert, nicht in Backups</string>
     <string name="set_b_start_boot">Beim Hochfahren starten</string>
     <string name="set_b_start_boot_expl">App öffnen, wenn die TV-Box startet</string>
     <string name="set_b_allow_overlay">Anzeige über anderen Apps erlauben</string>

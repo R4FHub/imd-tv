@@ -183,7 +183,7 @@
     <string name="set_a_recently_watched">Vistos recentemente</string>
     <string name="set_a_recently_watched_expl">Mostrar a categoria Vistos recentemente no guia de TV</string>
     <string name="set_a_rail_hold_jump">Manter premido para saltar</string>
-    <string name="set_a_rail_hold_jump_expl">Manter premido para cima ou para baixo na lista de categorias salta para o início, para o fim ou para a lista de reprodução seguinte. Desligado: desloca uma linha de cada vez</string>
+    <string name="set_a_rail_hold_jump_expl">Manter premida uma direção na lista de categorias salta para o início, para o fim ou para a lista de reprodução seguinte. Desligado: desloca uma linha de cada vez</string>
     <string name="set_a_rail_hold_updown">Cima e baixo</string>
     <string name="set_a_rail_hold_sides">Esquerda e direita</string>
     <string name="set_a_matching_logos">A associar logótipos de código aberto aos seus canais…</string>
@@ -341,4 +341,27 @@
     <string name="set_a_time_offset_all_expl">Define o mesmo desvio para todos os guias abaixo. Um canal com desvio próprio mantém-no</string>
     <string name="set_a_logo_size">Tamanho do logótipo do canal</string>
     <string name="set_a_logo_size_expl">Logótipo no cabeçalho do guia e nas informações em ecrã inteiro. Um cabeçalho médio mostra cada tamanho um pouco menor; um pequeno fica em Médio</string>
+    <string name="set_a_categories_az">Categorias A–Z</string>
+    <string name="set_a_categories_az_expl">As categorias da lista no guia de TV por ordem alfabética. As suas categorias, Favoritos e Vistos recentemente ficam onde estão</string>
+    <string name="set_a_clock_colon">Dois pontos nas horas</string>
+    <string name="set_a_clock_colon_expl">Ligado: 11:20pm. Desligado: 11.20pm</string>
+    <string name="set_a_date_month_first">Mês antes do dia</string>
+    <string name="set_a_date_month_first_expl">Ligado: as datas aparecem como 12/13. Desligado: 13/12</string>
+    <string name="set_a_os_prompt">O guia de código aberto de cada país mostrado é transferido, o que pode demorar. Escolher só os que precisa?</string>
+    <string name="set_a_os_prompt_choose">Escolher guias</string>
+    <string name="set_a_os_prompt_later">Agora não</string>
+    <string name="set_a_rail_other_playlists">Outras listas na lista de categorias</string>
+    <string name="set_a_rail_other_playlists_expl">Ligado: cada lista aparece sob as categorias do guia de TV e pode ser aberta e fechada. Desligado: só as categorias desta lista; o nome da lista no topo muda para outra</string>
+    <string name="set_a_colour_custom">Personalizado</string>
+    <string name="set_a_custom_accent">Cor de destaque</string>
+    <string name="set_a_custom_background">Cor de fundo</string>
+    <string name="set_a_custom_text">Cor do texto</string>
+    <string name="set_a_custom_accent_text">Cor do texto de destaque</string>
+    <string name="set_a_custom_colour_expl">Uma cor hex como #E5A00D. Deixe vazio para usar a do tema</string>
+    <string name="set_a_theme_teletext">Teletext</string>
+    <string name="set_a_theme_tv_friend">TV Friend</string>
+    <string name="set_a_global_groups">As suas categorias em todas as listas</string>
+    <string name="set_a_global_groups_expl">As suas categorias de todas as listas aparecem na lista em uso e podem ter canais de várias listas. Os Favoritos já o fazem</string>
+    <string name="set_a_genre_groups">Géneros</string>
+    <string name="set_a_genre_groups_expl">Adiciona Todo o desporto, Todas as notícias, Todo o infantil e mais à lista, cada um reunindo as categorias da lista com isso no nome</string>
 </resources>

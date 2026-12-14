@@ -56,6 +56,22 @@ class RailRepositoryTest {
     }
 
     @Test
+    fun globalGroupsShowOtherPlaylistsGroupsWithTheirChannels() = runTest {
+        val p1 = db.insertTestProvider("one")
+        val p2 = db.insertTestProvider("two")
+        val a = ch(p1, cat(p1, "c1", 0), "a")
+        val b = ch(p2, cat(p2, "c2", 0), "b")
+        val g = db.customGroupDao().create(p2, "Mixed")
+        db.customGroupDao().addChannel(g, a.id)
+        db.customGroupDao().addChannel(g, b.id)
+
+        assertEquals(false, repo.rail(p1).first().any { it.entry.key == "g$g" })
+        val item = repo.rail(p1, globalGroups = true).first().single { it.entry.key == "g$g" }
+        assertEquals(2, item.count)
+        assertEquals(listOf("a", "b"), repo.channels(p1, item.entry).first().map { it.remoteId }.sorted())
+    }
+
+    @Test
     fun placementOrdersRail() = runTest {
         val p = db.insertTestProvider()
         val cp = cat(p, "P", 0)

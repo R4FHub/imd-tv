@@ -183,7 +183,7 @@
     <string name="set_a_recently_watched">Zuletzt gesehen</string>
     <string name="set_a_recently_watched_expl">Kategorie „Zuletzt gesehen“ im TV-Programm anzeigen</string>
     <string name="set_a_rail_hold_jump">Zum Springen halten</string>
-    <string name="set_a_rail_hold_jump_expl">Halten von Hoch oder Runter in der Kategorienliste springt zum Anfang, zum Ende oder zur nächsten Playlist. Aus: Es wird eine Zeile nach der anderen gescrollt</string>
+    <string name="set_a_rail_hold_jump_expl">Halten einer Richtungstaste in der Kategorienliste springt zum Anfang, zum Ende oder zur nächsten Playlist. Aus: Es wird eine Zeile nach der anderen gescrollt</string>
     <string name="set_a_rail_hold_updown">Hoch und runter</string>
     <string name="set_a_rail_hold_sides">Links und rechts</string>
     <string name="set_a_matching_logos">Open-Source-Logos werden deinen Sendern zugeordnet…</string>
@@ -341,4 +341,27 @@
     <string name="set_a_time_offset_all_expl">Setzt alle Quellen unten auf denselben Versatz. Ein Sender mit eigenem Versatz behält ihn</string>
     <string name="set_a_logo_size">Senderlogo-Größe</string>
     <string name="set_a_logo_size_expl">Logo im Kopf des Programms und in der Vollbild-Info. Ein mittlerer Kopf zeigt jede Größe etwas kleiner, ein kleiner bleibt bei Mittel</string>
+    <string name="set_a_categories_az">Kategorien A–Z</string>
+    <string name="set_a_categories_az_expl">Die Kategorien der Playlist im Programmführer in alphabetischer Reihenfolge. Deine Kategorien, Favoriten und Zuletzt gesehen bleiben an ihrem Platz</string>
+    <string name="set_a_clock_colon">Doppelpunkt bei Uhrzeiten</string>
+    <string name="set_a_clock_colon_expl">An: 11:20pm. Aus: 11.20pm</string>
+    <string name="set_a_date_month_first">Monat vor Tag</string>
+    <string name="set_a_date_month_first_expl">An: Datumsangaben wie 12/13. Aus: 13/12</string>
+    <string name="set_a_os_prompt">Der Open-Source-Guide jedes angezeigten Landes wird heruntergeladen, was langsam sein kann. Nur die nötigen auswählen?</string>
+    <string name="set_a_os_prompt_choose">Guides wählen</string>
+    <string name="set_a_os_prompt_later">Nicht jetzt</string>
+    <string name="set_a_rail_other_playlists">Weitere Playlists in der Kategorienliste</string>
+    <string name="set_a_rail_other_playlists_expl">An: Jede Playlist steht unter den Kategorien des Programmführers und lässt sich öffnen und schließen. Aus: nur die Kategorien dieser Playlist; der Playlist-Name oben wechselt zu einer anderen</string>
+    <string name="set_a_colour_custom">Eigene</string>
+    <string name="set_a_custom_accent">Akzentfarbe</string>
+    <string name="set_a_custom_background">Hintergrundfarbe</string>
+    <string name="set_a_custom_text">Textfarbe</string>
+    <string name="set_a_custom_accent_text">Akzenttextfarbe</string>
+    <string name="set_a_custom_colour_expl">Eine Hex-Farbe wie #E5A00D. Leer lassen für die Farbe des Themes</string>
+    <string name="set_a_theme_teletext">Teletext</string>
+    <string name="set_a_theme_tv_friend">TV Friend</string>
+    <string name="set_a_global_groups">Deine Kategorien in jeder Playlist</string>
+    <string name="set_a_global_groups_expl">Deine Kategorien aus allen Playlists erscheinen in jeder verwendeten Playlist und können Sender aus mehreren Playlists enthalten. Favoriten tun das schon</string>
+    <string name="set_a_genre_groups">Genres</string>
+    <string name="set_a_genre_groups_expl">Fügt der Liste Alle Sport, Alle Nachrichten, Alle Kinder und mehr hinzu; jede sammelt die Kategorien der Playlist mit diesem Begriff im Namen</string>
 </resources>

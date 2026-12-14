@@ -105,6 +105,11 @@
     <string name="set_b_tv_language">Idioma de la TV (%1$s)</string>
     <string name="set_b_live_tv">TV en directo</string>
     <string name="set_b_live_tv_expl">Muestra los subtítulos de los canales en directo (en el idioma de subtítulos) cuando la transmisión los tiene</string>
+    <string name="set_b_online_subs">Subtítulos en línea</string>
+    <string name="set_b_online_subs_expl">Las películas y series también buscan subtítulos en este sitio con tu propia clave API; aparecen en las opciones de subtítulos del reproductor</string>
+    <string name="set_b_online_subs_off">Desactivado</string>
+    <string name="set_b_online_subs_key">Clave API</string>
+    <string name="set_b_online_subs_key_expl">De tu cuenta en el sitio de subtítulos. Se guarda solo en esta caja, no en las copias de seguridad</string>
     <string name="set_b_start_boot">Iniciar con el sistema</string>
     <string name="set_b_start_boot_expl">Abre la aplicación al encender el equipo de TV</string>
     <string name="set_b_allow_overlay">Permitir mostrar sobre otras aplicaciones</string>

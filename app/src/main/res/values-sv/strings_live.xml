@@ -97,6 +97,15 @@
     <string name="live_rail_favourites">★ Favoriter</string>
     <string name="live_rail_move_hint">Upp/Ned flyttar · OK släpper · Tillbaka avbryter</string>
     <string name="live_rail_recent">Nyligen sedda</string>
+    <string name="live_genre_entertainment">Alla underhållning</string>
+    <string name="live_genre_movies">Alla filmer</string>
+    <string name="live_genre_sports">Alla sport</string>
+    <string name="live_genre_news">Alla nyheter</string>
+    <string name="live_genre_documentaries">Alla dokumentärer</string>
+    <string name="live_genre_kids">Alla barn</string>
+    <string name="live_genre_music">Alla musik</string>
+    <string name="live_genre_religion">Alla religion</string>
+    <string name="live_genre_shopping">Alla shopping</string>
     <string name="live_row_move_hint">Upp/Ned för att flytta · OK för att släppa · Tillbaka för att avbryta</string>
     <string name="live_save">Spara</string>
     <string name="live_tab_live">Live</string>
@@ -162,4 +171,9 @@
     <string name="live_no_channels">Den här spellistan har inga livekanaler. Kontrollera den under Inställningar › Spellistor.</string>
     <string name="live_guide_waiting">"  Guideuppdateringen väntar på en internetanslutning"</string>
     <string name="live_guide_retry">"  Guideuppdateringen misslyckades; nytt försök kl. %1$s"</string>
+    <string name="live_rail_pick_playlist">Byt spellista</string>
+    <string name="tt_fastext_categories">◀ Kategorier</string>
+    <string name="tt_fastext_watch">OK Titta</string>
+    <string name="tt_fastext_options">Håll OK Alternativ</string>
+    <string name="tt_fastext_menu">Tillbaka Meny</string>
 </resources>

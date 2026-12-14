@@ -105,6 +105,11 @@
     <string name="set_b_tv_language">Tv-språk (%1$s)</string>
     <string name="set_b_live_tv">Live-TV</string>
     <string name="set_b_live_tv_expl">Visa livekanalernas undertexter (på undertextspråket) när strömmen har dem</string>
+    <string name="set_b_online_subs">Undertexter online</string>
+    <string name="set_b_online_subs_expl">Filmer och serier letar även efter undertexter på den här sajten med din egen API-nyckel; de visas bland spelarens undertextval</string>
+    <string name="set_b_online_subs_off">Av</string>
+    <string name="set_b_online_subs_key">API-nyckel</string>
+    <string name="set_b_online_subs_key_expl">Från ditt konto på undertextsajten. Sparas bara på den här boxen, inte i säkerhetskopior</string>
     <string name="set_b_start_boot">Starta vid uppstart</string>
     <string name="set_b_start_boot_expl">Öppna appen när tv-boxen startar</string>
     <string name="set_b_allow_overlay">Tillåt Visa över andra appar</string>

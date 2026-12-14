@@ -97,6 +97,15 @@
     <string name="live_rail_favourites">★ Favoriler</string>
     <string name="live_rail_move_hint">Yukarı/Aşağı taşı · OK bırak · Geri iptal</string>
     <string name="live_rail_recent">Son izlenenler</string>
+    <string name="live_genre_entertainment">Tüm eğlence</string>
+    <string name="live_genre_movies">Tüm filmler</string>
+    <string name="live_genre_sports">Tüm spor</string>
+    <string name="live_genre_news">Tüm haberler</string>
+    <string name="live_genre_documentaries">Tüm belgeseller</string>
+    <string name="live_genre_kids">Tüm çocuk</string>
+    <string name="live_genre_music">Tüm müzik</string>
+    <string name="live_genre_religion">Tüm din</string>
+    <string name="live_genre_shopping">Tüm alışveriş</string>
     <string name="live_row_move_hint">Taşımak için Yukarı/Aşağı · Bırakmak için OK · İptal için Geri</string>
     <string name="live_save">Kaydet</string>
     <string name="live_tab_live">Canlı</string>
@@ -162,4 +171,9 @@
     <string name="live_no_channels">Bu oynatma listesinde canlı kanal yok. Ayarlar › Oynatma listeleri bölümünden kontrol edin.</string>
     <string name="live_guide_waiting">"  Rehber güncellemesi internet bağlantısı bekliyor"</string>
     <string name="live_guide_retry">"  Rehber güncellemesi başarısız; %1$s saatinde yeniden denenecek"</string>
+    <string name="live_rail_pick_playlist">Listeyi değiştir</string>
+    <string name="tt_fastext_categories">◀ Kategoriler</string>
+    <string name="tt_fastext_watch">OK İzle</string>
+    <string name="tt_fastext_options">OK basılı tut Seçenekler</string>
+    <string name="tt_fastext_menu">Geri Menü</string>
 </resources>

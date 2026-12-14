@@ -86,12 +86,23 @@ fun EpgGroupRows(vm: SettingsViewModel, first: Modifier, sourcesOpener: Modifier
     val s by vm.settings.collectAsState()
     val sources by vm.activeSources.collectAsState()
     var confirmClear by remember { mutableStateOf(false) }
+    var osPrompt by remember { mutableStateOf(false) }
     val updating by vm.guideUpdating.collectAsState()
     val waiting by vm.guideWaiting.collectAsState()
     SettingRow(stringResource(R.string.set_a_update_now), if (waiting != null) org.imdtv.iptvtv.ui.live.guideWaitText(waiting!!).trim() else if (updating) stringResource(R.string.set_a_updating_guide) else guideStatus(sources) ?: stringResource(R.string.set_a_download_guide),
         null, first, busy = updating) { vm.refreshGuide() }
     SettingRow(stringResource(R.string.set_a_epg_sources), stringResource(R.string.set_a_epg_sources_expl), "${sources.size} ›", sourcesOpener) { onOpenSources() }
-    PriorityRows(R.string.set_a_priority_where_guides, s.guideOrder, GuideKind.entries, 3, { stringResource(it.labelRes) }, defaults = DEFAULT_GUIDE_ORDER) { vm.setGuideOrder(it) }
+    PriorityRows(R.string.set_a_priority_where_guides, s.guideOrder, GuideKind.entries, 3, { stringResource(it.labelRes) }, defaults = DEFAULT_GUIDE_ORDER) { order ->
+        // #135: open-source first downloads every shown country's guide, which is slow; offer the page that turns them off.
+        if (order.firstOrNull() == GuideKind.OPEN_SOURCE && s.guideOrder.firstOrNull() != GuideKind.OPEN_SOURCE) osPrompt = true
+        vm.setGuideOrder(order)
+    }
+    // The menu title stops at 2 lines: the explanation goes in the body.
+    if (osPrompt) org.imdtv.iptvtv.ui.MenuFrame(stringResource(R.string.set_a_guide_open_source), { osPrompt = false }) { f ->
+        Text(stringResource(R.string.set_a_os_prompt), fontSize = 14.sp, color = Color.White, modifier = Modifier.padding(bottom = 10.dp))
+        org.imdtv.iptvtv.ui.MenuItem(stringResource(R.string.set_a_os_prompt_choose), Modifier.focusRequester(f)) { osPrompt = false; onOpenSources() }
+        org.imdtv.iptvtv.ui.MenuItem(stringResource(R.string.set_a_os_prompt_later), Modifier) { osPrompt = false }
+    }
     SwitchRow(stringResource(R.string.set_a_borrow_guide), stringResource(R.string.set_a_borrow_guide_expl),
         s.borrowSiblingGuide) { on -> vm.setBorrowSiblingGuide(on) }
     SwitchRow(stringResource(R.string.set_a_name_guide), stringResource(R.string.set_a_name_guide_expl), s.nameGuideAuto) { on -> vm.update { it.copy(nameGuideAuto = on) } }

@@ -105,6 +105,11 @@
     <string name="set_b_tv_language">Γλώσσα τηλεόρασης (%1$s)</string>
     <string name="set_b_live_tv">Live TV</string>
     <string name="set_b_live_tv_expl">Εμφάνιση υποτίτλων των live καναλιών (στη γλώσσα υποτίτλων) όταν η ροή τους έχει</string>
+    <string name="set_b_online_subs">Διαδικτυακοί υπότιτλοι</string>
+    <string name="set_b_online_subs_expl">Οι ταινίες και οι σειρές ψάχνουν υπότιτλους και σε αυτόν τον ιστότοπο με το δικό σας κλειδί API· εμφανίζονται στις επιλογές υποτίτλων του προγράμματος αναπαραγωγής</string>
+    <string name="set_b_online_subs_off">Ανενεργό</string>
+    <string name="set_b_online_subs_key">Κλειδί API</string>
+    <string name="set_b_online_subs_key_expl">Από τον λογαριασμό σας στον ιστότοπο υποτίτλων. Μένει μόνο σε αυτό το box, όχι στα αντίγραφα ασφαλείας</string>
     <string name="set_b_start_boot">Εκκίνηση με την εκκίνηση συσκευής</string>
     <string name="set_b_start_boot_expl">Άνοιγμα της εφαρμογής όταν ξεκινά η συσκευή</string>
     <string name="set_b_allow_overlay">Εμφάνιση πάνω από άλλες εφαρμογές</string>

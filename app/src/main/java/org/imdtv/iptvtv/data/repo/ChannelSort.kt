@@ -35,7 +35,7 @@ object ChannelSort {
             db.favouriteDao().observe(providerId, Kind.LIVE).map { f -> f.any { it.sortOrder != 0 } }) { s, moved -> s ?: if (moved) SortBy.MANUAL else SortBy.PLAYLIST }
         is RailEntry.Custom -> db.customGroupDao().observeSortBy(e.group.id).map { it ?: SortBy.PLAYLIST }
         is RailEntry.Provider -> db.categoryDao().observeSortBy(e.category.id).map { it ?: SortBy.PLAYLIST }
-        RailEntry.Recent, RailEntry.CatchUp -> flowOf(SortBy.MANUAL)
+        RailEntry.Recent, RailEntry.CatchUp, is RailEntry.Genres -> flowOf(SortBy.MANUAL)
     }.distinctUntilChanged()
 
     /** Switching to Manual keeps the order now shown, so nothing jumps; Playlist and A–Z only change how it's shown. */
@@ -55,7 +55,7 @@ object ChannelSort {
         RailEntry.Favourites -> settings.update { it.copy(favouritesSortBy = by) }
         is RailEntry.Custom -> db.customGroupDao().setSortBy(e.group.id, by)
         is RailEntry.Provider -> db.categoryDao().setSortBy(e.category.id, by)
-        RailEntry.Recent, RailEntry.CatchUp -> Unit
+        RailEntry.Recent, RailEntry.CatchUp, is RailEntry.Genres -> Unit
     }
 
     /** A playlist category's channels include hidden ones, so one shown again keeps its place. */
@@ -63,7 +63,7 @@ object ChannelSort {
         RailEntry.Favourites -> db.channelDao().observeFavourites(providerId).first()
         is RailEntry.Custom -> db.customGroupDao().observeChannels(e.group.id).first()
         is RailEntry.Provider -> db.channelDao().allByCategory(e.category.id)
-        RailEntry.Recent, RailEntry.CatchUp -> emptyList()
+        RailEntry.Recent, RailEntry.CatchUp, is RailEntry.Genres -> emptyList()
     }
 
     private suspend fun save(db: AppDatabase, providerId: Long, e: RailEntry, order: List<ChannelEntity>) = db.withTransaction {
@@ -72,7 +72,7 @@ object ChannelSort {
                 RailEntry.Favourites -> db.favouriteDao().setSortOrder(x.providerId, Kind.LIVE, x.id, n) // Favourites span playlists
                 is RailEntry.Custom -> db.customGroupDao().setMemberOrder(e.group.id, x.id, n)
                 is RailEntry.Provider -> db.channelDao().setSortOrder(x.id, n)
-                RailEntry.Recent, RailEntry.CatchUp -> Unit
+                RailEntry.Recent, RailEntry.CatchUp, is RailEntry.Genres -> Unit
             }
         }
     }

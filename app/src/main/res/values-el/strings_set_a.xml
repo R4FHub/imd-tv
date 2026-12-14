@@ -183,7 +183,7 @@
     <string name="set_a_recently_watched">Πρόσφατες προβολές</string>
     <string name="set_a_recently_watched_expl">Εμφάνιση της κατηγορίας Πρόσφατες προβολές στον οδηγό TV</string>
     <string name="set_a_rail_hold_jump">Παρατεταμένο πάτημα για άλμα</string>
-    <string name="set_a_rail_hold_jump_expl">Το παρατεταμένο πάτημα πάνω ή κάτω στη λίστα κατηγοριών μεταφέρει στην αρχή, στο τέλος ή στην επόμενη λίστα. Ανενεργό: κύλιση μίας γραμμής τη φορά</string>
+    <string name="set_a_rail_hold_jump_expl">Το παρατεταμένο πάτημα μιας κατεύθυνσης στη λίστα κατηγοριών μεταφέρει στην αρχή, στο τέλος ή στην επόμενη λίστα. Ανενεργό: κύλιση μίας γραμμής τη φορά</string>
     <string name="set_a_rail_hold_updown">Πάνω και κάτω</string>
     <string name="set_a_rail_hold_sides">Αριστερά και δεξιά</string>
     <string name="set_a_matching_logos">Αντιστοίχιση λογοτύπων ανοιχτού κώδικα με τα κανάλια σας…</string>
@@ -341,4 +341,27 @@
     <string name="set_a_time_offset_all_expl">Ορίζει την ίδια μετατόπιση σε όλους τους παρακάτω οδηγούς. Ένα κανάλι με δική του μετατόπιση τη διατηρεί</string>
     <string name="set_a_logo_size">Μέγεθος λογότυπου καναλιού</string>
     <string name="set_a_logo_size_expl">Λογότυπο στην κεφαλίδα του οδηγού και στις πληροφορίες πλήρους οθόνης. Η μεσαία κεφαλίδα δείχνει κάθε μέγεθος λίγο μικρότερο· η μικρή μένει στο Μεσαίο</string>
+    <string name="set_a_categories_az">Κατηγορίες Α–Ω</string>
+    <string name="set_a_categories_az_expl">Οι κατηγορίες της λίστας στον οδηγό σε αλφαβητική σειρά. Οι δικές σας κατηγορίες, τα Αγαπημένα και οι Πρόσφατες προβολές μένουν στη θέση τους</string>
+    <string name="set_a_clock_colon">Άνω τελεία στις ώρες</string>
+    <string name="set_a_clock_colon_expl">Ενεργό: 11:20pm. Ανενεργό: 11.20pm</string>
+    <string name="set_a_date_month_first">Μήνας πριν από ημέρα</string>
+    <string name="set_a_date_month_first_expl">Ενεργό: οι ημερομηνίες εμφανίζονται ως 12/13. Ανενεργό: 13/12</string>
+    <string name="set_a_os_prompt">Ο οδηγός ανοιχτού κώδικα κάθε χώρας που εμφανίζεται κατεβαίνει, κάτι που μπορεί να αργήσει. Να επιλέξετε μόνο όσους χρειάζεστε;</string>
+    <string name="set_a_os_prompt_choose">Επιλογή οδηγών</string>
+    <string name="set_a_os_prompt_later">Όχι τώρα</string>
+    <string name="set_a_rail_other_playlists">Άλλες λίστες στη λίστα κατηγοριών</string>
+    <string name="set_a_rail_other_playlists_expl">Ενεργό: κάθε λίστα εμφανίζεται κάτω από τις κατηγορίες του οδηγού και ανοίγει ή κλείνει. Ανενεργό: μόνο οι κατηγορίες αυτής της λίστας· το όνομα της λίστας στην κορυφή αλλάζει σε άλλη</string>
+    <string name="set_a_colour_custom">Προσαρμοσμένο</string>
+    <string name="set_a_custom_accent">Χρώμα έμφασης</string>
+    <string name="set_a_custom_background">Χρώμα φόντου</string>
+    <string name="set_a_custom_text">Χρώμα κειμένου</string>
+    <string name="set_a_custom_accent_text">Χρώμα κειμένου έμφασης</string>
+    <string name="set_a_custom_colour_expl">Ένα χρώμα hex όπως #E5A00D. Αφήστε κενό για το χρώμα του θέματος</string>
+    <string name="set_a_theme_teletext">Teletext</string>
+    <string name="set_a_theme_tv_friend">TV Friend</string>
+    <string name="set_a_global_groups">Οι κατηγορίες σας σε κάθε λίστα</string>
+    <string name="set_a_global_groups_expl">Οι κατηγορίες σας από όλες τις λίστες εμφανίζονται σε όποια λίστα χρησιμοποιείται και μπορούν να περιέχουν κανάλια από πολλές λίστες. Τα Αγαπημένα ήδη το κάνουν</string>
+    <string name="set_a_genre_groups">Είδη</string>
+    <string name="set_a_genre_groups_expl">Προσθέτει στη λίστα Όλα τα αθλητικά, Όλες οι ειδήσεις, Όλα τα παιδικά και άλλα, καθένα με τις κατηγορίες της λίστας που το έχουν στο όνομα</string>
 </resources>

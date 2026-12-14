@@ -583,6 +583,14 @@ abstract class CustomGroupDao {
     @Query("DELETE FROM custom_group WHERE providerId = :p") abstract suspend fun deleteForProvider(p: Long)
     @Query("SELECT * FROM custom_group WHERE providerId = :providerId ORDER BY sortOrder, name")
     abstract fun observe(providerId: Long): Flow<List<CustomGroupEntity>>
+    /** #132: [providerId]'s groups and those of every other playlist in use. */
+    @Query("SELECT g.* FROM custom_group g JOIN provider p ON p.id = g.providerId WHERE g.providerId = :providerId OR p.enabled = 1 ORDER BY g.sortOrder, g.name")
+    abstract fun observeGlobal(providerId: Long): Flow<List<CustomGroupEntity>>
+    @Query(
+        """SELECT gc.groupId, count(*) AS n FROM custom_group_channel gc JOIN channel ch ON ch.id = gc.channelId AND ch.hidden = 0 AND ch.mergedInto IS NULL
+           GROUP BY gc.groupId"""
+    )
+    abstract fun observeCountsAll(): Flow<List<GroupCount>>
 
     @Query(
         """SELECT gc.groupId, count(*) AS n FROM custom_group_channel gc JOIN channel ch ON ch.id = gc.channelId AND ch.hidden = 0 AND ch.mergedInto IS NULL
@@ -625,6 +633,8 @@ abstract class RecentDao {
     @Upsert protected abstract suspend fun upsert(r: RecentChannelEntity)
     /** App behaviour › Clear watch history (#126). */
     @Query("DELETE FROM recent_channel") abstract suspend fun deleteAll()
+    /** Long OK › Remove from Recently watched (#126). */
+    @Query("DELETE FROM recent_channel WHERE channelId = :channelId") abstract suspend fun delete(channelId: Long)
 
     @Query(
         // Hidden channels don't count towards the cap (Recents doesn't show them); their rows go too.

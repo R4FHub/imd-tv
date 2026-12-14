@@ -183,7 +183,7 @@
     <string name="set_a_recently_watched">Visti di recente</string>
     <string name="set_a_recently_watched_expl">Mostra la categoria Visti di recente nella guida TV</string>
     <string name="set_a_rail_hold_jump">Tieni premuto per saltare</string>
-    <string name="set_a_rail_hold_jump_expl">Tenendo premuto su o giù nell\'elenco delle categorie si salta all\'inizio, alla fine o alla playlist successiva. Se disattivata: scorre una riga alla volta</string>
+    <string name="set_a_rail_hold_jump_expl">Tenendo premuta una direzione nell\'elenco delle categorie si salta all\'inizio, alla fine o alla playlist successiva. Se disattivata: scorre una riga alla volta</string>
     <string name="set_a_rail_hold_updown">Su e giù</string>
     <string name="set_a_rail_hold_sides">Sinistra e destra</string>
     <string name="set_a_matching_logos">Abbinamento dei loghi open source ai tuoi canali…</string>
@@ -341,4 +341,27 @@
     <string name="set_a_time_offset_all_expl">Imposta lo stesso scostamento per tutte le guide sotto. Un canale con il proprio scostamento lo mantiene</string>
     <string name="set_a_logo_size">Dimensione logo canale</string>
     <string name="set_a_logo_size_expl">Logo nell\'intestazione della guida e nelle info a schermo intero. Un\'intestazione media mostra ogni dimensione un po\' più piccola; una piccola resta a Media</string>
+    <string name="set_a_categories_az">Categorie A–Z</string>
+    <string name="set_a_categories_az_expl">Le categorie della playlist nella guida TV in ordine alfabetico. Le tue categorie, Preferiti e Visti di recente restano dove sono</string>
+    <string name="set_a_clock_colon">Due punti negli orari</string>
+    <string name="set_a_clock_colon_expl">Attivo: 11:20pm. Disattivo: 11.20pm</string>
+    <string name="set_a_date_month_first">Mese prima del giorno</string>
+    <string name="set_a_date_month_first_expl">Attivo: le date appaiono come 12/13. Disattivo: 13/12</string>
+    <string name="set_a_os_prompt">La guida open source di ogni paese mostrato viene scaricata, e può essere lento. Scegliere solo quelle che ti servono?</string>
+    <string name="set_a_os_prompt_choose">Scegli guide</string>
+    <string name="set_a_os_prompt_later">Non ora</string>
+    <string name="set_a_rail_other_playlists">Altre playlist nell\'elenco categorie</string>
+    <string name="set_a_rail_other_playlists_expl">Attivo: ogni playlist è elencata sotto le categorie della guida TV e si può aprire e chiudere. Disattivo: solo le categorie di questa playlist; il nome della playlist in alto passa a un\'altra</string>
+    <string name="set_a_colour_custom">Personalizzato</string>
+    <string name="set_a_custom_accent">Colore di accento</string>
+    <string name="set_a_custom_background">Colore di sfondo</string>
+    <string name="set_a_custom_text">Colore del testo</string>
+    <string name="set_a_custom_accent_text">Colore del testo di accento</string>
+    <string name="set_a_custom_colour_expl">Un colore esadecimale come #E5A00D. Lascia vuoto per quello del tema</string>
+    <string name="set_a_theme_teletext">Teletext</string>
+    <string name="set_a_theme_tv_friend">TV Friend</string>
+    <string name="set_a_global_groups">Le tue categorie in ogni playlist</string>
+    <string name="set_a_global_groups_expl">Le tue categorie di tutte le playlist compaiono nella playlist in uso e possono contenere canali di più playlist. I Preferiti già lo fanno</string>
+    <string name="set_a_genre_groups">Generi</string>
+    <string name="set_a_genre_groups_expl">Aggiunge Tutto sport, Tutte le notizie, Tutto bambini e altro all\'elenco, ognuno raccoglie le categorie della playlist che lo hanno nel nome</string>
 </resources>

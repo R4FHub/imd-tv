@@ -369,6 +369,18 @@ fun SubtitleRows(vm: SettingsViewModel, first: FocusRequester) {
     SwitchRow(stringResource(R.string.set_b_live_tv), stringResource(R.string.set_b_live_tv_expl), s.liveSubtitlesOn) { on ->
         vm.update { it.copy(liveSubtitlesOn = on) }
     }
+    // #133: the user's own subtitle-site account; the file it finds is one more track in the player's subtitle choices.
+    val online = runCatching { org.imdtv.iptvtv.data.source.OnlineSubs.valueOf(s.onlineSubs) }.getOrDefault(org.imdtv.iptvtv.data.source.OnlineSubs.OFF)
+    ChoiceRow(stringResource(R.string.set_b_online_subs), stringResource(R.string.set_b_online_subs_expl),
+        org.imdtv.iptvtv.data.source.OnlineSubs.entries.toList(), online,
+        { if (it == org.imdtv.iptvtv.data.source.OnlineSubs.OFF) stringResource(R.string.set_b_online_subs_off) else if (it == org.imdtv.iptvtv.data.source.OnlineSubs.SUBDL) "SubDL" else "OpenSubtitles" },
+        default = org.imdtv.iptvtv.data.source.OnlineSubs.OFF) { o -> vm.update { it.copy(onlineSubs = o.name) } }
+    if (online != org.imdtv.iptvtv.data.source.OnlineSubs.OFF) {
+        EditRow(stringResource(R.string.set_b_online_subs_key), stringResource(R.string.set_b_online_subs_key_expl),
+            if (s.onlineSubsKey.isEmpty()) stringResource(R.string.set_b_not_set) else "••••••", s.onlineSubsKey, secret = true) { k ->
+            vm.update { it.copy(onlineSubsKey = k.trim()) }
+        }
+    }
 }
 
 /** A setting: name, one-line grey explanation, and its current value on the right. */

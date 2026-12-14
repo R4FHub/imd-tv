@@ -183,7 +183,7 @@
     <string name="set_a_recently_watched">Vizionate recent</string>
     <string name="set_a_recently_watched_expl">Arată categoria Vizionate recent în ghidul TV</string>
     <string name="set_a_rail_hold_jump">Ține apăsat pentru a sări</string>
-    <string name="set_a_rail_hold_jump_expl">Ținerea apăsată în sus sau în jos în lista de categorii sare la început, la sfârșit sau la următorul playlist. Oprit: derulează câte un rând pe rând</string>
+    <string name="set_a_rail_hold_jump_expl">Ținerea apăsată a unei direcții în lista de categorii sare la început, la sfârșit sau la următorul playlist. Oprit: derulează câte un rând pe rând</string>
     <string name="set_a_rail_hold_updown">Sus și jos</string>
     <string name="set_a_rail_hold_sides">Stânga și dreapta</string>
     <string name="set_a_matching_logos">Se potrivesc logourile open-source cu canalele tale…</string>
@@ -352,4 +352,27 @@
     <string name="set_a_time_offset_all_expl">Setează același decalaj pentru toate ghidurile de mai jos. Un canal cu decalaj propriu îl păstrează</string>
     <string name="set_a_logo_size">Dimensiunea siglei canalului</string>
     <string name="set_a_logo_size_expl">Sigla din antetul ghidului și din informațiile pe ecran complet. Un antet mediu arată fiecare mărime puțin mai mică; unul mic rămâne la Mediu</string>
+    <string name="set_a_categories_az">Categorii A–Z</string>
+    <string name="set_a_categories_az_expl">Categoriile playlistului în ghidul TV în ordine alfabetică. Categoriile tale, Favorite și Vizionate recent rămân la locul lor</string>
+    <string name="set_a_clock_colon">Două puncte în ore</string>
+    <string name="set_a_clock_colon_expl">Pornit: 11:20pm. Oprit: 11.20pm</string>
+    <string name="set_a_date_month_first">Luna înaintea zilei</string>
+    <string name="set_a_date_month_first_expl">Pornit: datele apar ca 12/13. Oprit: 13/12</string>
+    <string name="set_a_os_prompt">Ghidul open-source al fiecărei țări afișate este descărcat, ceea ce poate fi lent. Alegi doar ce ai nevoie?</string>
+    <string name="set_a_os_prompt_choose">Alege ghidurile</string>
+    <string name="set_a_os_prompt_later">Nu acum</string>
+    <string name="set_a_rail_other_playlists">Alte playlisturi în lista de categorii</string>
+    <string name="set_a_rail_other_playlists_expl">Pornit: fiecare playlist apare sub categoriile ghidului TV și poate fi deschis și închis. Oprit: doar categoriile acestui playlist; numele playlistului de sus trece la altul</string>
+    <string name="set_a_colour_custom">Personalizat</string>
+    <string name="set_a_custom_accent">Culoare de accent</string>
+    <string name="set_a_custom_background">Culoare de fundal</string>
+    <string name="set_a_custom_text">Culoare text</string>
+    <string name="set_a_custom_accent_text">Culoare text accent</string>
+    <string name="set_a_custom_colour_expl">O culoare hex precum #E5A00D. Lasă gol pentru cea a temei</string>
+    <string name="set_a_theme_teletext">Teletext</string>
+    <string name="set_a_theme_tv_friend">TV Friend</string>
+    <string name="set_a_global_groups">Categoriile tale în fiecare playlist</string>
+    <string name="set_a_global_groups_expl">Categoriile tale din toate playlisturile apar în playlistul folosit și pot conține canale din mai multe playlisturi. Favoritele deja o fac</string>
+    <string name="set_a_genre_groups">Genuri</string>
+    <string name="set_a_genre_groups_expl">Adaugă Tot sportul, Toate știrile, Tot pentru copii și altele în listă, fiecare adunând categoriile playlistului cu asta în nume</string>
 </resources>

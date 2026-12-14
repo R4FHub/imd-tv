@@ -105,6 +105,11 @@
     <string name="set_b_tv_language">TV dili (%1$s)</string>
     <string name="set_b_live_tv">Canlı TV</string>
     <string name="set_b_live_tv_expl">Yayında varsa canlı kanalların altyazılarını (altyazı dilinde) göster</string>
+    <string name="set_b_online_subs">Çevrimiçi altyazılar</string>
+    <string name="set_b_online_subs_expl">Filmler ve diziler altyazıyı kendi API anahtarınızla bu sitede de arar; oynatıcının altyazı seçeneklerinde görünür</string>
+    <string name="set_b_online_subs_off">Kapalı</string>
+    <string name="set_b_online_subs_key">API anahtarı</string>
+    <string name="set_b_online_subs_key_expl">Altyazı sitesindeki hesabınızdan. Yalnızca bu kutuda saklanır, yedeklere girmez</string>
     <string name="set_b_start_boot">Açılışta başlat</string>
     <string name="set_b_start_boot_expl">TV kutusu açıldığında uygulamayı aç</string>
     <string name="set_b_allow_overlay">Diğer uygulamaların üzerinde görüntülemeye izin ver</string>

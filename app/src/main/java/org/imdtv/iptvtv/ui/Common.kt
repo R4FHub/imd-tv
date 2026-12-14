@@ -105,12 +105,15 @@ fun TopNav(selected: Tab, onSelect: (Tab) -> Unit, modifier: Modifier = Modifier
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        // Teletext: square blocks in the theme's yellow, as a teletext page would draw them.
+        val tt = LocalTheme.current.id == org.imdtv.iptvtv.data.settings.ThemeId.TELETEXT
+        val tc = LocalTheme.current.colors
         tabs.forEach { t ->
             FocusBox(onClick = { onSelect(t) }, modifier = if (t == selected && selectedFocus != null) Modifier.focusRequester(selectedFocus) else Modifier) { f ->
-                val fg = when { f -> Color.Black; t == selected -> Color.White; else -> LocalTheme.current.colors.muted }
+                val fg = when { f -> if (tt) tc.onFocus else Color.Black; t == selected -> Color.White; else -> LocalTheme.current.colors.muted }
                 Row(
-                    Modifier.clip(RoundedCornerShape(15.dp))
-                        .background(when { f -> Color.White; t == selected -> Color(0x1FFFFFFF); else -> Color.Transparent })
+                    Modifier.clip(if (tt) androidx.compose.ui.graphics.RectangleShape else RoundedCornerShape(15.dp))
+                        .background(when { f -> if (tt) tc.focus else Color.White; t == selected -> if (tt) tc.cell else Color(0x1FFFFFFF); else -> Color.Transparent })
                         .padding(horizontal = 13.dp, vertical = 5.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -127,6 +130,26 @@ fun TopNav(selected: Tab, onSelect: (Tab) -> Unit, modifier: Modifier = Modifier
     }
 }
 
+/** TV Friend: the tabs as a column of icons down the left edge; the current one is lit, the focused one in a pale circle. */
+@OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
+@Composable
+fun SideNav(selected: Tab, onSelect: (Tab) -> Unit, modifier: Modifier = Modifier, selectedFocus: FocusRequester? = null, tabs: List<Tab> = visibleTabs(false)) {
+    androidx.compose.foundation.layout.Column(
+        modifier.focusProperties { enter = { selectedFocus ?: FocusRequester.Default } }.focusGroup(),
+        verticalArrangement = Arrangement.spacedBy(14.dp), horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        val c = LocalTheme.current.colors
+        tabs.forEach { t ->
+            FocusBox(onClick = { onSelect(t) }, modifier = if (t == selected && selectedFocus != null) Modifier.focusRequester(selectedFocus) else Modifier) { f ->
+                Box(Modifier.size(40.dp).clip(androidx.compose.foundation.shape.CircleShape).background(if (f) c.focus else Color.Transparent), contentAlignment = Alignment.Center) {
+                    Icon(painterResource(t.icon), contentDescription = stringResource(t.labelRes), modifier = Modifier.size(20.dp),
+                        tint = when { f -> c.onFocus; t == selected -> Color.White; else -> c.muted })
+                }
+            }
+        }
+    }
+}
+
 /** Its own composable, so the minute tick recomposes only this Text, not the nav. */
 @Composable
 private fun NavClock(showClock: Boolean, showDate: Boolean) {
@@ -139,17 +162,27 @@ private fun NavClock(showClock: Boolean, showDate: Boolean) {
 
 // shortcut: global, not state; screens pick it up on their next recomposition (clock ticks each minute)
 @Volatile var use24Hour = true
+/** #116: 11:20pm instead of 11.20pm, and 12/13 instead of 13/12 (same shortcut as [use24Hour]). */
+@Volatile var clockColon = false
+@Volatile var monthFirst = false
 
-private val clock = DateTimeFormatter.ofPattern("h.mma", Locale.UK)
+private val clockDot = DateTimeFormatter.ofPattern("h.mma", Locale.UK)
+private val clockColonF = DateTimeFormatter.ofPattern("h:mma", Locale.UK)
+/** The 12-hour time pattern ("h.mm" or "h:mm"), for formatters that add a date. */
+fun clock12Pattern() = if (clockColon) "h:mma" else "h.mma"
+/** "d/M" or "M/d". */
+fun shortDatePattern() = if (monthFirst) "M/d" else "d/M"
 private val clock24 = DateTimeFormatter.ofPattern("HH:mm", Locale.UK)
 fun clockTime(t: Long): String =
-    (if (use24Hour) clock24 else clock).format(Instant.ofEpochMilli(t).atZone(ZoneId.systemDefault())).lowercase()
+    (if (use24Hour) clock24 else if (clockColon) clockColonF else clockDot).format(Instant.ofEpochMilli(t).atZone(ZoneId.systemDefault())).lowercase()
 
-private val day = DateTimeFormatter.ofPattern("EEE d/M", Locale.UK)
+private val dayDM = DateTimeFormatter.ofPattern("EEE d/M", Locale.UK)
+private val dayMD = DateTimeFormatter.ofPattern("EEE M/d", Locale.UK)
+private val day get() = if (monthFirst) dayMD else dayDM
 
 /** Day and month names in the app's language (English keeps the UK forms). MainActivity sets it on every (re)start. */
 var namesLocale: Locale = Locale.UK
-/** "Fri 13/11". */
+/** "Fri 13/11" (or "Fri 11/13"). */
 fun dayDate(t: Long): String = day.withLocale(namesLocale).format(Instant.ofEpochMilli(t).atZone(ZoneId.systemDefault()))
 
 /** "12 ms", or "offline" when the last check failed (-1). */

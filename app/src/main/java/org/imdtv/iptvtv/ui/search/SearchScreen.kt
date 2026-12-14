@@ -116,11 +116,13 @@ fun SearchScreen(
     val returnTo = remember { vm.returnTo.also { vm.returnTo = null } }
     // The keyboard opens on arrival and on OK only: read-only otherwise, so passing the field with the D-pad doesn't pop it up.
     var editing by remember { mutableStateOf(returnTo == null && openKeyboard) }
+    /** #114: each time the keyboard is opened on the box (Back only hides it, so [editing] stays on). */
+    var opens by remember { mutableStateOf(0) }
     val hadFocus = remember { mutableStateOf(false) } // onFocusChanged also reports "not focused" once on first layout
     val keyboard = LocalSoftwareKeyboardController.current
     val focus = LocalFocusManager.current
     val interaction = remember { MutableInteractionSource() }
-    OpenOnTap(interaction) { if (!editing) { editing = true; keyboard?.show() } }
+    OpenOnTap(interaction) { opens++; if (!editing) { editing = true; keyboard?.show() } }
     LaunchedEffect(Unit) { vm.warm() }
     LaunchedEffect(Unit) {
         withFrameNanos { }
@@ -142,9 +144,21 @@ fun SearchScreen(
         ) {
             Icon(painterResource(R.drawable.ic_tab_search), null, tint = Color.White, modifier = Modifier.size(20.dp))
             Box(Modifier.padding(start = 12.dp).weight(1f)) {
-                if (query.isEmpty()) Text(stringResource(R.string.vod_search_hint), fontSize = 18.sp, color = LocalTheme.current.colors.muted)
+                // #114: opening the keyboard empties the box, so typing starts a new search; the last one stays as the hint (and its
+                // results) and comes back if nothing is typed. TV keyboards (Gboard) re-take the word before the cursor, so selecting it didn't work.
+                var tfv by remember { mutableStateOf(androidx.compose.ui.text.input.TextFieldValue(query, androidx.compose.ui.text.TextRange(query.length))) }
+                var last by remember { mutableStateOf<String?>(null) }
+                LaunchedEffect(query) { if (query != tfv.text && last == null) tfv = androidx.compose.ui.text.input.TextFieldValue(query, androidx.compose.ui.text.TextRange(query.length)) }
+                LaunchedEffect(editing, opens) {
+                    if (editing && opens > 0 && tfv.text.isNotEmpty()) { last = tfv.text; tfv = androidx.compose.ui.text.input.TextFieldValue("") }
+                    else if (!editing) { last?.let { if (tfv.text.isEmpty()) tfv = androidx.compose.ui.text.input.TextFieldValue(it, androidx.compose.ui.text.TextRange(it.length)) }; last = null }
+                }
+                if (tfv.text.isEmpty()) Text(last ?: stringResource(R.string.vod_search_hint), fontSize = 18.sp, color = LocalTheme.current.colors.muted)
                 BasicTextField(
-                    query, { vm.query.value = it }, singleLine = true, readOnly = !editing, interactionSource = interaction,
+                    tfv, { v ->
+                        if (v.text.isNotEmpty()) last = null
+                        tfv = v; vm.query.value = v.text.ifEmpty { last ?: "" }
+                    }, singleLine = true, readOnly = !editing, interactionSource = interaction,
                     textStyle = androidx.tv.material3.LocalTextStyle.current.merge(TextStyle(color = Color.White, fontSize = 18.sp)), cursorBrush = SolidColor(Color.White),
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                     // Done/Search on the keyboard drops focus to the results.
@@ -154,7 +168,7 @@ fun SearchScreen(
                         when (e.key) {
                             Key.DirectionDown -> { if (runCatching { firstResult.requestFocus() }.isFailure) focus.moveFocus(FocusDirection.Down); true }
                             Key.DirectionUp -> { focus.moveFocus(FocusDirection.Up); true }
-                            Key.DirectionCenter, Key.Enter -> if (editing) false else { editing = true; keyboard?.show(); true }
+                            Key.DirectionCenter, Key.Enter -> { opens++; if (editing) false else { editing = true; keyboard?.show(); true } }
                             else -> false
                         }
                     },

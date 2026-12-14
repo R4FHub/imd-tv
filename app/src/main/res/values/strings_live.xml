@@ -114,6 +114,15 @@
     <string name="live_rail_favourites">★ Favourites</string>
     <string name="live_rail_move_hint">Up/Down move · OK drop · Back cancel</string>
     <string name="live_rail_recent">Recently watched</string>
+    <string name="live_genre_entertainment">All entertainment</string>
+    <string name="live_genre_movies">All movies</string>
+    <string name="live_genre_sports">All sports</string>
+    <string name="live_genre_news">All news</string>
+    <string name="live_genre_documentaries">All documentaries</string>
+    <string name="live_genre_kids">All kids</string>
+    <string name="live_genre_music">All music</string>
+    <string name="live_genre_religion">All religion</string>
+    <string name="live_genre_shopping">All shopping</string>
     <string name="live_row_move_hint">Up/Down to move · OK to drop · Back to cancel</string>
     <string name="live_save">Save</string>
     <string name="live_tab_live">Live</string>
@@ -159,4 +168,9 @@
     <string name="live_no_channels">This playlist has no live channels. Check it in Settings › Playlists.</string>
     <string name="live_guide_waiting">"  Guide update waiting for an internet connection"</string>
     <string name="live_guide_retry">"  Guide update failed; trying again at %1$s"</string>
+    <string name="live_rail_pick_playlist">Switch playlist</string>
+    <string name="tt_fastext_categories">◀ Categories</string>
+    <string name="tt_fastext_watch">OK Watch</string>
+    <string name="tt_fastext_options">Hold OK Options</string>
+    <string name="tt_fastext_menu">Back Menu</string>
 </resources>

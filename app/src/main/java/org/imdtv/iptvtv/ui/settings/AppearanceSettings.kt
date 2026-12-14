@@ -23,6 +23,8 @@ import org.imdtv.iptvtv.data.settings.ThemeId
 import org.imdtv.iptvtv.data.settings.TitleSize
 
 private fun AppSettings.glass() = theme == ThemeId.CELESTIAL_GLASS || theme == ThemeId.LIQUID_GLASS
+/** #86/#92: the themes that take Theme colour and mode (the others are their colours by design). */
+private fun AppSettings.colourable() = glass() || theme == ThemeId.GAMESTATION
 
 /** Appearance › App: theme, its colour and mode, Date and time ›, Reset appearance. */
 @Composable
@@ -32,10 +34,24 @@ fun AppearanceAppRows(vm: SettingsViewModel, first: FocusRequester, openers: Map
     androidx.compose.foundation.layout.Column(Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState()), verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp)) {
     // Each theme keeps its own colour, mode, rows, header and fade (withTheme).
     ChoiceRow(stringResource(R.string.set_a_theme), stringResource(R.string.set_a_theme_expl), ThemeId.entries, s.theme, { stringResource(it.labelRes) }, Modifier.focusRequester(first), default = AppSettings().theme, onPick = { t -> vm.update { it.withTheme(t) } })
-    // Only the two glass themes take a background colour.
-    if (s.glass()) {
+    if (s.colourable()) {
         ChoiceRow(stringResource(R.string.set_a_theme_colour), stringResource(R.string.set_a_theme_colour_expl, stringResource(s.theme.labelRes)), ThemeColour.entries, s.themeColour, { stringResource(it.labelRes) }, default = AppSettings().themeColour) { c -> vm.update { it.copy(themeColour = c) } }
         ChoiceRow(stringResource(R.string.set_a_theme_mode), stringResource(R.string.set_a_theme_mode_expl), listOf(false, true), s.themeDark, { if (it) stringResource(R.string.set_a_mode_dark) else stringResource(R.string.set_a_mode_light) }, default = AppSettings().themeDark, onPick = { d -> vm.update { it.copy(themeDark = d) } })
+        // #92: four hex colours; an empty one keeps the theme's own.
+        if (s.themeColour == ThemeColour.CUSTOM) {
+            val c = org.imdtv.iptvtv.data.settings.CustomColours.parse(s.customColours)
+            listOf(R.string.set_a_custom_accent to c.accent, R.string.set_a_custom_background to c.background, R.string.set_a_custom_text to c.text,
+                R.string.set_a_custom_accent_text to c.accentText).forEachIndexed { i, (label, v) ->
+                val shown = v?.let { "#%06X".format(it and 0xFFFFFF) }
+                EditRow(stringResource(label), stringResource(R.string.set_a_custom_colour_expl), shown ?: stringResource(R.string.set_a_colour_default), shown.orEmpty()) { typed ->
+                    val parsed = org.imdtv.iptvtv.data.settings.CustomColours.hex(typed)
+                    if (typed.isBlank() || parsed != null) vm.update {
+                        val now = org.imdtv.iptvtv.data.settings.CustomColours.parse(it.customColours)
+                        it.copy(customColours = when (i) { 0 -> now.copy(accent = parsed); 1 -> now.copy(background = parsed); 2 -> now.copy(text = parsed); else -> now.copy(accentText = parsed) }.encode())
+                    }
+                }
+            }
+        }
     }
     // Not an AppSettings value: Android (13+) or AppLanguage keeps it, and the screen restarts in the new language.
     val ctx = androidx.compose.ui.platform.LocalContext.current
@@ -98,6 +114,9 @@ fun DateTimeRows(vm: SettingsViewModel, first: FocusRequester) {
     SwitchRow(stringResource(R.string.set_a_clock), stringResource(R.string.set_a_clock_expl), s.showDateTime, Modifier.focusRequester(first)) { on -> vm.update { it.copy(showDateTime = on) } }
     SwitchRow(stringResource(R.string.set_a_date), stringResource(R.string.set_a_date_expl), s.showDate) { on -> vm.update { it.copy(showDate = on) } }
     SwitchRow(stringResource(R.string.set_a_clock_24h), stringResource(R.string.set_a_clock_24h_expl), s.clock24h) { on -> vm.update { it.copy(clock24h = on) } }
+    // #116: the 12-hour style only matters with the 24-hour clock off.
+    if (!s.clock24h) SwitchRow(stringResource(R.string.set_a_clock_colon), stringResource(R.string.set_a_clock_colon_expl), s.clock12Colon) { on -> vm.update { it.copy(clock12Colon = on) } }
+    SwitchRow(stringResource(R.string.set_a_date_month_first), stringResource(R.string.set_a_date_month_first_expl), s.dateMonthFirst) { on -> vm.update { it.copy(dateMonthFirst = on) } }
     ChoiceRow(stringResource(R.string.set_a_player_clock), stringResource(R.string.set_a_player_clock_expl), PlayerClock.entries, s.playerClock, { stringResource(it.labelRes) }, default = AppSettings().playerClock) { c ->
         vm.update { it.copy(playerClock = c) }
     }

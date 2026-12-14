@@ -183,7 +183,7 @@
     <string name="set_a_recently_watched">Onlangs bekeken</string>
     <string name="set_a_recently_watched_expl">Toon de categorie Onlangs bekeken in de TV-gids</string>
     <string name="set_a_rail_hold_jump">Ingedrukt houden om te springen</string>
-    <string name="set_a_rail_hold_jump_expl">Omhoog of omlaag ingedrukt houden in de categorielijst springt naar boven, naar onder of naar de volgende playlist. Uit: scrolt één rij per keer</string>
+    <string name="set_a_rail_hold_jump_expl">Een richting ingedrukt houden in de categorielijst springt naar boven, naar onder of naar de volgende playlist. Uit: scrolt één rij per keer</string>
     <string name="set_a_rail_hold_updown">Omhoog en omlaag</string>
     <string name="set_a_rail_hold_sides">Links en rechts</string>
     <string name="set_a_matching_logos">Open-sourcelogo\'s koppelen aan je zenders…</string>
@@ -341,4 +341,27 @@
     <string name="set_a_time_offset_all_expl">Geeft alle gidsen hieronder dezelfde verschuiving. Een zender met een eigen verschuiving houdt die</string>
     <string name="set_a_logo_size">Grootte zenderlogo</string>
     <string name="set_a_logo_size_expl">Logo in de kop van de gids en de info op volledig scherm. Een middelgrote kop toont elke grootte iets kleiner; een kleine blijft Gemiddeld</string>
+    <string name="set_a_categories_az">Categorieën A–Z</string>
+    <string name="set_a_categories_az_expl">De categorieën van de playlist in de tv-gids op alfabetische volgorde. Je eigen categorieën, Favorieten en Onlangs bekeken blijven staan waar ze staan</string>
+    <string name="set_a_clock_colon">Dubbele punt in tijden</string>
+    <string name="set_a_clock_colon_expl">Aan: 11:20pm. Uit: 11.20pm</string>
+    <string name="set_a_date_month_first">Maand voor dag</string>
+    <string name="set_a_date_month_first_expl">Aan: datums worden 12/13. Uit: 13/12</string>
+    <string name="set_a_os_prompt">De open-sourcegids van elk getoond land wordt gedownload, wat traag kan zijn. Alleen kiezen wat je nodig hebt?</string>
+    <string name="set_a_os_prompt_choose">Gidsen kiezen</string>
+    <string name="set_a_os_prompt_later">Nu niet</string>
+    <string name="set_a_rail_other_playlists">Andere playlists in de categorielijst</string>
+    <string name="set_a_rail_other_playlists_expl">Aan: elke playlist staat onder de categorieën van de tv-gids en kan geopend en gesloten worden. Uit: alleen de categorieën van deze playlist; de playlistnaam bovenaan wisselt naar een andere</string>
+    <string name="set_a_colour_custom">Eigen kleur</string>
+    <string name="set_a_custom_accent">Accentkleur</string>
+    <string name="set_a_custom_background">Achtergrondkleur</string>
+    <string name="set_a_custom_text">Tekstkleur</string>
+    <string name="set_a_custom_accent_text">Accenttekstkleur</string>
+    <string name="set_a_custom_colour_expl">Een hexkleur zoals #E5A00D. Leeg laten voor die van het thema</string>
+    <string name="set_a_theme_teletext">Teletext</string>
+    <string name="set_a_theme_tv_friend">TV Friend</string>
+    <string name="set_a_global_groups">Je categorieën in elke playlist</string>
+    <string name="set_a_global_groups_expl">Je categorieën uit alle playlists staan in de playlist die je gebruikt en kunnen zenders uit meerdere playlists bevatten. Favorieten doen dat al</string>
+    <string name="set_a_genre_groups">Genres</string>
+    <string name="set_a_genre_groups_expl">Voegt Alle sport, Alle nieuws, Alle kinderen en meer toe aan de lijst, elk met de categorieën van de playlist die dat in de naam hebben</string>
 </resources>

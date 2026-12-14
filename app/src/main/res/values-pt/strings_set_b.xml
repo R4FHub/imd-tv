@@ -105,6 +105,11 @@
     <string name="set_b_tv_language">Idioma da TV (%1$s)</string>
     <string name="set_b_live_tv">TV em direto</string>
     <string name="set_b_live_tv_expl">Mostrar as legendas dos canais em direto (no idioma das legendas) quando a transmissão as tiver</string>
+    <string name="set_b_online_subs">Legendas online</string>
+    <string name="set_b_online_subs_expl">Filmes e séries também procuram legendas neste site com a sua própria chave API; aparecem nas opções de legendas do leitor</string>
+    <string name="set_b_online_subs_off">Desligado</string>
+    <string name="set_b_online_subs_key">Chave API</string>
+    <string name="set_b_online_subs_key_expl">Da sua conta no site de legendas. Fica só nesta caixa, não nas cópias de segurança</string>
     <string name="set_b_start_boot">Iniciar com o equipamento</string>
     <string name="set_b_start_boot_expl">Abrir a aplicação quando a box de TV arranca</string>
     <string name="set_b_allow_overlay">Permitir Sobreposição a outras aplicações</string>

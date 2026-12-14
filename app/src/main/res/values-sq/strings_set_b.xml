@@ -105,6 +105,11 @@
     <string name="set_b_tv_language">Gjuha e TV (%1$s)</string>
     <string name="set_b_live_tv">TV Live</string>
     <string name="set_b_live_tv_expl">Shfaq titrat e kanaleve live (në gjuhën e titrave) kur transmetimi i ka</string>
+    <string name="set_b_online_subs">Titra në internet</string>
+    <string name="set_b_online_subs_expl">Filmat dhe serialet kërkojnë titra edhe në këtë faqe me çelësin tënd API; shfaqen te zgjedhjet e titrave të luajtësit</string>
+    <string name="set_b_online_subs_off">Joaktiv</string>
+    <string name="set_b_online_subs_key">Çelësi API</string>
+    <string name="set_b_online_subs_key_expl">Nga llogaria jote në faqen e titrave. Ruhet vetëm në këtë kuti, jo në kopjet rezervë</string>
     <string name="set_b_start_boot">Nis me ndezjen</string>
     <string name="set_b_start_boot_expl">Hap aplikacionin kur ndizet pajisja TV</string>
     <string name="set_b_allow_overlay">Lejo shfaqjen mbi aplikacione të tjera</string>

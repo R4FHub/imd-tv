@@ -97,6 +97,15 @@
     <string name="live_rail_favourites">★ Favoris</string>
     <string name="live_rail_move_hint">Haut/Bas déplacer · OK déposer · Retour annuler</string>
     <string name="live_rail_recent">Regardées récemment</string>
+    <string name="live_genre_entertainment">Tout le divertissement</string>
+    <string name="live_genre_movies">Tous les films</string>
+    <string name="live_genre_sports">Tout le sport</string>
+    <string name="live_genre_news">Toute l\'actualité</string>
+    <string name="live_genre_documentaries">Tous les documentaires</string>
+    <string name="live_genre_kids">Tout pour enfants</string>
+    <string name="live_genre_music">Toute la musique</string>
+    <string name="live_genre_religion">Toute la religion</string>
+    <string name="live_genre_shopping">Tout le shopping</string>
     <string name="live_row_move_hint">Haut/Bas pour déplacer · OK pour déposer · Retour pour annuler</string>
     <string name="live_save">Enregistrer</string>
     <string name="live_tab_live">Direct</string>
@@ -162,4 +171,9 @@
     <string name="live_no_channels">Cette playlist n\'a aucune chaîne en direct. Vérifiez-la dans Réglages › Playlists.</string>
     <string name="live_guide_waiting">"  La mise à jour du guide attend une connexion internet"</string>
     <string name="live_guide_retry">"  Échec de la mise à jour du guide ; nouvel essai à %1$s"</string>
+    <string name="live_rail_pick_playlist">Changer de playlist</string>
+    <string name="tt_fastext_categories">◀ Catégories</string>
+    <string name="tt_fastext_watch">OK Regarder</string>
+    <string name="tt_fastext_options">Maintenir OK Options</string>
+    <string name="tt_fastext_menu">Retour Menu</string>
 </resources>

@@ -105,6 +105,11 @@
     <string name="set_b_tv_language">TV-taal (%1$s)</string>
     <string name="set_b_live_tv">Live TV</string>
     <string name="set_b_live_tv_expl">Toon ondertitels van live zenders (in de ondertiteltaal) als de stream ze heeft</string>
+    <string name="set_b_online_subs">Online ondertitels</string>
+    <string name="set_b_online_subs_expl">Films en series zoeken ook op deze site naar ondertitels met je eigen API-sleutel; ze staan bij de ondertitelkeuzes van de speler</string>
+    <string name="set_b_online_subs_off">Uit</string>
+    <string name="set_b_online_subs_key">API-sleutel</string>
+    <string name="set_b_online_subs_key_expl">Uit je account op de ondertitelsite. Blijft alleen op deze box, niet in back-ups</string>
     <string name="set_b_start_boot">Starten bij opstarten</string>
     <string name="set_b_start_boot_expl">Open de app als de tv-box opstart</string>
     <string name="set_b_allow_overlay">Weergave over andere apps toestaan</string>

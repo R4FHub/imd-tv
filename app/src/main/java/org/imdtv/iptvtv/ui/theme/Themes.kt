@@ -4,6 +4,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import org.imdtv.iptvtv.data.settings.ThemeId
 import org.imdtv.iptvtv.data.settings.ThemeColour
+import org.imdtv.iptvtv.data.settings.CustomColours
 import androidx.compose.ui.graphics.lerp
 
 /** One theme's colours (spec §6A.2). bg = background gradient stops; vod* = Movies/Series screens. */
@@ -24,8 +25,9 @@ private const val DARK_PULL_DEEPEST = .5f
 /** One gradient stop of a [ThemeColour], darkened for Theme mode › Dark. */
 fun themeStop(argb: Long, dark: Boolean, pull: Float = DARK_PULL): Color = Color(argb).let { if (dark) lerp(it, Color.Black, pull) else it }
 
-fun colorsOf(id: ThemeId, colour: ThemeColour = ThemeColour.DEFAULT, dark: Boolean = false): ThemeColors {
+fun colorsOf(id: ThemeId, colour: ThemeColour = ThemeColour.DEFAULT, dark: Boolean = false, custom: CustomColours? = null): ThemeColors {
     val base = baseColors(id)
+    if (colour == ThemeColour.CUSTOM) return withCustom(id, colorsOf(id, ThemeColour.DEFAULT, dark), custom ?: CustomColours(null, null, null, null), dark)
     if (colour == ThemeColour.DEFAULT && !dark) return base
     return when (id) {
         // Celestial Glass: cells, panel and VOD colours follow the chosen gradient the way the default blue's do.
@@ -40,8 +42,34 @@ fun colorsOf(id: ThemeId, colour: ThemeColour = ThemeColour.DEFAULT, dark: Boole
             // middle of the dark backdrop instead.
             if (dark) base.copy(bg = bg, vodBg = lerp(bg[0], bg[1], .5f)) else base.copy(bg = bg)
         }
+        // #86: Gamestation takes the preset's two darker stops (its default stays its own blue); panels and focused text follow the darkest.
+        ThemeId.GAMESTATION -> {
+            val (d, m) = (if (colour == ThemeColour.DEFAULT) listOf(0xFF0B2A5A, 0xFF0E5C8C) else colour.glass.take(2)).map { themeStop(it, dark) }
+            base.copy(bg = listOf(d, m), panel = d.copy(alpha = .94f), onFocus = d, vodBg = d)
+        }
         else -> base
     }
+}
+
+/** #92: Custom colours over the theme's own. Background makes a gradient around the colour, the way each theme's default runs. */
+private fun withCustom(id: ThemeId, base: ThemeColors, c: CustomColours, dark: Boolean): ThemeColors {
+    var t = base
+    c.background?.let { argb ->
+        val b = themeStop(argb, dark)
+        t = when (id) {
+            ThemeId.CELESTIAL_GLASS -> {
+                val d = lerp(b, Color.Black, .55f); val l = lerp(b, Color.White, .15f)
+                t.copy(bg = listOf(d, b, l), cell = lerp(l, Color.White, .08f).copy(alpha = .55f), cellDim = l.copy(alpha = .35f),
+                    panel = lerp(d, Color.Black, .25f).copy(alpha = .94f), vodBg = lerp(d, Color.Black, .1f), vodCard = lerp(d, b, .35f))
+            }
+            ThemeId.LIQUID_GLASS -> t.copy(bg = listOf(b, lerp(b, Color.Black, .45f)), vodBg = lerp(b, Color.Black, .55f))
+            else -> { val d = lerp(b, Color.Black, .45f); t.copy(bg = listOf(d, b), panel = d.copy(alpha = .94f), vodBg = d) }
+        }
+    }
+    c.accent?.let { t = t.copy(focus = Color(it), accent = Color(it)) }
+    c.accentText?.let { t = t.copy(onFocus = Color(it)) }
+    c.text?.let { t = t.copy(text = Color(it), muted = Color(it).copy(alpha = .62f)) }
+    return t
 }
 
 private fun baseColors(id: ThemeId): ThemeColors = when (id) {
@@ -80,6 +108,20 @@ private fun baseColors(id: ThemeId): ThemeColors = when (id) {
         focus = Color(0xFFE8F5D8), onFocus = Color(0xFF1A3A0E), accent = Color(0xFFE9D58A),
         text = Color.White, muted = Color(0xCCFFFFFF), vodBg = Color(0xFF2E8B1E), vodCard = Color(0x33FFFFFF),
     )
+    // Teletext: the eight teletext colours on black; blue bands, yellow focus, cyan for the quieter text.
+    ThemeId.TELETEXT -> ThemeColors(
+        bg = listOf(Color.Black, Color.Black),
+        panel = Color.Black, cell = Color(0xFF0000AA), cellDim = Color(0xFF00005A),
+        focus = Color(0xFFFFFF00), onFocus = Color.Black, accent = Color(0xFF00FFFF),
+        text = Color.White, muted = Color(0xFF00FFFF), vodBg = Color.Black, vodCard = Color(0xFF0000AA),
+    )
+    // TV Friend: deep navy, slightly lighter rows, a pale lavender focus with navy text.
+    ThemeId.TV_FRIEND -> ThemeColors(
+        bg = listOf(Color(0xFF1B2050), Color(0xFF232A63)),
+        panel = Color(0xFF1B2050), cell = Color(0xFF2B336F), cellDim = Color(0xFF252C66),
+        focus = Color(0xFFE6E8F5), onFocus = Color(0xFF1B2050), accent = Color(0xFF8FA2FF),
+        text = Color.White, muted = Color(0xFFB4B9D9), vodBg = Color(0xFF1B2050), vodCard = Color(0xFF2B336F),
+    )
     // Spec §6A.8: deep blue, white text that glows when focused; no cell boxes.
     ThemeId.GAMESTATION -> ThemeColors(
         bg = listOf(Color(0xFF0B2A5A), Color(0xFF0E5C8C)),
@@ -91,12 +133,19 @@ private fun baseColors(id: ThemeId): ThemeColors = when (id) {
 
 data class Theme(val id: ThemeId, val colors: ThemeColors)
 
-fun themeOf(id: ThemeId, colour: ThemeColour = ThemeColour.DEFAULT, dark: Boolean = false) = Theme(id, colorsOf(id, colour, dark))
+fun themeOf(id: ThemeId, colour: ThemeColour = ThemeColour.DEFAULT, dark: Boolean = false, custom: CustomColours? = null) = Theme(id, colorsOf(id, colour, dark, custom))
 
 val LocalTheme = staticCompositionLocalOf { themeOf(ThemeId.CELESTIAL_GLASS) }
 
-/** Celestial Glass and Liquid Glass use Inter (the website's font); the other themes keep the TV's default font. */
-fun usesInter(id: ThemeId) = id == ThemeId.CELESTIAL_GLASS || id == ThemeId.LIQUID_GLASS
+/** Celestial Glass, Liquid Glass and TV Friend use Inter (the website's font), Teletext the Bedstead teletext font; the others keep the TV's default font. */
+fun themeFont(id: ThemeId): androidx.compose.ui.text.font.FontFamily? = when (id) {
+    ThemeId.CELESTIAL_GLASS, ThemeId.LIQUID_GLASS, ThemeId.TV_FRIEND -> Inter
+    ThemeId.TELETEXT -> Bedstead
+    else -> null
+}
+
+/** Bedstead (public domain), a copy of the SAA5050 teletext character set. */
+val Bedstead = androidx.compose.ui.text.font.FontFamily(androidx.compose.ui.text.font.Font(org.imdtv.iptvtv.R.font.bedstead))
 
 /** Inter, one variable font file at the weights the app uses. */
 @OptIn(androidx.compose.ui.text.ExperimentalTextApi::class)

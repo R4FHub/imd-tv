@@ -341,8 +341,19 @@ class VodViewModel(private val app: Application) : AndroidViewModel(app) {
             // #47: Plex keeps sidecar subtitles as separate streams; a failed lookup just plays without them.
             val subs = if (p?.type == org.imdtv.iptvtv.data.db.ProviderType.PLEX && item != null)
                 runCatching { source(p).subtitles(episode.ifEmpty { item.remoteId }) }.getOrDefault(emptyList()) else emptyList()
-            startPlay(p, real, item, episode, startMs, subs)
+            startPlay(p, real, item, episode, startMs, subs + onlineSubs(item, episode))
         }
+    }
+
+    /** #133: a subtitle file from the user's OpenSubtitles/SubDL account; none when it's off or nothing matches. */
+    private suspend fun onlineSubs(item: VodItem?, episode: String): List<org.imdtv.iptvtv.data.source.SideSubtitle> {
+        item ?: return emptyList()
+        val s = c.settings.settings.first()
+        val src = runCatching { org.imdtv.iptvtv.data.source.OnlineSubs.valueOf(s.onlineSubs) }.getOrDefault(org.imdtv.iptvtv.data.source.OnlineSubs.OFF)
+        if (src == org.imdtv.iptvtv.data.source.OnlineSubs.OFF) return emptyList()
+        val ep = details.value[item.id]?.episodes?.firstOrNull { it.remoteId == episode }
+        return c.onlineSubtitles.find(src, s.onlineSubsKey, org.imdtv.iptvtv.data.source.subtitleQuery(item.name), item.year,
+            ep?.season, ep?.number, s.subtitleLanguage ?: java.util.Locale.getDefault().language)
     }
 
     /** #41: (label, direct link) for each source the Stremio add-ons have for [url]; empty for other playlists or none. */

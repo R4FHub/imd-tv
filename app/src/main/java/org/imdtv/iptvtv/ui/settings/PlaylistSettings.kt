@@ -33,8 +33,8 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 import org.imdtv.iptvtv.ui.use24Hour
 
-private val time = DateTimeFormatter.ofPattern("h.mma", Locale.UK)
-private val dayTime get() = DateTimeFormatter.ofPattern("d MMM, h.mma", org.imdtv.iptvtv.ui.namesLocale)
+private val time get() = DateTimeFormatter.ofPattern(org.imdtv.iptvtv.ui.clock12Pattern(), Locale.UK)
+private val dayTime get() = DateTimeFormatter.ofPattern("d MMM, " + org.imdtv.iptvtv.ui.clock12Pattern(), org.imdtv.iptvtv.ui.namesLocale)
 private val time24 = DateTimeFormatter.ofPattern("HH:mm", Locale.UK)
 private val dayTime24 get() = DateTimeFormatter.ofPattern("d MMM, HH:mm", org.imdtv.iptvtv.ui.namesLocale)
 

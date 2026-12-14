@@ -31,6 +31,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.withFrameNanos
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -77,18 +78,22 @@ internal fun Rail(
     onToggle: (Long) -> Unit = {}, onPickOther: (org.imdtv.iptvtv.data.db.CategoryEntity) -> Unit = {},
     /** #101: always shown beside the grid, without its header; [enterable] false while focus is in the grid. */
     docked: Boolean = false, enterable: Boolean = true,
+    /** #108/#118: the active playlist's header row (null = none); closed hides its categories; OK on it calls [onActiveHeader]. */
+    activeTitle: String? = null, activeOpen: Boolean = true, activeTrailing: String = "", onActiveHeader: () -> Unit = {},
 ) {
-    val start = items.indexOfFirst { it.entry.key == selectedKey }.coerceAtLeast(0)
+    val head = if (activeTitle != null) 1 else 0 // LazyColumn index of items[0]
+    val shownItems = if (activeOpen || move != null) items else emptyList()
+    val start = if (shownItems.isEmpty()) 0 else items.indexOfFirst { it.entry.key == selectedKey }.coerceAtLeast(0) + head
     val state = rememberLazyListState(start)
     val movingKey = move?.entry?.key
     val moveFocus = remember { FocusRequester() }
-    val movingIndex = items.indexOfFirst { it.entry.key == (movingKey ?: keepKey) }
+    val movingIndex = shownItems.indexOfFirst { it.entry.key == (movingKey ?: keepKey) }.let { if (it < 0) it else it + head }
     val keyFocus = remember { FocusRequester() }
     LaunchedEffect(movingKey) { if (movingKey != null) { withFrameNanos { }; runCatching { moveFocus.requestFocus() } } }
     LaunchedEffect(focusKey) { if (focusKey != null) { withFrameNanos { }; runCatching { keyFocus.requestFocus() }; onFocusKeyDone() } }
     // Hold Up/Down jumps by section: this playlist's categories, then each other playlist (see railJump).
-    val keys = remember(items, others, expanded) { items.map { it.entry.key } + otherPlaylistKeys(others, expanded) }
-    val starts = remember(keys) { keys.indices.filter { it == 0 || keys[it].startsWith("p") && it >= items.size } }
+    val keys = remember(shownItems, others, expanded, head) { (if (head == 1) listOf(ACTIVE_HEADER_KEY) else emptyList()) + shownItems.map { it.entry.key } + otherPlaylistKeys(others, expanded) }
+    val starts = remember(keys) { keys.indices.filter { it == 0 || keys[it].startsWith("p") && it >= head + shownItems.size } }
     val railKeys = rememberRailKeys(state, keys, starts)
     val track = railKeys::track
     LaunchedEffect(movingIndex) {
@@ -104,7 +109,8 @@ internal fun Rail(
     Column(
         Modifier.fillMaxHeight().width(260.dp).railFocusTrap(enterable)
             // Docked beside the grid it takes the grid's look (#101): Liquid's plain glass panel, or Glass's cell colour.
-            .then(if (docked) { if (LocalGlassBackdrop.current != null) Modifier.glass(blur = false) else Modifier.background(LocalTheme.current.colors.cellDim, RoundedCornerShape(4.dp)).border(1.dp, Color.White.copy(alpha = .16f), RoundedCornerShape(4.dp)) } // the guide cells' faint edge
+            .then(if (docked) { if (LocalTheme.current.id == org.imdtv.iptvtv.data.settings.ThemeId.TV_FRIEND) Modifier // sits on the page itself
+                else if (LocalGlassBackdrop.current != null) Modifier.glass(blur = false) else Modifier.background(LocalTheme.current.colors.cellDim, RoundedCornerShape(4.dp)).border(1.dp, Color.White.copy(alpha = .16f), RoundedCornerShape(4.dp)) } // the guide cells' faint edge
                 else if (LocalGlassBackdrop.current != null) Modifier.glass(RoundedCornerShape(topEnd = 16.dp, bottomEnd = 16.dp))
                 else Modifier.shadow(30.dp).background(LocalTheme.current.colors.panel))
             .padding(horizontal = 20.dp, vertical = if (docked) 12.dp else 35.dp)
@@ -137,7 +143,13 @@ internal fun Rail(
         if (move != null) Text(stringResource(R.string.live_rail_move_hint), fontSize = 11.sp, color = LocalTheme.current.colors.muted,
             modifier = Modifier.padding(bottom = 8.dp))
         LazyColumn(state = state, verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            itemsIndexed(items, key = { _, c -> c.entry.key }) { i, rc ->
+            if (activeTitle != null) item(key = ACTIVE_HEADER_KEY) {
+                Box((if (shownItems.isEmpty()) Modifier.focusRequester(focus) else Modifier).then(track(ACTIVE_HEADER_KEY))) {
+                    SectionRowBox(activeTitle, activeTrailing, true, false, onActiveHeader, LocalTheme.current.colors.focus, LocalTheme.current.colors.onFocus)
+                }
+            }
+            itemsIndexed(shownItems, key = { _, c -> c.entry.key }) { j, rc ->
+                val i = j + head
                 val isMoving = rc.entry.key == movingKey
                 FocusBox(
                     onClick = { if (move != null) onMoveEnd(false) else onPick(rc.entry) }, // touch: a tap drops a move
@@ -170,6 +182,8 @@ internal fun Rail(
     }
 }
 
+private const val ACTIVE_HEADER_KEY = "pactive"
+
 /** Up/Down past the rail's ends stay in it: Up from the top row went to the nav bar and left the rail open (26 Nov). */
 @OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
 internal fun Modifier.railFocusTrap(enterable: Boolean = true) = focusProperties {
@@ -197,11 +211,20 @@ internal fun railMenu(e: RailEntry, horizontal: Boolean = false): GuideMenu? = w
 
 /** The category rail wired to the guide: pick, long-press Move up/down/Hide, move mode, close (spec §4.3). */
 @Composable
-fun CategoryRail(vm: LiveViewModel, state: GuideState, menu: androidx.compose.ui.focus.FocusRequester, modifier: Modifier = Modifier, docked: Boolean = false) {
+fun CategoryRail(vm: LiveViewModel, state: GuideState, menu: androidx.compose.ui.focus.FocusRequester, modifier: Modifier = Modifier, docked: Boolean = false,
+                 /** Docked: Left out of the rail (TV Friend: to its side menu); null = Left stays put. */ onLeft: (() -> Unit)? = null) {
     val rail by vm.rail.collectAsState()
     val entry by vm.entry.collectAsState()
     val others by vm.otherPlaylists.collectAsState()
     val expanded by vm.expandedPlaylists.collectAsState()
+    val showOthers = vm.settings.collectAsState().value.railOtherPlaylists
+    val collapsed by vm.activeCollapsed.collectAsState()
+    val activeName by vm.playlistName.collectAsState()
+    var picking by remember { mutableStateOf(false) }
+    // #118: other playlists hidden, so the header row picks one instead.
+    if (picking) org.imdtv.iptvtv.ui.ContextMenu(stringResource(R.string.live_rail_pick_playlist), others.map { o ->
+        o.provider.railTitle() to { picking = false; vm.usePlaylistAt(o.provider.id, null); state.railOpen = false }
+    }) { picking = false }
     Box(modifier) {
         Rail(rail.orEmpty(), entry?.key, state.railFocus, state.railMove,
             keepKey = when (val m = state.menu) { is GuideMenu.Category -> "c${m.cat.id}"; is GuideMenu.CopyTo -> "c${m.cat.id}"; is GuideMenu.CopyToNew -> "c${m.cat.id}"; is GuideMenu.Group -> "g${m.g.id}"; else -> null },
@@ -211,12 +234,16 @@ fun CategoryRail(vm: LiveViewModel, state: GuideState, menu: androidx.compose.ui
             onLongPress = { e -> railMenu(e)?.let { state.menu = it } },
             onMove = { d -> state.railMove?.let { vm.moveRail(it.entry, d) } },
             onMoveEnd = { cancel -> endRailMove(vm, state, rail.orEmpty(), cancel) },
-            onClose = if (docked) { {} } else { { state.railOpen = false; state.refocus() } }, // docked: Left has nowhere to go
+            onClose = if (docked) { onLeft ?: {} } else { { state.railOpen = false; state.refocus() } }, // docked: Left has nowhere to go
             // Back in TV guide › Go to the categories: Back here goes on to the menu, so it never loops with the grid's Back.
             onBack = if (backOpensRail(vm)) { { state.heldFocus = menu; state.railOpen = false } } else { { state.railOpen = false; state.refocus() } },
-            others = others, expanded = expanded, onToggle = { id -> vm.expandedPlaylists.value = vm.expandedPlaylists.value.toggled(id) },
+            others = if (showOthers) others else emptyList(), expanded = expanded, onToggle = { id -> vm.expandedPlaylists.value = vm.expandedPlaylists.value.toggled(id) },
             onPickOther = { cat -> vm.usePlaylistAt(cat.providerId, cat.id); state.railOpen = false },
-            docked = docked, enterable = !docked || state.railOpen)
+            docked = docked, enterable = !docked || state.railOpen,
+            // #108: with other playlists listed, this playlist gets a header too, so it can be closed like theirs.
+            activeTitle = activeName.takeIf { others.isNotEmpty() }, activeOpen = !showOthers || !collapsed,
+            activeTrailing = if (!showOthers) "›" else if (collapsed) "⌄" else "⌃",
+            onActiveHeader = { if (showOthers) vm.activeCollapsed.value = !collapsed else picking = true })
     }
 }
 

@@ -83,8 +83,8 @@ import org.imdtv.iptvtv.ui.settings.SettingsGroup
 import org.imdtv.iptvtv.ui.vod.VodItem
 import org.imdtv.iptvtv.ui.vod.VodViewModel
 
-private val CLOCK = DateTimeFormatter.ofPattern("d/M H:mm")
-private val CLOCK12 = DateTimeFormatter.ofPattern("d/M h.mma", Locale.UK)
+private val CLOCK get() = DateTimeFormatter.ofPattern(org.imdtv.iptvtv.ui.shortDatePattern() + " H:mm")
+private val CLOCK12 get() = DateTimeFormatter.ofPattern(org.imdtv.iptvtv.ui.shortDatePattern() + " " + org.imdtv.iptvtv.ui.clock12Pattern(), Locale.UK)
 private val ICONS = mapOf(XmbColumn.SETTINGS to R.drawable.ic_tab_settings, XmbColumn.SEARCH to R.drawable.ic_tab_search, XmbColumn.LIVE to R.drawable.ic_tab_live,
     XmbColumn.MOVIES to R.drawable.ic_tab_movies, XmbColumn.SERIES to R.drawable.ic_tab_series, XmbColumn.RECORDINGS to R.drawable.ic_tab_recordings)
 private val LABELS = mapOf(XmbColumn.SETTINGS to R.string.vod_nav_settings, XmbColumn.SEARCH to R.string.vod_nav_search, XmbColumn.LIVE to R.string.vod_nav_live,
@@ -226,9 +226,10 @@ fun XmbScreen(
     }
 
     var screen by remember { mutableStateOf(Size.Zero) }
+    val bg = org.imdtv.iptvtv.ui.theme.LocalTheme.current.colors.bg // #86: a colour change re-rasterises the backdrop
     Box(
         Modifier.fillMaxSize().onSizeChanged { screen = Size(it.width.toFloat(), it.height.toFloat()) }
-            .drawWithCache { val img = waveBitmap(this, size); onDrawBehind { drawImage(img) } }
+            .drawWithCache { val img = waveBitmap(this, size, bg); onDrawBehind { drawImage(img) } }
             .focusRequester(focus).onFocusChanged { onFocused(it.hasFocus) }
             .onPreviewKeyEvent { e ->
                 if (e.type != KeyEventType.KeyDown || editing) return@onPreviewKeyEvent false

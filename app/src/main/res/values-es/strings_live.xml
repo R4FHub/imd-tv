@@ -97,6 +97,15 @@
     <string name="live_rail_favourites">★ Favoritos</string>
     <string name="live_rail_move_hint">Arriba/Abajo mover · OK soltar · Atrás cancelar</string>
     <string name="live_rail_recent">Vistos recientemente</string>
+    <string name="live_genre_entertainment">Todo entretenimiento</string>
+    <string name="live_genre_movies">Todas las películas</string>
+    <string name="live_genre_sports">Todo deportes</string>
+    <string name="live_genre_news">Todo noticias</string>
+    <string name="live_genre_documentaries">Todo documentales</string>
+    <string name="live_genre_kids">Todo infantil</string>
+    <string name="live_genre_music">Toda la música</string>
+    <string name="live_genre_religion">Todo religión</string>
+    <string name="live_genre_shopping">Todo compras</string>
     <string name="live_row_move_hint">Arriba/Abajo para mover · OK para soltar · Atrás para cancelar</string>
     <string name="live_save">Guardar</string>
     <string name="live_tab_live">Directo</string>
@@ -162,4 +171,9 @@
     <string name="live_no_channels">Esta lista no tiene canales en directo. Revísala en Ajustes › Listas.</string>
     <string name="live_guide_waiting">"  La actualización de la guía espera una conexión a internet"</string>
     <string name="live_guide_retry">"  La actualización de la guía falló; se reintentará a las %1$s"</string>
+    <string name="live_rail_pick_playlist">Cambiar de lista</string>
+    <string name="tt_fastext_categories">◀ Categorías</string>
+    <string name="tt_fastext_watch">OK Ver</string>
+    <string name="tt_fastext_options">Mantén OK Opciones</string>
+    <string name="tt_fastext_menu">Atrás Menú</string>
 </resources>

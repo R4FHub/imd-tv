@@ -97,6 +97,15 @@
     <string name="live_rail_favourites">★ Αγαπημένα</string>
     <string name="live_rail_move_hint">Πάνω/Κάτω μετακίνηση · OK απόθεση · Πίσω ακύρωση</string>
     <string name="live_rail_recent">Πρόσφατες προβολές</string>
+    <string name="live_genre_entertainment">Όλη η ψυχαγωγία</string>
+    <string name="live_genre_movies">Όλες οι ταινίες</string>
+    <string name="live_genre_sports">Όλα τα αθλητικά</string>
+    <string name="live_genre_news">Όλες οι ειδήσεις</string>
+    <string name="live_genre_documentaries">Όλα τα ντοκιμαντέρ</string>
+    <string name="live_genre_kids">Όλα τα παιδικά</string>
+    <string name="live_genre_music">Όλη η μουσική</string>
+    <string name="live_genre_religion">Όλα τα θρησκευτικά</string>
+    <string name="live_genre_shopping">Όλα τα αγορών</string>
     <string name="live_row_move_hint">Πάνω/Κάτω για μετακίνηση · OK για απόθεση · Πίσω για ακύρωση</string>
     <string name="live_save">Αποθήκευση</string>
     <string name="live_tab_live">Live</string>
@@ -162,4 +171,9 @@
     <string name="live_no_channels">Αυτή η λίστα δεν έχει ζωντανά κανάλια. Έλεγξέ τη στις Ρυθμίσεις › Λίστες.</string>
     <string name="live_guide_waiting">"  Η ενημέρωση οδηγού περιμένει σύνδεση στο διαδίκτυο"</string>
     <string name="live_guide_retry">"  Η ενημέρωση οδηγού απέτυχε· νέα προσπάθεια στις %1$s"</string>
+    <string name="live_rail_pick_playlist">Αλλαγή λίστας</string>
+    <string name="tt_fastext_categories">◀ Κατηγορίες</string>
+    <string name="tt_fastext_watch">OK Προβολή</string>
+    <string name="tt_fastext_options">Κρατήστε OK Επιλογές</string>
+    <string name="tt_fastext_menu">Πίσω Μενού</string>
 </resources>

@@ -97,6 +97,15 @@
     <string name="live_rail_favourites">★ Preferiti</string>
     <string name="live_rail_move_hint">Su/Giù sposta · OK rilascia · Indietro annulla</string>
     <string name="live_rail_recent">Visti di recente</string>
+    <string name="live_genre_entertainment">Tutto intrattenimento</string>
+    <string name="live_genre_movies">Tutti i film</string>
+    <string name="live_genre_sports">Tutto sport</string>
+    <string name="live_genre_news">Tutte le notizie</string>
+    <string name="live_genre_documentaries">Tutti i documentari</string>
+    <string name="live_genre_kids">Tutto bambini</string>
+    <string name="live_genre_music">Tutta la musica</string>
+    <string name="live_genre_religion">Tutto religione</string>
+    <string name="live_genre_shopping">Tutto shopping</string>
     <string name="live_row_move_hint">Su/Giù per spostare · OK per rilasciare · Indietro per annullare</string>
     <string name="live_save">Salva</string>
     <string name="live_tab_live">Live</string>
@@ -162,4 +171,9 @@
     <string name="live_no_channels">Questa playlist non ha canali live. Controllala in Impostazioni › Playlist.</string>
     <string name="live_guide_waiting">"  L\'aggiornamento della guida attende una connessione a internet"</string>
     <string name="live_guide_retry">"  Aggiornamento della guida non riuscito; nuovo tentativo alle %1$s"</string>
+    <string name="live_rail_pick_playlist">Cambia playlist</string>
+    <string name="tt_fastext_categories">◀ Categorie</string>
+    <string name="tt_fastext_watch">OK Guarda</string>
+    <string name="tt_fastext_options">OK lungo Opzioni</string>
+    <string name="tt_fastext_menu">Indietro Menu</string>
 </resources>

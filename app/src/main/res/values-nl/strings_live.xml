@@ -97,6 +97,15 @@
     <string name="live_rail_favourites">★ Favorieten</string>
     <string name="live_rail_move_hint">Omhoog/Omlaag verplaatsen · OK neerzetten · Terug annuleren</string>
     <string name="live_rail_recent">Onlangs bekeken</string>
+    <string name="live_genre_entertainment">Alle entertainment</string>
+    <string name="live_genre_movies">Alle films</string>
+    <string name="live_genre_sports">Alle sport</string>
+    <string name="live_genre_news">Alle nieuws</string>
+    <string name="live_genre_documentaries">Alle documentaires</string>
+    <string name="live_genre_kids">Alle kinderen</string>
+    <string name="live_genre_music">Alle muziek</string>
+    <string name="live_genre_religion">Alle religie</string>
+    <string name="live_genre_shopping">Alle shopping</string>
     <string name="live_row_move_hint">Omhoog/Omlaag om te verplaatsen · OK om neer te zetten · Terug om te annuleren</string>
     <string name="live_save">Opslaan</string>
     <string name="live_tab_live">Live</string>
@@ -162,4 +171,9 @@
     <string name="live_no_channels">Deze playlist heeft geen live-zenders. Controleer hem in Instellingen › Playlists.</string>
     <string name="live_guide_waiting">"  Gids-update wacht op een internetverbinding"</string>
     <string name="live_guide_retry">"  Gids-update mislukt; nieuwe poging om %1$s"</string>
+    <string name="live_rail_pick_playlist">Playlist wisselen</string>
+    <string name="tt_fastext_categories">◀ Categorieën</string>
+    <string name="tt_fastext_watch">OK Kijken</string>
+    <string name="tt_fastext_options">OK lang Opties</string>
+    <string name="tt_fastext_menu">Terug Menu</string>
 </resources>

@@ -105,6 +105,11 @@
     <string name="set_b_tv_language">Limba TV (%1$s)</string>
     <string name="set_b_live_tv">TV live</string>
     <string name="set_b_live_tv_expl">Arată subtitrările canalelor live (în limba subtitrărilor) când fluxul le conține</string>
+    <string name="set_b_online_subs">Subtitrări online</string>
+    <string name="set_b_online_subs_expl">Filmele și serialele caută subtitrări și pe acest site cu propria ta cheie API; apar în opțiunile de subtitrare ale playerului</string>
+    <string name="set_b_online_subs_off">Oprit</string>
+    <string name="set_b_online_subs_key">Cheie API</string>
+    <string name="set_b_online_subs_key_expl">Din contul tău de pe site-ul de subtitrări. Rămâne doar pe această cutie, nu în backup-uri</string>
     <string name="set_b_start_boot">Pornire la boot</string>
     <string name="set_b_start_boot_expl">Deschide aplicația când pornește aparatul TV</string>
     <string name="set_b_allow_overlay">Permite afișarea peste alte aplicații</string>

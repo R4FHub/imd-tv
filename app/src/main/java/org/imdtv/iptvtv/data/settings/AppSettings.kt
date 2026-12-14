@@ -7,7 +7,8 @@ import org.imdtv.iptvtv.R
 enum class ThemeId(val label: String, @StringRes val labelRes: Int) {
     CELESTIAL_GLASS("Celestial Glass", R.string.set_a_theme_celestial_glass), CELESTIAL_PLUS("Celestial +", R.string.set_a_theme_celestial_plus),
     CELESTIAL_RETRO("Celestial Retro", R.string.set_a_theme_celestial_retro), LIQUID_GLASS("Liquid Glass", R.string.set_a_theme_liquid_glass),
-    XCUBE_180("Xcube 360", R.string.set_a_theme_xcube), GAMESTATION("Gamestation", R.string.set_a_theme_gamestation)
+    XCUBE_180("Xcube 360", R.string.set_a_theme_xcube), GAMESTATION("Gamestation", R.string.set_a_theme_gamestation),
+    TELETEXT("Teletext", R.string.set_a_theme_teletext), TV_FRIEND("TV Friend", R.string.set_a_theme_tv_friend),
 }
 
 /** A stored theme name this build doesn't know (old SKY_GLASS/MIDNIGHT…, or a newer build's theme) reads as the default. */
@@ -24,6 +25,21 @@ enum class ThemeColour(val label: String, @StringRes val labelRes: Int, val glas
     GREEN("Green", R.string.set_a_colour_green, listOf(0xFF0A3318, 0xFF1A6E35, 0xFF2F9752), listOf(0xFF2FBF71, 0xFF0F9AB5)),
     RED("Red", R.string.set_a_colour_red, listOf(0xFF420A12, 0xFF8C1A2A, 0xFFB43544), listOf(0xFFF0563C, 0xFFB03CF0)),
     GRAPHITE("Graphite", R.string.set_a_colour_graphite, listOf(0xFF12151C, 0xFF29303B, 0xFF444E5E), listOf(0xFF5A6478, 0xFF262B38)),
+    /** #92: the colours typed in [AppSettings.customColours]; any left empty keep the theme's own. */
+    CUSTOM("Custom", R.string.set_a_colour_custom, listOf(0xFF0A1753, 0xFF1A39A6, 0xFF3459CA), listOf(0xFF0FB5BA, 0xFF7A3CF0)),
+}
+
+/** #92: [AppSettings.customColours] parsed; null = not set (or not a 6-digit hex colour). */
+data class CustomColours(val accent: Long?, val background: Long?, val text: Long?, val accentText: Long?) {
+    fun encode() = listOf(accent, background, text, accentText).joinToString(",") { c -> c?.let { "%06X".format(it and 0xFFFFFF) }.orEmpty() }
+    companion object {
+        fun parse(s: String): CustomColours {
+            val v = s.split(',').map { hex(it) }
+            return CustomColours(v.getOrNull(0), v.getOrNull(1), v.getOrNull(2), v.getOrNull(3))
+        }
+        /** "#E5A00D", "e5a00d" → 0xFFE5A00D; anything else null. */
+        fun hex(s: String): Long? = s.trim().removePrefix("#").takeIf { it.length == 6 }?.toLongOrNull(16)?.let { it or 0xFF000000 }
+    }
 }
 
 enum class AudioDecoder { HARDWARE, SOFTWARE }
@@ -177,6 +193,22 @@ data class AppSettings(
     val railHoldJump: Boolean = true,
     /** #129: the hold jump is on Left/Right instead of Up/Down (only with [railHoldJump]). */
     val railHoldSides: Boolean = false,
+    /** #124: the rail also shows genres (Sports, News, Kids…) gathering the playlist categories named for them. */
+    val genreGroups: Boolean = false,
+    /** #133: OnlineSubs name: where movies and series look for subtitles online. */
+    val onlineSubs: String = "OFF",
+    /** #132: your categories from every playlist in use show in every playlist's guide (they can hold channels from several playlists). */
+    val globalGroups: Boolean = false,
+    /** #92: Theme colour › Custom: "accent,background,text,accentText" as RRGGBB hex, each may be empty (= the theme's own). */
+    val customColours: String = "",
+    /** #118: the other playlists' sections in the live category list; off = only this playlist, and its header row picks another. */
+    val railOtherPlaylists: Boolean = true,
+    /** #116: short dates as month/day (12/13) instead of day/month (13/12). */
+    val dateMonthFirst: Boolean = false,
+    /** #116: 12-hour times as 11:20pm instead of 11.20pm. */
+    val clock12Colon: Boolean = false,
+    /** #136: the guide's playlist categories in A–Z order instead of the playlist's (or the hand-moved) order. */
+    val categoriesAz: Boolean = false,
     /** Channel rows the Celestial/Liquid Glass guide shows: one of [guideRowChoices] for the header size. */
     val guideRows: Int = 5,
     /** Channel names and programme titles may wrap onto 2 lines in the guide grid. */
@@ -219,6 +251,8 @@ data class AppSettings(
     val smbUser: String = "",
     /** Stored encrypted (Secrets); never backed up. */
     val smbPassword: String = "",
+    /** #133: the user's OpenSubtitles/SubDL API key. Encrypted, not backed up (like smbPassword). */
+    val onlineSubsKey: String = "",
     /** Live full screen: Left/Right zaps (Left = previous) instead of Up/Down. */
     val zapLeftRight: Boolean = false,
     /** Arrow actions full screen (#21), as [encodeDpadKeys] writes them; "" = every arrow DEFAULT. */
@@ -339,7 +373,7 @@ data class AppSettings(
     fun resetAppearance() = AppSettings().let { d ->
         copy(theme = d.theme, themeColour = d.themeColour, themeDark = d.themeDark, guideRows = d.guideRows, headerSize = d.headerSize,
             previewFade = d.previewFade, themeLooks = emptyMap(), multiLineGuide = d.multiLineGuide, wideGuideNames = d.wideGuideNames, markPlaying = d.markPlaying, playlistInPlayer = d.playlistInPlayer, playlistInGuide = d.playlistInGuide, railDocked = d.railDocked, showDateTime = d.showDateTime,
-            showDate = d.showDate, clock24h = d.clock24h, playerClock = d.playerClock, epgTextSize = d.epgTextSize, logoSize = d.logoSize)
+            showDate = d.showDate, clock24h = d.clock24h, playerClock = d.playerClock, epgTextSize = d.epgTextSize, logoSize = d.logoSize, customColours = d.customColours, clock12Colon = d.clock12Colon, dateMonthFirst = d.dateMonthFirst)
     }
 
     fun clamped() = copy(

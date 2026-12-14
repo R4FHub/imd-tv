@@ -183,7 +183,7 @@
     <string name="set_a_recently_watched">Nyligen sedda</string>
     <string name="set_a_recently_watched_expl">Visa kategorin Nyligen sedda i tv-guiden</string>
     <string name="set_a_rail_hold_jump">Håll in för att hoppa</string>
-    <string name="set_a_rail_hold_jump_expl">Om du håller in upp eller ner i kategorilistan hoppar du till början, slutet eller nästa spellista. Av: rullar en rad i taget</string>
+    <string name="set_a_rail_hold_jump_expl">Om du håller in en riktning i kategorilistan hoppar du till början, slutet eller nästa spellista. Av: rullar en rad i taget</string>
     <string name="set_a_rail_hold_updown">Upp och ner</string>
     <string name="set_a_rail_hold_sides">Vänster och höger</string>
     <string name="set_a_matching_logos">Matchar öppen källkod-logotyper mot dina kanaler…</string>
@@ -341,4 +341,27 @@
     <string name="set_a_time_offset_all_expl">Ger alla guider nedan samma förskjutning. En kanal med egen förskjutning behåller den</string>
     <string name="set_a_logo_size">Storlek på kanallogga</string>
     <string name="set_a_logo_size_expl">Logga i guidens huvud och i helskärmsinfon. Ett medelstort huvud visar varje storlek lite mindre; ett litet stannar på Medel</string>
+    <string name="set_a_categories_az">Kategorier A–Ö</string>
+    <string name="set_a_categories_az_expl">Spellistans kategorier i tv-guiden i alfabetisk ordning. Dina kategorier, Favoriter och Nyligen sedda ligger kvar</string>
+    <string name="set_a_clock_colon">Kolon i klockslag</string>
+    <string name="set_a_clock_colon_expl">På: 11:20pm. Av: 11.20pm</string>
+    <string name="set_a_date_month_first">Månad före dag</string>
+    <string name="set_a_date_month_first_expl">På: datum visas som 12/13. Av: 13/12</string>
+    <string name="set_a_os_prompt">Varje visat lands open source-guide laddas ner, vilket kan gå långsamt. Välja bara de du behöver?</string>
+    <string name="set_a_os_prompt_choose">Välj guider</string>
+    <string name="set_a_os_prompt_later">Inte nu</string>
+    <string name="set_a_rail_other_playlists">Andra spellistor i kategorilistan</string>
+    <string name="set_a_rail_other_playlists_expl">På: varje spellista visas under tv-guidens kategorier och kan öppnas och stängas. Av: bara den här spellistans kategorier; spellistans namn högst upp byter till en annan</string>
+    <string name="set_a_colour_custom">Egen</string>
+    <string name="set_a_custom_accent">Accentfärg</string>
+    <string name="set_a_custom_background">Bakgrundsfärg</string>
+    <string name="set_a_custom_text">Textfärg</string>
+    <string name="set_a_custom_accent_text">Accenttextfärg</string>
+    <string name="set_a_custom_colour_expl">En hexfärg som #E5A00D. Lämna tomt för temats egen</string>
+    <string name="set_a_theme_teletext">Teletext</string>
+    <string name="set_a_theme_tv_friend">TV Friend</string>
+    <string name="set_a_global_groups">Dina kategorier i alla spellistor</string>
+    <string name="set_a_global_groups_expl">Dina kategorier från alla spellistor visas i den spellista som används och kan innehålla kanaler från flera spellistor. Favoriter gör det redan</string>
+    <string name="set_a_genre_groups">Genrer</string>
+    <string name="set_a_genre_groups_expl">Lägger till Alla sport, Alla nyheter, Alla barn och mer i listan, var och en samlar spellistans kategorier med det i namnet</string>
 </resources>
