@@ -74,6 +74,7 @@ fun TvFriendGuideScreen(vm: LiveViewModel, sideNav: @Composable (Modifier) -> Un
             if (e.key != Key.DirectionRight) false
             else { if (e.type == KeyEventType.KeyDown) runCatching { state.rowFocus.requestFocus() }; true }
         })
+        FriendLogo()
         Preview(vm, visible = state.previewing, screen = screen, edge = PreviewEdge.RIM, flatBg = colors.bg.first(), liveTop = 10.dp, liveEnd = 12.dp,
             modifier = Modifier.padding(start = start, top = 14.dp).size(PREVIEW_H * 16 / 9, PREVIEW_H))
         // Fixed height and clipped: a logo, title, times and description never reach the date or the grid.
@@ -90,6 +91,10 @@ fun TvFriendGuideScreen(vm: LiveViewModel, sideNav: @Composable (Modifier) -> Un
 }
 
 /** The menu column: 28dp in, a 40dp circle, and a gap. */
+/** The app's logo in the top-left corner, above the menu (Live and the side-menu pages). */
+@Composable
+internal fun FriendLogo() = org.imdtv.iptvtv.ui.AppLogo(Modifier.padding(start = 23.dp, top = 14.dp).size(48.dp))
+
 private val NAV_W = 80.dp
 private val RAIL_W = 260.dp // CategoryRail's own width
 private val PREVIEW_H = 176.dp

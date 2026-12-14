@@ -564,8 +564,9 @@ private fun Hero(g: Game, favTeams: Set<String>, lineupsOut: Boolean, tv: OnTv?,
                 Name(g.away)
                 }
             }
-            val big = androidx.compose.ui.text.TextStyle(fontSize = 16.sp, fontWeight = FontWeight.Medium)
-            val small = androidx.compose.ui.text.TextStyle(fontSize = 12.sp)
+            // Merged, not new: a bare TextStyle drops the theme's font (Teletext showed these two lines in the default font).
+            val big = androidx.tv.material3.LocalTextStyle.current.merge(fontSize = 16.sp, fontWeight = FontWeight.Medium)
+            val small = androidx.tv.material3.LocalTextStyle.current.merge(fontSize = 12.sp)
             // The line changes when its countdown ends, not only when something else redraws the card.
             val due by produceState(System.currentTimeMillis() >= lineupsAt(g), g.id, g.start) { kotlinx.coroutines.delay(lineupsAt(g) - System.currentTimeMillis()); value = true }
             when (g.state) {
