@@ -35,7 +35,7 @@ fun AppearanceAppRows(vm: SettingsViewModel, first: FocusRequester, openers: Map
     // Each theme keeps its own colour, mode, rows, header and fade (withTheme).
     ChoiceRow(stringResource(R.string.set_a_theme), stringResource(R.string.set_a_theme_expl), ThemeId.entries, s.theme, { stringResource(it.labelRes) }, Modifier.focusRequester(first), default = AppSettings().theme, onPick = { t -> vm.update { it.withTheme(t) } })
     if (s.colourable()) {
-        ChoiceRow(stringResource(R.string.set_a_theme_colour), stringResource(R.string.set_a_theme_colour_expl, stringResource(s.theme.labelRes)), ThemeColour.entries, s.themeColour, { stringResource(it.labelRes) }, default = AppSettings().themeColour) { c -> vm.update { it.copy(themeColour = c) } }
+        ChoiceRow(stringResource(R.string.set_a_theme_colour), stringResource(R.string.set_a_theme_colour_expl, stringResource(s.theme.labelRes)), ThemeColour.entries, s.themeColour, { stringResource(it.labelRes) }) { c -> vm.update { it.copy(themeColour = c) } }
         ChoiceRow(stringResource(R.string.set_a_theme_mode), stringResource(R.string.set_a_theme_mode_expl), listOf(false, true), s.themeDark, { if (it) stringResource(R.string.set_a_mode_dark) else stringResource(R.string.set_a_mode_light) }, default = AppSettings().themeDark, onPick = { d -> vm.update { it.copy(themeDark = d) } })
         // #92: four hex colours; an empty one keeps the theme's own.
         if (s.themeColour == ThemeColour.CUSTOM) {
@@ -58,7 +58,7 @@ fun AppearanceAppRows(vm: SettingsViewModel, first: FocusRequester, openers: Map
     val activity = remember(ctx) { generateSequence(ctx) { (it as? android.content.ContextWrapper)?.baseContext }.filterIsInstance<android.app.Activity>().first() }
     ChoiceRow(stringResource(R.string.set_b_language), stringResource(R.string.set_b_language_expl), listOf("") + org.imdtv.iptvtv.ui.AppLanguage.TAGS,
         remember(activity) { org.imdtv.iptvtv.ui.AppLanguage.get(activity).substringBefore('-').substringBefore(',') },
-        { if (it.isEmpty()) stringResource(R.string.set_b_system_default) else org.imdtv.iptvtv.ui.AppLanguage.nativeName(it) }, default = "") { tag ->
+        { if (it.isEmpty()) stringResource(R.string.set_b_system_default) else org.imdtv.iptvtv.ui.AppLanguage.nativeName(it) }) { tag -> // no "(Default)": the option is already called System default
         org.imdtv.iptvtv.ui.AppLanguage.set(activity, tag)
     }
     val dt = ChannelPage.DATE_TIME
@@ -87,7 +87,8 @@ fun AppearanceLiveRows(vm: SettingsViewModel, first: FocusRequester) {
         }
         SwitchRow(stringResource(R.string.set_a_rail_docked), stringResource(R.string.set_a_rail_docked_expl), s.railDocked) { on -> vm.update { it.copy(railDocked = on) } }
     }
-    SwitchRow(stringResource(R.string.set_a_multi_line), stringResource(R.string.set_a_multi_line_expl), s.multiLineGuide, if (s.glass()) Modifier else f) { on -> vm.update { it.copy(multiLineGuide = on) } }
+    if (s.theme == ThemeId.TV_FRIEND) SwitchRow(stringResource(R.string.set_a_rail_docked), stringResource(R.string.set_a_rail_docked_expl), s.railDocked, f) { on -> vm.update { it.copy(railDocked = on) } }
+    SwitchRow(stringResource(R.string.set_a_multi_line), stringResource(R.string.set_a_multi_line_expl), s.multiLineGuide, if (s.glass() || s.theme == ThemeId.TV_FRIEND) Modifier else f) { on -> vm.update { it.copy(multiLineGuide = on) } }
     SwitchRow(stringResource(R.string.set_a_wide_names), stringResource(R.string.set_a_wide_names_expl), s.wideGuideNames) { on -> vm.update { it.copy(wideGuideNames = on) } }
     SwitchRow(stringResource(R.string.set_a_mark_playing), stringResource(R.string.set_a_mark_playing_expl), s.markPlaying) { on -> vm.update { it.copy(markPlaying = on) } }
     SwitchRow(stringResource(R.string.set_a_playlist_guide), stringResource(R.string.set_a_playlist_guide_expl), s.playlistInGuide) { on -> vm.update { it.copy(playlistInGuide = on) } }

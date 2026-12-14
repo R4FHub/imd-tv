@@ -79,7 +79,9 @@ val LocalHoldPreview = androidx.compose.runtime.compositionLocalOf { false }
 enum class PreviewEdge { FADE, NONE, RIM }
 
 @Composable
-fun Preview(vm: LiveViewModel, visible: Boolean, screen: Size, modifier: Modifier, edge: PreviewEdge = PreviewEdge.FADE) {
+fun Preview(vm: LiveViewModel, visible: Boolean, screen: Size, modifier: Modifier, edge: PreviewEdge = PreviewEdge.FADE,
+            /** RIM on a flat page (TV Friend): its colour for the corners, so they don't show as a lighter square. */ flatBg: Color? = null,
+            /** The LIVE tag's distance from the top and right edges (the defaults suit the big Glass preview). */ liveTop: androidx.compose.ui.unit.Dp = 52.dp, liveEnd: androidx.compose.ui.unit.Dp = 45.dp) {
     var origin by remember { mutableStateOf(Offset.Zero) }
     val colors = LocalTheme.current.colors
     Box(modifier.size(530.dp, 300.dp).onGloballyPositioned { origin = it.positionInRoot() }) {
@@ -102,13 +104,13 @@ fun Preview(vm: LiveViewModel, visible: Boolean, screen: Size, modifier: Modifie
         // rounded frame (one cached bitmap), then the glass edge. Celestial Glass (no backdrop) paints its gradient there.
         val backdrop = LocalGlassBackdrop.current
         if (edge == PreviewEdge.RIM) Box(Modifier.fillMaxSize().drawWithCache {
-            val bg = if (backdrop == null) backgroundBitmap(colors, this, size, origin, screen) else null
+            val bg = if (backdrop == null && flatBg == null) backgroundBitmap(colors, this, size, origin, screen) else null
             val r = 16.dp.toPx()
             val frame = androidx.compose.ui.graphics.Path().apply { addRoundRect(androidx.compose.ui.geometry.RoundRect(0f, 0f, size.width, size.height, r, r)) }
             val corners = ImageBitmap(size.width.toInt().coerceAtLeast(1), size.height.toInt().coerceAtLeast(1))
             CanvasDrawScope().draw(this, layoutDirection, androidx.compose.ui.graphics.Canvas(corners), size) {
                 clipPath(frame, androidx.compose.ui.graphics.ClipOp.Difference) {
-                    if (bg != null) drawImage(bg) else translate(-origin.x, -origin.y) { drawImage(backdrop!!.sharp) }
+                    if (flatBg != null) drawRect(flatBg) else if (bg != null) drawImage(bg) else translate(-origin.x, -origin.y) { drawImage(backdrop!!.sharp) }
                 }
             }
             onDrawBehind { drawImage(corners) }
@@ -128,7 +130,7 @@ fun Preview(vm: LiveViewModel, visible: Boolean, screen: Size, modifier: Modifie
             onDrawBehind { drawImage(left); drawImage(bottom) }
         })
         Row(
-            Modifier.align(Alignment.TopEnd).padding(top = 52.dp, end = 45.dp).clip(RoundedCornerShape(10.dp)) // below the menu row's Cloudflare ping (it sat over it)
+            Modifier.align(Alignment.TopEnd).padding(top = liveTop, end = liveEnd).clip(RoundedCornerShape(10.dp)) // below the menu row's Cloudflare ping (it sat over it)
                 .background(Color(0x59000000)).padding(horizontal = 7.dp, vertical = 3.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -179,7 +181,10 @@ fun Hero(ch: ChannelEntity?, name: String, progs: List<GuideProgramme>, now: Lon
             } else logo()
             HeaderTitle(cur?.title ?: name, fontSize = 31.sp * ts, modifier = Modifier.padding(top = 9.dp, bottom = 5.dp))
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) {
+        // Flow: in a narrow hero (TV Friend with the categories docked) the badges go under the times instead of cutting them.
+        @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+        androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalArrangement = Arrangement.spacedBy(3.dp),
+            itemVerticalAlignment = Alignment.CenterVertically) {
             if (cur?.fromName == true) Unit // its title is the channel name: no made-up day-long times under it
             else if (cur != null) {
                 Text(duration(cur.stop - cur.start).let { dur ->
@@ -187,7 +192,7 @@ fun Hero(ch: ChannelEntity?, name: String, progs: List<GuideProgramme>, now: Lon
                     if (later) stringResource(R.string.live_hero_starts_at, dur, at) else if (aired) stringResource(R.string.live_hero_aired_at, dur, at) else stringResource(R.string.live_hero_started_at, dur, at)
                 } +
                     (if (aired && org.imdtv.iptvtv.ui.dayDate(cur.start) != org.imdtv.iptvtv.ui.dayDate(now)) " · ${org.imdtv.iptvtv.ui.dayDate(cur.start)}" else "") + if (badges.isNotEmpty()) " ·" else "",
-                    fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
+                    fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
             } else {
                 // One line: a long name must not wrap "No guide information" down over the timeline.
                 Text(name, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis,
@@ -195,7 +200,7 @@ fun Hero(ch: ChannelEntity?, name: String, progs: List<GuideProgramme>, now: Lon
                 Text(stringResource(R.string.live_no_guide_info), fontSize = 13.sp, color = LocalTheme.current.colors.muted, maxLines = 1, softWrap = false)
             }
             badges.forEach { b ->
-                Text(b, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, color = Color.White,
+                Text(b, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, color = Color.White, maxLines = 1, softWrap = false,
                     modifier = Modifier.border(1.dp, Color(0xB3FFFFFF), RoundedCornerShape(3.dp)).padding(horizontal = 4.dp, vertical = 1.dp))
             }
         }

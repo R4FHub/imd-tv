@@ -77,7 +77,7 @@ fun TeletextGuideScreen(vm: LiveViewModel, nav: @Composable () -> Unit, onFullSc
             }
             Row(Modifier.padding(top = 8.dp).height(160.dp)) {
                 Programme(vm, Modifier.weight(1f).padding(end = 16.dp))
-                Preview(vm, visible = state.previewing, screen = screen, edge = PreviewEdge.NONE, modifier = Modifier.size(160.dp * 16 / 9, 160.dp))
+                Preview(vm, visible = state.previewing, screen = screen, edge = PreviewEdge.NONE, liveTop = 8.dp, liveEnd = 8.dp, modifier = Modifier.size(160.dp * 16 / 9, 160.dp))
             }
             Text(stringResource(R.string.live_press_left).trim(), fontSize = 12.sp, color = CYAN, maxLines = 1, modifier = Modifier.padding(top = 6.dp, bottom = 2.dp))
             GuideGrid(vm, state, TELETEXT_GRID, onFullScreen, onLeftAtStart = { state.railOpen = true }, rows = 6,

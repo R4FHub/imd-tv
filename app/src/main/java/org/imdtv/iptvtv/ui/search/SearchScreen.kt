@@ -129,6 +129,7 @@ fun SearchScreen(
         if (returnTo != null && runCatching { back.requestFocus() }.isSuccess) return@LaunchedEffect
         if (!openKeyboard) return@LaunchedEffect
         runCatching { field.requestFocus() }
+        opens++ // #114: coming back to Search with an old query opens the keyboard too, so it empties the box the same way
         keyboard?.show()
     }
 

@@ -100,7 +100,7 @@
     <string name="set_b_sync_expl">One box (the master) keeps the others\' playlists and settings the same</string>
     <string name="set_b_movies_series">Movies &amp; Series</string>
     <string name="set_b_movies_series_expl">Subtitles for movies and series that have them</string>
-    <string name="set_b_movies_series_lang">Movies &amp; Series Subtitle Language</string>
+    <string name="set_b_movies_series_lang">Movies &amp; Series subtitle language</string>
     <string name="set_b_movies_series_lang_expl">Subtitles show only when the film has this language</string>
     <string name="set_b_tv_language">TV language (%1$s)</string>
     <string name="set_b_live_tv">Live TV</string>

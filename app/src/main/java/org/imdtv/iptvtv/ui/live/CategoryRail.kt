@@ -212,7 +212,7 @@ internal fun railMenu(e: RailEntry, horizontal: Boolean = false): GuideMenu? = w
 /** The category rail wired to the guide: pick, long-press Move up/down/Hide, move mode, close (spec §4.3). */
 @Composable
 fun CategoryRail(vm: LiveViewModel, state: GuideState, menu: androidx.compose.ui.focus.FocusRequester, modifier: Modifier = Modifier, docked: Boolean = false,
-                 /** Docked: Left out of the rail (TV Friend: to its side menu); null = Left stays put. */ onLeft: (() -> Unit)? = null) {
+                 /** Left out of the rail (TV Friend: to its side menu); null = docked: stays put, pop-out: closes. */ onLeft: (() -> Unit)? = null) {
     val rail by vm.rail.collectAsState()
     val entry by vm.entry.collectAsState()
     val others by vm.otherPlaylists.collectAsState()
@@ -234,11 +234,12 @@ fun CategoryRail(vm: LiveViewModel, state: GuideState, menu: androidx.compose.ui
             onLongPress = { e -> railMenu(e)?.let { state.menu = it } },
             onMove = { d -> state.railMove?.let { vm.moveRail(it.entry, d) } },
             onMoveEnd = { cancel -> endRailMove(vm, state, rail.orEmpty(), cancel) },
-            onClose = if (docked) { onLeft ?: {} } else { { state.railOpen = false; state.refocus() } }, // docked: Left has nowhere to go
+            onClose = onLeft ?: if (docked) { {} } else { { state.railOpen = false; state.refocus() } }, // docked: Left has nowhere to go
             // Back in TV guide › Go to the categories: Back here goes on to the menu, so it never loops with the grid's Back.
             onBack = if (backOpensRail(vm)) { { state.heldFocus = menu; state.railOpen = false } } else { { state.railOpen = false; state.refocus() } },
             others = if (showOthers) others else emptyList(), expanded = expanded, onToggle = { id -> vm.expandedPlaylists.value = vm.expandedPlaylists.value.toggled(id) },
-            onPickOther = { cat -> vm.usePlaylistAt(cat.providerId, cat.id); state.railOpen = false },
+            // The playlist picked from becomes the active one, open (the active header's closed state isn't per playlist).
+            onPickOther = { cat -> vm.activeCollapsed.value = false; vm.usePlaylistAt(cat.providerId, cat.id); state.railOpen = false },
             docked = docked, enterable = !docked || state.railOpen,
             // #108: with other playlists listed, this playlist gets a header too, so it can be closed like theirs.
             activeTitle = activeName.takeIf { others.isNotEmpty() }, activeOpen = !showOthers || !collapsed,

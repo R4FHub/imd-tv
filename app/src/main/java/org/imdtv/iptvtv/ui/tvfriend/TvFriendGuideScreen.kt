@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -48,9 +50,9 @@ import org.imdtv.iptvtv.ui.theme.LocalTheme
 val TV_FRIEND_GRID = GLASS_GRID.copy(rowHeight = 36.dp, channelCol = 230.dp, gap = 6.dp, focusedProgramme = Color(0x40FFFFFF))
 
 /**
- * TV Friend guide: a column of menu icons on the far left, the category list (with its playlist headers) always beside
- * it, the preview top-centre with the focused programme to its right, the date and time over the grid.
- * Left goes grid → categories → menu, Right the other way.
+ * TV Friend guide: a column of menu icons on the far left, the category list (with its playlist headers) beside it when
+ * Keep categories on the left is on (else it pops out), the preview top-centre with the focused programme to its right,
+ * the date and time over the grid. Left goes grid → categories → menu, Right the other way.
  */
 @Composable
 fun TvFriendGuideScreen(vm: LiveViewModel, sideNav: @Composable (Modifier) -> Unit, onFullScreen: (ChannelEntity) -> Unit, menuFocus: androidx.compose.ui.focus.FocusRequester) {
@@ -58,26 +60,34 @@ fun TvFriendGuideScreen(vm: LiveViewModel, sideNav: @Composable (Modifier) -> Un
     androidx.compose.runtime.LaunchedEffect(vm.openRail) { if (vm.openRail) { vm.openRail = false; state.railOpen = true } }
     var screen by remember { mutableStateOf(Size.Zero) }
     val colors = LocalTheme.current.colors
+    val docked = vm.settings.collectAsState().value.railDocked
+    val start = if (docked) NAV_W + RAIL_W + 12.dp else NAV_W + 8.dp
     Box(Modifier.fillMaxSize().background(colors.bg.first()).onSizeChanged { screen = Size(it.width.toFloat(), it.height.toFloat()) }) {
+        // In from the edge: TVs that overscan cut the focus circle off at 12dp.
         // Right from the menu goes back to the guide row (focus search would find the closed category list and stop).
-        sideNav(Modifier.align(Alignment.CenterStart).padding(start = 12.dp).onPreviewKeyEvent { e ->
+        sideNav(Modifier.align(Alignment.CenterStart).padding(start = 28.dp).onPreviewKeyEvent { e ->
             if (e.key != Key.DirectionRight) false
             else { if (e.type == KeyEventType.KeyDown) runCatching { state.rowFocus.requestFocus() }; true }
         })
-        // heldFocus: closing the list refocuses the guide row unless a layout holds focus elsewhere.
-        CategoryRail(vm, state, menuFocus, Modifier.padding(start = 56.dp, top = 120.dp, bottom = 8.dp), docked = true,
-            onLeft = { state.heldFocus = menuFocus; state.railOpen = false })
-        Preview(vm, visible = state.previewing, screen = screen, edge = PreviewEdge.RIM,
-            modifier = Modifier.padding(start = GRID_START, top = 14.dp).size(176.dp * 16 / 9, 176.dp))
-        FriendHero(vm, Modifier.padding(start = GRID_START + 176.dp * 16 / 9 + 20.dp, top = 18.dp, end = 20.dp))
-        Clock(vm, Modifier.padding(start = GRID_START, top = 198.dp))
+        Preview(vm, visible = state.previewing, screen = screen, edge = PreviewEdge.RIM, flatBg = colors.bg.first(), liveTop = 10.dp, liveEnd = 12.dp,
+            modifier = Modifier.padding(start = start, top = 14.dp).size(PREVIEW_H * 16 / 9, PREVIEW_H))
+        // Fixed height and clipped: a logo, title, times and description never reach the date or the grid.
+        FriendHero(vm, Modifier.padding(start = start + PREVIEW_H * 16 / 9 + 20.dp, top = 18.dp, end = 32.dp).height(PREVIEW_H - 4.dp).clipToBounds())
+        Clock(vm, Modifier.padding(start = start, top = 198.dp))
         GuideGrid(vm, state, TV_FRIEND_GRID, onFullScreen, onLeftAtStart = { state.railOpen = true }, rows = 7,
-            modifier = Modifier.backOpensRail(vm, state).padding(start = GRID_START, top = 222.dp, bottom = 8.dp).fillMaxSize())
+            modifier = Modifier.backOpensRail(vm, state).padding(start = start, top = 222.dp, bottom = 8.dp, end = 12.dp).fillMaxSize())
+        // heldFocus: closing the list refocuses the guide row unless a layout holds focus elsewhere.
+        val toMenu = { state.heldFocus = menuFocus; state.railOpen = false }
+        if (docked) CategoryRail(vm, state, menuFocus, Modifier.padding(start = NAV_W, top = 120.dp, bottom = 8.dp), docked = true, onLeft = toMenu)
+        else if (state.railOpen) CategoryRail(vm, state, menuFocus, Modifier.padding(start = NAV_W), onLeft = toMenu)
         GuideMenus(vm, state)
     }
 }
 
-private val GRID_START = 56.dp + 260.dp + 12.dp
+/** The menu column: 28dp in, a 40dp circle, and a gap. */
+private val NAV_W = 80.dp
+private val RAIL_W = 260.dp // CategoryRail's own width
+private val PREVIEW_H = 176.dp
 
 @Composable
 private fun Clock(vm: LiveViewModel, modifier: Modifier) {
@@ -99,7 +109,8 @@ private fun FriendHero(vm: LiveViewModel, modifier: Modifier) {
     val cursor by vm.cursor.collectAsState()
     val hero = channels.find { it.id == focused?.id } ?: focused
     Box(modifier) {
+        // Medium: the logo beside the title, so times and two lines of description fit beside the preview.
         Hero(hero, hero?.displayName(strip).orEmpty(), programmes[focused?.id].orEmpty(), now, logoSource, heroBadges(focused?.id, previewingId, formats), Modifier,
-            HeaderSize.LARGE, at = Timeline.cursorAt(cursor, now, vm.inPast.collectAsState().value), sky = true)
+            HeaderSize.MEDIUM, at = Timeline.cursorAt(cursor, now, vm.inPast.collectAsState().value), sky = true)
     }
 }
