@@ -139,8 +139,10 @@ fun SideNav(selected: Tab, onSelect: (Tab) -> Unit, modifier: Modifier = Modifie
         verticalArrangement = Arrangement.spacedBy(14.dp), horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         val c = LocalTheme.current.colors
-        tabs.forEach { t ->
-            FocusBox(onClick = { onSelect(t) }, modifier = if (t == selected && selectedFocus != null) Modifier.focusRequester(selectedFocus) else Modifier) { f ->
+        tabs.forEachIndexed { i, t ->
+            // Up/Down stop at the ends: they'd leave the column for whatever sits above or below (Movies' search bar).
+            FocusBox(onClick = { onSelect(t) }, modifier = (if (t == selected && selectedFocus != null) Modifier.focusRequester(selectedFocus) else Modifier)
+                .focusProperties { if (i == 0) up = FocusRequester.Cancel; if (i == tabs.lastIndex) down = FocusRequester.Cancel }) { f ->
                 Box(Modifier.size(40.dp).clip(androidx.compose.foundation.shape.CircleShape).background(if (f) c.focus else Color.Transparent), contentAlignment = Alignment.Center) {
                     Icon(painterResource(t.icon), contentDescription = stringResource(t.labelRes), modifier = Modifier.size(20.dp),
                         tint = when { f -> c.onFocus; t == selected -> Color.White; else -> c.muted })

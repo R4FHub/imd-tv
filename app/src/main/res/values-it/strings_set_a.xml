@@ -358,6 +358,7 @@
     <string name="set_a_custom_text">Colore del testo</string>
     <string name="set_a_custom_accent_text">Colore del testo di accento</string>
     <string name="set_a_custom_colour_expl">Un colore esadecimale come #E5A00D. Lascia vuoto per quello del tema</string>
+    <string name="set_a_custom_colours_expl">Colori di accento, sfondo e testo</string>
     <string name="set_a_theme_teletext">Teletext</string>
     <string name="set_a_theme_tv_friend">TV Friend</string>
     <string name="set_a_global_groups">Le tue categorie in ogni playlist</string>

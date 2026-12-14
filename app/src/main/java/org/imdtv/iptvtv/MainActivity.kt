@@ -249,6 +249,8 @@ class MainActivity : ComponentActivity() {
                     if (t == Tab.SERIES) vod.setKind(Kind.SERIES)
                     app.selectTab(t)
                 }
+                // TV Friend keeps its menu down the left on every tabbed page; the top line keeps only the clock and ping.
+                val friendSide = settings.theme == ThemeId.TV_FRIEND && (top == Screen.Vod || top == Screen.Search || top == Screen.Recordings || top == Screen.Sports)
                 val nav = @androidx.compose.runtime.Composable {
                     TopNav(tab, onSelect = selectTab, Modifier.onFocusChanged { menuFocused = it.hasFocus }, menuFocus,
                         // Teletext's guide has the clock in its page header.
@@ -256,7 +258,7 @@ class MainActivity : ComponentActivity() {
                         showDate = settings.showDate && !(tab == Tab.LIVE && settings.theme == ThemeId.TELETEXT),
                         // Glass themes' guide shows it on its hint line instead (LiveGuideScreen).
                         pingMs = pingMs.takeUnless { tab == Tab.LIVE && settings.theme in listOf(ThemeId.CELESTIAL_GLASS, ThemeId.LIQUID_GLASS) },
-                        tabs = org.imdtv.iptvtv.ui.visibleTabs(settings.recordingOn, settings.sportsTab),
+                        tabs = if (friendSide) emptyList() else org.imdtv.iptvtv.ui.visibleTabs(settings.recordingOn, settings.sportsTab),
                         playlist = live.playlistName.collectAsState().value.takeIf { settings.playlistInGuide && tab == Tab.LIVE })
                 }
                 val themeId = LocalTheme.current.id
@@ -327,7 +329,7 @@ class MainActivity : ComponentActivity() {
                             ThemeId.TELETEXT -> org.imdtv.iptvtv.ui.teletext.TeletextGuideScreen(live, nav, full, menuFocus)
                             ThemeId.TV_FRIEND -> org.imdtv.iptvtv.ui.tvfriend.TvFriendGuideScreen(live, { m ->
                                 org.imdtv.iptvtv.ui.SideNav(tab, selectTab, m.onFocusChanged { menuFocused = it.hasFocus }, menuFocus, org.imdtv.iptvtv.ui.visibleTabs(settings.recordingOn, settings.sportsTab))
-                            }, full, menuFocus)
+                            }, full, menuFocus, pingMs)
                             ThemeId.CELESTIAL_RETRO -> if (live.retroGuideOpen) RetroGuideScreen(live, full) else retroMenu(Tab.LIVE)
                             else -> if (card != null) XcubeLive(live, card, full) else LiveGuideScreen(live, nav, full, menuFocus, pingMs)
                         }
@@ -363,6 +365,10 @@ class MainActivity : ComponentActivity() {
                     if (themeId == ThemeId.XCUBE_180 && (top == Screen.Live || top == Screen.Vod || top == Screen.Search || top == Screen.Recordings || top is Screen.Settings)) {
                         XcubeFrame(if (top is Screen.Settings) Tab.SETTINGS else tab, onBlade = selectTab, cardFocus = menuFocus,
                             onCardFocused = { menuFocused = it }, tabs = org.imdtv.iptvtv.ui.visibleTabs(settings.recordingOn)) { card -> screens(card) }
+                    } else if (friendSide) Box(Modifier.fillMaxSize().background(LocalTheme.current.colors.bg.first())) {
+                        Box(Modifier.padding(start = 80.dp)) { screens(null) }
+                        org.imdtv.iptvtv.ui.SideNav(tab, selectTab, Modifier.align(Alignment.CenterStart).padding(start = 28.dp).onFocusChanged { menuFocused = it.hasFocus },
+                            menuFocus, org.imdtv.iptvtv.ui.visibleTabs(settings.recordingOn, settings.sportsTab))
                     } else screens(null)
                     // keyed: live → catch-up (Restart) swaps one Player for another here, and PlayerScreen's live-only state calls must not be reused
                     (top as? Screen.Player ?: leaving)?.let { p -> androidx.compose.runtime.key(p) { PlayerScreen(app.player, p.title, live.takeIf { p.live }, onGuide = { app.back() }, matchFrameRate = settings.matchFrameRate, showClock = settings.playerClock == org.imdtv.iptvtv.data.settings.PlayerClock.ALL ||

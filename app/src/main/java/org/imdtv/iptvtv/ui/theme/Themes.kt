@@ -42,6 +42,10 @@ fun colorsOf(id: ThemeId, colour: ThemeColour = ThemeColour.DEFAULT, dark: Boole
             // middle of the dark backdrop instead.
             if (dark) base.copy(bg = bg, vodBg = lerp(bg[0], bg[1], .5f)) else base.copy(bg = bg)
         }
+        ThemeId.TV_FRIEND -> {
+            val (d, m, l) = colour.glass.mapIndexed { i, c -> themeStop(c, dark, if (i == 0) DARK_PULL_DEEPEST else DARK_PULL) }
+            friend(base, d, m, l)
+        }
         // #86: Gamestation takes the preset's two darker stops (its default stays its own blue); panels and focused text follow the darkest.
         ThemeId.GAMESTATION -> {
             val (d, m) = (if (colour == ThemeColour.DEFAULT) listOf(0xFF0B2A5A, 0xFF0E5C8C) else colour.glass.take(2)).map { themeStop(it, dark) }
@@ -63,6 +67,7 @@ private fun withCustom(id: ThemeId, base: ThemeColors, c: CustomColours, dark: B
                     panel = lerp(d, Color.Black, .25f).copy(alpha = .94f), vodBg = lerp(d, Color.Black, .1f), vodCard = lerp(d, b, .35f))
             }
             ThemeId.LIQUID_GLASS -> t.copy(bg = listOf(b, lerp(b, Color.Black, .45f)), vodBg = lerp(b, Color.Black, .55f))
+            ThemeId.TV_FRIEND -> friend(t, lerp(b, Color.Black, .55f), b, lerp(b, Color.White, .15f))
             else -> { val d = lerp(b, Color.Black, .45f); t.copy(bg = listOf(d, b), panel = d.copy(alpha = .94f), vodBg = d) }
         }
     }
@@ -70,6 +75,15 @@ private fun withCustom(id: ThemeId, base: ThemeColors, c: CustomColours, dark: B
     c.accentText?.let { t = t.copy(onFocus = Color(it)) }
     c.text?.let { t = t.copy(text = Color(it), muted = Color(it).copy(alpha = .62f)) }
     return t
+}
+
+/** TV Friend from a Celestial-style gradient (dark, mid, light): a flat page between dark and mid, rows lighter towards light. */
+private fun friend(t: ThemeColors, d: Color, m: Color, l: Color): ThemeColors {
+    val page = lerp(d, m, .4f)
+    // A touch of white too: in Theme mode › Dark all three stops are near black and the rows vanished into the page.
+    val cell = lerp(lerp(page, l, .35f), Color.White, .07f)
+    return t.copy(bg = listOf(page, lerp(d, m, .55f)), panel = page, cell = cell, cellDim = lerp(lerp(page, l, .25f), Color.White, .05f),
+        onFocus = d, vodBg = page, vodCard = cell)
 }
 
 private fun baseColors(id: ThemeId): ThemeColors = when (id) {
@@ -115,13 +129,12 @@ private fun baseColors(id: ThemeId): ThemeColors = when (id) {
         focus = Color(0xFFFFFF00), onFocus = Color.Black, accent = Color(0xFF00FFFF),
         text = Color.White, muted = Color(0xFF00FFFF), vodBg = Color.Black, vodCard = Color(0xFF0000AA),
     )
-    // TV Friend: deep navy, slightly lighter rows, a pale lavender focus with navy text.
-    ThemeId.TV_FRIEND -> ThemeColors(
-        bg = listOf(Color(0xFF1B2050), Color(0xFF232A63)),
-        panel = Color(0xFF1B2050), cell = Color(0xFF2B336F), cellDim = Color(0xFF252C66),
-        focus = Color(0xFFE6E8F5), onFocus = Color(0xFF1B2050), accent = Color(0xFF8FA2FF),
-        text = Color.White, muted = Color(0xFFB4B9D9), vodBg = Color(0xFF1B2050), vodCard = Color(0xFF2B336F),
-    )
+    // TV Friend: Celestial Glass's blue as a flat page, lighter rows, Celestial's pale focus with navy text.
+    ThemeId.TV_FRIEND -> friend(ThemeColors(
+        bg = emptyList(), panel = Color.Unspecified, cell = Color.Unspecified, cellDim = Color.Unspecified,
+        focus = Color(0xFFEEF3FF), onFocus = Color.Unspecified, accent = Color(0xFF8FA2FF),
+        text = Color.White, muted = Color(0xFFB4B9D9), vodBg = Color.Unspecified, vodCard = Color.Unspecified,
+    ), Color(0xFF0A1753), Color(0xFF1A39A6), Color(0xFF3459CA))
     // Spec §6A.8: deep blue, white text that glows when focused; no cell boxes.
     ThemeId.GAMESTATION -> ThemeColors(
         bg = listOf(Color(0xFF0B2A5A), Color(0xFF0E5C8C)),

@@ -369,6 +369,7 @@
     <string name="set_a_custom_text">Culoare text</string>
     <string name="set_a_custom_accent_text">Culoare text accent</string>
     <string name="set_a_custom_colour_expl">O culoare hex precum #E5A00D. Lasă gol pentru cea a temei</string>
+    <string name="set_a_custom_colours_expl">Culori de accent, fundal și text</string>
     <string name="set_a_theme_teletext">Teletext</string>
     <string name="set_a_theme_tv_friend">TV Friend</string>
     <string name="set_a_global_groups">Categoriile tale în fiecare playlist</string>

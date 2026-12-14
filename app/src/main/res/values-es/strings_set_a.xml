@@ -358,6 +358,7 @@
     <string name="set_a_custom_text">Color del texto</string>
     <string name="set_a_custom_accent_text">Color del texto de acento</string>
     <string name="set_a_custom_colour_expl">Un color hex como #E5A00D. Déjalo vacío para usar el del tema</string>
+    <string name="set_a_custom_colours_expl">Colores de acento, fondo y texto</string>
     <string name="set_a_theme_teletext">Teletext</string>
     <string name="set_a_theme_tv_friend">TV Friend</string>
     <string name="set_a_global_groups">Tus categorías en todas las listas</string>

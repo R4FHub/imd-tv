@@ -380,6 +380,7 @@
     <string name="set_a_custom_text">Kolor tekstu</string>
     <string name="set_a_custom_accent_text">Kolor tekstu akcentu</string>
     <string name="set_a_custom_colour_expl">Kolor hex, np. #E5A00D. Zostaw puste, by użyć koloru motywu</string>
+    <string name="set_a_custom_colours_expl">Kolory akcentu, tła i tekstu</string>
     <string name="set_a_theme_teletext">Teletext</string>
     <string name="set_a_theme_tv_friend">TV Friend</string>
     <string name="set_a_global_groups">Twoje kategorie w każdej playliście</string>

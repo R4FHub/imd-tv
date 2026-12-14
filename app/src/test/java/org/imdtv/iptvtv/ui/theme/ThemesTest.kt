@@ -36,7 +36,7 @@ class ThemesTest {
     /** Theme mode › Dark: every colour's background is darker than its light version, in both glass themes. */
     @Test fun darkIsDarkerForEveryColour() {
         fun sum(c: ThemeColors) = c.bg.sumOf { (it.red + it.green + it.blue).toDouble() }
-        for (id in listOf(ThemeId.CELESTIAL_GLASS, ThemeId.LIQUID_GLASS)) ThemeColour.entries.forEach { c ->
+        for (id in listOf(ThemeId.CELESTIAL_GLASS, ThemeId.LIQUID_GLASS, ThemeId.TV_FRIEND)) ThemeColour.entries.forEach { c ->
             assertTrue("$id $c", sum(colorsOf(id, c, dark = true)) < sum(colorsOf(id, c)))
             assertTrue("$id $c", colorsOf(id, c, dark = true).bg.all { it.alpha == 1f })
         }
@@ -49,8 +49,14 @@ class ThemesTest {
         assertEquals(androidx.compose.ui.graphics.Color(0xFF0A1753), colorsOf(ThemeId.CELESTIAL_GLASS).bg[0])
     }
 
-    @Test fun darkIgnoredByOtherThemes() = listOf(ThemeId.CELESTIAL_PLUS, ThemeId.CELESTIAL_RETRO, ThemeId.XCUBE_180, ThemeId.TELETEXT, ThemeId.TV_FRIEND)
+    @Test fun darkIgnoredByOtherThemes() = listOf(ThemeId.CELESTIAL_PLUS, ThemeId.CELESTIAL_RETRO, ThemeId.XCUBE_180, ThemeId.TELETEXT)
         .forEach { assertEquals(it.name, colorsOf(it, ThemeColour.RED), colorsOf(it, ThemeColour.RED, dark = true)) }
+
+    /** TV Friend's default is Celestial Glass's blue, and it follows the colour picked. */
+    @Test fun tvFriendFollowsCelestialColours() {
+        assertEquals(colorsOf(ThemeId.CELESTIAL_GLASS).onFocus, colorsOf(ThemeId.TV_FRIEND).onFocus)
+        assertTrue(colorsOf(ThemeId.TV_FRIEND, ThemeColour.RED).bg[0] != colorsOf(ThemeId.TV_FRIEND).bg[0])
+    }
 
     @Test fun everyThemeHasColours() {
         ThemeId.entries.forEach { assertTrue(it.name, colorsOf(it).bg.size >= 2) }

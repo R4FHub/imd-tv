@@ -358,6 +358,7 @@
     <string name="set_a_custom_text">Textfärg</string>
     <string name="set_a_custom_accent_text">Accenttextfärg</string>
     <string name="set_a_custom_colour_expl">En hexfärg som #E5A00D. Lämna tomt för temats egen</string>
+    <string name="set_a_custom_colours_expl">Accent-, bakgrunds- och textfärger</string>
     <string name="set_a_theme_teletext">Teletext</string>
     <string name="set_a_theme_tv_friend">TV Friend</string>
     <string name="set_a_global_groups">Dina kategorier i alla spellistor</string>

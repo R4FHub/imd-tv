@@ -108,8 +108,9 @@ internal fun Rail(
     Column(
         Modifier.fillMaxHeight().width(260.dp).railFocusTrap(enterable)
             // Docked beside the grid it takes the grid's look (#101): Liquid's plain glass panel, or Glass's cell colour.
-            .then(if (docked) { if (LocalTheme.current.id == org.imdtv.iptvtv.data.settings.ThemeId.TV_FRIEND) Modifier // sits on the page itself
-                else if (LocalGlassBackdrop.current != null) Modifier.glass(blur = false) else Modifier.background(LocalTheme.current.colors.cellDim, RoundedCornerShape(4.dp)).border(1.dp, Color.White.copy(alpha = .16f), RoundedCornerShape(4.dp)) } // the guide cells' faint edge
+            // Celestial Glass and TV Friend: a little darker than the guide, so it reads as the category list.
+            .then(if (docked) { if (LocalTheme.current.id == org.imdtv.iptvtv.data.settings.ThemeId.TV_FRIEND) Modifier.background(RAIL_SHADE, RoundedCornerShape(4.dp))
+                else if (LocalGlassBackdrop.current != null) Modifier.glass(blur = false) else Modifier.background(LocalTheme.current.colors.cellDim, RoundedCornerShape(4.dp)).background(RAIL_SHADE, RoundedCornerShape(4.dp)).border(1.dp, Color.White.copy(alpha = .16f), RoundedCornerShape(4.dp)) } // the guide cells' faint edge
                 else if (LocalGlassBackdrop.current != null) Modifier.glass(RoundedCornerShape(topEnd = 16.dp, bottomEnd = 16.dp))
                 else Modifier.shadow(30.dp).background(LocalTheme.current.colors.panel))
             .padding(horizontal = 20.dp, vertical = if (docked) 12.dp else 35.dp)
@@ -285,3 +286,5 @@ internal fun SectionRowBox(title: String, trailing: String, header: Boolean, nes
 /** The entry's title in the current language: app-defined titles come from resources, category and group names as they are. */
 @Composable
 fun RailEntry.titleText(): String = if (titleRes != 0) stringResource(titleRes) else title
+
+private val RAIL_SHADE = Color.Black.copy(alpha = .14f)

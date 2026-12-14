@@ -152,7 +152,8 @@ private fun HeaderTitle(text: String, fontSize: androidx.compose.ui.unit.TextUni
 fun Hero(ch: ChannelEntity?, name: String, progs: List<GuideProgramme>, now: Long, logoSource: List<LogoKind>, badges: List<String>, modifier: Modifier,
          size: HeaderSize = HeaderSize.LARGE, /** The highlighted programme's time (a later one after Right). */ at: Long = now,
          /** Celestial Glass: title, meta line and description stacked across the hero's width (Sky Glass style). */ sky: Boolean = false,
-         /** The channel name beside a logo that stands alone (#20); small headers already have the title there. */ showName: Boolean = false) {
+         /** The channel name beside a logo that stands alone (#20); small headers already have the title there. */ showName: Boolean = false,
+         /** Sky: description lines when the caller has more room than the header size gives (TV Friend). */ descLines: Int? = null) {
     if (ch == null) return
     val cur = progs.firstOrNull { it.start <= at && at < it.stop }
     val later = cur != null && cur.start > now
@@ -206,7 +207,7 @@ fun Hero(ch: ChannelEntity?, name: String, progs: List<GuideProgramme>, now: Lon
         }
         if (size == HeaderSize.LARGE || sky) cur?.desc?.let {
             org.imdtv.iptvtv.ui.ScrollingText(it, fontSize = 14.sp, lineHeight = 19.sp, color = Color(0xFFEAF0FF),
-                maxLines = if (!sky) (if (org.imdtv.iptvtv.ui.LocalLogoScale.current > 1.35f) 2 else 3) else if (size == HeaderSize.SMALL) 1 else 2,
+                maxLines = if (!sky) (if (org.imdtv.iptvtv.ui.LocalLogoScale.current > 1.35f) 2 else 3) else descLines ?: if (size == HeaderSize.SMALL) 1 else 2,
                 modifier = Modifier.padding(top = if (sky && size != HeaderSize.LARGE) 2.dp else 7.dp))
         }
         if (cur != null && !cur.fromName && !later && !aired && size != HeaderSize.SMALL) {

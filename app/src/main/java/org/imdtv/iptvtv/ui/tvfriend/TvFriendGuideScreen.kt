@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -42,6 +43,8 @@ import org.imdtv.iptvtv.ui.live.Preview
 import org.imdtv.iptvtv.ui.live.PreviewEdge
 import org.imdtv.iptvtv.ui.live.Timeline
 import org.imdtv.iptvtv.ui.live.backOpensRail
+import org.imdtv.iptvtv.ui.live.titleText
+import androidx.compose.ui.res.stringResource
 import org.imdtv.iptvtv.ui.live.heroBadges
 import org.imdtv.iptvtv.ui.live.rememberGuideState
 import org.imdtv.iptvtv.ui.theme.LocalTheme
@@ -55,13 +58,15 @@ val TV_FRIEND_GRID = GLASS_GRID.copy(rowHeight = 36.dp, channelCol = 230.dp, gap
  * the date and time over the grid. Left goes grid → categories → menu, Right the other way.
  */
 @Composable
-fun TvFriendGuideScreen(vm: LiveViewModel, sideNav: @Composable (Modifier) -> Unit, onFullScreen: (ChannelEntity) -> Unit, menuFocus: androidx.compose.ui.focus.FocusRequester) {
+fun TvFriendGuideScreen(vm: LiveViewModel, sideNav: @Composable (Modifier) -> Unit, onFullScreen: (ChannelEntity) -> Unit, menuFocus: androidx.compose.ui.focus.FocusRequester, pingMs: Int? = null) {
     val state = rememberGuideState(vm)
     androidx.compose.runtime.LaunchedEffect(vm.openRail) { if (vm.openRail) { vm.openRail = false; state.railOpen = true } }
     var screen by remember { mutableStateOf(Size.Zero) }
     val colors = LocalTheme.current.colors
     val docked = vm.settings.collectAsState().value.railDocked
-    val start = if (docked) NAV_W + RAIL_W + 12.dp else NAV_W + 8.dp
+    // Preview, programme and clock stay top-left; docked, the categories sit under them beside the grid.
+    val start = NAV_W + 8.dp
+    val gridStart = if (docked) start + RAIL_W + 12.dp else start
     Box(Modifier.fillMaxSize().background(colors.bg.first()).onSizeChanged { screen = Size(it.width.toFloat(), it.height.toFloat()) }) {
         // In from the edge: TVs that overscan cut the focus circle off at 12dp.
         // Right from the menu goes back to the guide row (focus search would find the closed category list and stop).
@@ -72,13 +77,13 @@ fun TvFriendGuideScreen(vm: LiveViewModel, sideNav: @Composable (Modifier) -> Un
         Preview(vm, visible = state.previewing, screen = screen, edge = PreviewEdge.RIM, flatBg = colors.bg.first(), liveTop = 10.dp, liveEnd = 12.dp,
             modifier = Modifier.padding(start = start, top = 14.dp).size(PREVIEW_H * 16 / 9, PREVIEW_H))
         // Fixed height and clipped: a logo, title, times and description never reach the date or the grid.
-        FriendHero(vm, Modifier.padding(start = start + PREVIEW_H * 16 / 9 + 20.dp, top = 18.dp, end = 32.dp).height(PREVIEW_H - 4.dp).clipToBounds())
-        Clock(vm, Modifier.padding(start = start, top = 198.dp))
+        FriendHero(vm, Modifier.padding(start = start + PREVIEW_H * 16 / 9 + 20.dp, top = 18.dp, end = 32.dp).height(HERO_H).clipToBounds())
+        Clock(vm, pingMs, !docked, Modifier.padding(start = start, top = 198.dp).width(PREVIEW_H * 16 / 9 + 12.dp)) // no wider than the preview: the programme sits beside it
         GuideGrid(vm, state, TV_FRIEND_GRID, onFullScreen, onLeftAtStart = { state.railOpen = true }, rows = 7,
-            modifier = Modifier.backOpensRail(vm, state).padding(start = start, top = 222.dp, bottom = 8.dp, end = 12.dp).fillMaxSize())
+            modifier = Modifier.backOpensRail(vm, state).padding(start = gridStart, top = 222.dp, bottom = 8.dp, end = 12.dp).fillMaxSize())
         // heldFocus: closing the list refocuses the guide row unless a layout holds focus elsewhere.
         val toMenu = { state.heldFocus = menuFocus; state.railOpen = false }
-        if (docked) CategoryRail(vm, state, menuFocus, Modifier.padding(start = NAV_W, top = 120.dp, bottom = 8.dp), docked = true, onLeft = toMenu)
+        if (docked) CategoryRail(vm, state, menuFocus, Modifier.padding(start = start, top = 222.dp, bottom = 8.dp), docked = true, onLeft = toMenu)
         else if (state.railOpen) CategoryRail(vm, state, menuFocus, Modifier.padding(start = NAV_W), onLeft = toMenu)
         GuideMenus(vm, state)
     }
@@ -88,11 +93,25 @@ fun TvFriendGuideScreen(vm: LiveViewModel, sideNav: @Composable (Modifier) -> Un
 private val NAV_W = 80.dp
 private val RAIL_W = 260.dp // CategoryRail's own width
 private val PREVIEW_H = 176.dp
+/** Down to just above the grid's time line: logo row, times, five lines of description and the progress bar. */
+private val HERO_H = 200.dp
 
 @Composable
-private fun Clock(vm: LiveViewModel, modifier: Modifier) {
+private fun Clock(vm: LiveViewModel, pingMs: Int?, showCategory: Boolean, modifier: Modifier) {
     val now by vm.now.collectAsState()
-    Text("${dayDate(now)}, ${clockTime(now)}", fontSize = 15.sp, fontWeight = FontWeight.Medium, color = Color.White, modifier = modifier)
+    val muted = LocalTheme.current.colors.muted
+    // As the other themes' hint line: the category (when its list isn't showing), ping and the guide's update state.
+    androidx.compose.foundation.layout.Row(modifier, verticalAlignment = Alignment.Bottom) {
+        Text("${dayDate(now)}, ${clockTime(now)}", fontSize = 15.sp, fontWeight = FontWeight.Medium, color = Color.White)
+        if (showCategory) vm.entry.collectAsState().value?.let { e ->
+            Text("  |  ${e.titleText()}", fontSize = 13.sp, color = muted, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f, fill = false))
+        }
+        pingMs?.let { Text("  |  ${org.imdtv.iptvtv.ui.pingLabel(it)}", fontSize = 13.sp, color = muted, maxLines = 1, softWrap = false) }
+        val waiting = vm.guideWaiting.collectAsState().value
+        waiting?.let { Text(org.imdtv.iptvtv.ui.live.guideWaitText(it), fontSize = 13.sp, color = muted, maxLines = 1, softWrap = false) }
+        if (waiting == null && vm.guideUpdating.collectAsState().value) Text(stringResource(org.imdtv.iptvtv.R.string.live_updating_guide), fontSize = 13.sp, color = muted, maxLines = 1, softWrap = false)
+    }
 }
 
 /** The focused channel's programme beside the preview (the shared hero, its large layout). */
@@ -111,6 +130,6 @@ private fun FriendHero(vm: LiveViewModel, modifier: Modifier) {
     Box(modifier) {
         // Medium: the logo beside the title, so times and two lines of description fit beside the preview.
         Hero(hero, hero?.displayName(strip).orEmpty(), programmes[focused?.id].orEmpty(), now, logoSource, heroBadges(focused?.id, previewingId, formats), Modifier,
-            HeaderSize.MEDIUM, at = Timeline.cursorAt(cursor, now, vm.inPast.collectAsState().value), sky = true)
+            HeaderSize.MEDIUM, at = Timeline.cursorAt(cursor, now, vm.inPast.collectAsState().value), sky = true, descLines = 5)
     }
 }

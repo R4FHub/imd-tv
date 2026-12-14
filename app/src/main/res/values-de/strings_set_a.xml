@@ -358,6 +358,7 @@
     <string name="set_a_custom_text">Textfarbe</string>
     <string name="set_a_custom_accent_text">Akzenttextfarbe</string>
     <string name="set_a_custom_colour_expl">Eine Hex-Farbe wie #E5A00D. Leer lassen für die Farbe des Themes</string>
+    <string name="set_a_custom_colours_expl">Akzent-, Hintergrund- und Textfarben</string>
     <string name="set_a_theme_teletext">Teletext</string>
     <string name="set_a_theme_tv_friend">TV Friend</string>
     <string name="set_a_global_groups">Deine Kategorien in jeder Playlist</string>

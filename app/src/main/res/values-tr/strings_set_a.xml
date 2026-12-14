@@ -358,6 +358,7 @@
     <string name="set_a_custom_text">Metin rengi</string>
     <string name="set_a_custom_accent_text">Vurgu metin rengi</string>
     <string name="set_a_custom_colour_expl">#E5A00D gibi bir hex renk. Temanın kendi rengi için boş bırakın</string>
+    <string name="set_a_custom_colours_expl">Vurgu, arka plan ve metin renkleri</string>
     <string name="set_a_theme_teletext">Teletext</string>
     <string name="set_a_theme_tv_friend">TV Friend</string>
     <string name="set_a_global_groups">Kategorileriniz her listede</string>

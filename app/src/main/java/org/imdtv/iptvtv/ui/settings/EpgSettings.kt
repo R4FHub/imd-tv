@@ -77,8 +77,9 @@ fun OffsetRow(vm: SettingsViewModel, s: EpgSourceEntity, modifier: Modifier = Mo
 fun sourceLabel(s: EpgSourceEntity) = s.name ?: android.net.Uri.parse(s.url).host ?: s.url
 
 /** Errors first, so a failing source isn't hidden behind a good one. */
-fun guideStatus(sources: List<EpgSourceEntity>): String? =
-    sources.mapNotNull { it.lastStatus }.let { all -> all.firstOrNull { !it.startsWith("OK") } ?: all.firstOrNull() }
+fun guideStatus(sources: List<EpgSourceEntity>, off: Set<String> = emptySet()): String? =
+    // A guide switched off is never fetched again, so its last error would stay here for good.
+    sources.filter { it.url !in off }.mapNotNull { it.lastStatus }.let { all -> all.firstOrNull { !it.startsWith("OK") } ?: all.firstOrNull() }
 
 /** The TV guide (EPG) group (spec §5.3). */
 @Composable
@@ -89,7 +90,7 @@ fun EpgGroupRows(vm: SettingsViewModel, first: Modifier, sourcesOpener: Modifier
     var osPrompt by remember { mutableStateOf(false) }
     val updating by vm.guideUpdating.collectAsState()
     val waiting by vm.guideWaiting.collectAsState()
-    SettingRow(stringResource(R.string.set_a_update_now), if (waiting != null) org.imdtv.iptvtv.ui.live.guideWaitText(waiting!!).trim() else if (updating) stringResource(R.string.set_a_updating_guide) else guideStatus(sources) ?: stringResource(R.string.set_a_download_guide),
+    SettingRow(stringResource(R.string.set_a_update_now), if (waiting != null) org.imdtv.iptvtv.ui.live.guideWaitText(waiting!!).trim() else if (updating) stringResource(R.string.set_a_updating_guide) else guideStatus(sources, s.guidesOff) ?: stringResource(R.string.set_a_download_guide),
         null, first, busy = updating) { vm.refreshGuide() }
     SettingRow(stringResource(R.string.set_a_epg_sources), stringResource(R.string.set_a_epg_sources_expl), "${sources.size} ›", sourcesOpener) { onOpenSources() }
     PriorityRows(R.string.set_a_priority_where_guides, s.guideOrder, GuideKind.entries, 3, { stringResource(it.labelRes) }, defaults = DEFAULT_GUIDE_ORDER) { order ->

@@ -13,6 +13,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import org.imdtv.iptvtv.data.settings.AppSettings
@@ -24,7 +25,7 @@ import org.imdtv.iptvtv.data.settings.TitleSize
 
 private fun AppSettings.glass() = theme == ThemeId.CELESTIAL_GLASS || theme == ThemeId.LIQUID_GLASS
 /** #86/#92: the themes that take Theme colour and mode (the others are their colours by design). */
-private fun AppSettings.colourable() = glass() || theme == ThemeId.GAMESTATION
+private fun AppSettings.colourable() = glass() || theme == ThemeId.GAMESTATION || theme == ThemeId.TV_FRIEND
 
 /** Appearance › App: theme, its colour and mode, Date and time ›, Reset appearance. */
 @Composable
@@ -36,14 +37,15 @@ fun AppearanceAppRows(vm: SettingsViewModel, first: FocusRequester, openers: Map
     ChoiceRow(stringResource(R.string.set_a_theme), stringResource(R.string.set_a_theme_expl), ThemeId.entries, s.theme, { stringResource(it.labelRes) }, Modifier.focusRequester(first), default = AppSettings().theme, onPick = { t -> vm.update { it.withTheme(t) } })
     if (s.colourable()) {
         ChoiceRow(stringResource(R.string.set_a_theme_colour), stringResource(R.string.set_a_theme_colour_expl, stringResource(s.theme.labelRes)), ThemeColour.entries, s.themeColour, { stringResource(it.labelRes) }) { c -> vm.update { it.copy(themeColour = c) } }
-        ChoiceRow(stringResource(R.string.set_a_theme_mode), stringResource(R.string.set_a_theme_mode_expl), listOf(false, true), s.themeDark, { if (it) stringResource(R.string.set_a_mode_dark) else stringResource(R.string.set_a_mode_light) }, default = AppSettings().themeDark, onPick = { d -> vm.update { it.copy(themeDark = d) } })
-        // #92: four hex colours; an empty one keeps the theme's own.
-        if (s.themeColour == ThemeColour.CUSTOM) {
+        // #92: four hex colours; an empty one keeps the theme's own. Under their own row, folded until it's opened.
+        var customOpen by remember { mutableStateOf(false) }
+        if (s.themeColour == ThemeColour.CUSTOM) SettingRow(stringResource(R.string.set_a_colour_custom), stringResource(R.string.set_a_custom_colours_expl), if (customOpen) "▾" else "›") { customOpen = !customOpen }
+        if (s.themeColour == ThemeColour.CUSTOM && customOpen) {
             val c = org.imdtv.iptvtv.data.settings.CustomColours.parse(s.customColours)
             listOf(R.string.set_a_custom_accent to c.accent, R.string.set_a_custom_background to c.background, R.string.set_a_custom_text to c.text,
                 R.string.set_a_custom_accent_text to c.accentText).forEachIndexed { i, (label, v) ->
                 val shown = v?.let { "#%06X".format(it and 0xFFFFFF) }
-                EditRow(stringResource(label), stringResource(R.string.set_a_custom_colour_expl), shown ?: stringResource(R.string.set_a_colour_default), shown.orEmpty()) { typed ->
+                EditRow(stringResource(label), stringResource(R.string.set_a_custom_colour_expl), shown ?: stringResource(R.string.set_a_colour_default), shown.orEmpty(), Modifier.padding(start = 24.dp)) { typed ->
                     val parsed = org.imdtv.iptvtv.data.settings.CustomColours.hex(typed)
                     if (typed.isBlank() || parsed != null) vm.update {
                         val now = org.imdtv.iptvtv.data.settings.CustomColours.parse(it.customColours)
@@ -52,6 +54,7 @@ fun AppearanceAppRows(vm: SettingsViewModel, first: FocusRequester, openers: Map
                 }
             }
         }
+        ChoiceRow(stringResource(R.string.set_a_theme_mode), stringResource(R.string.set_a_theme_mode_expl), listOf(false, true), s.themeDark, { if (it) stringResource(R.string.set_a_mode_dark) else stringResource(R.string.set_a_mode_light) }, default = AppSettings().themeDark, onPick = { d -> vm.update { it.copy(themeDark = d) } })
     }
     // Not an AppSettings value: Android (13+) or AppLanguage keeps it, and the screen restarts in the new language.
     val ctx = androidx.compose.ui.platform.LocalContext.current

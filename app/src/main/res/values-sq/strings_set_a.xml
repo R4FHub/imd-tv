@@ -359,6 +359,7 @@
     <string name="set_a_custom_text">Ngjyra e tekstit</string>
     <string name="set_a_custom_accent_text">Ngjyra e tekstit të theksit</string>
     <string name="set_a_custom_colour_expl">Një ngjyrë hex si #E5A00D. Lëre bosh për ngjyrën e temës</string>
+    <string name="set_a_custom_colours_expl">Ngjyrat e theksit, sfondit dhe tekstit</string>
     <string name="set_a_theme_teletext">Teletext</string>
     <string name="set_a_theme_tv_friend">TV Friend</string>
     <string name="set_a_global_groups">Kategoritë e tua në çdo listë</string>
