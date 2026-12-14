@@ -29,6 +29,7 @@
     <string name="live_menu_aspect">Raporti i pamjes: %1$s</string>
     <string name="live_menu_cancel_recording">Anulo regjistrimin</string>
     <string name="live_menu_catchup">Rishikim</string>
+    <string name="live_menu_from_start">Shiko nga fillimi</string>
     <string name="live_menu_catchup_on">Rishikim më %1$s</string>
     <string name="live_menu_category_name">Emri i kategorisë</string>
     <string name="live_menu_category_title">%1$s  ·  %2$d nga %3$d</string>
@@ -74,6 +75,8 @@
     <string name="live_menu_stop_recording">Ndalo regjistrimin</string>
     <string name="live_menu_subtitles_off">Titrat: Joaktive</string>
     <string name="live_menu_subtitles_on">Titrat: Aktive</string>
+    <string name="live_menu_stats_off">Statistika për geek: Joaktive</string>
+    <string name="live_menu_stats_on">Statistika për geek: Aktive</string>
     <string name="live_menu_use_guide_from">Përdor programin nga…</string>
     <string name="live_menu_use_guide_offset">Përdor zhvendosjen e programit</string>
     <string name="live_no_channel">Nuk ka kanal %1$d</string>

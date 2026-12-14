@@ -94,6 +94,7 @@
     <string name="set_b_clear_history">Effacer l’historique</string>
     <string name="set_b_clear_history_expl">Supprime les chaînes regardées récemment et « Reprendre », avec les points de reprise et les coches « vu », pour toutes les playlists</string>
     <string name="set_b_clear_history_confirm">Appuyez de nouveau sur OK pour effacer l’historique</string>
+    <string name="set_b_history_cleared">Historique effacé</string>
     <string name="set_b_backup_restore">Sauvegarde &amp; restauration</string>
     <string name="set_b_backup_restore_expl">Sauvegarder maintenant, choisir le dossier de sauvegarde ou restaurer une sauvegarde</string>
     <string name="set_b_sync">Synchro</string>
@@ -300,13 +301,17 @@
     <string name="set_b_parental_expl">Un code PIN pour les programmes classés et les catégories verrouillées</string>
     <string name="set_b_parental_switch_expl">Demander un code PIN avant la lecture d\'un contenu classé ou d\'une catégorie verrouillée</string>
     <string name="set_b_age_limit">Verrouiller le contenu classé</string>
-    <string name="set_b_age_limit_expl">Cette classification et au-delà nécessite le code PIN ; le contenu non classé reste déverrouillé</string>
+    <string name="set_b_age_limit_expl">Cette classification et au-delà nécessite le code PIN</string>
     <string name="set_b_age_pg">PG et plus</string>
     <string name="set_b_age_12a">12A et plus</string>
     <string name="set_b_age_15">15 et plus</string>
     <string name="set_b_age_18">18 uniquement</string>
     <string name="set_b_unlock_for">Demander le code PIN</string>
     <string name="set_b_unlock_for_expl">Durée d\'un déverrouillage</string>
+    <string name="set_b_lock_unrated">Verrouiller les contenus sans classification</string>
+    <string name="set_b_lock_unrated_expl">Les programmes sans classification d’âge dans le guide, ainsi que tous les films et séries (les playlists n’en fournissent pas), demandent aussi le code PIN.</string>
+    <string name="set_b_lock_settings">Verrouiller les paramètres</string>
+    <string name="set_b_lock_settings_expl">L’ouverture des Paramètres nécessite le code PIN, pour que personne d’autre ne puisse les modifier.</string>
     <string name="set_b_unlock_app">Jusqu\'à la fermeture de l\'appli</string>
     <string name="set_b_unlock_every_time">À chaque fois</string>
     <string name="set_b_unlock_programme">Par programme</string>

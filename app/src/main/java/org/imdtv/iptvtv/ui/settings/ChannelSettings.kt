@@ -186,7 +186,7 @@ fun ChannelPageView(
             ChannelPage.MERGE_OPTIONS -> { BackHandler(onBack = onClose); MergeOptionsPage(vm, first, openers, onOpen) }
             ChannelPage.MERGE_PLAYLISTS -> { BackHandler(onBack = onClose); MergePlaylistsPage(vm, first) }
             ChannelPage.SUBTITLES -> { BackHandler(onBack = onClose); Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) { SubtitleRows(vm, first) } } // its own scroll, as #122
-            ChannelPage.PARENTAL -> { BackHandler(onBack = onClose); ParentalRows(vm, first) }
+            ChannelPage.PARENTAL -> { BackHandler(onBack = onClose); Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) { ParentalRows(vm, first) } } // #141/#142 rows: its own scroll, as #122
             ChannelPage.DATE_TIME -> { BackHandler(onBack = onClose); DateTimeRows(vm, first) }
             ChannelPage.APPEARANCE_APP -> { BackHandler(onBack = onClose); AppearanceAppRows(vm, first, openers, onOpen) }
             ChannelPage.APPEARANCE_LIVE -> { BackHandler(onBack = onClose); AppearanceLiveRows(vm, first) }

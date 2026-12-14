@@ -43,7 +43,8 @@ import org.imdtv.iptvtv.ui.live.LiveViewModel
  */
 @Composable
 fun MultiWatchScreen(channels: List<ChannelEntity>, live: LiveViewModel, /** #81: the first channel fills the screen, the others sit small in its corner. */ pip: Boolean, onPip: (Boolean) -> Unit,
-                     onMain: (ChannelEntity) -> Unit, onFull: (ChannelEntity) -> Unit, onRemove: (ChannelEntity) -> Unit, onAdd: () -> Unit) {
+                     onMain: (ChannelEntity) -> Unit, onFull: (ChannelEntity) -> Unit, onRemove: (ChannelEntity) -> Unit, onAdd: () -> Unit,
+                     /** #138: a channel's tile player, kept by the app while the guide is open to add one. */ tilePlayer: (Long) -> org.imdtv.iptvtv.player.PlayerManager) {
     val strip by live.strip.collectAsState()
     val lifecycle by androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle.currentStateFlow.collectAsState()
     val onScreen = lifecycle.isAtLeast(Lifecycle.State.STARTED)
@@ -57,7 +58,7 @@ fun MultiWatchScreen(channels: List<ChannelEntity>, live: LiveViewModel, /** #81
             channels.forEachIndexed { i, ch ->
                 key(ch.id) {
                     val r = multiRect(i, channels.size, pip, maxWidth.value, maxHeight.value)
-                    Tile(ch, ch.displayName(strip), live, onScreen, sound = focusedId == ch.id,
+                    Tile(ch, tilePlayer(ch.id), ch.displayName(strip), live, onScreen, sound = focusedId == ch.id,
                         Modifier.offset(r.x.dp, r.y.dp).size(r.w.dp, r.h.dp).focusRequester(of(ch)).then(if (i == 0) Modifier.focusRequester(first) else Modifier).then(if (pip) cornerKeys(i, channels, of) else Modifier),
                         onFocused = { focusedId = ch.id }, over = pip && i > 0, bare = pip && i == 0) { menuFor = ch }
                 }
@@ -105,9 +106,9 @@ internal fun multiRect(i: Int, n: Int, pip: Boolean, w: Float, h: Float): MultiR
 }
 
 @Composable
-private fun Tile(ch: ChannelEntity, name: String, live: LiveViewModel, onScreen: Boolean, sound: Boolean, modifier: Modifier, onFocused: () -> Unit, over: Boolean, bare: Boolean, onClick: () -> Unit) {
-    val pm = remember { live.tilePlayer() }
-    DisposableEffect(pm) { onDispose { pm.release() } }
+private fun Tile(ch: ChannelEntity, pm: org.imdtv.iptvtv.player.PlayerManager, name: String, live: LiveViewModel, onScreen: Boolean, sound: Boolean, modifier: Modifier, onFocused: () -> Unit, over: Boolean, bare: Boolean, onClick: () -> Unit) {
+    // The app releases the player (#138); away from the screen (picking a channel to add) it only goes quiet.
+    DisposableEffect(pm) { onDispose { runCatching { pm.player.volume = 0f } } }
     var problem by remember { mutableStateOf<String?>(null) }
     val context = androidx.compose.ui.platform.LocalContext.current
     LaunchedEffect(onScreen) {

@@ -1,5 +1,6 @@
 package org.imdtv.iptvtv.ui.settings
 
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import org.imdtv.iptvtv.data.settings.encodeDpadKeys
 import androidx.compose.ui.draw.alpha
 import org.imdtv.iptvtv.R
@@ -327,9 +328,10 @@ fun SettingsScreen(vm: SettingsViewModel, onAddPlaylist: () -> Unit, onEditPlayl
                             vm.update { it.copy(showPing = on) }
                         }
                         var confirmHistory by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+                        val historyCleared = stringResource(R.string.set_b_history_cleared)
                         SettingRow(stringResource(R.string.set_b_clear_history),
                             stringResource(if (confirmHistory) R.string.set_b_clear_history_confirm else R.string.set_b_clear_history_expl), null,
-                        ) { if (confirmHistory) { vm.clearWatchHistory(); confirmHistory = false } else confirmHistory = true }
+                        ) { if (confirmHistory) { vm.clearWatchHistory(); confirmHistory = false; vm.notice.value = historyCleared } else confirmHistory = true }
                     }
                     SettingsGroup.BACKUP -> {
                         SettingRow(stringResource(R.string.set_b_backup_restore), stringResource(R.string.set_b_backup_restore_expl), "›",
@@ -404,8 +406,11 @@ fun SettingRow(
         val f = (focused && !info) || moving
         androidx.compose.foundation.layout.BoxWithConstraints {
         val valueMax = minOf(320.dp, maxWidth * .45f)
+        // A focused row whose text changes (a "press OK again" step, Reset appearance adding rows above) is scrolled back into view.
+        val bring = androidx.compose.runtime.remember { androidx.compose.foundation.relocation.BringIntoViewRequester() }
+        if (f) androidx.compose.runtime.LaunchedEffect(explanation, value) { androidx.compose.runtime.withFrameNanos { }; bring.bringIntoView() }
         Row(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(if (moving) MOVING else if (f) Color.White else if (info) Color(0x40000000) else Color(0x14FFFFFF))
+            Modifier.fillMaxWidth().bringIntoViewRequester(bring).clip(RoundedCornerShape(10.dp)).background(if (moving) MOVING else if (f) Color.White else if (info) Color(0x40000000) else Color(0x14FFFFFF))
                 .padding(horizontal = 18.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {

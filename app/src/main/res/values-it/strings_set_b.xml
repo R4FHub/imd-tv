@@ -94,6 +94,7 @@
     <string name="set_b_clear_history">Cancella cronologia</string>
     <string name="set_b_clear_history_expl">Rimuove i canali visti di recente e «Continua a guardare», con punti di ripresa e spunte di visto, per tutte le playlist</string>
     <string name="set_b_clear_history_confirm">Premi di nuovo OK per cancellare la cronologia</string>
+    <string name="set_b_history_cleared">Cronologia cancellata</string>
     <string name="set_b_backup_restore">Backup &amp; ripristino</string>
     <string name="set_b_backup_restore_expl">Esegui un backup, scegli la cartella dei backup o ripristina un backup</string>
     <string name="set_b_sync">Sincronizzazione</string>
@@ -300,13 +301,17 @@
     <string name="set_b_parental_expl">Un PIN per i programmi classificati e le categorie bloccate</string>
     <string name="set_b_parental_switch_expl">Chiedi il PIN prima di riprodurre contenuti classificati o di una categoria bloccata</string>
     <string name="set_b_age_limit">Blocca i contenuti classificati</string>
-    <string name="set_b_age_limit_expl">Questa classificazione e superiori richiedono il PIN; i contenuti non classificati restano sbloccati</string>
+    <string name="set_b_age_limit_expl">Questa classificazione e superiori richiedono il PIN</string>
     <string name="set_b_age_pg">PG e superiori</string>
     <string name="set_b_age_12a">12A e superiori</string>
     <string name="set_b_age_15">15 e superiori</string>
     <string name="set_b_age_18">Solo 18</string>
     <string name="set_b_unlock_for">Chiedi il PIN</string>
     <string name="set_b_unlock_for_expl">Quanto dura uno sblocco</string>
+    <string name="set_b_lock_unrated">Blocca i contenuti senza classificazione</string>
+    <string name="set_b_lock_unrated_expl">I programmi senza classificazione per età nella guida, e tutti i film e le serie (le playlist non li classificano), richiedono anch\'essi il PIN.</string>
+    <string name="set_b_lock_settings">Blocca le impostazioni</string>
+    <string name="set_b_lock_settings_expl">Per aprire le Impostazioni serve il PIN, così nessun altro può modificarle.</string>
     <string name="set_b_unlock_app">Fino alla chiusura dell\'app</string>
     <string name="set_b_unlock_every_time">Ogni volta</string>
     <string name="set_b_unlock_programme">Per programma</string>

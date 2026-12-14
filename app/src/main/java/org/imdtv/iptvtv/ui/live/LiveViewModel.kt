@@ -371,12 +371,12 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    /** Full screen, Left held on a catch-up channel: catch-up of the programme on now, 30 s behind live. */
-    fun jumpBack(ch: ChannelEntity) {
+    /** Full screen, Left held on a catch-up channel: catch-up of the programme on now, 30 s behind live; [fromStart]: from its start (#140). */
+    fun jumpBack(ch: ChannelEntity, fromStart: Boolean = false) {
         viewModelScope.launch {
             val now = System.currentTimeMillis()
             val p = guide.programmes(ch.providerId, listOf(ch), now, now + 1)[ch.id].orEmpty().firstOrNull { it.start <= now && now < it.stop } ?: return@launch
-            playCatchUp(ch, p, (now - 30_000 - p.start).coerceAtLeast(0))
+            playCatchUp(ch, p, if (fromStart) 0 else (now - 30_000 - p.start).coerceAtLeast(0))
         }
     }
 

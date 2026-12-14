@@ -1,5 +1,6 @@
 package org.imdtv.iptvtv.ui.vod
 
+import org.imdtv.iptvtv.ui.live.marquee
 import org.imdtv.iptvtv.ui.live.railSide
 
 import org.imdtv.iptvtv.ui.onTouchTap
@@ -10,7 +11,6 @@ import androidx.compose.ui.res.stringResource
 import org.imdtv.iptvtv.ui.theme.themeBackground
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -386,7 +386,7 @@ private fun VodRail(cats: List<RailCategory>, selectedId: Long?, focus: FocusReq
                     val fg = if (f) Color.Black else Color.White
                     Text(rc?.category?.name?.ifEmpty { stringResource(R.string.vod_uncategorised) } ?: stringResource(R.string.vod_all), fontSize = 14.sp, color = fg, maxLines = 1,
                         overflow = if (f) TextOverflow.Clip else TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f).then(if (f) Modifier.basicMarquee(3) else Modifier)) // bounded, as the Live rail (#36)
+                        modifier = Modifier.weight(1f).then(if (f) Modifier.marquee(3) else Modifier)) // bounded, as the Live rail (#36)
                     rc?.let { Text(it.count.toString(), fontSize = 11.sp, color = if (f) fg else LocalTheme.current.colors.muted) }
                 }
             }

@@ -94,6 +94,7 @@
     <string name="set_b_clear_history">Pastro historikun</string>
     <string name="set_b_clear_history_expl">Heq kanalet e para së fundi dhe «Vazhdo shikimin», me pikat e rifillimit dhe shenjat e parë, për të gjitha listat</string>
     <string name="set_b_clear_history_confirm">Shtyp OK përsëri për të pastruar historikun</string>
+    <string name="set_b_history_cleared">Historiku u pastrua</string>
     <string name="set_b_backup_restore">Kopja rezervë &amp; rikthimi</string>
     <string name="set_b_backup_restore_expl">Bëni kopje tani, zgjidhni dosjen e kopjeve ose rikthni një kopje</string>
     <string name="set_b_sync">Sinkronizimi</string>
@@ -300,13 +301,17 @@
     <string name="set_b_parental_expl">Një PIN për programet me klasifikim dhe kategoritë e kyçura</string>
     <string name="set_b_parental_switch_expl">Kërko PIN përpara se të luhet përmbajtje me klasifikim ose një kategori e kyçur</string>
     <string name="set_b_age_limit">Kyç përmbajtjen e klasifikuar</string>
-    <string name="set_b_age_limit_expl">Ky klasifikim e lart kërkon PIN-in; përmbajtja pa klasifikim mbetet e çkyçur</string>
+    <string name="set_b_age_limit_expl">Ky klasifikim e lart kërkon PIN-in</string>
     <string name="set_b_age_pg">PG e lart</string>
     <string name="set_b_age_12a">12A e lart</string>
     <string name="set_b_age_15">15 e lart</string>
     <string name="set_b_age_18">Vetëm 18</string>
     <string name="set_b_unlock_for">Kërko PIN-in</string>
     <string name="set_b_unlock_for_expl">Sa zgjat një zhbllokim</string>
+    <string name="set_b_lock_unrated">Blloko përmbajtjen pa vlerësim</string>
+    <string name="set_b_lock_unrated_expl">Programet pa vlerësim moshe në guidë, dhe të gjitha filmat e serialet (listat nuk i vlerësojnë), kërkojnë gjithashtu PIN-in.</string>
+    <string name="set_b_lock_settings">Blloko cilësimet</string>
+    <string name="set_b_lock_settings_expl">Hapja e Cilësimeve kërkon PIN-in, që askush tjetër të mos i ndryshojë.</string>
     <string name="set_b_unlock_app">Deri sa mbyllet aplikacioni</string>
     <string name="set_b_unlock_every_time">Çdo herë</string>
     <string name="set_b_unlock_programme">Për çdo program</string>

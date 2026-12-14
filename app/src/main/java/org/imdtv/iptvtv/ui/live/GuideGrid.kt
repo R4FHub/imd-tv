@@ -1,6 +1,7 @@
 @file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 package org.imdtv.iptvtv.ui.live
 
+import androidx.compose.foundation.basicMarquee
 import org.imdtv.iptvtv.ui.onSwipe
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.input.pointer.pointerInput
@@ -17,7 +18,6 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -422,7 +422,7 @@ private fun GuideRow(
             ) {
                 val fg = if (moving) Color.Black else if (fill) colors.onFocus else Color.White
                 // The focused row scrolls a name too long for its box (issue #5); multi-line names wrap instead.
-                val marquee = f && style.lines == 1
+                val marquee = f && style.lines == 1 && android.os.Build.VERSION.SDK_INT >= 29 // see Modifier.marquee
                 val number = (ch.customNumber ?: ch.number)?.takeIf { org.imdtv.iptvtv.ui.LocalShowNumbers.current }
                 val nameText = @Composable { Text(name, fontSize = style.sp(14f) * org.imdtv.iptvtv.ui.LocalTitleScale.current, fontWeight = style.font, color = fg, maxLines = 1, overflow = TextOverflow.Ellipsis) }
                 if (logo != null && display == org.imdtv.iptvtv.data.settings.GuideChannelDisplay.BOTH) {
@@ -433,7 +433,7 @@ private fun GuideRow(
                     }
                     Text(name, fontSize = style.sp(14f) * org.imdtv.iptvtv.ui.LocalTitleScale.current, fontWeight = style.font, color = fg, maxLines = style.lines,
                         overflow = if (marquee) TextOverflow.Clip else TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f).padding(start = 6.dp).then(if (marquee) Modifier.basicMarquee(MARQUEE_TIMES) else Modifier))
+                        modifier = Modifier.weight(1f).padding(start = 6.dp).then(if (marquee) Modifier.marquee(MARQUEE_TIMES) else Modifier))
                     if (ch.hasCatchUp) CatchUpClock(fg, Modifier.padding(start = 6.dp))
                     if (!style.numberFirst) number?.let { Text("  $it", fontSize = style.sp(12f), color = fg.copy(alpha = .85f)) }
                 } else if (logo != null) {
@@ -445,13 +445,13 @@ private fun GuideRow(
                     if (!style.numberFirst) number?.let { Text("  $it", fontSize = style.sp(12f), color = fg.copy(alpha = .85f)) }
                 } else if (style.numberFirst) {
                     Text(listOfNotNull(number, name).joinToString("  "), fontSize = style.sp(14f) * org.imdtv.iptvtv.ui.LocalTitleScale.current, fontWeight = style.font, color = fg, maxLines = style.lines,
-                        overflow = if (marquee) TextOverflow.Clip else TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false).then(if (marquee) Modifier.basicMarquee(MARQUEE_TIMES) else Modifier))
+                        overflow = if (marquee) TextOverflow.Clip else TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false).then(if (marquee) Modifier.marquee(MARQUEE_TIMES) else Modifier))
                     if (ch.hasCatchUp) CatchUpClock(fg, Modifier.padding(start = 6.dp))
                 } else {
                     // Name and clock fill the box up to the number; a weighted spacer beside the name capped it at half the box.
                     Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
                         Text(name, fontSize = style.sp(14f) * org.imdtv.iptvtv.ui.LocalTitleScale.current, fontWeight = style.font, color = fg, maxLines = style.lines,
-                            overflow = if (marquee) TextOverflow.Clip else TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false).then(if (marquee) Modifier.basicMarquee(MARQUEE_TIMES) else Modifier))
+                            overflow = if (marquee) TextOverflow.Clip else TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false).then(if (marquee) Modifier.marquee(MARQUEE_TIMES) else Modifier))
                         if (ch.hasCatchUp) CatchUpClock(fg, Modifier.padding(start = 6.dp))
                     }
                     number?.let { Text("  $it", fontSize = style.sp(12f), color = fg.copy(alpha = .85f)) }
@@ -535,3 +535,10 @@ fun CatchUpClock(color: Color, modifier: Modifier = Modifier) {
         drawLine(color, center, Offset(center.x + r * .45f, center.y), w)
     }
 }
+
+/**
+ * Scrolling text, except on Android 9 and older: there Compose draws it through a ViewLayer that crashed with "LayoutNode
+ * should be attached to an owner" once the text had left the screen (Sony Bravia, emailed log 12 Dec 2026). Those boxes get "…".
+ */
+fun Modifier.marquee(times: Int): Modifier =
+    if (android.os.Build.VERSION.SDK_INT >= 29) basicMarquee(times) else this

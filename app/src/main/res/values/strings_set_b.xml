@@ -94,6 +94,7 @@
     <string name="set_b_clear_history">Clear watch history</string>
     <string name="set_b_clear_history_expl">Remove Recently watched channels and Continue watching, with resume points and watched ticks, for every playlist</string>
     <string name="set_b_clear_history_confirm">Press OK again to clear your watch history</string>
+    <string name="set_b_history_cleared">Watch history cleared</string>
     <string name="set_b_backup_restore">Backup &amp; restore</string>
     <string name="set_b_backup_restore_expl">Back up now, choose the backup folder, or restore a backup</string>
     <string name="set_b_sync">Sync</string>
@@ -256,13 +257,17 @@
     <string name="set_b_parental_expl">A PIN for rated programmes and locked categories</string>
     <string name="set_b_parental_switch_expl">Ask for a PIN before rated content or a locked category plays</string>
     <string name="set_b_age_limit">Lock content rated</string>
-    <string name="set_b_age_limit_expl">This rating and above needs the PIN; unrated content stays unlocked</string>
+    <string name="set_b_age_limit_expl">This rating and above needs the PIN</string>
     <string name="set_b_age_pg">PG and up</string>
     <string name="set_b_age_12a">12A and up</string>
     <string name="set_b_age_15">15 and up</string>
     <string name="set_b_age_18">18 only</string>
     <string name="set_b_unlock_for">Ask for the PIN</string>
     <string name="set_b_unlock_for_expl">How long an unlock lasts</string>
+    <string name="set_b_lock_unrated">Lock content with no rating</string>
+    <string name="set_b_lock_unrated_expl">Programmes the guide gives no age rating, and all films and series (playlists don\'t rate them), need the PIN too.</string>
+    <string name="set_b_lock_settings">Lock settings</string>
+    <string name="set_b_lock_settings_expl">Opening Settings needs the PIN, so nobody else can change them.</string>
     <string name="set_b_unlock_app">Until the app closes</string>
     <string name="set_b_unlock_every_time">Every time</string>
     <string name="set_b_unlock_programme">Per programme</string>

@@ -94,6 +94,7 @@
     <string name="set_b_clear_history">Verlauf löschen</string>
     <string name="set_b_clear_history_expl">Zuletzt gesehene Sender und „Weiterschauen“ entfernen, mit Fortsetzungspunkten und Gesehen-Häkchen, für alle Playlists</string>
     <string name="set_b_clear_history_confirm">Zum Löschen des Verlaufs erneut OK drücken</string>
+    <string name="set_b_history_cleared">Verlauf gelöscht</string>
     <string name="set_b_backup_restore">Backup &amp; Wiederherstellung</string>
     <string name="set_b_backup_restore_expl">Jetzt sichern, Backup-Ordner wählen oder ein Backup wiederherstellen</string>
     <string name="set_b_sync">Sync</string>
@@ -300,13 +301,17 @@
     <string name="set_b_parental_expl">Eine PIN für altersbeschränkte Sendungen und gesperrte Kategorien</string>
     <string name="set_b_parental_switch_expl">Vor der Wiedergabe altersbeschränkter Inhalte oder einer gesperrten Kategorie nach der PIN fragen</string>
     <string name="set_b_age_limit">Inhalte sperren ab</string>
-    <string name="set_b_age_limit_expl">Diese Altersfreigabe und höher erfordert die PIN; Inhalte ohne Freigabe bleiben entsperrt</string>
+    <string name="set_b_age_limit_expl">Diese Altersfreigabe und höher erfordert die PIN</string>
     <string name="set_b_age_pg">PG und höher</string>
     <string name="set_b_age_12a">12A und höher</string>
     <string name="set_b_age_15">15 und höher</string>
     <string name="set_b_age_18">Nur 18</string>
     <string name="set_b_unlock_for">Nach der PIN fragen</string>
     <string name="set_b_unlock_for_expl">Wie lange eine Entsperrung gilt</string>
+    <string name="set_b_lock_unrated">Inhalte ohne Altersfreigabe sperren</string>
+    <string name="set_b_lock_unrated_expl">Sendungen ohne Altersfreigabe im Guide sowie alle Filme und Serien (Playlists geben keine an) erfordern ebenfalls die PIN.</string>
+    <string name="set_b_lock_settings">Einstellungen sperren</string>
+    <string name="set_b_lock_settings_expl">Zum Öffnen der Einstellungen ist die PIN nötig, damit niemand sonst sie ändern kann.</string>
     <string name="set_b_unlock_app">Bis die App geschlossen wird</string>
     <string name="set_b_unlock_every_time">Jedes Mal</string>
     <string name="set_b_unlock_programme">Pro Sendung</string>

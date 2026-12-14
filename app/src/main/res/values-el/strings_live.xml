@@ -29,6 +29,7 @@
     <string name="live_menu_aspect">Αναλογία εικόνας: %1$s</string>
     <string name="live_menu_cancel_recording">Ακύρωση εγγραφής</string>
     <string name="live_menu_catchup">Catch-up</string>
+    <string name="live_menu_from_start">Παρακολούθηση από την αρχή</string>
     <string name="live_menu_catchup_on">Catch-up στο %1$s</string>
     <string name="live_menu_category_name">Όνομα κατηγορίας</string>
     <string name="live_menu_category_title">%1$s  ·  %2$d από %3$d</string>
@@ -74,6 +75,8 @@
     <string name="live_menu_stop_recording">Διακοπή εγγραφής</string>
     <string name="live_menu_subtitles_off">Υπότιτλοι: Ανενεργοί</string>
     <string name="live_menu_subtitles_on">Υπότιτλοι: Ενεργοί</string>
+    <string name="live_menu_stats_off">Στατιστικά για σπασίκλες: Ανενεργά</string>
+    <string name="live_menu_stats_on">Στατιστικά για σπασίκλες: Ενεργά</string>
     <string name="live_menu_use_guide_from">Χρήση οδηγού από…</string>
     <string name="live_menu_use_guide_offset">Χρήση μετατόπισης του οδηγού</string>
     <string name="live_no_channel">Κανένα κανάλι %1$d</string>

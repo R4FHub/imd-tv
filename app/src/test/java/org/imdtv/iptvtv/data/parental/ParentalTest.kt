@@ -25,6 +25,8 @@ class ParentalTest {
         val s = AppSettings(parentalOn = true, parentalPin = Pin.hash("1"), ageLimit = AgeLimit.A12)
         assertTrue(s.parentalLocked(false, 12)); assertFalse(s.parentalLocked(false, 8))
         assertFalse(s.parentalLocked(false, null)) // unrated stays unlocked
+        assertTrue(s.copy(lockUnrated = true).parentalLocked(false, null)) // #141
+        assertFalse(s.copy(lockUnrated = true).parentalLocked(false, 8))
         assertTrue(s.parentalLocked(true, null))
         assertFalse(s.copy(parentalOn = false).parentalLocked(true, 18))
     }

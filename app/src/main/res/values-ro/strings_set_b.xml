@@ -94,6 +94,7 @@
     <string name="set_b_clear_history">Șterge istoricul</string>
     <string name="set_b_clear_history_expl">Elimină canalele vizionate recent și „Continuă vizionarea”, cu punctele de reluare și bifele de vizionat, pentru toate listele</string>
     <string name="set_b_clear_history_confirm">Apasă din nou OK pentru a șterge istoricul</string>
+    <string name="set_b_history_cleared">Istoricul a fost șters</string>
     <string name="set_b_backup_restore">Backup &amp; restaurare</string>
     <string name="set_b_backup_restore_expl">Fă o copie acum, alege folderul de backup sau restaurează o copie</string>
     <string name="set_b_sync">Sincronizare</string>
@@ -300,13 +301,17 @@
     <string name="set_b_parental_expl">Un PIN pentru programele cu restricții de vârstă și categoriile blocate</string>
     <string name="set_b_parental_switch_expl">Cere PIN înainte de redarea conținutului cu restricții sau a unei categorii blocate</string>
     <string name="set_b_age_limit">Blochează conținutul cu rating</string>
-    <string name="set_b_age_limit_expl">Acest rating și mai sus cer PIN-ul; conținutul fără rating rămâne deblocat</string>
+    <string name="set_b_age_limit_expl">Acest rating și mai sus cer PIN-ul</string>
     <string name="set_b_age_pg">PG și peste</string>
     <string name="set_b_age_12a">12A și peste</string>
     <string name="set_b_age_15">15 și peste</string>
     <string name="set_b_age_18">Doar 18</string>
     <string name="set_b_unlock_for">Cere PIN-ul</string>
     <string name="set_b_unlock_for_expl">Cât durează o deblocare</string>
+    <string name="set_b_lock_unrated">Blochează conținutul fără clasificare</string>
+    <string name="set_b_lock_unrated_expl">Programele fără clasificare de vârstă din ghid, precum și toate filmele și serialele (playlisturile nu le clasifică), cer de asemenea PIN-ul.</string>
+    <string name="set_b_lock_settings">Blochează setările</string>
+    <string name="set_b_lock_settings_expl">Deschiderea Setărilor cere PIN-ul, ca nimeni altcineva să nu le poată schimba.</string>
     <string name="set_b_unlock_app">Până se închide aplicația</string>
     <string name="set_b_unlock_every_time">De fiecare dată</string>
     <string name="set_b_unlock_programme">Pe program</string>

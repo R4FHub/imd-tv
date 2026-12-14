@@ -94,6 +94,7 @@
     <string name="set_b_clear_history">Limpar histórico</string>
     <string name="set_b_clear_history_expl">Remove os canais vistos recentemente e «Continuar a ver», com pontos de retoma e marcas de visto, em todas as listas</string>
     <string name="set_b_clear_history_confirm">Prima OK novamente para limpar o histórico</string>
+    <string name="set_b_history_cleared">Histórico limpo</string>
     <string name="set_b_backup_restore">Cópia de segurança &amp; restauro</string>
     <string name="set_b_backup_restore_expl">Fazer cópia agora, escolher a pasta das cópias ou restaurar uma cópia</string>
     <string name="set_b_sync">Sincronização</string>
@@ -300,13 +301,17 @@
     <string name="set_b_parental_expl">Um PIN para programas classificados e categorias bloqueadas</string>
     <string name="set_b_parental_switch_expl">Pedir o PIN antes de reproduzir conteúdo classificado ou de uma categoria bloqueada</string>
     <string name="set_b_age_limit">Bloquear conteúdo classificado</string>
-    <string name="set_b_age_limit_expl">Esta classificação e superiores exigem o PIN; o conteúdo sem classificação fica desbloqueado</string>
+    <string name="set_b_age_limit_expl">Esta classificação e superiores exigem o PIN</string>
     <string name="set_b_age_pg">PG e superiores</string>
     <string name="set_b_age_12a">12A e superiores</string>
     <string name="set_b_age_15">15 e superiores</string>
     <string name="set_b_age_18">Apenas 18</string>
     <string name="set_b_unlock_for">Pedir o PIN</string>
     <string name="set_b_unlock_for_expl">Quanto tempo dura um desbloqueio</string>
+    <string name="set_b_lock_unrated">Bloquear conteúdo sem classificação</string>
+    <string name="set_b_lock_unrated_expl">Os programas sem classificação etária no guia, e todos os filmes e séries (as listas não os classificam), também pedem o PIN.</string>
+    <string name="set_b_lock_settings">Bloquear as definições</string>
+    <string name="set_b_lock_settings_expl">Abrir as Definições requer o PIN, para que ninguém mais as possa alterar.</string>
     <string name="set_b_unlock_app">Até a aplicação fechar</string>
     <string name="set_b_unlock_every_time">De cada vez</string>
     <string name="set_b_unlock_programme">Por programa</string>

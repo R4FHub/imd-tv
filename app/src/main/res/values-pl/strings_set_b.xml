@@ -94,6 +94,7 @@
     <string name="set_b_clear_history">Wyczyść historię</string>
     <string name="set_b_clear_history_expl">Usuwa ostatnio oglądane kanały i „Oglądaj dalej”, z punktami wznowienia i znacznikami obejrzenia, dla wszystkich playlist</string>
     <string name="set_b_clear_history_confirm">Naciśnij OK ponownie, aby wyczyścić historię</string>
+    <string name="set_b_history_cleared">Historia oglądania wyczyszczona</string>
     <string name="set_b_backup_restore">Kopia zapasowa &amp; przywracanie</string>
     <string name="set_b_backup_restore_expl">Utwórz kopię teraz, wybierz folder kopii lub przywróć kopię</string>
     <string name="set_b_sync">Synchronizacja</string>
@@ -300,13 +301,17 @@
     <string name="set_b_parental_expl">PIN dla programów z klasyfikacją i zablokowanych kategorii</string>
     <string name="set_b_parental_switch_expl">Pytaj o PIN przed odtworzeniem treści z klasyfikacją lub z zablokowanej kategorii</string>
     <string name="set_b_age_limit">Blokuj treści z klasyfikacją</string>
-    <string name="set_b_age_limit_expl">Ta klasyfikacja i wyższe wymagają PIN-u; treści bez klasyfikacji pozostają odblokowane</string>
+    <string name="set_b_age_limit_expl">Ta klasyfikacja i wyższe wymagają PIN-u</string>
     <string name="set_b_age_pg">PG i wyżej</string>
     <string name="set_b_age_12a">12A i wyżej</string>
     <string name="set_b_age_15">15 i wyżej</string>
     <string name="set_b_age_18">Tylko 18</string>
     <string name="set_b_unlock_for">Pytaj o PIN</string>
     <string name="set_b_unlock_for_expl">Jak długo trwa odblokowanie</string>
+    <string name="set_b_lock_unrated">Blokuj treści bez oceny wiekowej</string>
+    <string name="set_b_lock_unrated_expl">Programy bez oceny wiekowej w przewodniku oraz wszystkie filmy i seriale (playlisty ich nie oceniają) również wymagają PIN-u.</string>
+    <string name="set_b_lock_settings">Blokuj ustawienia</string>
+    <string name="set_b_lock_settings_expl">Otwarcie Ustawień wymaga PIN-u, aby nikt inny nie mógł ich zmienić.</string>
     <string name="set_b_unlock_app">Do zamknięcia aplikacji</string>
     <string name="set_b_unlock_every_time">Za każdym razem</string>
     <string name="set_b_unlock_programme">Dla każdego programu</string>

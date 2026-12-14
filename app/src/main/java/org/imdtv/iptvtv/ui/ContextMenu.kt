@@ -96,14 +96,15 @@ internal fun MenuFrame(title: String, onDismiss: () -> Unit, content: @Composabl
                 if (e.type == KeyEventType.KeyDown && e.nativeKeyEvent.repeatCount == 0) { armed = true; false } else true
             }.width(420.dp)
                 // A popup isn't kept on screen as a dialog is: a long list (catch-up) scrolls below the screen's top.
-                .then(if (anchor != null) Modifier.heightIn(max = 540.dp - with(androidx.compose.ui.platform.LocalDensity.current) { (-anchor.y).toDp() } - 24.dp) else Modifier)
-                .clip(RoundedCornerShape(12.dp)).background(Color(0xF2101A3A)).padding(20.dp)
-                .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(2.dp), // compact: the channel menu's 13 items fit a 1080p screen unscrolled
+                .then(if (anchor != null) Modifier.heightIn(max = 540.dp - with(androidx.compose.ui.platform.LocalDensity.current) { (-anchor.y).toDp() } - 24.dp)
+                    // A dialog taller than the screen (Guide time offset) ran to its edges: kept inside, title fixed, only the items scroll.
+                    else Modifier.heightIn(max = (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp - 64).dp))
+                .clip(RoundedCornerShape(12.dp)).background(Color(0xF2101A3A)).padding(20.dp),
         ) {
             Text(title, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = LocalTheme.current.colors.muted, maxLines = 2,
                 overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(bottom = 10.dp))
-            content(first)
+            Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(2.dp)) { content(first) } // compact: the channel menu's 13 items fit a 1080p screen unscrolled
         }
     }
     if (anchor == null) Dialog(onDismissRequest = onDismiss) { body() }

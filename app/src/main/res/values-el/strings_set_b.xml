@@ -94,6 +94,7 @@
     <string name="set_b_clear_history">Διαγραφή ιστορικού</string>
     <string name="set_b_clear_history_expl">Αφαίρεση των πρόσφατων καναλιών και του «Συνέχεια παρακολούθησης», με σημεία συνέχισης και σημάδια προβολής, για όλες τις λίστες</string>
     <string name="set_b_clear_history_confirm">Πατήστε ξανά OK για διαγραφή του ιστορικού</string>
+    <string name="set_b_history_cleared">Το ιστορικό διαγράφηκε</string>
     <string name="set_b_backup_restore">Αντίγραφα &amp; επαναφορά</string>
     <string name="set_b_backup_restore_expl">Δημιουργία αντιγράφου τώρα, επιλογή φακέλου αντιγράφων ή επαναφορά αντιγράφου</string>
     <string name="set_b_sync">Συγχρονισμός</string>
@@ -300,13 +301,17 @@
     <string name="set_b_parental_expl">Ένα PIN για προγράμματα με βαθμολόγηση και κλειδωμένες κατηγορίες</string>
     <string name="set_b_parental_switch_expl">Ζήτηση PIN πριν την αναπαραγωγή περιεχομένου με βαθμολόγηση ή κλειδωμένης κατηγορίας</string>
     <string name="set_b_age_limit">Κλείδωμα περιεχομένου με βαθμολόγηση</string>
-    <string name="set_b_age_limit_expl">Αυτή η βαθμολόγηση και άνω απαιτεί το PIN· το περιεχόμενο χωρίς βαθμολόγηση μένει ξεκλείδωτο</string>
+    <string name="set_b_age_limit_expl">Αυτή η βαθμολόγηση και άνω απαιτεί το PIN</string>
     <string name="set_b_age_pg">PG και άνω</string>
     <string name="set_b_age_12a">12A και άνω</string>
     <string name="set_b_age_15">15 και άνω</string>
     <string name="set_b_age_18">Μόνο 18</string>
     <string name="set_b_unlock_for">Ζήτηση του PIN</string>
     <string name="set_b_unlock_for_expl">Πόσο διαρκεί ένα ξεκλείδωμα</string>
+    <string name="set_b_lock_unrated">Κλείδωμα περιεχομένου χωρίς βαθμολογία</string>
+    <string name="set_b_lock_unrated_expl">Τα προγράμματα χωρίς ηλικιακή βαθμολογία στον οδηγό και όλες οι ταινίες και σειρές (οι playlist δεν τις βαθμολογούν) απαιτούν επίσης το PIN.</string>
+    <string name="set_b_lock_settings">Κλείδωμα ρυθμίσεων</string>
+    <string name="set_b_lock_settings_expl">Για το άνοιγμα των Ρυθμίσεων απαιτείται το PIN, ώστε να μην τις αλλάζει κανείς άλλος.</string>
     <string name="set_b_unlock_app">Μέχρι να κλείσει η εφαρμογή</string>
     <string name="set_b_unlock_every_time">Κάθε φορά</string>
     <string name="set_b_unlock_programme">Ανά πρόγραμμα</string>

@@ -94,6 +94,7 @@
     <string name="set_b_clear_history">Borrar historial</string>
     <string name="set_b_clear_history_expl">Quita los canales vistos recientemente y «Seguir viendo», con puntos de reanudación y marcas de visto, en todas las listas</string>
     <string name="set_b_clear_history_confirm">Pulsa OK otra vez para borrar el historial</string>
+    <string name="set_b_history_cleared">Historial borrado</string>
     <string name="set_b_backup_restore">Copia y restauración</string>
     <string name="set_b_backup_restore_expl">Hacer una copia ahora, elegir la carpeta de copias o restaurar una copia</string>
     <string name="set_b_sync">Sincronización</string>
@@ -300,13 +301,17 @@
     <string name="set_b_parental_expl">Un PIN para programas clasificados y categorías bloqueadas</string>
     <string name="set_b_parental_switch_expl">Pide el PIN antes de reproducir contenido clasificado o de una categoría bloqueada</string>
     <string name="set_b_age_limit">Bloquear contenido clasificado</string>
-    <string name="set_b_age_limit_expl">Esta clasificación y superiores requieren el PIN; el contenido sin clasificar queda desbloqueado</string>
+    <string name="set_b_age_limit_expl">Esta clasificación y superiores requieren el PIN</string>
     <string name="set_b_age_pg">PG y superiores</string>
     <string name="set_b_age_12a">12A y superiores</string>
     <string name="set_b_age_15">15 y superiores</string>
     <string name="set_b_age_18">Solo 18</string>
     <string name="set_b_unlock_for">Pedir el PIN</string>
     <string name="set_b_unlock_for_expl">Cuánto dura un desbloqueo</string>
+    <string name="set_b_lock_unrated">Bloquear contenido sin clasificación</string>
+    <string name="set_b_lock_unrated_expl">Los programas sin clasificación por edad en la guía, y todas las películas y series (las listas no las clasifican), también piden el PIN.</string>
+    <string name="set_b_lock_settings">Bloquear los ajustes</string>
+    <string name="set_b_lock_settings_expl">Abrir los Ajustes requiere el PIN, para que nadie más pueda cambiarlos.</string>
     <string name="set_b_unlock_app">Hasta que se cierre la app</string>
     <string name="set_b_unlock_every_time">Cada vez</string>
     <string name="set_b_unlock_programme">Por programa</string>

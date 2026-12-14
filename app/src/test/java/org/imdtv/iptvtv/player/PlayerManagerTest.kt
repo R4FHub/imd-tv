@@ -230,6 +230,17 @@ class PlayerManagerTest {
     }
 
     @Test
+    fun audioOnlyMeansSoundWithoutPicture() {
+        fun group(mime: String) = androidx.media3.common.Tracks.Group(
+            androidx.media3.common.TrackGroup(androidx.media3.common.Format.Builder().setSampleMimeType(mime).build()),
+            false, intArrayOf(androidx.media3.common.C.FORMAT_HANDLED), booleanArrayOf(true))
+        fun tracks(vararg m: String) = androidx.media3.common.Tracks(com.google.common.collect.ImmutableList.copyOf(m.map(::group)))
+        assertTrue(audioOnly(tracks("audio/mp4a-latm", "application/x-media3-cues")))
+        assertFalse(audioOnly(tracks("video/avc", "audio/mp4a-latm")))
+        assertFalse(audioOnly(tracks())) // nothing known yet
+    }
+
+    @Test
     fun stallClockWaitsLongerForAStartThanForAFreeze() {
         val c = StallClock(startMs = 12_000, playingMs = 5_000)
         assertFalse(c.update(0, 0))

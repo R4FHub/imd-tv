@@ -230,7 +230,16 @@ class PlayerManager(private val context: Context) {
 
             override fun onIsPlayingChanged(isPlaying: Boolean) = onPlayingChanged(isPlaying)
 
-            override fun onTracksChanged(tracks: Tracks) = readFormats()
+            override fun onTracksChanged(tracks: Tracks) {
+                readFormats()
+                // #100 Rich: an HDHomeRun channel through Dispatcharr started with sound only. Media3 reads a TS stream's
+                // programme table once, and the tuner's first one listed no video; reconnecting once gets the full one.
+                if (!vod && !audioOnlyRetried && audioOnly(tracks)) {
+                    audioOnlyRetried = true
+                    Log.w(TAG, "audio but no video track, reconnecting once ${tail(url)}")
+                    handler.post { start() }
+                }
+            }
 
             override fun onVideoSizeChanged(videoSize: VideoSize) {
                 if (videoSize.width > 0) Log.i(TAG, "video ${videoSize.width}x${videoSize.height} par ${videoSize.pixelWidthHeightRatio} ${tail(url)}")
@@ -245,6 +254,7 @@ class PlayerManager(private val context: Context) {
             }
         }
     private var attachedAt = 0L
+    private var audioOnlyRetried = false
 
     @androidx.annotation.VisibleForTesting
     internal fun streamError(error: PlaybackException) {
@@ -272,10 +282,38 @@ class PlayerManager(private val context: Context) {
         override fun onDroppedVideoFrames(t: androidx.media3.exoplayer.analytics.AnalyticsListener.EventTime, droppedFrames: Int, elapsedMs: Long) =
             Log.w(TAG, "dropped $droppedFrames video frames ${tail(url)}").let { }
         override fun onAudioDecoderInitialized(t: androidx.media3.exoplayer.analytics.AnalyticsListener.EventTime, decoderName: String,
-            initializedTimestampMs: Long, initializationDurationMs: Long) =
-            Log.i(TAG, "audio decoder $decoderName ($audioDecoder setting)").let { }
+            initializedTimestampMs: Long, initializationDurationMs: Long) {
+            audioDecoderName = decoderName
+            Log.i(TAG, "audio decoder $decoderName ($audioDecoder setting)")
+        }
+        override fun onVideoDecoderInitialized(t: androidx.media3.exoplayer.analytics.AnalyticsListener.EventTime, decoderName: String,
+            initializedTimestampMs: Long, initializationDurationMs: Long) { videoDecoderName = decoderName }
     }
     init { player.addAnalyticsListener(diagnostics) }
+    private var audioDecoderName: String? = null
+    private var videoDecoderName: String? = null
+
+    /** #139 Stats for geeks (the live player's menu): shown over full screen until the app closes or it's turned off. */
+    val showStats = MutableStateFlow(false)
+
+    /** #139: what the stats panel shows, read every second. Technical terms, so English like other players' panels. */
+    fun stats(): List<String> {
+        val p = player
+        val v = p.videoFormat
+        val a = p.audioFormat
+        fun mime(f: Format) = f.sampleMimeType?.substringAfter('/').orEmpty() + (f.codecs?.let { " ($it)" } ?: "")
+        fun mbit(bps: Long) = "%.1f Mbit/s".format(java.util.Locale.ROOT, bps / 1_000_000.0)
+        return listOfNotNull(
+            v?.let { "Video ${it.width}x${it.height} ${mime(it)}" + (it.frameRate.takeIf { r -> r > 0 } ?: measuredFps)?.let { r -> " %.2f fps".format(java.util.Locale.ROOT, r) }.orEmpty() },
+            v?.bitrate?.takeIf { it > 0 }?.let { "Video bitrate ${mbit(it.toLong())}" },
+            videoDecoderName?.takeIf { v != null }?.let { "Video decoder $it" },
+            p.videoDecoderCounters?.takeIf { v != null }?.let { "Frames shown ${it.renderedOutputBufferCount}, dropped ${it.droppedBufferCount}" },
+            a?.let { "Audio ${mime(it)} ${it.channelCount} ch ${it.sampleRate} Hz" },
+            audioDecoderName?.takeIf { a != null }?.let { "Audio decoder $it" },
+            "Buffer %.1f s".format(java.util.Locale.ROOT, p.totalBufferedDuration / 1000.0),
+            "Connection ${mbit(androidx.media3.exoplayer.upstream.DefaultBandwidthMeter.getSingletonInstance(context).bitrateEstimate)}",
+        )
+    }
 
     // #100: live .ts rarely states its frame rate; the median gap between the first frames' timestamps gives it.
     // 48 frames usually; ms-rounded stamps wait for 120 (2 s at 60 fps), so the rate isn't switched twice.
@@ -337,6 +375,7 @@ class PlayerManager(private val context: Context) {
         handler.removeCallbacks(retry)
         retries = 0
         shiftBroken = false
+        audioOnlyRetried = false
         applyDecoder() // a new stream: a pending decoder change takes effect now, before playWhenReady is set on it
         player.playWhenReady = true
         this.vod = vod
@@ -833,3 +872,7 @@ sealed interface ShiftPlace {
     /** [box]: this box's own folder there, so two boxes on one share never delete each other's files. */
     data class Smb(val settings: org.imdtv.iptvtv.recording.SmbSettings, val box: String) : ShiftPlace
 }
+
+/** A stream with sound and no picture track (a radio channel, or a TS stream whose first programme table left video out). */
+internal fun audioOnly(tracks: Tracks) =
+    tracks.groups.any { it.type == C.TRACK_TYPE_AUDIO } && tracks.groups.none { it.type == C.TRACK_TYPE_VIDEO }

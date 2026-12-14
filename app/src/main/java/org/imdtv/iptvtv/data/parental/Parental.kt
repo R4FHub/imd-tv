@@ -23,7 +23,7 @@ enum class UnlockFor(@StringRes val labelRes: Int) {
 
 /**
  * Age of an XMLTV `<rating><value>` ("12", "12A", "PG", "TV-14", "FSK 16", "+18"); null = unrated or unknown.
- * Unrated content stays unlocked (user, 2026-11-22).
+ * Unrated content stays unlocked (user, 2026-11-22) unless Lock content with no rating is on (#141).
  */
 fun ageOf(rating: String?): Int? {
     val r = rating?.trim()?.uppercase()?.takeIf { it.isNotEmpty() } ?: return null
@@ -60,9 +60,9 @@ object Pin {
     private val unb64 = Base64.getDecoder()
 }
 
-/** Whether content needs the PIN: in a locked category, or rated at the limit or above. */
+/** Whether content needs the PIN: in a locked category, rated at the limit or above, or unrated with [AppSettings.lockUnrated]. */
 fun AppSettings.parentalLocked(categoryLocked: Boolean, age: Int?): Boolean =
-    parentalOn && parentalPin != null && (categoryLocked || age != null && age >= ageLimit.age)
+    parentalOn && parentalPin != null && (categoryLocked || if (age == null) lockUnrated else age >= ageLimit.age)
 
 /** Asks for the PIN (a dialog at the app's root shows [request]) and remembers unlocks per Ask for the PIN. */
 class ParentalGate(private val settings: SettingsRepository) {

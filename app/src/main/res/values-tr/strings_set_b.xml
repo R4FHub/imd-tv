@@ -94,6 +94,7 @@
     <string name="set_b_clear_history">İzleme geçmişini temizle</string>
     <string name="set_b_clear_history_expl">Son izlenen kanalları ve İzlemeye devam et listesini, kaldığı yerler ve izlendi işaretleriyle birlikte, tüm listelerden kaldırır</string>
     <string name="set_b_clear_history_confirm">İzleme geçmişini temizlemek için tekrar OK’e basın</string>
+    <string name="set_b_history_cleared">İzleme geçmişi temizlendi</string>
     <string name="set_b_backup_restore">Yedekleme &amp; geri yükleme</string>
     <string name="set_b_backup_restore_expl">Şimdi yedekle, yedek klasörünü seç veya bir yedeği geri yükle</string>
     <string name="set_b_sync">Eşitleme</string>
@@ -300,13 +301,17 @@
     <string name="set_b_parental_expl">Dereceli programlar ve kilitli kategoriler için bir PIN</string>
     <string name="set_b_parental_switch_expl">Dereceli içerik veya kilitli bir kategori oynatılmadan önce PIN iste</string>
     <string name="set_b_age_limit">İçeriği şu dereceden kilitle</string>
-    <string name="set_b_age_limit_expl">Bu ve üzeri derece PIN gerektirir; dereceli olmayan içerik kilitsiz kalır</string>
+    <string name="set_b_age_limit_expl">Bu ve üzeri derece PIN gerektirir</string>
     <string name="set_b_age_pg">PG ve üzeri</string>
     <string name="set_b_age_12a">12A ve üzeri</string>
     <string name="set_b_age_15">15 ve üzeri</string>
     <string name="set_b_age_18">Yalnızca 18</string>
     <string name="set_b_unlock_for">PIN iste</string>
     <string name="set_b_unlock_for_expl">Kilit açmanın ne kadar sürdüğü</string>
+    <string name="set_b_lock_unrated">Derecelendirmesiz içeriği kilitle</string>
+    <string name="set_b_lock_unrated_expl">Rehberde yaş derecesi olmayan programlar ile tüm film ve diziler (oynatma listeleri derece vermez) için de PIN gerekir.</string>
+    <string name="set_b_lock_settings">Ayarları kilitle</string>
+    <string name="set_b_lock_settings_expl">Ayarları açmak için PIN gerekir, böylece başkası değiştiremez.</string>
     <string name="set_b_unlock_app">Uygulama kapanana kadar</string>
     <string name="set_b_unlock_every_time">Her seferinde</string>
     <string name="set_b_unlock_programme">Program başına</string>

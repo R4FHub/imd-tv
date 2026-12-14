@@ -29,6 +29,7 @@
     <string name="live_menu_aspect">Beeldverhouding: %1$s</string>
     <string name="live_menu_cancel_recording">Opname annuleren</string>
     <string name="live_menu_catchup">Terugkijken</string>
+    <string name="live_menu_from_start">Vanaf het begin kijken</string>
     <string name="live_menu_catchup_on">Terugkijken op %1$s</string>
     <string name="live_menu_category_name">Naam van categorie</string>
     <string name="live_menu_category_title">%1$s  ·  %2$d van %3$d</string>
@@ -74,6 +75,8 @@
     <string name="live_menu_stop_recording">Opname stoppen</string>
     <string name="live_menu_subtitles_off">Ondertitels: uit</string>
     <string name="live_menu_subtitles_on">Ondertitels: aan</string>
+    <string name="live_menu_stats_off">Statistieken voor nerds: uit</string>
+    <string name="live_menu_stats_on">Statistieken voor nerds: aan</string>
     <string name="live_menu_use_guide_from">Gids gebruiken van…</string>
     <string name="live_menu_use_guide_offset">Verschuiving van de gids gebruiken</string>
     <string name="live_no_channel">Geen zender %1$d</string>

@@ -29,6 +29,7 @@
     <string name="live_menu_aspect">Format d\'image : %1$s</string>
     <string name="live_menu_cancel_recording">Annuler l\'enregistrement</string>
     <string name="live_menu_catchup">Rattrapage</string>
+    <string name="live_menu_from_start">Regarder depuis le début</string>
     <string name="live_menu_catchup_on">Rattrapage sur %1$s</string>
     <string name="live_menu_category_name">Nom de la catégorie</string>
     <string name="live_menu_category_title">%1$s  ·  %2$d sur %3$d</string>
@@ -74,6 +75,8 @@
     <string name="live_menu_stop_recording">Arrêter l\'enregistrement</string>
     <string name="live_menu_subtitles_off">Sous-titres : désactivés</string>
     <string name="live_menu_subtitles_on">Sous-titres : activés</string>
+    <string name="live_menu_stats_off">Statistiques pour les geeks : désactivées</string>
+    <string name="live_menu_stats_on">Statistiques pour les geeks : activées</string>
     <string name="live_menu_use_guide_from">Utiliser le guide de…</string>
     <string name="live_menu_use_guide_offset">Utiliser le décalage du guide</string>
     <string name="live_no_channel">Aucune chaîne %1$d</string>

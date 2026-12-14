@@ -29,6 +29,7 @@
     <string name="live_menu_aspect">Raport de aspect: %1$s</string>
     <string name="live_menu_cancel_recording">Anulează înregistrarea</string>
     <string name="live_menu_catchup">Catch-up</string>
+    <string name="live_menu_from_start">Vezi de la început</string>
     <string name="live_menu_catchup_on">Catch-up pe %1$s</string>
     <string name="live_menu_category_name">Numele categoriei</string>
     <string name="live_menu_category_title">%1$s  ·  %2$d din %3$d</string>
@@ -74,6 +75,8 @@
     <string name="live_menu_stop_recording">Oprește înregistrarea</string>
     <string name="live_menu_subtitles_off">Subtitrări: dezactivate</string>
     <string name="live_menu_subtitles_on">Subtitrări: activate</string>
+    <string name="live_menu_stats_off">Statistici pentru pasionați: dezactivate</string>
+    <string name="live_menu_stats_on">Statistici pentru pasionați: activate</string>
     <string name="live_menu_use_guide_from">Folosește ghidul de la…</string>
     <string name="live_menu_use_guide_offset">Folosește decalajul ghidului</string>
     <string name="live_no_channel">Niciun canal %1$d</string>

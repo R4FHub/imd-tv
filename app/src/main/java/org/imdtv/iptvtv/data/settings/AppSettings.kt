@@ -292,6 +292,10 @@ data class AppSettings(
     val parentalWord: String? = null,
     val ageLimit: org.imdtv.iptvtv.data.parental.AgeLimit = org.imdtv.iptvtv.data.parental.AgeLimit.A12,
     val unlockFor: org.imdtv.iptvtv.data.parental.UnlockFor = org.imdtv.iptvtv.data.parental.UnlockFor.APP,
+    /** #141: programmes and films with no age rating need the PIN too. */
+    val lockUnrated: Boolean = false,
+    /** #142: opening Settings needs the PIN. */
+    val lockSettings: Boolean = false,
     /** Playback › Catch-up: off hides every catch-up control, even on channels that have it. */
     val catchUpOn: Boolean = true,
     val headerSize: HeaderSize = HeaderSize.LARGE,

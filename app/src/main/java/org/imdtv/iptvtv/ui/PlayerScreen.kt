@@ -231,6 +231,7 @@ fun PlayerScreen(player: PlayerManager, title: String, liveVm: LiveViewModel? = 
         var recent by remember { mutableStateOf(true) }
         LaunchedEffect(lastKey, overlay) { recent = true; delay(5_000); recent = false }
         if (shifting && !overlay) ShiftBadge(player, recent, Modifier.align(Alignment.TopStart).padding(top = 27.dp, start = 48.dp))
+        if (player.showStats.collectAsState().value && !overlay) StatsPanel(player, Modifier.align(Alignment.TopStart).padding(top = 64.dp, start = 48.dp))
         // The info overlay has its own clock in the same place.
         if (showClock && !overlay) PlayerClock(Modifier.align(Alignment.TopEnd).padding(top = 27.dp, end = 48.dp))
         // #117: a zap (also Previous, or a pick in the overlay) shows the channel and what's on for 4 s; keys keep zapping.
@@ -304,6 +305,15 @@ private fun ShiftBadge(player: PlayerManager, recent: Boolean, modifier: Modifie
     if (!shiftBadgeShown(paused, behind, scan != null, recent)) return
     Text((scan?.let { "$it  " } ?: if (paused) androidx.compose.ui.res.stringResource(R.string.live_paused) + "  " else "") + shiftLabel(behind), fontSize = 14.sp, color = Color.White,
         modifier = modifier.background(Color(0x99000000), RoundedCornerShape(50)).padding(horizontal = 14.dp, vertical = 4.dp))
+}
+
+/** #139: refreshed every second while shown. */
+@Composable
+private fun StatsPanel(player: PlayerManager, modifier: Modifier) {
+    var lines by remember { mutableStateOf(player.stats()) }
+    LaunchedEffect(player) { while (true) { delay(1_000); lines = player.stats() } }
+    Text(lines.joinToString("\n"), fontSize = 11.sp, lineHeight = 15.sp, color = Color.White, fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
+        modifier = modifier.clip(RoundedCornerShape(8.dp)).background(Color(0xB3000000)).padding(horizontal = 10.dp, vertical = 6.dp))
 }
 
 /** Its own composable, so the minute tick recomposes only this Text. */

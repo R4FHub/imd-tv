@@ -94,6 +94,7 @@
     <string name="set_b_clear_history">Kijkgeschiedenis wissen</string>
     <string name="set_b_clear_history_expl">Verwijdert recent bekeken zenders en Verder kijken, met hervatpunten en bekeken-vinkjes, voor alle playlists</string>
     <string name="set_b_clear_history_confirm">Druk nogmaals op OK om je kijkgeschiedenis te wissen</string>
+    <string name="set_b_history_cleared">Kijkgeschiedenis gewist</string>
     <string name="set_b_backup_restore">Back-up &amp; herstel</string>
     <string name="set_b_backup_restore_expl">Nu een back-up maken, de back-upmap kiezen of een back-up herstellen</string>
     <string name="set_b_sync">Synchronisatie</string>
@@ -300,13 +301,17 @@
     <string name="set_b_parental_expl">Een pincode voor programma\'s met leeftijdsclassificatie en vergrendelde categorieën</string>
     <string name="set_b_parental_switch_expl">Vraag om een pincode voordat geclassificeerde inhoud of een vergrendelde categorie wordt afgespeeld</string>
     <string name="set_b_age_limit">Inhoud vergrendelen vanaf</string>
-    <string name="set_b_age_limit_expl">Deze classificatie en hoger vraagt om de pincode; inhoud zonder classificatie blijft ontgrendeld</string>
+    <string name="set_b_age_limit_expl">Deze classificatie en hoger vraagt om de pincode</string>
     <string name="set_b_age_pg">PG en hoger</string>
     <string name="set_b_age_12a">12A en hoger</string>
     <string name="set_b_age_15">15 en hoger</string>
     <string name="set_b_age_18">Alleen 18</string>
     <string name="set_b_unlock_for">Vraag om de pincode</string>
     <string name="set_b_unlock_for_expl">Hoe lang een ontgrendeling duurt</string>
+    <string name="set_b_lock_unrated">Inhoud zonder classificatie vergrendelen</string>
+    <string name="set_b_lock_unrated_expl">Programma\'s zonder leeftijdsclassificatie in de gids, en alle films en series (playlists geven die niet op), vragen ook om de pincode.</string>
+    <string name="set_b_lock_settings">Instellingen vergrendelen</string>
+    <string name="set_b_lock_settings_expl">Voor het openen van Instellingen is de pincode nodig, zodat niemand anders ze kan wijzigen.</string>
     <string name="set_b_unlock_app">Tot de app sluit</string>
     <string name="set_b_unlock_every_time">Elke keer</string>
     <string name="set_b_unlock_programme">Per programma</string>

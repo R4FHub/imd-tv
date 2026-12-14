@@ -94,6 +94,7 @@
     <string name="set_b_clear_history">Rensa tittarhistorik</string>
     <string name="set_b_clear_history_expl">Tar bort senast sedda kanaler och Fortsätt titta, med återupptagningspunkter och sedd-markeringar, för alla spellistor</string>
     <string name="set_b_clear_history_confirm">Tryck OK igen för att rensa tittarhistoriken</string>
+    <string name="set_b_history_cleared">Tittarhistoriken rensad</string>
     <string name="set_b_backup_restore">Säkerhetskopiera &amp; återställ</string>
     <string name="set_b_backup_restore_expl">Säkerhetskopiera nu, välj mapp för säkerhetskopior eller återställ en säkerhetskopia</string>
     <string name="set_b_sync">Synk</string>
@@ -300,13 +301,17 @@
     <string name="set_b_parental_expl">En PIN-kod för åldersklassade program och låsta kategorier</string>
     <string name="set_b_parental_switch_expl">Fråga efter PIN-kod innan åldersklassat innehåll eller en låst kategori spelas upp</string>
     <string name="set_b_age_limit">Lås innehåll klassat</string>
-    <string name="set_b_age_limit_expl">Den här klassningen och uppåt kräver PIN-koden; oklassat innehåll förblir olåst</string>
+    <string name="set_b_age_limit_expl">Den här klassningen och uppåt kräver PIN-koden</string>
     <string name="set_b_age_pg">PG och uppåt</string>
     <string name="set_b_age_12a">12A och uppåt</string>
     <string name="set_b_age_15">15 och uppåt</string>
     <string name="set_b_age_18">Endast 18</string>
     <string name="set_b_unlock_for">Fråga efter PIN-kod</string>
     <string name="set_b_unlock_for_expl">Hur länge en upplåsning gäller</string>
+    <string name="set_b_lock_unrated">Lås innehåll utan åldersgräns</string>
+    <string name="set_b_lock_unrated_expl">Program utan åldersgräns i guiden, och alla filmer och serier (spellistor anger ingen), kräver också PIN-koden.</string>
+    <string name="set_b_lock_settings">Lås inställningarna</string>
+    <string name="set_b_lock_settings_expl">För att öppna Inställningar krävs PIN-koden, så att ingen annan kan ändra dem.</string>
     <string name="set_b_unlock_app">Tills appen stängs</string>
     <string name="set_b_unlock_every_time">Varje gång</string>
     <string name="set_b_unlock_programme">Per program</string>

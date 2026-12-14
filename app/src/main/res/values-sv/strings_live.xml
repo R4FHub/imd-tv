@@ -29,6 +29,7 @@
     <string name="live_menu_aspect">Bildformat: %1$s</string>
     <string name="live_menu_cancel_recording">Avbryt inspelning</string>
     <string name="live_menu_catchup">Catch-up</string>
+    <string name="live_menu_from_start">Titta från början</string>
     <string name="live_menu_catchup_on">Catch-up för %1$s</string>
     <string name="live_menu_category_name">Kategorinamn</string>
     <string name="live_menu_category_title">%1$s  ·  %2$d av %3$d</string>
@@ -74,6 +75,8 @@
     <string name="live_menu_stop_recording">Stoppa inspelning</string>
     <string name="live_menu_subtitles_off">Undertexter: Av</string>
     <string name="live_menu_subtitles_on">Undertexter: På</string>
+    <string name="live_menu_stats_off">Statistik för nördar: Av</string>
+    <string name="live_menu_stats_on">Statistik för nördar: På</string>
     <string name="live_menu_use_guide_from">Använd guide från…</string>
     <string name="live_menu_use_guide_offset">Använd guidens förskjutning</string>
     <string name="live_no_channel">Ingen kanal %1$d</string>
