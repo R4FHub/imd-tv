@@ -82,7 +82,7 @@ fun TeletextGuideScreen(vm: LiveViewModel, nav: @Composable () -> Unit, onFullSc
             Text(stringResource(R.string.live_press_left).trim(), fontSize = 12.sp, color = CYAN, maxLines = 1, modifier = Modifier.padding(top = 6.dp, bottom = 2.dp))
             GuideGrid(vm, state, TELETEXT_GRID, onFullScreen, onLeftAtStart = { state.railOpen = true }, rows = 6,
                 modifier = Modifier.backOpensRail(vm, state).weight(1f))
-            Fastext(Modifier.padding(vertical = 6.dp))
+            Fastext(Modifier.padding(top = 6.dp, bottom = 18.dp))
         }
         if (state.railOpen) CategoryRail(vm, state, menuFocus)
         GuideMenus(vm, state)
