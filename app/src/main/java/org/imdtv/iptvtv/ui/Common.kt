@@ -1,5 +1,6 @@
 package org.imdtv.iptvtv.ui
 
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.geometry.Offset
@@ -334,3 +335,10 @@ fun ScrollingText(text: String, maxLines: Int, fontSize: androidx.compose.ui.uni
 }
 
 private const val SCROLL_MS_PER_PX = 25f
+
+/** Appearance › Hide the menu until it's used: faded out (still focusable, so Up/Left reaches it) until it has focus. */
+@Composable
+fun Modifier.autoHide(on: Boolean, shown: Boolean): Modifier {
+    val a by androidx.compose.animation.core.animateFloatAsState(if (!on || shown) 1f else 0f, label = "autoHide")
+    return Modifier.graphicsLayer { alpha = a }.then(this)
+}

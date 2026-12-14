@@ -128,7 +128,8 @@ fun rememberGuideState(vm: LiveViewModel, previews: Boolean = true): GuideState 
         runCatching {
             val held = state.heldFocus
             when {
-                state.railOpen -> state.railFocus.requestFocus()
+                // The grid ignores keys while the rail is open: if the rail can't take focus, close it rather than freeze.
+                state.railOpen -> if (!runCatching { state.railFocus.requestFocus(androidx.compose.ui.focus.FocusDirection.Enter) }.getOrDefault(false)) state.railOpen = false
                 held != null -> held.requestFocus()
                 channels.isNotEmpty() -> state.rowFocus.requestFocus()
             }

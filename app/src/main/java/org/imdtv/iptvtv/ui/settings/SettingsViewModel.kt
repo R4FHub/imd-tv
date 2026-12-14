@@ -117,6 +117,7 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
 
     fun renameSource(id: Long, name: String) { viewModelScope.launch { c.db.epgDao().renameSource(id, name.trim().ifEmpty { null }) } }
     fun setOffset(id: Long, minutes: Int) { viewModelScope.launch { c.db.epgDao().setOffset(id, minutes) } }
+    fun setCatchUpOffset(providerId: Long, minutes: Int) { viewModelScope.launch { c.db.providerDao().setCatchUpOffset(providerId, minutes) } }
     fun setOffsetAll(providerId: Long, minutes: Int) { viewModelScope.launch { c.db.epgDao().setOffsetAll(providerId, minutes) } }
     fun addSource(providerId: Long, url: String) {
         viewModelScope.launch { c.providerRepository.addEpgSource(providerId, url.trim(), null); EpgRefreshWorker.runNow(getApplication()) }

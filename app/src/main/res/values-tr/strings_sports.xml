@@ -20,6 +20,7 @@
     <string name="sports_on_channel_at">%1$s kanalında, saat %2$s</string>
     <string name="sports_not_on_tv">Şu an kanallarının hiçbirinde yok</string>
     <string name="sports_where_to_watch">Nereden izlenir</string>
+    <string name="sports_find_channel">🔍 Başka kanal bul</string>
     <string name="sports_recent_form">Son form</string>
     <string name="sports_subs">Yedekler</string>
     <string name="sports_lineup_soon">Kadrolar maçtan yaklaşık bir saat önce görünür.</string>

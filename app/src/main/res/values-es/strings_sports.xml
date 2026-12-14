@@ -20,6 +20,7 @@
     <string name="sports_on_channel_at">En %1$s a las %2$s</string>
     <string name="sports_not_on_tv">Ahora no está en ninguno de tus canales</string>
     <string name="sports_where_to_watch">Dónde verlo</string>
+    <string name="sports_find_channel">🔍 Buscar otro canal</string>
     <string name="sports_recent_form">Racha reciente</string>
     <string name="sports_subs">Suplentes</string>
     <string name="sports_lineup_soon">Las alineaciones aparecen una hora antes del inicio.</string>

@@ -177,6 +177,8 @@ fun GuideGrid(
     val merging = state.rowMerge
     state.hasGrid = true
     androidx.activity.compose.BackHandler(enabled = merging != null) { state.rowMerge = null }
+    // #152: off the programme on now (scrolled ahead or into catch-up), Back first returns to now.
+    androidx.activity.compose.BackHandler(enabled = vm.cursor.collectAsState().value != null && move == null && merging == null && !state.railOpen && state.heldFocus == null && state.menu == null) { vm.leavePast() }
     androidx.compose.runtime.LaunchedEffect(listed) { if (state.rowMove?.dropped == true) state.rowMove = null }
     // Keep the moved row clear of the list's edges, so the channel it is passing shows. Measured after the move is laid
     // out: the list keeps its first visible item by key, so a row moving up past the top drags the view with it.

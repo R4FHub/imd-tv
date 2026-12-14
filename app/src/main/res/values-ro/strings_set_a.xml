@@ -339,6 +339,10 @@
     <string name="set_a_mark_playing_expl">Un ▶ înaintea numelui canalului redat, ca să-l găsești din nou după ce derulezi ghidul</string>
     <string name="set_a_playlist_guide">Numele listei în ghid</string>
     <string name="set_a_playlist_guide_expl">Arată lângă ceas din ce listă este ghidul</string>
+    <string name="set_a_auto_hide_menu">Ascunde meniul până este folosit</string>
+    <string name="set_a_auto_hide_menu_expl">Meniul dispare și revine când te muți pe el, ca o bară de activități care se ascunde automat</string>
+    <string name="set_a_rail_open_on_focus">Deschide categoriile pe măsură ce te miști</string>
+    <string name="set_a_rail_open_on_focus_expl">Când treci pe o categorie, canalele ei apar imediat în ghid, fără să apeși OK</string>
     <string name="set_a_rail_docked">Categorii mereu în stânga</string>
     <string name="set_a_rail_docked_expl">Afișează mereu lista de categorii lângă ghid; Stânga din prima coloană intră în ea</string>
     <string name="set_a_playlist_player">Numele listei în player</string>
@@ -348,6 +352,8 @@
     <string name="set_a_account_expires">Expiră la %1$s</string>
     <string name="set_a_account_no_expiry">Fără dată de expirare</string>
     <string name="set_a_account_connections">%1$d din %2$d conexiuni folosite</string>
+    <string name="set_a_catchup_offset">Decalaj orar pentru catch-up</string>
+    <string name="set_a_catchup_offset_expl">Mută orele pe care le cere catch-up pentru această playlist, când redă partea greșită dintr-un program</string>
     <string name="set_a_time_offset_all">Decalaj orar: toate ghidurile</string>
     <string name="set_a_time_offset_all_expl">Setează același decalaj pentru toate ghidurile de mai jos. Un canal cu decalaj propriu îl păstrează</string>
     <string name="set_a_logo_size">Dimensiunea siglei canalului</string>

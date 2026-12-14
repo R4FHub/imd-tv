@@ -332,6 +332,10 @@
     <string name="set_a_mark_playing_expl">A ▶ before the name of the channel that is playing, so you can find it again after scrolling the guide</string>
     <string name="set_a_playlist_guide">Playlist name in the guide</string>
     <string name="set_a_playlist_guide_expl">Shows which playlist the guide is from, beside the clock</string>
+    <string name="set_a_auto_hide_menu">Hide the menu until it\'s used</string>
+    <string name="set_a_auto_hide_menu_expl">The menu fades away and comes back when you move onto it, like an auto-hiding taskbar</string>
+    <string name="set_a_rail_open_on_focus">Open categories as you move</string>
+    <string name="set_a_rail_open_on_focus_expl">Moving onto a category shows its channels in the guide straight away, without pressing OK</string>
     <string name="set_a_rail_docked">Keep categories on the left</string>
     <string name="set_a_rail_docked_expl">Shows the category list beside the guide all the time; Left from the first column moves into it</string>
     <string name="set_a_playlist_player">Playlist name in the player</string>
@@ -341,6 +345,8 @@
     <string name="set_a_account_expires">Expires %1$s</string>
     <string name="set_a_account_no_expiry">No expiry date</string>
     <string name="set_a_account_connections">%1$d of %2$d connections in use</string>
+    <string name="set_a_catchup_offset">Catch-up time offset</string>
+    <string name="set_a_catchup_offset_expl">Moves the times catch-up asks this playlist for, when its catch-up plays the wrong part of a programme</string>
     <string name="set_a_time_offset_all">Time offset: all guides</string>
     <string name="set_a_time_offset_all_expl">Sets every guide below to the same offset. A channel with its own offset keeps it</string>
     <string name="set_a_logo_size">Channel logo size</string>

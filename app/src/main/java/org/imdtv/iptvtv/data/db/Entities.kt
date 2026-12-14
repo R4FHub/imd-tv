@@ -52,6 +52,8 @@ data class ProviderEntity(
     @ColumnInfo(defaultValue = "1") val mergeOn: Boolean = true,
     /** Plex, Jellyfin: library keys (comma-separated) the user left unticked, never fetched. */
     @ColumnInfo(defaultValue = "") val skipLibraries: String = "",
+    /** #149: added to catch-up start/stop times when the provider's archive runs off from its guide (minutes). */
+    @ColumnInfo(defaultValue = "0") val catchUpOffsetMinutes: Int = 0,
 ) {
     fun loads(kind: org.imdtv.iptvtv.data.model.Kind) = kind.name !in contentOff.split(',')
 }

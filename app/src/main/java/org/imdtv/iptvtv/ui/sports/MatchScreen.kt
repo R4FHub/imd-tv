@@ -74,7 +74,7 @@ import org.imdtv.iptvtv.ui.theme.LocalTheme
 
 /** Two stacked team cards (mock-match.png): name, badge and recent form · lineup on a pitch · competition, where to watch and subs. */
 @Composable
-fun MatchScreen(vm: SportsViewModel, live: LiveViewModel, game: Game, onFull: (ChannelEntity) -> Unit) {
+fun MatchScreen(vm: SportsViewModel, live: LiveViewModel, game: Game, onFull: (ChannelEntity) -> Unit, onFind: () -> Unit = {}) {
     val colors = LocalTheme.current.colors
     LaunchedEffect(game.id) { vm.pollMatch(game) }
     val spoilerFree = vm.settings.collectAsState().value.spoilerFree
@@ -92,7 +92,8 @@ fun MatchScreen(vm: SportsViewModel, live: LiveViewModel, game: Game, onFull: (C
             // TV-safe margins (overscan crops the edges on some TVs; 12 dp cut off the left panel and the TV icon), as the rest of the app.
             else -> Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 20.dp, bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 // Where to watch: every channel showing it, best first (an IPTV playlist often has several).
-                if (watch.isNotEmpty()) Row(verticalAlignment = Alignment.CenterVertically) {
+                // #144: the guide match can be wrong or missing: a card at the end opens channel search.
+                Row(verticalAlignment = Alignment.CenterVertically) {
                     // A TV icon instead of the words, so more channels fit.
                     androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(R.drawable.ic_tab_live), stringResource(R.string.sports_where_to_watch),
                         colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(colors.muted), modifier = Modifier.padding(end = 10.dp).size(18.dp))
@@ -100,9 +101,10 @@ fun MatchScreen(vm: SportsViewModel, live: LiveViewModel, game: Game, onFull: (C
                     val row = androidx.compose.foundation.rememberScrollState()
                     val split = if (watch.size < 3) watch.size else (watch.size + 1) / 2
                     Column(Modifier.weight(1f).horizontalScroll(row), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        listOf(watch.take(split), watch.drop(split)).filter { it.isNotEmpty() }.forEachIndexed { r, line ->
+                        listOf(watch.take(split), watch.drop(split)).filterIndexed { r, it -> r == 0 || it.isNotEmpty() }.forEachIndexed { r, line ->
                             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 line.forEachIndexed { i, tv -> WatchCard(tv, if (r == 0 && i == 0) Modifier.focusRequester(firstWatch) else Modifier) { onFull(tv.ch) } }
+                                if (r == 0) FindCard(if (watch.isEmpty()) Modifier.focusRequester(firstWatch) else Modifier, onFind)
                             }
                         }
                     }
@@ -290,6 +292,14 @@ private fun WatchCard(tv: OnTv, modifier: Modifier, onWatch: () -> Unit) = Focus
         Text(tv.ch.name + if (now) "" else "  " + clockTime(tv.p.start), fontSize = 13.sp, fontWeight = FontWeight.Medium,
             color = if (f) colors.onFocus else Color.White, maxLines = 1)
     }
+}
+
+/** #144: "Find another channel": opens channel search, for when the guide named the wrong channel or none. */
+@Composable
+private fun FindCard(modifier: Modifier, onFind: () -> Unit) = FocusBox(onFind, modifier) { f ->
+    val colors = LocalTheme.current.colors
+    Text(stringResource(R.string.sports_find_channel), fontSize = 13.sp, fontWeight = FontWeight.Medium, color = if (f) colors.onFocus else Color.White, maxLines = 1,
+        modifier = Modifier.clip(RoundedCornerShape(15.dp)).background(if (f) Color.White else colors.cell).padding(horizontal = 14.dp, vertical = 6.dp))
 }
 
 /** Sky style: the team attacks to the right, keeper on the left; each player a number tag + name. Lines are [lineup]'s. */

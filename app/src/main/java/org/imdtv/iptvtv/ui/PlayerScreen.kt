@@ -161,17 +161,18 @@ fun PlayerScreen(player: PlayerManager, title: String, liveVm: LiveViewModel? = 
         if (liveVm != null) {
             // Key target while the overlay is closed. OK opens on key-up, so the same press can't also click the TV guide card.
             // An arrow's action (#21): zaps repeat while held; the others act once, on the first press.
-            fun arrow(k: org.imdtv.iptvtv.data.settings.Dpad, first: Boolean) {
+            // #151: actions that leave the player wait for the key-up, as Back does, so the release can't land on the next page.
+            fun arrow(k: org.imdtv.iptvtv.data.settings.Dpad, first: Boolean, up: Boolean = true) {
                 when (org.imdtv.iptvtv.data.settings.dpadAction(k, zapLeftRight, dpad)) {
                     org.imdtv.iptvtv.data.settings.DpadAction.CHANNEL_PREV -> liveVm.zapBy(-1)
                     org.imdtv.iptvtv.data.settings.DpadAction.CHANNEL_NEXT -> liveVm.zapBy(1)
                     org.imdtv.iptvtv.data.settings.DpadAction.WATCHED_BACK -> liveVm.toPreviousChannel(1)
                     org.imdtv.iptvtv.data.settings.DpadAction.WATCHED_FORWARD -> liveVm.toPreviousChannel(-1)
-                    org.imdtv.iptvtv.data.settings.DpadAction.GUIDE -> if (first) onGuide()
-                    org.imdtv.iptvtv.data.settings.DpadAction.CATEGORIES -> if (first) onCategories()
-                    org.imdtv.iptvtv.data.settings.DpadAction.INFO -> if (first) overlay = true
-                    org.imdtv.iptvtv.data.settings.DpadAction.SETTINGS -> if (first) onSettings()
-                    org.imdtv.iptvtv.data.settings.DpadAction.MULTI_WATCH -> if (first) focused?.let { liveVm.multiWatch.tryEmit(it) }
+                    org.imdtv.iptvtv.data.settings.DpadAction.GUIDE -> if (up) onGuide()
+                    org.imdtv.iptvtv.data.settings.DpadAction.CATEGORIES -> if (up) onCategories()
+                    org.imdtv.iptvtv.data.settings.DpadAction.INFO -> if (first && !up) overlay = true
+                    org.imdtv.iptvtv.data.settings.DpadAction.SETTINGS -> if (up) onSettings()
+                    org.imdtv.iptvtv.data.settings.DpadAction.MULTI_WATCH -> if (first && !up) focused?.let { liveVm.multiWatch.tryEmit(it) }
                     else -> Unit
                 }
             }
@@ -218,7 +219,9 @@ fun PlayerScreen(player: PlayerManager, title: String, liveVm: LiveViewModel? = 
                         true
                     }
                     // By default one pair zaps and the other steps through the channels watched before (Playback › View Previous Channel With).
-                    k != null -> { if (e.type == KeyEventType.KeyDown) arrow(k, e.nativeKeyEvent.repeatCount == 0); true }
+                    k != null -> { if (e.type == KeyEventType.KeyDown) arrow(k, e.nativeKeyEvent.repeatCount == 0, up = false) else if (e.type == KeyEventType.KeyUp) arrow(k, first = false); true }
+                    // #145: Back held stops the stream; its release still goes back to the guide.
+                    e.key == Key.Back && e.type == KeyEventType.KeyDown && e.nativeKeyEvent.repeatCount == 1 -> { player.stop(); false }
                     // The remote's Channel Up/Down zap whatever the arrow setting (Up = next channel).
                     e.key == Key.ChannelUp || e.key == Key.ChannelDown -> { if (e.type == KeyEventType.KeyDown) liveVm.zapBy(if (e.key == Key.ChannelUp) 1 else -1); true }
                     else -> false

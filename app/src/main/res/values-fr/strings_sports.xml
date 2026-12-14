@@ -20,6 +20,7 @@
     <string name="sports_on_channel_at">Sur %1$s à %2$s</string>
     <string name="sports_not_on_tv">Sur aucune de vos chaînes pour le moment</string>
     <string name="sports_where_to_watch">Où regarder</string>
+    <string name="sports_find_channel">🔍 Trouver une autre chaîne</string>
     <string name="sports_recent_form">Forme récente</string>
     <string name="sports_subs">Remplaçants</string>
     <string name="sports_lineup_soon">Les compositions apparaissent environ une heure avant le coup d\'envoi.</string>

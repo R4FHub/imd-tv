@@ -123,6 +123,8 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
     private val playlistInPlayer = booleanPreferencesKey("playlist_in_player")
     private val playlistInGuide = booleanPreferencesKey("playlist_in_guide")
     private val railDocked = booleanPreferencesKey("rail_docked")
+    private val autoHideMenu = booleanPreferencesKey("auto_hide_menu")
+    private val railOpenOnFocus = booleanPreferencesKey("rail_open_on_focus")
     private val autoplayNext = booleanPreferencesKey("autoplay_next_episode")
     private val externalPlayer = booleanPreferencesKey("external_player")
     private val guideRows = intPreferencesKey("guide_rows")
@@ -237,7 +239,7 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
             multiPip = this[multiPip] ?: d.multiPip,
             timeshiftMinutes = this[timeshiftMinutes] ?: d.timeshiftMinutes,
             markPlaying = this[markPlaying] ?: d.markPlaying,
-            playlistInPlayer = this[playlistInPlayer] ?: d.playlistInPlayer, playlistInGuide = this[playlistInGuide] ?: d.playlistInGuide, railDocked = this[railDocked] ?: d.railDocked,
+            playlistInPlayer = this[playlistInPlayer] ?: d.playlistInPlayer, playlistInGuide = this[playlistInGuide] ?: d.playlistInGuide, railDocked = this[railDocked] ?: d.railDocked, autoHideMenu = this[autoHideMenu] ?: d.autoHideMenu, railOpenOnFocus = this[railOpenOnFocus] ?: d.railOpenOnFocus,
             autoplayNext = this[autoplayNext] ?: d.autoplayNext, externalPlayer = this[externalPlayer] ?: d.externalPlayer,
             guideRows = this[guideRows] ?: d.guideRows,
             multiLineGuide = this[multiLineGuide] ?: d.multiLineGuide,
@@ -339,7 +341,7 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
         this[categoriesAz] = s.categoriesAz
         this[wideGuideNames] = s.wideGuideNames
         this[markPlaying] = s.markPlaying
-        this[playlistInPlayer] = s.playlistInPlayer; this[playlistInGuide] = s.playlistInGuide; this[railDocked] = s.railDocked
+        this[playlistInPlayer] = s.playlistInPlayer; this[playlistInGuide] = s.playlistInGuide; this[railDocked] = s.railDocked; this[autoHideMenu] = s.autoHideMenu; this[railOpenOnFocus] = s.railOpenOnFocus
         this[timeshiftMinutes] = s.timeshiftMinutes
         this[multiPip] = s.multiPip
         this[autoplayNext] = s.autoplayNext; this[externalPlayer] = s.externalPlayer

@@ -328,6 +328,10 @@
     <string name="set_a_mark_playing_expl">Oynatılan kanalın adının önünde bir ▶, rehberde gezindikten sonra onu yeniden bulmanız için</string>
     <string name="set_a_playlist_guide">Rehberde liste adı</string>
     <string name="set_a_playlist_guide_expl">Saatin yanında rehberin hangi listeden olduğunu gösterir</string>
+    <string name="set_a_auto_hide_menu">Menü kullanılana kadar gizle</string>
+    <string name="set_a_auto_hide_menu_expl">Menü, üzerine gelindiğinde kaybolup geri gelir; tıpkı otomatik gizlenen bir görev çubuğu gibi</string>
+    <string name="set_a_rail_open_on_focus">Kategoriler gezinirken açılsın</string>
+    <string name="set_a_rail_open_on_focus_expl">Bir kategoriye gelindiğinde kanalları OK\'e basmadan hemen rehberde gösterilir</string>
     <string name="set_a_rail_docked">Kategoriler hep solda</string>
     <string name="set_a_rail_docked_expl">Kategori listesini her zaman rehberin yanında gösterir; ilk sütunda Sol tuşu listeye geçer</string>
     <string name="set_a_playlist_player">Oynatıcıda liste adı</string>
@@ -337,6 +341,8 @@
     <string name="set_a_account_expires">Bitiş: %1$s</string>
     <string name="set_a_account_no_expiry">Bitiş tarihi yok</string>
     <string name="set_a_account_connections">%2$d bağlantıdan %1$d kullanımda</string>
+    <string name="set_a_catchup_offset">Geri izleme saat farkı</string>
+    <string name="set_a_catchup_offset_expl">Bu oynatma listesi için geri izlemenin istediği saatleri kaydırır; geri izleme bir programın yanlış bölümünü oynattığında kullanın</string>
     <string name="set_a_time_offset_all">Saat farkı: tüm rehberler</string>
     <string name="set_a_time_offset_all_expl">Aşağıdaki tüm rehberlere aynı farkı uygular. Kendi farkı olan kanal onu korur</string>
     <string name="set_a_logo_size">Kanal logosu boyutu</string>

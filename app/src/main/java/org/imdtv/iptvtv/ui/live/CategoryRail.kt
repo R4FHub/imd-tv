@@ -79,6 +79,8 @@ internal fun Rail(
     docked: Boolean = false, enterable: Boolean = true,
     /** #108/#118: the active playlist's header row (null = none); closed hides its categories; OK on it calls [onActiveHeader]. */
     activeTitle: String? = null, activeOpen: Boolean = true, activeTrailing: String = "", onActiveHeader: () -> Unit = {},
+    /** #146: called when a category row gains focus (Open categories as you move); null = only OK picks. */
+    onFocusPick: ((RailEntry) -> Unit)? = null,
 ) {
     val head = if (activeTitle != null) 1 else 0 // LazyColumn index of items[0]
     val shownItems = if (activeOpen || move != null) items else emptyList()
@@ -105,6 +107,7 @@ internal fun Rail(
         if (!enterable && start !in state.layoutInfo.visibleItemsInfo.map { it.index }.drop(1).dropLast(1)) state.scrollToItem((start - 3).coerceAtLeast(0))
     }
     val sides = org.imdtv.iptvtv.ui.LocalRailHoldSides.current
+    val leftArmed = remember { booleanArrayOf(false) }
     Column(
         Modifier.fillMaxHeight().width(260.dp).railFocusTrap(enterable)
             // Docked beside the grid it takes the grid's look (#101): Liquid's plain glass panel, or Glass's cell colour.
@@ -126,6 +129,12 @@ internal fun Rail(
                         else -> Unit
                     }
                     return@onPreviewKeyEvent true
+                }
+                // Hold to jump Left/Right acts on key-up: only a Left pressed here counts, not the repeats and release of the hold that opened the rail.
+                if (e.key == Key.DirectionLeft) {
+                    if (down && e.nativeKeyEvent.repeatCount == 0) leftArmed[0] = true
+                    if (!leftArmed[0]) return@onPreviewKeyEvent true
+                    if (!down) leftArmed[0] = false
                 }
                 if (railKeys.onKey(e)) return@onPreviewKeyEvent true
                 // Left only on a fresh press: the repeats of the hold that opened the rail would close it again at once.
@@ -153,6 +162,7 @@ internal fun Rail(
                 val isMoving = rc.entry.key == movingKey
                 FocusBox(
                     onClick = { if (move != null) onMoveEnd(false) else onPick(rc.entry) }, // touch: a tap drops a move
+                    onFocused = { if (move == null) onFocusPick?.invoke(rc.entry) },
                     modifier = (if (i == start) Modifier.focusRequester(focus) else Modifier)
                         .then(if (isMoving) Modifier.focusRequester(moveFocus).onSwipe(horizontal = false) { _, dy -> onMove(dy) } else Modifier)
                         .then(if (rc.entry.key == focusKey) Modifier.focusRequester(keyFocus) else Modifier)
@@ -244,7 +254,8 @@ fun CategoryRail(vm: LiveViewModel, state: GuideState, menu: androidx.compose.ui
             // #108: with other playlists listed, this playlist gets a header too, so it can be closed like theirs.
             activeTitle = activeName.takeIf { others.isNotEmpty() }, activeOpen = !showOthers || !collapsed,
             activeTrailing = if (!showOthers) "›" else if (collapsed) "⌄" else "⌃",
-            onActiveHeader = { if (showOthers) vm.activeCollapsed.value = !collapsed else picking = true })
+            onActiveHeader = { if (showOthers) vm.activeCollapsed.value = !collapsed else picking = true },
+            onFocusPick = if (vm.settings.collectAsState().value.railOpenOnFocus) { { e -> if (e.key != entry?.key) vm.select(e) } } else null)
     }
 }
 

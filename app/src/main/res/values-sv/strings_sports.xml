@@ -20,6 +20,7 @@
     <string name="sports_on_channel_at">På %1$s kl. %2$s</string>
     <string name="sports_not_on_tv">Visas inte på någon av dina kanaler just nu</string>
     <string name="sports_where_to_watch">Var kan man se den</string>
+    <string name="sports_find_channel">🔍 Hitta en annan kanal</string>
     <string name="sports_recent_form">Senaste form</string>
     <string name="sports_subs">Avbytare</string>
     <string name="sports_lineup_soon">Laguppställningar visas ungefär en timme före avspark.</string>

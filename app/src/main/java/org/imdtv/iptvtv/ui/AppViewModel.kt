@@ -178,6 +178,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun retitlePlayer(title: String) { (stack.value.last() as? Screen.Player)?.let { stack.value = stack.value.dropLast(1) + it.copy(title = title) } }
 
     fun openMatch(g: org.imdtv.iptvtv.data.sports.Game) = push(Screen.SportsMatch(g))
+    /** #144: channel search over the match page, so Back returns to it. */
+    fun openSearch() = push(Screen.Search)
 
     /** A finished (or stopped) recording, from where it was left. */
     fun playRecording(r: org.imdtv.iptvtv.recording.RecordingEntity) {

@@ -329,6 +329,10 @@
     <string name="set_a_mark_playing_expl">Një ▶ para emrit të kanalit që po luan, që ta gjeni sërish pasi të lëvizni në udhëzues</string>
     <string name="set_a_playlist_guide">Emri i listës në udhëzues</string>
     <string name="set_a_playlist_guide_expl">Tregon pranë orës nga cila listë është udhëzuesi</string>
+    <string name="set_a_auto_hide_menu">Fshih menynë deri sa të përdoret</string>
+    <string name="set_a_auto_hide_menu_expl">Menyja zbehet dhe kthehet kur lëviz mbi të, si një shirit detyrash që fshihet automatikisht</string>
+    <string name="set_a_rail_open_on_focus">Hap kategoritë ndërsa lëviz</string>
+    <string name="set_a_rail_open_on_focus_expl">Kur lëviz te një kategori, kanalet e saj shfaqen menjëherë në udhëzues, pa shtypur OK</string>
     <string name="set_a_rail_docked">Kategoritë gjithmonë majtas</string>
     <string name="set_a_rail_docked_expl">Shfaq gjithmonë listën e kategorive pranë udhëzuesit; Majtas nga kolona e parë kalon tek ajo</string>
     <string name="set_a_playlist_player">Emri i listës në luajtës</string>
@@ -338,6 +342,8 @@
     <string name="set_a_account_expires">Skadon më %1$s</string>
     <string name="set_a_account_no_expiry">Pa datë skadimi</string>
     <string name="set_a_account_connections">%1$d nga %2$d lidhje në përdorim</string>
+    <string name="set_a_catchup_offset">Zhvendosja e orës për rishikimin</string>
+    <string name="set_a_catchup_offset_expl">Zhvendos orët që rishikimi kërkon për këtë listë, kur luan pjesën e gabuar të një programi</string>
     <string name="set_a_time_offset_all">Zhvendosja e orës: të gjithë guidat</string>
     <string name="set_a_time_offset_all_expl">Vendos të njëjtën zhvendosje për të gjitha guidat më poshtë. Një kanal me zhvendosje të vetën e ruan atë</string>
     <string name="set_a_logo_size">Madhësia e logos së kanalit</string>

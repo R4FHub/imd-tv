@@ -222,6 +222,10 @@ data class AppSettings(
     val playlistInGuide: Boolean = false,
     /** #101: Celestial Glass / Liquid Glass keep the category list on the left of the guide (off by default). */
     val railDocked: Boolean = false,
+    /** The menu (top bar or TV Friend's side menu) fades out until focus moves onto it, like an auto-hiding taskbar. */
+    val autoHideMenu: Boolean = false,
+    /** #146: moving onto a category in the list shows its channels in the guide straight away, without OK. */
+    val railOpenOnFocus: Boolean = false,
     /** Series: the next episode starts when one ends (#71); the Next episode button counts down to it. */
     val autoplayNext: Boolean = true,
     /** Live pause (#79): minutes of the channel watched kept on disk; 0 = off. */
@@ -376,7 +380,7 @@ data class AppSettings(
     /** Appearance › Reset: every Appearance setting (all themes' looks too) back to its default. */
     fun resetAppearance() = AppSettings().let { d ->
         copy(theme = d.theme, themeColour = d.themeColour, themeDark = d.themeDark, guideRows = d.guideRows, headerSize = d.headerSize,
-            previewFade = d.previewFade, themeLooks = emptyMap(), multiLineGuide = d.multiLineGuide, wideGuideNames = d.wideGuideNames, markPlaying = d.markPlaying, playlistInPlayer = d.playlistInPlayer, playlistInGuide = d.playlistInGuide, railDocked = d.railDocked, showDateTime = d.showDateTime,
+            previewFade = d.previewFade, themeLooks = emptyMap(), multiLineGuide = d.multiLineGuide, wideGuideNames = d.wideGuideNames, markPlaying = d.markPlaying, playlistInPlayer = d.playlistInPlayer, playlistInGuide = d.playlistInGuide, railDocked = d.railDocked, autoHideMenu = d.autoHideMenu, showDateTime = d.showDateTime,
             showDate = d.showDate, clock24h = d.clock24h, playerClock = d.playerClock, epgTextSize = d.epgTextSize, logoSize = d.logoSize, customColours = d.customColours, clock12Colon = d.clock12Colon, dateMonthFirst = d.dateMonthFirst)
     }
 

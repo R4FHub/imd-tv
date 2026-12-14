@@ -350,6 +350,10 @@
     <string name="set_a_mark_playing_expl">▶ przed nazwą odtwarzanego kanału, aby łatwo go znaleźć po przewinięciu przewodnika</string>
     <string name="set_a_playlist_guide">Nazwa playlisty w przewodniku</string>
     <string name="set_a_playlist_guide_expl">Pokazuje obok zegara, z której playlisty jest przewodnik</string>
+    <string name="set_a_auto_hide_menu">Ukryj menu, dopóki nie zostanie użyte</string>
+    <string name="set_a_auto_hide_menu_expl">Menu znika i wraca, gdy na nie przejdziesz, jak automatycznie chowany pasek zadań</string>
+    <string name="set_a_rail_open_on_focus">Otwieraj kategorie podczas przesuwania</string>
+    <string name="set_a_rail_open_on_focus_expl">Po przejściu na kategorię jej kanały od razu pokazują się w przewodniku, bez naciskania OK</string>
     <string name="set_a_rail_docked">Kategorie zawsze po lewej</string>
     <string name="set_a_rail_docked_expl">Lista kategorii jest zawsze widoczna obok przewodnika; Lewo z pierwszej kolumny przechodzi do niej</string>
     <string name="set_a_playlist_player">Nazwa playlisty w odtwarzaczu</string>
@@ -359,6 +363,8 @@
     <string name="set_a_account_expires">Wygasa %1$s</string>
     <string name="set_a_account_no_expiry">Brak daty wygaśnięcia</string>
     <string name="set_a_account_connections">Połączenia w użyciu: %1$d z %2$d</string>
+    <string name="set_a_catchup_offset">Przesunięcie czasu oglądania wstecz</string>
+    <string name="set_a_catchup_offset_expl">Przesuwa godziny, o które oglądanie wstecz prosi dla tej playlisty, gdy odtwarza niewłaściwy fragment programu</string>
     <string name="set_a_time_offset_all">Przesunięcie czasu: wszystkie przewodniki</string>
     <string name="set_a_time_offset_all_expl">Ustawia to samo przesunięcie dla wszystkich źródeł poniżej. Kanał z własnym przesunięciem je zachowuje</string>
     <string name="set_a_logo_size">Rozmiar logo kanału</string>

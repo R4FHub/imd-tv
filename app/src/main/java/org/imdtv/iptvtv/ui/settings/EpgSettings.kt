@@ -171,6 +171,8 @@ fun EpgSourcesPage(vm: SettingsViewModel, modifier: Modifier, first: FocusReques
                     form["url"].orEmpty().split(Regex("""[\s,]+""")).filter { Uri.parse(it).host != null }.forEach { vm.addSource(p.id, it) }
                 }, Modifier.fillMaxWidth().padding(top = 6.dp).bringIntoViewRequester(qrSpot),
                 done = stringResource(R.string.set_a_phone_epg_done))
+            // #149: the provider's archive can run off from its guide; this moves only the times asked for in catch-up.
+            StepperRow(stringResource(R.string.set_a_catchup_offset), stringResource(R.string.set_a_catchup_offset_expl), OFFSET_STEPS, p.catchUpOffsetMinutes, ::formatOffset, Modifier.padding(top = 12.dp)) { vm.setCatchUpOffset(p.id, it) }
             // One offset for every source: each has its own, so setting one left the channels matched to the others unchanged.
             if (sources.size > 1) StepperRow(stringResource(R.string.set_a_time_offset_all), stringResource(R.string.set_a_time_offset_all_expl), OFFSET_STEPS,
                 sources.map { it.offsetMinutes }.distinct().singleOrNull() ?: 0, ::formatOffset, Modifier.padding(top = 12.dp)) { vm.setOffsetAll(p.id, it) }
