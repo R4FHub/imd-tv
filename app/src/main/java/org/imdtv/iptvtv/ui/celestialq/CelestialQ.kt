@@ -268,14 +268,15 @@ private fun QGuide(vm: LiveViewModel, nav: QNav, onFullScreen: (ChannelEntity) -
     LaunchedEffect(catchUp) { if (catchUp && !state.railOpen) { androidx.compose.runtime.withFrameNanos { }; toGrid() } }
     var screen by remember { mutableStateOf(Size.Zero) }
     Box(Modifier.fillMaxSize().qBackground().onSizeChanged { screen = Size(it.width.toFloat(), it.height.toFloat()) }) {
-        QHero(vm, Modifier.padding(start = QCOL + 18.dp, top = 14.dp, end = 30.dp).height(156.dp).qGlass().padding(horizontal = 14.dp, vertical = 8.dp).clipToBounds())
+        // Plain on the background, logo over a large title (Sky Q photos, 15 Dec).
+        QHero(vm, Modifier.padding(start = QCOL + 26.dp, top = 12.dp, end = 30.dp).height(172.dp).clipToBounds())
         // The hint sits above Today and the times (user, 15 Dec).
         // Top right, in white: easy to miss on the left (user, 15 Dec).
         Text(stringResource(R.string.live_press_left).trim(), fontSize = 12.sp, color = Color.White.copy(alpha = .85f), maxLines = 1,
-            modifier = Modifier.align(Alignment.TopEnd).padding(end = 30.dp, top = 175.dp))
+            modifier = Modifier.align(Alignment.TopEnd).padding(end = 30.dp, top = 186.dp))
         // Left at the start: the menu; held: the categories, in the column (user, 15 Dec: Left opening the categories every time wasn't intuitive).
         GuideGrid(vm, state, Q_GRID, onFullScreen, pastOnly = catchUp, onLeftAtStart = { if (catsShown) state.railOpen = true else runCatching { nav.menuFocus.requestFocus() } }, onHoldLeft = { state.railOpen = true }, rows = 8,
-            modifier = Modifier.backOpensRail(vm, state).padding(start = QCOL, top = 196.dp).fillMaxSize())
+            modifier = Modifier.backOpensRail(vm, state).padding(start = QCOL, top = 206.dp).fillMaxSize())
         // Right from the menu goes to the guide row (focus search would stop at the closed category list).
         QColumn(nav, vm, preview = { m -> Preview(vm, visible = state.previewing, screen = screen, edge = PreviewEdge.NONE, liveTop = 6.dp, liveEnd = 6.dp, modifier = m) },
             menuKeys = Modifier.onPreviewKeyEvent { e ->
@@ -303,7 +304,7 @@ private fun QHero(vm: LiveViewModel, modifier: Modifier) {
     val hero = channels.find { it.id == focused?.id } ?: focused
     Box(modifier) {
         Hero(hero, hero?.displayName(strip).orEmpty(), programmes[focused?.id].orEmpty(), now, logoSource, heroBadges(focused?.id, previewingId, formats), Modifier,
-            HeaderSize.MEDIUM, at = Timeline.cursorAt(cursor, now, vm.inPast.collectAsState().value), sky = true, descLines = 2)
+            HeaderSize.LARGE, at = Timeline.cursorAt(cursor, now, vm.inPast.collectAsState().value), sky = true, descLines = 2)
     }
 }
 

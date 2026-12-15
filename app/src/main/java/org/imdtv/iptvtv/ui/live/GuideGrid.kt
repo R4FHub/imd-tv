@@ -111,7 +111,7 @@ fun GridStyle.forGuide(multiLine: Boolean, epgScale: Float = 1f): GridStyle {
     val fit = (h - 2) / 33.6f // two lines of 14sp at 1.2 line height
     val two = multiLine && fit >= .7f
     // EPG text size, capped at what one line of the row holds (the 1f case is the old coerceIn(.65f, 1f)).
-    val shrink = minOf(epgScale, (h - 4) / 17.5f).coerceAtLeast(.65f)
+    val shrink = minOf(epgScale * (if (sky) 1.2f else 1f), (h - 4) / 17.5f).coerceAtLeast(.65f) // Sky Q's guide text is larger
     return copy(textScale = if (two) minOf(shrink, fit) else shrink, lines = if (two) 2 else 1)
 }
 
@@ -168,7 +168,8 @@ fun GuideGrid(
     val epg = vm.settings.collectAsState().value.epgTextSize.scale
     val logoSource by vm.logoSource.collectAsState()
     val display = vm.settings.collectAsState().value.guideDisplay
-    val logos = logoSource.takeIf { display != org.imdtv.iptvtv.data.settings.GuideChannelDisplay.NAME }
+    // Celestial Q: names and numbers only, as Sky Q (user, 15 Dec).
+    val logos = logoSource.takeIf { display != org.imdtv.iptvtv.data.settings.GuideChannelDisplay.NAME && !base.sky }
     val wide = vm.settings.collectAsState().value.wideGuideNames
     val markPlaying = vm.settings.collectAsState().value.markPlaying
     val playingId by vm.previewingId.collectAsState()
@@ -335,7 +336,7 @@ fun GuideGrid(
             }
             }
             val nowMin = (now - windowStart) / 60_000
-            if (nowMin in 0..style.windowMin) {
+            if (nowMin in 0..style.windowMin && !style.sky) { // Sky Q draws no now line
                 Box(Modifier.offset(x = style.channelCol + style.dpPerMin * nowMin.toInt()).width(1.dp).fillMaxHeight().background(Color(0xB3FFFFFF)))
             }
         }

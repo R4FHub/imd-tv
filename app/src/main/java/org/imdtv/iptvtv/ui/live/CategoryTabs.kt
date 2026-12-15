@@ -57,6 +57,8 @@ internal fun CategoryTabs(
     items: List<RailItem>, selectedKey: String?, focus: FocusRequester, onPick: (RailEntry) -> Unit, onDown: () -> Unit,
     onUp: () -> Unit, onLongPress: (RailEntry) -> Unit, move: RailMove?, onMove: (Int) -> Unit, onMoveEnd: (cancel: Boolean) -> Unit,
     modifier: Modifier = Modifier,
+    /** A first tab naming this playlist; OK on it switches playlist (user, 15 Dec: + had no way to). Null: none. */
+    playlistTab: String? = null, onPlaylist: () -> Unit = {},
 ) {
     val colors = LocalTheme.current.colors
     val selected = items.indexOfFirst { it.entry.key == selectedKey }.coerceAtLeast(0)
@@ -95,6 +97,16 @@ internal fun CategoryTabs(
             }
         },
     ) {
+        if (playlistTab != null) item(key = "playlist-tab") {
+            val title = "⇄ $playlistTab"
+            val width = remember(title) { with(density) { measurer.measure(title, LABEL).size.width.toDp() } }
+            FocusBox(onClick = onPlaylist, modifier = Modifier.width(tabWidth(width)).fillMaxHeight()) { f ->
+                Box(Modifier.fillMaxHeight().width(tabWidth(width)).background(if (f) colors.focus else colors.cellDim, TAB), contentAlignment = Alignment.Center) {
+                    Text(title, style = LABEL, maxLines = 1, overflow = TextOverflow.Ellipsis, color = if (f) colors.onFocus else Color.White.copy(alpha = .85f),
+                        modifier = Modifier.padding(horizontal = 14.dp))
+                }
+            }
+        }
         itemsIndexed(items, key = { _, it -> it.entry.key }) { i, item ->
             val isSelected = item.entry.key == selectedKey
             val isMoving = item.entry.key == movingKey
