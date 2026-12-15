@@ -9,10 +9,10 @@ enum class ThemeId(val label: String, @StringRes val labelRes: Int) {
     CELESTIAL_RETRO("Celestial Retro", R.string.set_a_theme_celestial_retro), TV_FRIEND("TV Friend", R.string.set_a_theme_tv_friend),
     LIQUID_GLASS("Liquid Glass", R.string.set_a_theme_liquid_glass),
     XCUBE_180("Xcube 360", R.string.set_a_theme_xcube), GAMESTATION("Gamestation", R.string.set_a_theme_gamestation),
-    TELETEXT("Teletext", R.string.set_a_theme_teletext),
+    TELETEXT("Teletext", R.string.set_a_theme_teletext), CELESTIAL_Q("Celestial Q", R.string.set_a_theme_celestial_q),
     ;
     // shortcut: the 1.2 themes, hard-coded; empty it (or swap in the next release's) when they're no longer new.
-    val isNew get() = this == TV_FRIEND || this == TELETEXT
+    val isNew get() = this == TV_FRIEND || this == TELETEXT || this == CELESTIAL_Q
 }
 
 /** A stored theme name this build doesn't know (old SKY_GLASS/MIDNIGHT…, or a newer build's theme) reads as the default. */
@@ -191,6 +191,8 @@ data class AppSettings(
     /** The date beside that clock. */
     val showDate: Boolean = true,
     val showPing: Boolean = false,
+    /** #164: the LIVE tag over the guide preview. */
+    val showLiveBadge: Boolean = true,
     /** The "Recently watched" category in the TV guide. */
     val showRecent: Boolean = true,
     /** Holding Up/Down in a category rail jumps to the top/bottom or the next playlist (#35); off = it scrolls row by row. */

@@ -250,6 +250,11 @@ class BackupTest {
         assertEquals(7, back.guideRows); assertTrue(back.multiLineGuide); assertEquals(setOf("spain"), back.logoCountries)
     }
 
+    @Test fun liveBadgeSwitchSurvivesBackup() {
+        val s = org.imdtv.iptvtv.data.settings.AppSettings(showLiveBadge = false)
+        assertFalse(decodeBackup(encodeBackup(Backup(playlists = emptyList(), settings = BSettings.of(s)))).settings.toAppSettings(null).showLiveBadge)
+    }
+
     @Test fun guideOrderWithoutUserSourcesSurvivesBackup() {
         val order = listOf(org.imdtv.iptvtv.data.settings.GuideKind.OPEN_SOURCE, org.imdtv.iptvtv.data.settings.GuideKind.PLAYLIST)
         val s = org.imdtv.iptvtv.data.settings.AppSettings(guideOrder = order)

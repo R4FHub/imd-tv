@@ -108,6 +108,7 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
     private val showDateTime = booleanPreferencesKey("show_date_time")
     private val showPing = booleanPreferencesKey("show_ping")
     private val showRecent = booleanPreferencesKey("show_recent")
+    private val showLiveBadge = booleanPreferencesKey("show_live_badge")
     private val railHoldJump = booleanPreferencesKey("rail_hold_jump")
     private val railHoldSides = booleanPreferencesKey("rail_hold_sides")
     private val genreGroups = booleanPreferencesKey("genre_groups")
@@ -230,6 +231,7 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
             showDateTime = this[showDateTime] ?: d.showDateTime,
             showPing = this[showPing] ?: d.showPing,
             showRecent = this[showRecent] ?: d.showRecent,
+            showLiveBadge = this[showLiveBadge] ?: d.showLiveBadge,
             railHoldJump = this[railHoldJump] ?: d.railHoldJump,
             railHoldSides = this[railHoldSides] ?: d.railHoldSides,
             genreGroups = this[genreGroups] ?: d.genreGroups,
@@ -336,6 +338,7 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
         this[showDateTime] = s.showDateTime
         this[showPing] = s.showPing
         this[showRecent] = s.showRecent
+        this[showLiveBadge] = s.showLiveBadge
         this[railHoldJump] = s.railHoldJump
         this[railHoldSides] = s.railHoldSides
         this[genreGroups] = s.genreGroups

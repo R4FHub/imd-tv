@@ -1,0 +1,331 @@
+package org.imdtv.iptvtv.ui.celestialq
+
+import androidx.annotation.StringRes
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.focusGroup
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.tv.material3.Icon
+import androidx.tv.material3.Text
+import org.imdtv.iptvtv.R
+import org.imdtv.iptvtv.data.catalogue.displayName
+import org.imdtv.iptvtv.data.db.ChannelEntity
+import org.imdtv.iptvtv.data.model.Kind
+import org.imdtv.iptvtv.data.settings.HeaderSize
+import org.imdtv.iptvtv.ui.AppLogo
+import org.imdtv.iptvtv.ui.ChannelLogo
+import org.imdtv.iptvtv.ui.FocusBox
+import org.imdtv.iptvtv.ui.clockTime
+import org.imdtv.iptvtv.ui.dayDate
+import org.imdtv.iptvtv.ui.live.CategoryRail
+import org.imdtv.iptvtv.ui.live.GridStyle
+import org.imdtv.iptvtv.ui.live.GuideGrid
+import org.imdtv.iptvtv.ui.live.GuideMenus
+import org.imdtv.iptvtv.ui.live.Hero
+import org.imdtv.iptvtv.ui.live.LiveViewModel
+import org.imdtv.iptvtv.ui.live.Preview
+import org.imdtv.iptvtv.ui.live.PreviewEdge
+import org.imdtv.iptvtv.ui.live.Timeline
+import org.imdtv.iptvtv.ui.live.backOpensRail
+import org.imdtv.iptvtv.ui.live.heroBadges
+import org.imdtv.iptvtv.ui.live.rememberGuideState
+import org.imdtv.iptvtv.ui.theme.LocalTheme
+import org.imdtv.iptvtv.ui.vod.Poster
+import org.imdtv.iptvtv.ui.vod.VodViewModel
+import org.imdtv.iptvtv.ui.vod.progressFraction
+import org.imdtv.iptvtv.ui.vod.VodItem
+import org.imdtv.iptvtv.ui.vod.detailKey
+
+/*
+ * Celestial Q: a Sky Q-style layout (matched to private/docs/superpowers/references/themes/celestial-q-*-sky-q.*).
+ * A darker left column (logo and clock, the preview, a text menu) on bright royal blue; the page to its right.
+ * Our own logo and font: no Sky assets.
+ */
+
+/** The side menu's entries (Sky Q's order); the tabs reuse the other themes' names. */
+enum class QItem(@StringRes val label: Int) {
+    HOME(R.string.q_menu_home), GUIDE(R.string.q_menu_guide), RECORDINGS(R.string.live_tab_recordings), CATCHUP(R.string.q_menu_catchup),
+    MOVIES(R.string.live_tab_movies), SERIES(R.string.live_tab_series), SEARCH(R.string.live_tab_search), SPORTS(R.string.live_tab_sports),
+    SETTINGS(R.string.live_tab_settings),
+}
+
+/** What the column's menu needs from MainActivity. [selected]: the page showing. */
+class QNav(val items: List<QItem>, val selected: QItem, val onPick: (QItem) -> Unit, val menuFocus: FocusRequester,
+           val onMenuFocused: (Boolean) -> Unit, val pingMs: Int?)
+
+/** Left column width (the reference's column is a quarter of the screen). */
+val QCOL = 236.dp
+/** The menu's selected box and its light glow line (reference: "TV guide" / "Sky Store"). */
+private val Q_SELECT = Color(0xFF0A2C7E)
+private val Q_GLOW = Color(0xFF8FD3FF)
+private val Q_DIVIDER = Color(0x669CC4FF)
+
+/** Reference guide: name + number column, flat cells with thin lighter separators, the focused cell a lighter blue band. */
+val Q_GRID = GridStyle(36.dp, 188.dp, 5.2.dp, 120, 0.dp, FontWeight.Normal, focusedProgramme = Color(0xFF4A8EF2), rowDividers = true)
+
+/** Bright royal blue, lighter top right. */
+@Composable
+fun Modifier.qBackground(): Modifier = background(Brush.linearGradient(LocalTheme.current.colors.bg, start = Offset(Float.POSITIVE_INFINITY, 0f), end = Offset(0f, Float.POSITIVE_INFINITY)))
+
+/** Pages without a preview of their own (Movies, Series, Recordings, Search, SportsHub): the column beside [content]. */
+@Composable
+fun QFrame(nav: QNav, live: LiveViewModel, content: @Composable () -> Unit) {
+    Box(Modifier.fillMaxSize().qBackground()) {
+        Box(Modifier.padding(start = QCOL)) { content() }
+        QColumn(nav, live, preview = null)
+    }
+}
+
+/** Live TV: Home or the guide (Catch-Up TV is the guide on its Catch-up category). */
+@Composable
+fun QLiveScreen(live: LiveViewModel, vod: VodViewModel, nav: QNav, onFullScreen: (ChannelEntity) -> Unit, onOpen: (VodItem) -> Unit) {
+    if (live.qHome) QHome(live, vod, nav, onOpen, onFullScreen) else QGuide(live, nav, onFullScreen)
+}
+
+/**
+ * The column: logo with the date and time (and ping) top right, the preview with its channel and programme under it, then the
+ * menu. [preview] null: a dark box where the picture would be (the player stops on these pages).
+ */
+@Composable
+private fun QColumn(nav: QNav, live: LiveViewModel, preview: (@Composable (Modifier) -> Unit)?, menuKeys: Modifier = Modifier) {
+    val colors = LocalTheme.current.colors
+    val settings by live.settings.collectAsState()
+    val now by live.now.collectAsState()
+    Box(Modifier.width(QCOL).fillMaxHeight().background(colors.panel).drawBehind {
+        drawRect(Q_DIVIDER, Offset(size.width - 1.dp.toPx(), 0f), Size(1.dp.toPx(), size.height))
+    }) {
+        AppLogo(Modifier.padding(start = 18.dp, top = 12.dp).size(40.dp))
+        Column(Modifier.align(Alignment.TopEnd).padding(top = 16.dp, end = 14.dp), horizontalAlignment = Alignment.End) {
+            val line = listOfNotNull(dayDate(now).takeIf { settings.showDate }, clockTime(now).takeIf { settings.showDateTime }).joinToString("  ")
+            if (line.isNotEmpty()) Text(line, fontSize = 14.sp, fontWeight = FontWeight.Medium, color = Color.White, maxLines = 1)
+            nav.pingMs?.let { Text(org.imdtv.iptvtv.ui.pingLabel(it), fontSize = 11.sp, color = colors.muted, maxLines = 1) }
+        }
+        val box = Modifier.padding(start = 10.dp, top = 62.dp).size(QCOL - 20.dp, (QCOL - 20.dp) * 9 / 16)
+        if (preview != null) preview(box)
+        else Box(box.background(Color(0x40000000)), contentAlignment = Alignment.Center) {
+            Icon(painterResource(R.drawable.ic_tab_live), null, tint = Color(0x66FFFFFF), modifier = Modifier.size(28.dp))
+        }
+        if (preview != null) NowPlaying(live, Modifier.padding(start = 12.dp, top = 62.dp + (QCOL - 20.dp) * 9 / 16 + 4.dp, end = 12.dp))
+        QMenu(nav, Modifier.padding(start = 10.dp, end = 12.dp, top = 222.dp).then(menuKeys))
+    }
+}
+
+/** The playing channel and its programme under the preview. */
+@Composable
+private fun NowPlaying(live: LiveViewModel, modifier: Modifier) {
+    val id = live.previewingId.collectAsState().value ?: return
+    val ch = live.previewing ?: return
+    val strip by live.strip.collectAsState()
+    val now by live.now.collectAsState()
+    val prog = live.programmes.collectAsState().value[id]?.firstOrNull { it.start <= now && now < it.stop }
+    Column(modifier) {
+        Text(ch.displayName(strip), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        prog?.let { Text(it.title, fontSize = 11.sp, color = LocalTheme.current.colors.muted, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+    }
+}
+
+@OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
+@Composable
+private fun QMenu(nav: QNav, modifier: Modifier) {
+    var hasFocus by remember { mutableStateOf(false) }
+    Column(modifier.onFocusChanged { hasFocus = it.hasFocus; nav.onMenuFocused(it.hasFocus) }
+        .focusProperties { enter = { nav.menuFocus } }.focusGroup(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        nav.items.forEachIndexed { i, item ->
+            FocusBox(onClick = { nav.onPick(item) }, modifier = (if (item == nav.selected) Modifier.focusRequester(nav.menuFocus) else Modifier)
+                .focusProperties { if (i == 0) up = FocusRequester.Cancel; if (i == nav.items.lastIndex) down = FocusRequester.Cancel }
+                .fillMaxWidth().height(31.dp)) { f ->
+                // Sky Q: the box sits on the focused item, or on the page's own item while the menu isn't focused.
+                val boxed = f || (!hasFocus && item == nav.selected)
+                Box(Modifier.fillMaxSize().then(if (boxed) Modifier.clip(RoundedCornerShape(4.dp)).background(Q_SELECT)
+                    .border(1.dp, Color(0x334FA8FF), RoundedCornerShape(4.dp)).drawBehind {
+                        val h = 2.dp.toPx()
+                        drawRect(Brush.horizontalGradient(listOf(Color.Transparent, Q_GLOW, Color.Transparent)), Offset(0f, size.height - h), Size(size.width, h))
+                    } else Modifier).padding(start = 10.dp), contentAlignment = Alignment.CenterStart) {
+                    Text(stringResource(item.label), fontSize = if (boxed) 17.sp else 15.sp, fontWeight = if (boxed) FontWeight.SemiBold else FontWeight.Normal,
+                        color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
+        }
+    }
+}
+
+/** Reference: celestial-q-guide-sky-q.png. Programme info top right, the grid under it; Left at the start opens the categories, Left again the menu. */
+@Composable
+private fun QGuide(vm: LiveViewModel, nav: QNav, onFullScreen: (ChannelEntity) -> Unit) {
+    val state = rememberGuideState(vm)
+    LaunchedEffect(vm.openRail) { if (vm.openRail) { vm.openRail = false; state.railOpen = true } }
+    var screen by remember { mutableStateOf(Size.Zero) }
+    Box(Modifier.fillMaxSize().qBackground().onSizeChanged { screen = Size(it.width.toFloat(), it.height.toFloat()) }) {
+        QHero(vm, Modifier.padding(start = QCOL + 18.dp, top = 12.dp, end = 30.dp).height(178.dp).clipToBounds())
+        GuideGrid(vm, state, Q_GRID, onFullScreen, onLeftAtStart = { state.railOpen = true }, rows = 8,
+            modifier = Modifier.backOpensRail(vm, state).padding(start = QCOL, top = 196.dp).fillMaxSize())
+        // Right from the menu goes to the guide row (focus search would stop at the closed category list).
+        QColumn(nav, vm, preview = { m -> Preview(vm, visible = state.previewing, screen = screen, edge = PreviewEdge.NONE, liveTop = 6.dp, liveEnd = 6.dp, modifier = m) },
+            menuKeys = Modifier.onPreviewKeyEvent { e ->
+                if (e.key != Key.DirectionRight) false
+                else { if (e.type == KeyEventType.KeyDown) runCatching { state.rowFocus.requestFocus() }; true }
+            })
+        if (state.railOpen) CategoryRail(vm, state, nav.menuFocus, Modifier, onLeft = { state.heldFocus = nav.menuFocus; state.railOpen = false })
+        GuideMenus(vm, state)
+    }
+}
+
+/** The focused programme above the grid: channel logo, big title, "45m · Started at …", the description. */
+@Composable
+private fun QHero(vm: LiveViewModel, modifier: Modifier) {
+    val channels by vm.channels.collectAsState()
+    val programmes by vm.programmes.collectAsState()
+    val now by vm.now.collectAsState()
+    val focused by vm.focused.collectAsState()
+    val strip by vm.strip.collectAsState()
+    val logoSource by vm.logoSource.collectAsState()
+    val previewingId by vm.previewingId.collectAsState()
+    val formats by vm.player.formats.collectAsState()
+    val cursor by vm.cursor.collectAsState()
+    val hero = channels.find { it.id == focused?.id } ?: focused
+    Box(modifier) {
+        Hero(hero, hero?.displayName(strip).orEmpty(), programmes[focused?.id].orEmpty(), now, logoSource, heroBadges(focused?.id, previewingId, formats), Modifier,
+            HeaderSize.LARGE, at = Timeline.cursorAt(cursor, now, vm.inPast.collectAsState().value), sky = true, descLines = 2)
+    }
+}
+
+/** Reference: celestial-q-home-sky-q.jpg. The focused title's backdrop and description on top; Continue watching and recent channels below. */
+@Composable
+private fun QHome(live: LiveViewModel, vod: VodViewModel, nav: QNav, onOpen: (VodItem) -> Unit, onChannel: (ChannelEntity) -> Unit) {
+    val movies by remember { vod.continueWatchingOf(Kind.MOVIE) }.collectAsState(null)
+    val series by remember { vod.continueWatchingOf(Kind.SERIES) }.collectAsState(null)
+    val recents by live.recents.collectAsState()
+    val recentProgs by live.recentProgrammes.collectAsState()
+    val progress by vod.progress.collectAsState()
+    val details by vod.details.collectAsState()
+    val strip by live.strip.collectAsState()
+    val logoSource by live.logoSource.collectAsState()
+    val now by live.now.collectAsState()
+    var hero by remember { mutableStateOf<Any?>(null) }
+    val first = remember { FocusRequester() }
+    val loaded = movies != null && series != null
+    // Something must hold focus: the first card, else (nothing watched yet) the menu.
+    LaunchedEffect(loaded) {
+        if (!loaded) return@LaunchedEffect
+        androidx.compose.runtime.withFrameNanos { }
+        if (runCatching { first.requestFocus() }.isFailure) runCatching { nav.menuFocus.requestFocus() }
+    }
+    (hero as? VodItem)?.let { item -> LaunchedEffect(item.detailKey) { kotlinx.coroutines.delay(500); vod.loadDetail(item) } }
+    Box(Modifier.fillMaxSize().qBackground()) {
+        Box(Modifier.padding(start = QCOL).fillMaxSize().clipToBounds()) {
+            val h = hero
+            val (title, desc) = when (h) {
+                is VodItem -> h.name to details[h.detailKey]?.plot
+                is ChannelEntity -> h.displayName(strip) to recentProgs[h.id]?.firstOrNull { it.start <= now && now < it.stop }?.let { p -> p.title + (p.desc?.let { "\n$it" } ?: "") }
+                else -> null to null
+            }
+            if (h is VodItem) Box { HomeBackdrop(details[h.detailKey]?.backdrop ?: h.poster) }
+            Column(Modifier.padding(start = 20.dp, top = 40.dp).width(420.dp)) {
+                title?.let { Text(it, fontSize = 24.sp, fontWeight = FontWeight.Medium, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                desc?.let { Text(it, fontSize = 13.sp, lineHeight = 18.sp, color = Color.White, maxLines = 4, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 14.dp)) }
+            }
+            val rows = listOfNotNull(
+                movies?.takeIf { it.isNotEmpty() }?.let { R.string.q_home_movies to it },
+                series?.takeIf { it.isNotEmpty() }?.let { R.string.q_home_series to it },
+            )
+            if (loaded && rows.isEmpty() && recents.isEmpty())
+                Text(stringResource(R.string.q_home_empty), fontSize = 15.sp, color = Color.White, modifier = Modifier.padding(start = 20.dp, top = 200.dp, end = 40.dp))
+            LazyColumn(Modifier.padding(top = 176.dp).fillMaxSize(), contentPadding = PaddingValues(bottom = 200.dp)) {
+                rows.forEachIndexed { r, (label, items) ->
+                    item(key = label) {
+                        QRowTitle(stringResource(label))
+                        LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(start = 16.dp, end = 40.dp, top = 6.dp, bottom = 6.dp)) {
+                            itemsIndexed(items, key = { _, it -> it.id }) { i, item ->
+                                Poster(item, if (r == 0 && i == 0) Modifier.focusRequester(first) else Modifier, progress = progressFraction(item, progress), height = 132.dp,
+                                    onFocused = { hero = item }, onClick = { onOpen(item) })
+                            }
+                        }
+                    }
+                }
+                if (recents.isNotEmpty()) item(key = "channels") {
+                    QRowTitle(stringResource(R.string.q_home_channels))
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(start = 16.dp, end = 40.dp, top = 6.dp, bottom = 6.dp)) {
+                        itemsIndexed(recents, key = { _, it -> it.id }) { i, ch ->
+                            FocusBox(onClick = { onChannel(ch) }, onFocused = { hero = ch },
+                                modifier = if (rows.isEmpty() && i == 0) Modifier.focusRequester(first) else Modifier) { f ->
+                                Column(Modifier.width(150.dp)) {
+                                    Box(Modifier.size(150.dp, 84.dp).clip(RoundedCornerShape(4.dp)).background(Color(0x33000000))
+                                        .border(2.dp, if (f) Color.White else Color(0x339CC4FF), RoundedCornerShape(4.dp)).padding(14.dp)) {
+                                        ChannelLogo(ch, logoSource, Modifier.fillMaxSize())
+                                    }
+                                    Text(ch.displayName(strip), fontSize = 12.sp, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        QColumn(nav, live, preview = { m ->
+            Preview(live, visible = live.previewingId.collectAsState().value != null, screen = Size.Zero, edge = PreviewEdge.NONE, liveTop = 6.dp, liveEnd = 6.dp, modifier = m)
+        })
+    }
+}
+
+@Composable
+private fun QRowTitle(text: String) =
+    Text(text, fontSize = 16.sp, fontWeight = FontWeight.Medium, color = Color.White, maxLines = 1, modifier = Modifier.padding(start = 20.dp, top = 10.dp))
+
+/** The reference's big picture top right, fading into the blue on its left and bottom. */
+@Composable
+private fun HomeBackdrop(url: String?) {
+    val bg = LocalTheme.current.colors.bg
+    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopEnd) {
+        Box(Modifier.size(520.dp, 300.dp)) {
+            if (url != null) coil.compose.AsyncImage(url, null, contentScale = androidx.compose.ui.layout.ContentScale.Crop, modifier = Modifier.fillMaxSize())
+            Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(0f to bg.first(), .45f to bg.first().copy(alpha = .5f), 1f to Color.Transparent)))
+            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(.5f to Color.Transparent, 1f to bg.last())))
+        }
+    }
+}

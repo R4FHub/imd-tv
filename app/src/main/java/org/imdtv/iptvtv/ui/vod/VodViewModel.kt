@@ -113,11 +113,16 @@ class VodViewModel(private val app: Application) : AndroidViewModel(app) {
 
     /** Movies left part-way, and series with an episode in progress or one watched in the last 30 days (the next is due). */
     val continueWatching: StateFlow<List<VodItem>> = combine(progress, kind) { rows, k -> rows to k }
-        .mapLatest { (rows, k) ->
-            val recent = System.currentTimeMillis() - 30L * 24 * 3600_000
-            items(k, rows.filter { it.kind == k }.distinctBy { it.itemId } // newest row per movie/series
-                .filter { !it.completed || (k == Kind.SERIES && it.updatedAt > recent) }.map { it.itemId })
-        }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+        .mapLatest { (rows, k) -> continueItems(k, rows) }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    /** Celestial Q's Home: one kind's Continue watching, whichever tab was last open. */
+    fun continueWatchingOf(k: Kind): kotlinx.coroutines.flow.Flow<List<VodItem>> = progress.mapLatest { continueItems(k, it) }
+
+    private suspend fun continueItems(k: Kind, rows: List<ProgressEntity>): List<VodItem> {
+        val recent = System.currentTimeMillis() - 30L * 24 * 3600_000
+        return items(k, rows.filter { it.kind == k }.distinctBy { it.itemId } // newest row per movie/series
+            .filter { !it.completed || (k == Kind.SERIES && it.updatedAt > recent) }.map { it.itemId })
+    }
 
     val categories: StateFlow<List<RailCategory>> = combine(providerId, kind) { p, k -> p to k }
         .flatMapLatest { (p, k) ->
