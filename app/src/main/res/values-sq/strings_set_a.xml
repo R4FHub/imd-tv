@@ -291,7 +291,7 @@
     <string name="set_a_merge_dupes">Bashko kanalet</string>
     <string name="set_a_merge_dupes_expl">Kanalet në një kategori që ndryshojnë vetëm nga parashtesa / prapashtesa, ose Kanali 1 në vend të Kanali Një, e kështu me radhë, shfaqen si një kanal i vetëm.</string>
     <string name="set_a_merge_by">Bashko sipas</string>
-    <string name="set_a_merge_by_expl">Cilin burim luan një kanal i bashkuar: rezolucionin më të mirë në emrin e tij, ose atë që përgjigjet më shpejt</string>
+    <string name="set_a_merge_by_expl">Cilin burim luan një kanal i bashkuar: rezolucionin më të mirë, ose atë që përgjigjet më shpejt</string>
     <string name="set_a_merge_by_resolution">Rezolucionit</string>
     <string name="set_a_merge_by_latency">Vonesës</string>
     <string name="set_a_merge_scope">Bashko përmes</string>

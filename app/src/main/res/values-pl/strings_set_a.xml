@@ -310,7 +310,7 @@
     <string name="set_a_merge_dupes">Scalaj kanały</string>
     <string name="set_a_merge_dupes_expl">Kanały w kategorii różniące się tylko prefiksem / sufiksem albo Channel 1 zamiast Channel One itp. są pokazywane jako jeden kanał.</string>
     <string name="set_a_merge_by">Scalaj według</string>
-    <string name="set_a_merge_by_expl">Które źródło odtwarza scalony kanał: najlepszą rozdzielczość wg nazwy lub to, które odpowiada najszybciej</string>
+    <string name="set_a_merge_by_expl">Które źródło odtwarza scalony kanał: najlepszą rozdzielczość lub to, które odpowiada najszybciej</string>
     <string name="set_a_merge_by_resolution">Rozdzielczość</string>
     <string name="set_a_merge_by_latency">Opóźnienie</string>
     <string name="set_a_merge_scope">Scalaj w obrębie</string>

@@ -306,7 +306,7 @@
     <string name="set_a_merge_dupes">Merge channels</string>
     <string name="set_a_merge_dupes_expl">Channels in a category that differ only by prefix / suffix, or Channel 1 instead of Channel One, and so on, show as a single channel.</string>
     <string name="set_a_merge_by">Merge by</string>
-    <string name="set_a_merge_by_expl">Which source a merged channel plays: the best resolution in its name, or the one that answers quickest</string>
+    <string name="set_a_merge_by_expl">Which source a merged channel plays: the best resolution, or the one that answers quickest</string>
     <string name="set_a_merge_by_resolution">Resolution</string>
     <string name="set_a_merge_by_latency">Latency</string>
     <string name="set_a_merge_scope">Merge across</string>

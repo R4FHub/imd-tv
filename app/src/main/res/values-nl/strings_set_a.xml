@@ -290,7 +290,7 @@
     <string name="set_a_merge_dupes">Zenders samenvoegen</string>
     <string name="set_a_merge_dupes_expl">Zenders in een categorie die alleen verschillen in voorvoegsel / achtervoegsel, of Channel 1 in plaats van Channel One enz., worden als één zender getoond.</string>
     <string name="set_a_merge_by">Samenvoegen op</string>
-    <string name="set_a_merge_by_expl">Welke bron een samengevoegde zender afspeelt: de beste resolutie volgens de naam, of de bron die het snelst reageert</string>
+    <string name="set_a_merge_by_expl">Welke bron een samengevoegde zender afspeelt: de beste resolutie, of de bron die het snelst reageert</string>
     <string name="set_a_merge_by_resolution">Resolutie</string>
     <string name="set_a_merge_by_latency">Vertraging</string>
     <string name="set_a_merge_scope">Samenvoegen binnen</string>

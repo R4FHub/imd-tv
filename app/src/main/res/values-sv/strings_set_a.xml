@@ -290,7 +290,7 @@
     <string name="set_a_merge_dupes">Slå ihop kanaler</string>
     <string name="set_a_merge_dupes_expl">Kanaler i en kategori som bara skiljer sig med prefix / suffix, eller Channel 1 i stället för Channel One osv., visas som en enda kanal.</string>
     <string name="set_a_merge_by">Slå ihop efter</string>
-    <string name="set_a_merge_by_expl">Vilken källa en sammanslagen kanal spelar: bästa upplösning enligt namnet, eller den som svarar snabbast</string>
+    <string name="set_a_merge_by_expl">Vilken källa en sammanslagen kanal spelar: bästa upplösning, eller den som svarar snabbast</string>
     <string name="set_a_merge_by_resolution">Upplösning</string>
     <string name="set_a_merge_by_latency">Fördröjning</string>
     <string name="set_a_merge_scope">Slå ihop över</string>

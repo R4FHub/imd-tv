@@ -290,7 +290,7 @@
     <string name="set_a_merge_dupes">Sender zusammenführen</string>
     <string name="set_a_merge_dupes_expl">Sender einer Kategorie, die sich nur durch Präfix / Suffix unterscheiden, oder Channel 1 statt Channel One usw., erscheinen als ein einziger Sender.</string>
     <string name="set_a_merge_by">Zusammenführen nach</string>
-    <string name="set_a_merge_by_expl">Welche Quelle ein zusammengeführter Sender abspielt: die beste Auflösung laut Name oder die am schnellsten antwortende</string>
+    <string name="set_a_merge_by_expl">Welche Quelle ein zusammengeführter Sender abspielt: die beste Auflösung oder die am schnellsten antwortende</string>
     <string name="set_a_merge_by_resolution">Auflösung</string>
     <string name="set_a_merge_by_latency">Latenz</string>
     <string name="set_a_merge_scope">Zusammenführen über</string>

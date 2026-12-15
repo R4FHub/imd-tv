@@ -290,7 +290,7 @@
     <string name="set_a_merge_dupes">Unisci canali</string>
     <string name="set_a_merge_dupes_expl">I canali di una categoria che differiscono solo per prefisso / suffisso, o Channel 1 invece di Channel One, ecc., appaiono come un solo canale.</string>
     <string name="set_a_merge_by">Unisci per</string>
-    <string name="set_a_merge_by_expl">Quale sorgente riproduce un canale unito: la risoluzione migliore secondo il nome o quella che risponde più in fretta</string>
+    <string name="set_a_merge_by_expl">Quale sorgente riproduce un canale unito: la risoluzione migliore o quella che risponde più in fretta</string>
     <string name="set_a_merge_by_resolution">Risoluzione</string>
     <string name="set_a_merge_by_latency">Latenza</string>
     <string name="set_a_merge_scope">Unisci tra</string>

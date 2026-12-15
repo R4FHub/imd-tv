@@ -290,7 +290,7 @@
     <string name="set_a_merge_dupes">Συγχώνευση καναλιών</string>
     <string name="set_a_merge_dupes_expl">Τα κανάλια μιας κατηγορίας που διαφέρουν μόνο σε πρόθεμα / επίθημα, ή Channel 1 αντί για Channel One κ.λπ., εμφανίζονται ως ένα κανάλι.</string>
     <string name="set_a_merge_by">Συγχώνευση κατά</string>
-    <string name="set_a_merge_by_expl">Ποια πηγή παίζει ένα συγχωνευμένο κανάλι: την καλύτερη ανάλυση κατά το όνομα ή αυτή που απαντά πιο γρήγορα</string>
+    <string name="set_a_merge_by_expl">Ποια πηγή παίζει ένα συγχωνευμένο κανάλι: την καλύτερη ανάλυση ή αυτή που απαντά πιο γρήγορα</string>
     <string name="set_a_merge_by_resolution">Ανάλυση</string>
     <string name="set_a_merge_by_latency">Καθυστέρηση</string>
     <string name="set_a_merge_scope">Συγχώνευση μεταξύ</string>

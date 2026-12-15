@@ -290,7 +290,7 @@
     <string name="set_a_merge_dupes">Fusionner les chaînes</string>
     <string name="set_a_merge_dupes_expl">Les chaînes d\'une catégorie qui ne diffèrent que par un préfixe / suffixe, ou Channel 1 au lieu de Channel One, etc., s\'affichent comme une seule chaîne.</string>
     <string name="set_a_merge_by">Fusionner selon</string>
-    <string name="set_a_merge_by_expl">La source lue par une chaîne fusionnée : la meilleure résolution d\'après son nom, ou celle qui répond le plus vite</string>
+    <string name="set_a_merge_by_expl">La source lue par une chaîne fusionnée : la meilleure résolution, ou celle qui répond le plus vite</string>
     <string name="set_a_merge_by_resolution">Résolution</string>
     <string name="set_a_merge_by_latency">Latence</string>
     <string name="set_a_merge_scope">Fusionner entre</string>

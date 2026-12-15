@@ -290,7 +290,7 @@
     <string name="set_a_merge_dupes">Juntar canais</string>
     <string name="set_a_merge_dupes_expl">Os canais de uma categoria que só diferem num prefixo / sufixo, ou Channel 1 em vez de Channel One, etc., aparecem como um só canal.</string>
     <string name="set_a_merge_by">Juntar por</string>
-    <string name="set_a_merge_by_expl">Que fonte um canal juntado reproduz: a melhor resolução segundo o nome ou a que responde mais depressa</string>
+    <string name="set_a_merge_by_expl">Que fonte um canal juntado reproduz: a melhor resolução ou a que responde mais depressa</string>
     <string name="set_a_merge_by_resolution">Resolução</string>
     <string name="set_a_merge_by_latency">Latência</string>
     <string name="set_a_merge_scope">Juntar entre</string>

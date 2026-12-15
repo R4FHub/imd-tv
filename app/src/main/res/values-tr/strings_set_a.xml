@@ -290,7 +290,7 @@
     <string name="set_a_merge_dupes">Kanalları birleştir</string>
     <string name="set_a_merge_dupes_expl">Bir kategoride yalnızca ön ek / son ek ile ya da Channel One yerine Channel 1 gibi farklarla ayrılan kanallar tek bir kanal olarak görünür.</string>
     <string name="set_a_merge_by">Birleştirme ölçütü</string>
-    <string name="set_a_merge_by_expl">Birleştirilmiş kanalın oynattığı kaynak: adına göre en iyi çözünürlük ya da en hızlı yanıt veren</string>
+    <string name="set_a_merge_by_expl">Birleştirilmiş kanalın oynattığı kaynak: en iyi çözünürlük ya da en hızlı yanıt veren</string>
     <string name="set_a_merge_by_resolution">Çözünürlük</string>
     <string name="set_a_merge_by_latency">Gecikme</string>
     <string name="set_a_merge_scope">Birleştirme kapsamı</string>

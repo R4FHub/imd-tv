@@ -290,7 +290,7 @@
     <string name="set_a_merge_dupes">Fusionar canales</string>
     <string name="set_a_merge_dupes_expl">Los canales de una categoría que solo difieren en un prefijo / sufijo, o Channel 1 en vez de Channel One, etc., se muestran como un solo canal.</string>
     <string name="set_a_merge_by">Fusionar por</string>
-    <string name="set_a_merge_by_expl">Qué fuente reproduce un canal fusionado: la mejor resolución según su nombre o la que responde más rápido</string>
+    <string name="set_a_merge_by_expl">Qué fuente reproduce un canal fusionado: la mejor resolución o la que responde más rápido</string>
     <string name="set_a_merge_by_resolution">Resolución</string>
     <string name="set_a_merge_by_latency">Latencia</string>
     <string name="set_a_merge_scope">Fusionar entre</string>

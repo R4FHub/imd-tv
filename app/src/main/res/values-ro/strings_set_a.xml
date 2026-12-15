@@ -300,7 +300,7 @@
     <string name="set_a_merge_dupes">Combină canalele</string>
     <string name="set_a_merge_dupes_expl">Canalele dintr-o categorie care diferă doar prin prefix / sufix sau Channel 1 în loc de Channel One etc. apar ca un singur canal.</string>
     <string name="set_a_merge_by">Combină după</string>
-    <string name="set_a_merge_by_expl">Ce sursă redă un canal combinat: cea mai bună rezoluție după nume sau cea care răspunde cel mai repede</string>
+    <string name="set_a_merge_by_expl">Ce sursă redă un canal combinat: cea mai bună rezoluție sau cea care răspunde cel mai repede</string>
     <string name="set_a_merge_by_resolution">Rezoluție</string>
     <string name="set_a_merge_by_latency">Latență</string>
     <string name="set_a_merge_scope">Combină între</string>
