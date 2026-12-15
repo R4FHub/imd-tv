@@ -142,6 +142,9 @@
     <string name="set_a_remove_logo_pack_confirm">Elimini pachetul tău de logouri? Canalele revin la celelalte logouri. OK pentru confirmare.</string>
     <string name="set_a_time_offset">Decalaj orar · %1$s</string>
     <string name="set_a_update_now">Actualizează acum</string>
+    <string name="set_a_guide_downloading">Se descarcă %1$s (%2$d din %3$d)</string>
+    <string name="set_a_guide_saving">Se salvează %1$s (%2$d din %3$d)</string>
+    <string name="set_a_guide_matching">Se asociază canalele cu ghidul</string>
     <string name="set_a_updating_guide">Se actualizează ghidul… Poate dura câteva minute</string>
     <string name="set_a_download_guide">Descarcă ghidul TV acum</string>
     <string name="set_a_epg_sources">Surse EPG</string>

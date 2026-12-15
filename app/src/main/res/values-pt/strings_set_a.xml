@@ -142,6 +142,9 @@
     <string name="set_a_remove_logo_pack_confirm">Remover o seu pacote de logótipos? Os canais voltam a usar os outros logótipos. OK para confirmar.</string>
     <string name="set_a_time_offset">Desfasamento horário · %1$s</string>
     <string name="set_a_update_now">Atualizar agora</string>
+    <string name="set_a_guide_downloading">A transferir %1$s (%2$d de %3$d)</string>
+    <string name="set_a_guide_saving">A guardar %1$s (%2$d de %3$d)</string>
+    <string name="set_a_guide_matching">A associar canais ao guia</string>
     <string name="set_a_updating_guide">A atualizar o guia… Pode demorar alguns minutos</string>
     <string name="set_a_download_guide">Transferir o guia de TV agora</string>
     <string name="set_a_epg_sources">Fontes EPG</string>

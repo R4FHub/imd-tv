@@ -49,7 +49,8 @@ class EpgImporter(
     private val sink: (List<ProgrammeEntity>) -> Unit = programmeSink ?: { db.programmeDao().insertAllBlocking(it) }
 
     /** Returns the number of programmes stored. */
-    suspend fun import(source: EpgSourceEntity, daysToKeep: Int, pastDays: Int, batchSize: Int = 2000, /** Keep catch-up channels' programmes as far back as their archive goes (#75). */ catchUp: Boolean = false): Int =
+    suspend fun import(source: EpgSourceEntity, daysToKeep: Int, pastDays: Int, batchSize: Int = 2000, /** Keep catch-up channels' programmes as far back as their archive goes (#75). */ catchUp: Boolean = false,
+               /** Called once the file is downloaded, before it is read and saved (#162's progress). */ onSaving: suspend () -> Unit = {}): Int =
         withContext(GuideWork) {
             val t = now()
             val from = t - pastDays * DAY
@@ -72,6 +73,7 @@ class EpgImporter(
                     }
                 }
                 Log.i(TAG, "Downloaded ${logUrl(source.url)}: ${file.length() / 1024} KB in ${now() - t} ms")
+                onSaving()
                 // The generation from the database: a caller's copy of the source may be older than the last import.
                 val shown = db.epgDao().source(source.id)?.gen ?: return@withContext 0
                 val archive = if (!catchUp) emptyMap() else db.epgDao().archiveDays(source.id).associate { it.id to t - minOf(it.days, MAX_ARCHIVE_DAYS) * DAY }

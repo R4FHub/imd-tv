@@ -142,6 +142,9 @@
     <string name="set_a_remove_logo_pack_confirm">Dein Logopaket entfernen? Sender nutzen wieder ihre anderen Logos. Mit OK bestätigen.</string>
     <string name="set_a_time_offset">Zeitversatz · %1$s</string>
     <string name="set_a_update_now">Jetzt aktualisieren</string>
+    <string name="set_a_guide_downloading">Lade %1$s herunter (%2$d von %3$d)</string>
+    <string name="set_a_guide_saving">Speichere %1$s (%2$d von %3$d)</string>
+    <string name="set_a_guide_matching">Sender werden dem Programm zugeordnet</string>
     <string name="set_a_updating_guide">Programm wird aktualisiert… Das kann einige Minuten dauern</string>
     <string name="set_a_download_guide">TV-Programm jetzt laden</string>
     <string name="set_a_epg_sources">EPG-Quellen</string>

@@ -142,6 +142,9 @@
     <string name="set_a_remove_logo_pack_confirm">Logo paketiniz kaldırılsın mı? Kanallar diğer logolarına döner. Onaylamak için Tamam.</string>
     <string name="set_a_time_offset">Zaman kayması · %1$s</string>
     <string name="set_a_update_now">Şimdi güncelle</string>
+    <string name="set_a_guide_downloading">%1$s indiriliyor (%2$d / %3$d)</string>
+    <string name="set_a_guide_saving">%1$s kaydediliyor (%2$d / %3$d)</string>
+    <string name="set_a_guide_matching">Kanallar rehberle eşleştiriliyor</string>
     <string name="set_a_updating_guide">Rehber güncelleniyor… Birkaç dakika sürebilir</string>
     <string name="set_a_download_guide">TV rehberini şimdi indir</string>
     <string name="set_a_epg_sources">EPG kaynakları</string>

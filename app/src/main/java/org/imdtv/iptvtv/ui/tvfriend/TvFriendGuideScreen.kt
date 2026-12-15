@@ -115,7 +115,8 @@ private fun Clock(vm: LiveViewModel, pingMs: Int?, showCategory: Boolean, modifi
         pingMs?.let { Text("  |  ${org.imdtv.iptvtv.ui.pingLabel(it)}", fontSize = 13.sp, color = muted, maxLines = 1, softWrap = false) }
         val waiting = vm.guideWaiting.collectAsState().value
         waiting?.let { Text(org.imdtv.iptvtv.ui.live.guideWaitText(it), fontSize = 13.sp, color = muted, maxLines = 1, softWrap = false) }
-        if (waiting == null && vm.guideUpdating.collectAsState().value) Text(stringResource(org.imdtv.iptvtv.R.string.live_updating_guide), fontSize = 13.sp, color = muted, maxLines = 1, softWrap = false)
+        if (waiting == null && vm.guideUpdating.collectAsState().value) Text(vm.guideProgress.collectAsState().value?.let { "  " + org.imdtv.iptvtv.ui.settings.guideProgressText(it, short = true) } ?: stringResource(org.imdtv.iptvtv.R.string.live_updating_guide),
+            fontSize = 13.sp, color = muted, maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
     }
 }
 

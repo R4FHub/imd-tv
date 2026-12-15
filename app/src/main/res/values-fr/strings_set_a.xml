@@ -142,6 +142,9 @@
     <string name="set_a_remove_logo_pack_confirm">Supprimer votre pack de logos ? Les chaînes reprennent leurs autres logos. OK pour confirmer.</string>
     <string name="set_a_time_offset">Décalage horaire · %1$s</string>
     <string name="set_a_update_now">Mettre à jour maintenant</string>
+    <string name="set_a_guide_downloading">Téléchargement de %1$s (%2$d sur %3$d)</string>
+    <string name="set_a_guide_saving">Enregistrement de %1$s (%2$d sur %3$d)</string>
+    <string name="set_a_guide_matching">Association des chaînes au guide</string>
     <string name="set_a_updating_guide">Mise à jour du guide… Cela peut prendre quelques minutes</string>
     <string name="set_a_download_guide">Télécharger le guide TV maintenant</string>
     <string name="set_a_epg_sources">Sources EPG</string>

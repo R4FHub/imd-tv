@@ -142,6 +142,9 @@
     <string name="set_a_remove_logo_pack_confirm">Rimuovere il tuo pacchetto loghi? I canali tornano agli altri loghi. OK per confermare.</string>
     <string name="set_a_time_offset">Sfasamento orario · %1$s</string>
     <string name="set_a_update_now">Aggiorna ora</string>
+    <string name="set_a_guide_downloading">Download di %1$s (%2$d di %3$d)</string>
+    <string name="set_a_guide_saving">Salvataggio di %1$s (%2$d di %3$d)</string>
+    <string name="set_a_guide_matching">Abbinamento dei canali alla guida</string>
     <string name="set_a_updating_guide">Aggiornamento guida… Può richiedere qualche minuto</string>
     <string name="set_a_download_guide">Scarica ora la guida TV</string>
     <string name="set_a_epg_sources">Fonti EPG</string>

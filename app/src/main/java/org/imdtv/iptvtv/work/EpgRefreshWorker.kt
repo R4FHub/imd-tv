@@ -79,11 +79,14 @@ class EpgRefreshWorker(context: Context, params: WorkerParameters) : CoroutineWo
             if (sources.isEmpty() && p.id != active) continue
             val due = if (overdueOnly) sources.filter { overdue(it.lastFetched, started, settings.epgUpdateIntervalHours) } else sources
             val failedBefore = failed
-            for (s in due) {
-                if (importedThisRun(s.lastFetched, firstStart) || sameDays && (s.lastFetched ?: 0) >= queued) continue
+            val todo = due.filterNot { s -> importedThisRun(s.lastFetched, firstStart) || sameDays && (s.lastFetched ?: 0) >= queued }
+            for ((i, s) in todo.withIndex()) {
                 attempted++
+                val name = s.name ?: android.net.Uri.parse(s.url).host ?: ""
+                stage(GuideStage.DOWNLOADING, name, i + 1, todo.size, started)
                 // One bad source must not block the others; keep its previous guide (importer is atomic).
-                runCatching { c.epgImporter.import(s, settings.epgDaysToKeep, settings.epgPastDays, catchUp = settings.catchUpOn) }
+                runCatching { c.epgImporter.import(s, settings.epgDaysToKeep, settings.epgPastDays, catchUp = settings.catchUpOn,
+                    onSaving = { stage(GuideStage.SAVING, name, i + 1, todo.size, started) }) }
                     .onSuccess { c.db.epgDao().setStatus(s.id, epgOkStatus(applicationContext, System.currentTimeMillis(), it, ZoneId.systemDefault())) }
                     .onFailure {
                         if (it is CancellationException) throw it
@@ -94,6 +97,7 @@ class EpgRefreshWorker(context: Context, params: WorkerParameters) : CoroutineWo
             }
             if (overdueOnly && failed - failedBefore == due.size) continue // nothing new to match
             val t = System.currentTimeMillis()
+            stage(GuideStage.MATCHING, "", 0, 0, started)
             val m = c.epgMatcher.rematch(p.id, mode)
             Log.i(EpgImporter.TAG, "Provider ${p.id}: ${m.matched} matched (${m.borrowed} borrowed), ${m.unmatched} unmatched in ${System.currentTimeMillis() - t} ms")
         }
@@ -103,7 +107,26 @@ class EpgRefreshWorker(context: Context, params: WorkerParameters) : CoroutineWo
         return Result.success()
     }
 
+    /** #162: what the run is doing, read by [progress]. Best effort: a progress write that fails doesn't stop the run. */
+    private suspend fun stage(stage: GuideStage, source: String, i: Int, n: Int, started: Long) {
+        runCatching { setProgress(workDataOf(P_STAGE to stage.name, P_SOURCE to source, P_I to i, P_N to n, P_STARTED to started)) }
+            .onFailure { if (it is CancellationException) throw it }
+    }
+
     companion object {
+        private const val P_STAGE = "stage"; private const val P_SOURCE = "source"; private const val P_I = "i"; private const val P_N = "n"; private const val P_STARTED = "started"
+
+        /** The running refresh's stage (#162); null when none runs or it hasn't said yet. */
+        fun progress(context: Context): kotlinx.coroutines.flow.Flow<GuideProgress?> =
+            WorkManager.getInstance(context).getWorkInfosFlow(androidx.work.WorkQuery.fromUniqueWorkNames(listOf(NOW, "epg-refresh", NAME_OVERDUE)))
+                .map { infos -> infos.firstOrNull { it.state == WorkInfo.State.RUNNING }?.progress?.let(::progressOf) }
+                .distinctUntilChanged()
+
+        internal fun progressOf(d: androidx.work.Data): GuideProgress? {
+            val stage = GuideStage.entries.find { it.name == d.getString(P_STAGE) } ?: return null
+            return GuideProgress(stage, d.getString(P_SOURCE).orEmpty(), d.getInt(P_I, 0), d.getInt(P_N, 0), d.getLong(P_STARTED, 0L))
+        }
+
         private val running = kotlinx.coroutines.sync.Mutex()
         private var lastDays: Pair<Int, Int>? = null // under [running]
 
@@ -214,3 +237,7 @@ class EpgRefreshWorker(context: Context, params: WorkerParameters) : CoroutineWo
         }
     }
 }
+
+enum class GuideStage { DOWNLOADING, SAVING, MATCHING }
+/** [i] of [n] guides; [started]: when the run began (the stopwatch). */
+data class GuideProgress(val stage: GuideStage, val source: String, val i: Int, val n: Int, val started: Long)

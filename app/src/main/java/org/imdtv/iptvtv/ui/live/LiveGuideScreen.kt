@@ -112,7 +112,8 @@ fun LiveGuideScreen(vm: LiveViewModel, nav: @Composable () -> Unit, onFullScreen
             waiting?.let { Text(guideWaitText(it), fontSize = 11.sp, color = colors.muted) }
             if (waiting == null && updating) {
                 Spacer(Modifier.width(16.dp)); Spinner(size = 11.dp, color = colors.muted)
-                Text(stringResource(R.string.live_updating_guide), fontSize = 11.sp, color = colors.muted)
+                Text(vm.guideProgress.collectAsState().value?.let { "  " + org.imdtv.iptvtv.ui.settings.guideProgressText(it, short = true) } ?: stringResource(R.string.live_updating_guide),
+                    fontSize = 11.sp, color = colors.muted, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             }
         }
 

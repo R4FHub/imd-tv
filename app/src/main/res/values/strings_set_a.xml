@@ -144,6 +144,9 @@
     <string name="set_a_remove_logo_pack_confirm">Remove your logo pack? Channels go back to their other logos. OK to confirm.</string>
     <string name="set_a_time_offset">Time offset · %1$s</string>
     <string name="set_a_update_now">Update now</string>
+    <string name="set_a_guide_downloading">Downloading %1$s (%2$d of %3$d)</string>
+    <string name="set_a_guide_saving">Saving %1$s (%2$d of %3$d)</string>
+    <string name="set_a_guide_matching">Matching channels to the guide</string>
     <string name="set_a_updating_guide">Updating guide… This can take a few minutes</string>
     <string name="set_a_download_guide">Download the TV guide now</string>
     <string name="set_a_epg_sources">EPG sources</string>

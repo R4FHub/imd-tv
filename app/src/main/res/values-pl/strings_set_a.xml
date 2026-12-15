@@ -142,6 +142,9 @@
     <string name="set_a_remove_logo_pack_confirm">Usunąć Twój pakiet logo? Kanały wrócą do innych logo. OK, aby potwierdzić.</string>
     <string name="set_a_time_offset">Przesunięcie czasu · %1$s</string>
     <string name="set_a_update_now">Aktualizuj teraz</string>
+    <string name="set_a_guide_downloading">Pobieranie %1$s (%2$d z %3$d)</string>
+    <string name="set_a_guide_saving">Zapisywanie %1$s (%2$d z %3$d)</string>
+    <string name="set_a_guide_matching">Dopasowywanie kanałów do przewodnika</string>
     <string name="set_a_updating_guide">Aktualizowanie przewodnika… To może potrwać kilka minut</string>
     <string name="set_a_download_guide">Pobierz przewodnik TV teraz</string>
     <string name="set_a_epg_sources">Źródła EPG</string>

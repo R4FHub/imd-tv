@@ -52,20 +52,13 @@ import org.imdtv.iptvtv.data.epg.OFFSET_STEPS
 import org.imdtv.iptvtv.data.epg.formatOffset
 import org.imdtv.iptvtv.data.settings.EPG_INTERVALS
 
-/** A row whose value Left/Right step through [values] (OK steps forward and wraps). */
+/**
+ * A choice from [values] in a ▾ menu. It was a ‹ › stepper on Left/Right, but then Left never left the row: at the bottom of
+ * TV guide (EPG), Left changed Past days to keep instead of going back to the groups (#157).
+ */
 @Composable
 fun <T> StepperRow(title: String, explanation: String, values: List<T>, current: T, label: (T) -> String, modifier: Modifier = Modifier,
-    onChange: (T) -> Unit) {
-    val i = values.indexOf(current).coerceAtLeast(0)
-    var width by remember { mutableIntStateOf(0) }
-    SettingRow(title, explanation, "‹ ${label(values[i])} ›", modifier.onSizeChanged { width = it.width }
-        .onTouchTap { p -> values.getOrNull(i + if (p.x < width / 2) -1 else 1)?.let(onChange) } // touch: left half ‹, right half ›
-        .onPreviewKeyEvent { e ->
-        val step = when (e.key) { Key.DirectionLeft -> -1; Key.DirectionRight -> 1; else -> return@onPreviewKeyEvent false }
-        if (e.type == KeyEventType.KeyDown) values.getOrNull(i + step)?.let(onChange)
-        true
-    }) { } // OK does nothing: a stray press mustn't change a setting (user, 2026-11-12)
-}
+    onChange: (T) -> Unit) = ChoiceRow(title, explanation, values, current, { label(it) }, modifier, onPick = onChange)
 
 /** A source's time offset, −12:00 to +12:00 in 15-minute steps; its last status is the explanation. */
 @Composable
@@ -90,7 +83,7 @@ fun EpgGroupRows(vm: SettingsViewModel, first: Modifier, sourcesOpener: Modifier
     var osPrompt by remember { mutableStateOf(false) }
     val updating by vm.guideUpdating.collectAsState()
     val waiting by vm.guideWaiting.collectAsState()
-    SettingRow(stringResource(R.string.set_a_update_now), if (waiting != null) org.imdtv.iptvtv.ui.live.guideWaitText(waiting!!).trim() else if (updating) stringResource(R.string.set_a_updating_guide) else guideStatus(sources, s.guidesOff) ?: stringResource(R.string.set_a_download_guide),
+    SettingRow(stringResource(R.string.set_a_update_now), if (waiting != null) org.imdtv.iptvtv.ui.live.guideWaitText(waiting!!).trim() else if (updating) vm.guideProgress.collectAsState().value?.let { guideProgressText(it) } ?: stringResource(R.string.set_a_updating_guide) else guideStatus(sources, s.guidesOff) ?: stringResource(R.string.set_a_download_guide),
         null, first, busy = updating) { vm.refreshGuide() }
     SettingRow(stringResource(R.string.set_a_epg_sources), stringResource(R.string.set_a_epg_sources_expl), "${sources.size} ›", sourcesOpener) { onOpenSources() }
     PriorityRows(R.string.set_a_priority_where_guides, s.guideOrder, GuideKind.entries, 3, { stringResource(it.labelRes) }, defaults = DEFAULT_GUIDE_ORDER) { order ->
@@ -194,3 +187,20 @@ fun EpgSourcesPage(vm: SettingsViewModel, modifier: Modifier, first: FocusReques
         }
     }
 }
+
+/** #162: "Downloading UK1 (2 of 6) · 0:42": the stage, then a stopwatch from the run's start that ticks each second. */
+@Composable
+fun guideProgressText(p: org.imdtv.iptvtv.work.GuideProgress, /** The guide's status line: no guide name, which cut the time off. */ short: Boolean = false): String {
+    val now by androidx.compose.runtime.produceState(System.currentTimeMillis(), p.started) {
+        while (true) { value = System.currentTimeMillis(); kotlinx.coroutines.delay(1_000) }
+    }
+    val stage = if (short && p.stage != org.imdtv.iptvtv.work.GuideStage.MATCHING) stringResource(R.string.live_updating_guide).trim() + " (${p.i}/${p.n})" else when (p.stage) {
+        org.imdtv.iptvtv.work.GuideStage.DOWNLOADING -> stringResource(R.string.set_a_guide_downloading, p.source, p.i, p.n)
+        org.imdtv.iptvtv.work.GuideStage.SAVING -> stringResource(R.string.set_a_guide_saving, p.source, p.i, p.n)
+        org.imdtv.iptvtv.work.GuideStage.MATCHING -> stringResource(R.string.set_a_guide_matching)
+    }
+    return "$stage · ${stopwatch(now - p.started)}"
+}
+
+/** 42 s → "0:42", 1 h 2 min → "1:02:00". */
+internal fun stopwatch(ms: Long): String = (ms.coerceAtLeast(0) / 1000).let { s -> if (s >= 3600) "%d:%02d:%02d".format(s / 3600, s % 3600 / 60, s % 60) else "%d:%02d".format(s / 60, s % 60) }
