@@ -164,7 +164,7 @@
     <string name="set_a_update_on_start_expl">Uygulama her açıldığında rehberi indir</string>
     <string name="set_a_update_on_playlist">Oynatma listesi değişince güncelle</string>
     <string name="set_a_update_on_playlist_expl">Oynatma listesi güncellemesinden sonra rehberi indir</string>
-    <string name="set_a_days_keep">Saklanacak gün</string>
+    <string name="set_a_days_keep">Saklanacak gelecek günler</string>
     <string name="set_a_days_keep_expl">Her güncellemede saklanan gelecek program günü sayısı</string>
     <string name="set_a_past_days_keep">Saklanacak geçmiş gün</string>
     <string name="set_a_past_days_keep_expl">Her güncellemede saklanan geçmiş program günü sayısı</string>
@@ -375,6 +375,10 @@
     <string name="set_a_genre_groups">Türler</string>
     <string name="set_a_genre_groups_expl">Listeye Tüm spor, Tüm haberler, Tüm çocuk ve daha fazlasını ekler; her biri listenin adında bunu geçen kategorilerini toplar</string>
     <string name="set_a_sources_provider">Sağlayıcınızdan</string>
+    <string name="set_a_new_source">Yeni kaynak</string>
+    <string name="set_a_time_offsets">Zaman kaydırmaları</string>
+    <string name="set_a_offset_hours">Saat</string>
+    <string name="set_a_offset_minutes">Dakika</string>
     <string name="set_a_sources_yours">Kaynaklarınız</string>
     <string name="set_a_sources_open">Açık kaynak</string>
 </resources>

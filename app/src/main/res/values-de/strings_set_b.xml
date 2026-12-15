@@ -415,8 +415,9 @@
     <string name="set_b_group_recording">Aufnahme &amp; Live-Pause</string>
     <string name="set_b_group_picture">Bild &amp; Ton</string>
     <string name="set_b_group_remote">Fernbedienung</string>
-    <string name="set_b_group_system">System</string>
+    <string name="set_b_group_system">App</string>
     <string name="set_b_media_servers_expl">Plex, Jellyfin, Emby, Stremio und Netzwerkordner</string>
+    <string name="set_b_playlists_expl">Playlists hinzufügen, aktualisieren und verwalten</string>
     <string name="set_b_watching_full">Beim Vollbild-Fernsehen</string>
     <string name="set_b_watching_full_expl">Was jede Pfeiltaste im Vollbild-Live-TV bewirkt</string>
     <string name="set_a_update_servers_every">Medienserver aktualisieren alle</string>
@@ -432,6 +433,6 @@
     <string name="set_a_delete_server_confirm">%1$s löschen? Die Filme, Serien und der Wiedergabefortschritt werden entfernt. Mit OK bestätigen.</string>
     <string name="vod_rec_save_recordings_to">Aufnahmen speichern unter</string>
     <string name="set_b_save_shift_to">Live-Pause speichern unter</string>
-    <string name="set_a_offset_hint">Stunden und Minuten eingeben, z. B. +1, -2:30 oder 0</string>
-    <string name="set_a_offset_bad">Das ist keine Zeitverschiebung. Gib sie so ein: +1, -2:30 oder 0 (bis zu 12 Stunden)</string>
+    <string name="set_a_offset_hint">Wähle + oder −, dann gib Stunden und Minuten ein</string>
+    <string name="set_a_offset_bad">Das ist keine Zeitverschiebung: Minuten bis 59, Verschiebung bis 12 Stunden</string>
 </resources>

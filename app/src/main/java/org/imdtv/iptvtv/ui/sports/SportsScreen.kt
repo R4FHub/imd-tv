@@ -222,7 +222,8 @@ internal fun GameCard(g: Game, favTeams: Set<String>, modifier: Modifier = Modif
 
 @Composable
 @OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
-fun SportsScreen(vm: SportsViewModel, live: LiveViewModel, nav: @Composable () -> Unit, onFull: (ChannelEntity) -> Unit, onMatch: (Game) -> Unit) {
+fun SportsScreen(vm: SportsViewModel, live: LiveViewModel, nav: @Composable () -> Unit, onFull: (ChannelEntity) -> Unit, onMatch: (Game) -> Unit,
+                 /** Celestial Q: the picture plays in its left column, so the pane keeps the score card. */ colPreview: Boolean = false) {
     val s by vm.settings.collectAsState()
     val page by vm.page.collectAsState()
     val sport = vm.sport(s)
@@ -259,7 +260,7 @@ fun SportsScreen(vm: SportsViewModel, live: LiveViewModel, nav: @Composable () -
         // Back from a page: focus its row of pills (the page's own items have gone).
         LaunchedEffect(page) { if (pillsAfterBack) { pillsAfterBack = false; androidx.compose.runtime.withFrameNanos { }; runCatching { pageFocus.requestFocus() } } }
         when (page) {
-            SportsPage.GAMES -> GamesPage(vm, live, s, vm.gameSports(s), screen, onFull, onMatch)
+            SportsPage.GAMES -> GamesPage(vm, live, s, vm.gameSports(s), screen, onFull, onMatch, colPreview)
             SportsPage.TEAMS -> TeamsPage(vm, s, sport)
             SportsPage.LEAGUES -> LeaguesPage(vm, s, sport)
             SportsPage.STANDINGS -> StandingsPage(vm, s, sport)
@@ -290,7 +291,7 @@ fun SportsSettingsRows(s: AppSettings, update: ((AppSettings) -> AppSettings) ->
 }
 
 @Composable
-private fun androidx.compose.foundation.layout.BoxScope.GamesPage(vm: SportsViewModel, live: LiveViewModel, s: AppSettings, sports: List<Sport>, screen: Size, onFull: (ChannelEntity) -> Unit, onMatch: (Game) -> Unit) {
+private fun androidx.compose.foundation.layout.BoxScope.GamesPage(vm: SportsViewModel, live: LiveViewModel, s: AppSettings, sports: List<Sport>, screen: Size, onFull: (ChannelEntity) -> Unit, onMatch: (Game) -> Unit, colPreview: Boolean) {
     val offset by vm.dayOffset.collectAsState()
     val fetched = vm.games.collectAsState().value.let { f -> if (s.spoilerFree && f != null) f.copy(value = f.value.map { it.spoilerFree() }) else f }
     val failed by vm.failed.collectAsState()
@@ -407,7 +408,7 @@ private fun androidx.compose.foundation.layout.BoxScope.GamesPage(vm: SportsView
         }
         // Preview pane: the channel showing the game, else its score card. OK = full screen.
         val tv = pane?.tv?.takeIf { it.liveAt(System.currentTimeMillis()) }
-        LaunchedEffect(tv?.ch?.id) { if (tv != null) live.preview(tv.ch, ask = false) else live.player.stop() }
+        LaunchedEffect(tv?.ch?.id) { if (tv != null) live.preview(tv.ch, ask = false) else if (!colPreview) live.player.stop() } // Q: the column's picture carries on
         val fade = s.sportsPreviewFade && LocalGlassBackdrop.current == null // Liquid: framed, like its guide
         val multiFocus = remember { FocusRequester() }
         LaunchedEffect(toPane, pane?.game?.id) { if (toPane != null && pane?.game?.id == toPane) { toPane = null; runCatching { paneFocus.requestFocus() } } }
@@ -417,7 +418,7 @@ private fun androidx.compose.foundation.layout.BoxScope.GamesPage(vm: SportsView
                 // Unhandled (card scrolled away): the usual Down.
                 .onPreviewKeyEvent { e -> e.type == KeyEventType.KeyDown && e.key == Key.DirectionDown && cameFrom != null && runCatching { fromCard.requestFocus() }.isSuccess }) { f ->
             Box(Modifier.fillMaxSize()) {
-                if (tv != null) {
+                if (tv != null && !colPreview) {
                     Preview(live, visible = true, screen = screen, edge = if (fade) PreviewEdge.NONE else PreviewEdge.RIM, modifier = Modifier.fillMaxSize())
                     if (fade) PanelFade(screen)
                 } else pane?.game?.let { ScoreCard(it, Modifier.fillMaxSize()) }

@@ -415,8 +415,9 @@
     <string name="set_b_group_recording">Recording &amp; live pause</string>
     <string name="set_b_group_picture">Picture &amp; sound</string>
     <string name="set_b_group_remote">Remote control</string>
-    <string name="set_b_group_system">System</string>
+    <string name="set_b_group_system">App</string>
     <string name="set_b_media_servers_expl">Plex, Jellyfin, Emby, Stremio and network folders</string>
+    <string name="set_b_playlists_expl">Add, update and manage your playlists</string>
     <string name="set_b_watching_full">While watching full screen</string>
     <string name="set_b_watching_full_expl">What each arrow does on full screen live TV</string>
     <string name="set_a_update_servers_every">Update media servers every</string>
@@ -432,6 +433,6 @@
     <string name="set_a_delete_server_confirm">Delete %1$s? Its films, series and watch progress are removed. OK to confirm.</string>
     <string name="vod_rec_save_recordings_to">Save recordings to</string>
     <string name="set_b_save_shift_to">Save live pause to</string>
-    <string name="set_a_offset_hint">Type hours and minutes, like +1, -2:30 or 0</string>
-    <string name="set_a_offset_bad">That isn\'t a time offset. Type it like +1, -2:30 or 0 (up to 12 hours)</string>
+    <string name="set_a_offset_hint">Pick + or −, then type the hours and minutes</string>
+    <string name="set_a_offset_bad">That isn\'t a time offset: minutes go up to 59, and the offset up to 12 hours</string>
 </resources>

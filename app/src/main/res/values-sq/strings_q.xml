@@ -10,4 +10,5 @@
     <string name="q_home_series">Vazhdo serialet</string>
     <string name="q_home_channels">Kanalet e fundit</string>
     <string name="q_home_empty">Ende asgjë këtu. Kanalet, filmat dhe serialet që shikoni shfaqen këtu.</string>
+    <string name="q_ping">Ping: %1$dms</string>
 </resources>

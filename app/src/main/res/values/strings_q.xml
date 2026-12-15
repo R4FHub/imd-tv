@@ -12,4 +12,5 @@
     <string name="q_home_series">Continue watching series</string>
     <string name="q_home_channels">Recent channels</string>
     <string name="q_home_empty">Nothing here yet. Channels, movies and series you watch show up here.</string>
+    <string name="q_ping">Ping: %1$dms</string>
 </resources>

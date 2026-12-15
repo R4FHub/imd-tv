@@ -164,7 +164,7 @@
     <string name="set_a_update_on_start_expl">Λήψη του οδηγού κάθε φορά που ανοίγει η εφαρμογή</string>
     <string name="set_a_update_on_playlist">Ενημέρωση όταν αλλάζει η λίστα</string>
     <string name="set_a_update_on_playlist_expl">Λήψη του οδηγού μετά από ενημέρωση λίστας</string>
-    <string name="set_a_days_keep">Ημέρες διατήρησης</string>
+    <string name="set_a_days_keep">Επόμενες ημέρες προς διατήρηση</string>
     <string name="set_a_days_keep_expl">Ημέρες επερχόμενων εκπομπών που αποθηκεύονται σε κάθε ενημέρωση</string>
     <string name="set_a_past_days_keep">Παρελθούσες ημέρες διατήρησης</string>
     <string name="set_a_past_days_keep_expl">Ημέρες παλαιότερων εκπομπών που αποθηκεύονται σε κάθε ενημέρωση</string>
@@ -375,6 +375,10 @@
     <string name="set_a_genre_groups">Είδη</string>
     <string name="set_a_genre_groups_expl">Προσθέτει στη λίστα Όλα τα αθλητικά, Όλες οι ειδήσεις, Όλα τα παιδικά και άλλα, καθένα με τις κατηγορίες της λίστας που το έχουν στο όνομα</string>
     <string name="set_a_sources_provider">Από τον πάροχό σας</string>
+    <string name="set_a_new_source">Νέα πηγή</string>
+    <string name="set_a_time_offsets">Χρονικές μετατοπίσεις</string>
+    <string name="set_a_offset_hours">Ώρες</string>
+    <string name="set_a_offset_minutes">Λεπτά</string>
     <string name="set_a_sources_yours">Οι πηγές σας</string>
     <string name="set_a_sources_open">Ανοιχτού κώδικα</string>
 </resources>

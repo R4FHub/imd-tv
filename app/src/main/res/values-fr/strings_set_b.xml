@@ -415,8 +415,9 @@
     <string name="set_b_group_recording">Enregistrement et pause du direct</string>
     <string name="set_b_group_picture">Image et son</string>
     <string name="set_b_group_remote">Télécommande</string>
-    <string name="set_b_group_system">Système</string>
+    <string name="set_b_group_system">Application</string>
     <string name="set_b_media_servers_expl">Plex, Jellyfin, Emby, Stremio et dossiers réseau</string>
+    <string name="set_b_playlists_expl">Ajoutez, mettez à jour et gérez vos playlists</string>
     <string name="set_b_watching_full">Pendant le visionnage en plein écran</string>
     <string name="set_b_watching_full_expl">Ce que fait chaque flèche en TV en direct plein écran</string>
     <string name="set_a_update_servers_every">Actualiser les serveurs multimédia toutes les</string>
@@ -432,6 +433,6 @@
     <string name="set_a_delete_server_confirm">Supprimer %1$s ? Ses films, séries et la progression de visionnage seront supprimés. OK pour confirmer.</string>
     <string name="vod_rec_save_recordings_to">Enregistrer les enregistrements dans</string>
     <string name="set_b_save_shift_to">Enregistrer la pause du direct dans</string>
-    <string name="set_a_offset_hint">Saisissez des heures et minutes, comme +1, -2:30 ou 0</string>
-    <string name="set_a_offset_bad">Ce n\'est pas un décalage horaire. Saisissez-le comme +1, -2:30 ou 0 (jusqu\'à 12 heures)</string>
+    <string name="set_a_offset_hint">Choisissez + ou −, puis saisissez les heures et les minutes</string>
+    <string name="set_a_offset_bad">Ce n\'est pas un décalage horaire : les minutes vont jusqu\'à 59 et le décalage jusqu\'à 12 heures</string>
 </resources>

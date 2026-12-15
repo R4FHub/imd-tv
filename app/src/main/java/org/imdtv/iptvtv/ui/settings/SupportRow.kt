@@ -62,13 +62,14 @@ const val CONTACT_EMAIL = "support@imd-tv.com"
 /** Settings › About: version, website, source, licence, contact, and the quiet Support IMD TV entry. */
 @Composable
 fun AboutRows(first: Modifier) {
-    VersionRow(first)
+    // Support IMD TV first (user, 15 Dec).
+    QrRow(stringResource(R.string.set_b_support), stringResource(R.string.set_b_support_expl), null, R.drawable.support_qr, SUPPORT_LABEL, first)
+    VersionRow(Modifier)
     QrRow(stringResource(R.string.set_b_website), stringResource(R.string.set_b_website_expl), WEBSITE_LABEL, R.drawable.website_qr, WEBSITE_LABEL)
     QrRow(stringResource(R.string.set_b_source), stringResource(R.string.set_b_source_expl), SITE_LABEL, R.drawable.site_qr, SITE_LABEL)
     SettingRow(stringResource(R.string.set_b_licence), stringResource(R.string.set_b_licence_expl), "GPL-3.0") {}
     SettingRow(stringResource(R.string.set_b_contact), stringResource(R.string.set_b_contact_expl), CONTACT_EMAIL) {}
     SendLogsRow()
-    QrRow(stringResource(R.string.set_b_support), stringResource(R.string.set_b_support_expl), null, R.drawable.support_qr, SUPPORT_LABEL)
 }
 
 /** Version: OK opens the update prompt when there is one, else checks GitHub now. */
@@ -96,9 +97,9 @@ private fun VersionRow(first: Modifier) {
 
 /** A row whose OK shows a QR code for [label] (a TV has no browser) with the address written out. Never prompts. */
 @Composable
-private fun QrRow(title: String, explanation: String, value: String?, qr: Int, label: String) {
+private fun QrRow(title: String, explanation: String, value: String?, qr: Int, label: String, modifier: Modifier = Modifier) {
     var open by remember { mutableStateOf(false) }
-    SettingRow(title, explanation, value) { open = true }
+    SettingRow(title, explanation, value, modifier) { open = true }
     if (open) MenuFrame(title, onDismiss = { open = false }) { first ->
         Box(Modifier.fillMaxWidth().padding(vertical = 8.dp), contentAlignment = Alignment.Center) {
             // The QR is drawn at 1 px per module: scale without smoothing or phones can't read it.

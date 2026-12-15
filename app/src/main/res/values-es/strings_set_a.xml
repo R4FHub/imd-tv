@@ -164,7 +164,7 @@
     <string name="set_a_update_on_start_expl">Descarga la guía cada vez que se abre la aplicación</string>
     <string name="set_a_update_on_playlist">Actualizar cuando cambie la lista</string>
     <string name="set_a_update_on_playlist_expl">Descarga la guía tras actualizar la lista de reproducción</string>
-    <string name="set_a_days_keep">Días a conservar</string>
+    <string name="set_a_days_keep">Días futuros a conservar</string>
     <string name="set_a_days_keep_expl">Días de programas futuros que se guardan en cada actualización</string>
     <string name="set_a_past_days_keep">Días pasados a conservar</string>
     <string name="set_a_past_days_keep_expl">Días de programas pasados que se guardan en cada actualización</string>
@@ -375,6 +375,10 @@
     <string name="set_a_genre_groups">Géneros</string>
     <string name="set_a_genre_groups_expl">Añade Todo deportes, Todo noticias, Todo infantil y más a la lista, cada uno con las categorías de la lista que lo llevan en el nombre</string>
     <string name="set_a_sources_provider">De tu proveedor</string>
+    <string name="set_a_new_source">Nueva fuente</string>
+    <string name="set_a_time_offsets">Desfases horarios</string>
+    <string name="set_a_offset_hours">Horas</string>
+    <string name="set_a_offset_minutes">Minutos</string>
     <string name="set_a_sources_yours">Tus fuentes</string>
     <string name="set_a_sources_open">Código abierto</string>
 </resources>

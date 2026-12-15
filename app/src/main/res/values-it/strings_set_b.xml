@@ -415,8 +415,9 @@
     <string name="set_b_group_recording">Registrazione e pausa in diretta</string>
     <string name="set_b_group_picture">Immagine e audio</string>
     <string name="set_b_group_remote">Telecomando</string>
-    <string name="set_b_group_system">Sistema</string>
+    <string name="set_b_group_system">App</string>
     <string name="set_b_media_servers_expl">Plex, Jellyfin, Emby, Stremio e cartelle di rete</string>
+    <string name="set_b_playlists_expl">Aggiungi, aggiorna e gestisci le tue playlist</string>
     <string name="set_b_watching_full">Durante la visione a schermo intero</string>
     <string name="set_b_watching_full_expl">Cosa fa ogni freccia nella TV live a schermo intero</string>
     <string name="set_a_update_servers_every">Aggiorna i server multimediali ogni</string>
@@ -432,6 +433,6 @@
     <string name="set_a_delete_server_confirm">Eliminare %1$s? Verranno rimossi i suoi film, serie e progressi di visione. OK per confermare.</string>
     <string name="vod_rec_save_recordings_to">Salva le registrazioni in</string>
     <string name="set_b_save_shift_to">Salva la pausa in diretta in</string>
-    <string name="set_a_offset_hint">Digita ore e minuti, come +1, -2:30 o 0</string>
-    <string name="set_a_offset_bad">Non è uno scostamento orario. Digitalo come +1, -2:30 o 0 (fino a 12 ore)</string>
+    <string name="set_a_offset_hint">Scegli + o −, poi digita ore e minuti</string>
+    <string name="set_a_offset_bad">Non è uno scostamento orario: i minuti arrivano a 59 e lo scostamento a 12 ore</string>
 </resources>

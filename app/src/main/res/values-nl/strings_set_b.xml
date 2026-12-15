@@ -415,8 +415,9 @@
     <string name="set_b_group_recording">Opnemen en live pauzeren</string>
     <string name="set_b_group_picture">Beeld en geluid</string>
     <string name="set_b_group_remote">Afstandsbediening</string>
-    <string name="set_b_group_system">Systeem</string>
+    <string name="set_b_group_system">App</string>
     <string name="set_b_media_servers_expl">Plex, Jellyfin, Emby, Stremio en netwerkmappen</string>
+    <string name="set_b_playlists_expl">Voeg je afspeellijsten toe, werk ze bij en beheer ze</string>
     <string name="set_b_watching_full">Tijdens kijken op volledig scherm</string>
     <string name="set_b_watching_full_expl">Wat elke pijltoets doet bij live TV op volledig scherm</string>
     <string name="set_a_update_servers_every">Mediaservers bijwerken elke</string>
@@ -432,6 +433,6 @@
     <string name="set_a_delete_server_confirm">%1$s verwijderen? De films, series en kijkvoortgang worden verwijderd. OK om te bevestigen.</string>
     <string name="vod_rec_save_recordings_to">Opnames opslaan in</string>
     <string name="set_b_save_shift_to">Live pauze opslaan in</string>
-    <string name="set_a_offset_hint">Typ uren en minuten, zoals +1, -2:30 of 0</string>
-    <string name="set_a_offset_bad">Dat is geen tijdverschuiving. Typ het als +1, -2:30 of 0 (tot 12 uur)</string>
+    <string name="set_a_offset_hint">Kies + of −, typ dan de uren en minuten</string>
+    <string name="set_a_offset_bad">Dat is geen tijdverschuiving: minuten gaan tot 59 en de verschuiving tot 12 uur</string>
 </resources>

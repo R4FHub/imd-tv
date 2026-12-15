@@ -10,4 +10,5 @@
     <string name="q_home_series">Dizilere devam et</string>
     <string name="q_home_channels">Son kanallar</string>
     <string name="q_home_empty">Burada henüz bir şey yok. İzlediğiniz kanallar, filmler ve diziler burada görünür.</string>
+    <string name="q_ping">Ping: %1$dms</string>
 </resources>

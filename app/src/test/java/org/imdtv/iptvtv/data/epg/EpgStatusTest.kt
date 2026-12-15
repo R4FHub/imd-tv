@@ -73,19 +73,13 @@ class EpgStatusTest {
     }
 
     @Test fun typedOffsets() {
-        assertEquals(60, parseOffset("+1"))
-        assertEquals(60, parseOffset("1"))
-        assertEquals(-150, parseOffset("-2:30"))
-        assertEquals(90, parseOffset("1.5"))
-        assertEquals(-45, parseOffset(" -0:45 "))
-        assertEquals(0, parseOffset("0"))
-        assertEquals(720, parseOffset("+12"))
-        assertEquals(null, parseOffset("13"))
-        assertEquals(null, parseOffset("1:75"))
-        assertEquals(null, parseOffset("abc"))
-        assertEquals(null, parseOffset(""))
-        // What the row shows can be saved back unchanged.
-        assertEquals(-150, parseOffset(formatOffset(-150)))
+        assertEquals(60, offsetOf(false, "1", ""))
+        assertEquals(-150, offsetOf(true, "2", "30"))
+        assertEquals(-45, offsetOf(true, "", "45"))
+        assertEquals(0, offsetOf(false, "", ""))
+        assertEquals(720, offsetOf(false, "12", "00"))
+        assertEquals(null, offsetOf(false, "12", "15"))
+        assertEquals(null, offsetOf(true, "1", "75"))
     }
 }
 

@@ -287,9 +287,11 @@ class MainActivity : ComponentActivity() {
                             QItem.HOME -> { live.qHome = true; selectTab(Tab.LIVE) }
                             QItem.GUIDE -> {
                                 // From Catch-Up TV, the guide goes back to a normal category.
-                                if (!live.qHome && qEntry == org.imdtv.iptvtv.data.repo.RailEntry.CatchUp)
-                                    qRail.orEmpty().firstOrNull { it.entry != org.imdtv.iptvtv.data.repo.RailEntry.CatchUp }?.let { live.select(it.entry) }
-                                live.qHome = false; selectTab(Tab.LIVE)
+                                if (qEntry == org.imdtv.iptvtv.data.repo.RailEntry.CatchUp)
+                                    (live.beforeCatchUp?.takeIf { b -> qRail.orEmpty().any { it.entry == b } }
+                                        ?: qRail.orEmpty().firstOrNull { it.entry != org.imdtv.iptvtv.data.repo.RailEntry.CatchUp }?.entry)?.let { live.select(it) }
+                                // Sky Q: TV Guide opens its categories in the column.
+                                live.qHome = false; live.openRail = true; selectTab(Tab.LIVE)
                             }
                             QItem.CATCHUP -> { live.qHome = false; live.select(org.imdtv.iptvtv.data.repo.RailEntry.CatchUp); selectTab(Tab.LIVE) }
                             QItem.RECORDINGS -> selectTab(Tab.RECORDINGS); QItem.MOVIES -> selectTab(Tab.MOVIES); QItem.SERIES -> selectTab(Tab.SERIES)
@@ -386,7 +388,7 @@ class MainActivity : ComponentActivity() {
                             else -> org.imdtv.iptvtv.recording.RecordingsScreen(nav, app::playRecording)
                         }
                         // SportsHub (#26): one Glass layout for every theme for now; full size where the theme has no top nav.
-                        Screen.Sports -> org.imdtv.iptvtv.ui.sports.SportsScreen(sportsVm, live, nav, { ch -> sportsVm.returning = true; full(ch) }, { g -> sportsVm.returning = true; app.openMatch(g) })
+                        Screen.Sports -> org.imdtv.iptvtv.ui.sports.SportsScreen(sportsVm, live, nav, { ch -> sportsVm.returning = true; full(ch) }, { g -> sportsVm.returning = true; app.openMatch(g) }, colPreview = qSide)
                         is Screen.SportsMatch -> org.imdtv.iptvtv.ui.sports.MatchScreen(sportsVm, live, top.game, full, onFind = { searchVm.query.value = ""; app.openSearch() })
                         is Screen.Detail -> VodDetailScreen(vod, top.item, onPlay = { url, title, episode, startMs ->
                             // Network shares (smb://) need the app's own player.

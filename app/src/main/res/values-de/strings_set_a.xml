@@ -164,7 +164,7 @@
     <string name="set_a_update_on_start_expl">Programm bei jedem Öffnen der App laden</string>
     <string name="set_a_update_on_playlist">Bei Playlist-Änderung aktualisieren</string>
     <string name="set_a_update_on_playlist_expl">Programm nach einer Playlist-Aktualisierung laden</string>
-    <string name="set_a_days_keep">Tage speichern</string>
+    <string name="set_a_days_keep">Kommende Tage speichern</string>
     <string name="set_a_days_keep_expl">Tage kommender Sendungen, die bei jeder Aktualisierung gespeichert werden</string>
     <string name="set_a_past_days_keep">Vergangene Tage speichern</string>
     <string name="set_a_past_days_keep_expl">Tage vergangener Sendungen, die bei jeder Aktualisierung gespeichert werden</string>
@@ -375,6 +375,10 @@
     <string name="set_a_genre_groups">Genres</string>
     <string name="set_a_genre_groups_expl">Fügt der Liste Alle Sport, Alle Nachrichten, Alle Kinder und mehr hinzu; jede sammelt die Kategorien der Playlist mit diesem Begriff im Namen</string>
     <string name="set_a_sources_provider">Von deinem Anbieter</string>
+    <string name="set_a_new_source">Neue Quelle</string>
+    <string name="set_a_time_offsets">Zeitverschiebung</string>
+    <string name="set_a_offset_hours">Stunden</string>
+    <string name="set_a_offset_minutes">Minuten</string>
     <string name="set_a_sources_yours">Deine Quellen</string>
     <string name="set_a_sources_open">Open Source</string>
 </resources>

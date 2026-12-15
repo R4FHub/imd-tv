@@ -10,4 +10,5 @@
     <string name="q_home_series">Reprendre les séries</string>
     <string name="q_home_channels">Chaînes récentes</string>
     <string name="q_home_empty">Rien pour l\'instant. Les chaînes, films et séries que vous regardez apparaissent ici.</string>
+    <string name="q_ping">Ping : %1$dms</string>
 </resources>

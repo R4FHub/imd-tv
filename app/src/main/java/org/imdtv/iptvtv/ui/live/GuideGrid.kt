@@ -159,6 +159,7 @@ private val FOCUS_BORDER = Color(0xCCFFFFFF)
 fun GuideGrid(
     vm: LiveViewModel, state: GuideState, base: GridStyle, onFullScreen: (ChannelEntity) -> Unit, onLeftAtStart: () -> Unit,
     modifier: Modifier = Modifier, onUpAtTop: (() -> Unit)? = null, rows: Int = 0,
+    /** Left held down; null = as [onLeftAtStart] (Celestial Q: a tap goes to the menu, a hold to the categories). */ onHoldLeft: (() -> Unit)? = null,
 ) {
     val multiLine = vm.settings.collectAsState().value.multiLineGuide
     val epg = vm.settings.collectAsState().value.epgTextSize.scale
@@ -259,7 +260,7 @@ fun GuideGrid(
                                     state.railOpen = false
                                 }
                                 if (vm.numberKey(e, false)) return@onPreviewKeyEvent true
-                                if (e.key == Key.DirectionLeft) return@onPreviewKeyEvent leftKey(e, leftHold, ch, programmes[ch.id].orEmpty(), style.windowMin, vm) { state.focusIndex = i; onLeftAtStart() }
+                                if (e.key == Key.DirectionLeft) return@onPreviewKeyEvent leftKey(e, leftHold, ch, programmes[ch.id].orEmpty(), style.windowMin, vm, { state.focusIndex = i; (onHoldLeft ?: onLeftAtStart)() }) { state.focusIndex = i; onLeftAtStart() }
                                 if (e.key == Key.DirectionRight) {
                                     // Tap steps the cursor on key-up; hold jumps to the top channel, as hold Left opens the rail.
                                     val repeat = e.nativeKeyEvent.repeatCount > 0
@@ -344,11 +345,11 @@ fun GuideGrid(
  * rail once and nothing else.
  */
 private fun leftKey(e: androidx.compose.ui.input.key.KeyEvent, hold: IntArray, ch: ChannelEntity, progs: List<GuideProgramme>, windowMin: Int,
-                    vm: LiveViewModel, openRail: () -> Unit): Boolean {
+                    vm: LiveViewModel, onHold: () -> Unit, openRail: () -> Unit): Boolean {
     val repeat = e.nativeKeyEvent.repeatCount > 0
     when {
         e.type == KeyEventType.KeyDown && !repeat -> hold[0] = 1
-        e.type == KeyEventType.KeyDown -> if (hold[0] == 1) { hold[0] = 2; openRail() }
+        e.type == KeyEventType.KeyDown -> if (hold[0] == 1) { hold[0] = 2; onHold() }
         e.type == KeyEventType.KeyUp -> {
             if (hold[0] == 1 && !vm.moveCursor(progs, -1, windowMin, ch.archiveDays)) {
                 if (ch.hasCatchUp && !vm.inPast.value) vm.enterPast(ch, windowMin) else openRail()

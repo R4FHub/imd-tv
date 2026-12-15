@@ -164,7 +164,7 @@
     <string name="set_a_update_on_start_expl">Transferir o guia sempre que a aplicação abre</string>
     <string name="set_a_update_on_playlist">Atualizar quando a lista de reprodução muda</string>
     <string name="set_a_update_on_playlist_expl">Transferir o guia após uma atualização da lista de reprodução</string>
-    <string name="set_a_days_keep">Dias a guardar</string>
+    <string name="set_a_days_keep">Dias futuros a manter</string>
     <string name="set_a_days_keep_expl">Dias de programas futuros guardados em cada atualização</string>
     <string name="set_a_past_days_keep">Dias passados a guardar</string>
     <string name="set_a_past_days_keep_expl">Dias de programas anteriores guardados em cada atualização</string>
@@ -375,6 +375,10 @@
     <string name="set_a_genre_groups">Géneros</string>
     <string name="set_a_genre_groups_expl">Adiciona Todo o desporto, Todas as notícias, Todo o infantil e mais à lista, cada um reunindo as categorias da lista com isso no nome</string>
     <string name="set_a_sources_provider">Do seu fornecedor</string>
+    <string name="set_a_new_source">Nova fonte</string>
+    <string name="set_a_time_offsets">Desvios de tempo</string>
+    <string name="set_a_offset_hours">Horas</string>
+    <string name="set_a_offset_minutes">Minutos</string>
     <string name="set_a_sources_yours">As suas fontes</string>
     <string name="set_a_sources_open">Código aberto</string>
 </resources>

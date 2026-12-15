@@ -164,7 +164,7 @@
     <string name="set_a_update_on_start_expl">Ladda ner guiden varje gång appen öppnas</string>
     <string name="set_a_update_on_playlist">Uppdatera när spellistan ändras</string>
     <string name="set_a_update_on_playlist_expl">Ladda ner guiden efter en spellisteuppdatering</string>
-    <string name="set_a_days_keep">Dagar att spara</string>
+    <string name="set_a_days_keep">Kommande dagar att spara</string>
     <string name="set_a_days_keep_expl">Antal dagar kommande program som sparas vid varje uppdatering</string>
     <string name="set_a_past_days_keep">Tidigare dagar att spara</string>
     <string name="set_a_past_days_keep_expl">Antal dagar tidigare program som sparas vid varje uppdatering</string>
@@ -375,6 +375,10 @@
     <string name="set_a_genre_groups">Genrer</string>
     <string name="set_a_genre_groups_expl">Lägger till Alla sport, Alla nyheter, Alla barn och mer i listan, var och en samlar spellistans kategorier med det i namnet</string>
     <string name="set_a_sources_provider">Från din leverantör</string>
+    <string name="set_a_new_source">Ny källa</string>
+    <string name="set_a_time_offsets">Tidsförskjutningar</string>
+    <string name="set_a_offset_hours">Timmar</string>
+    <string name="set_a_offset_minutes">Minuter</string>
     <string name="set_a_sources_yours">Dina källor</string>
     <string name="set_a_sources_open">Öppen källkod</string>
 </resources>

@@ -68,7 +68,9 @@ enum class SettingsGroup(val title: String, @StringRes val labelRes: Int) {
     CHANNELS("Channels & categories", R.string.set_b_group_channels), VOD("Movies & Series", R.string.set_b_group_vod),
     RECORDING("Recording & live pause", R.string.set_b_group_recording), PICTURE("Picture & sound", R.string.set_b_group_picture),
     APPEARANCE("Appearance", R.string.set_b_group_appearance), REMOTE("Remote control", R.string.set_b_group_remote),
-    PARENTAL("Parental controls", R.string.set_b_parental), SPORTS("SportsHub", R.string.live_tab_sports), SYSTEM("System", R.string.set_b_group_system),
+    PARENTAL("Parental controls", R.string.set_b_parental), SPORTS("SportsHub", R.string.live_tab_sports), SYSTEM("App", R.string.set_b_group_system),
+    // User, 15 Dec: Backup & sync and About back in groups of their own.
+    BACKUP("Backup & sync", R.string.set_b_group_backup), ABOUT("About", R.string.set_b_group_about),
 }
 
 @OptIn(ExperimentalComposeUiApi::class)
@@ -84,6 +86,10 @@ fun SettingsScreen(vm: SettingsViewModel, onAddPlaylist: () -> Unit, onEditPlayl
     var group by remember { mutableStateOf(if (editedPlaylist != null) SettingsGroup.PLAYLISTS else initialGroup) }
     // Playlists & servers › Media servers: a page of its own; a server's pages open over it.
     var mediaOpen by remember { mutableStateOf(editedServer != null) }
+    // Playlists & servers › Playlists: nested too (user, 15 Dec: several playlists above Media servers looked clunky). A playlist's page opens over it.
+    var playlistsOpen by remember { mutableStateOf(editedPlaylist != null && editedServer == null) }
+    var reopenPlaylists by remember { mutableStateOf(false) }
+    val playlistsOpener = remember { FocusRequester() }
     var reopenMedia by remember { mutableStateOf(false) }
     val mediaOpener = remember { FocusRequester() }
     var inRows by remember { mutableStateOf(false) }
@@ -138,6 +144,14 @@ fun SettingsScreen(vm: SettingsViewModel, onAddPlaylist: () -> Unit, onEditPlayl
         runCatching { mediaOpener.requestFocus() }
         enterTarget.value = null
         reopenMedia = false
+    }
+    LaunchedEffect(playlistsOpen) {
+        if (playlistsOpen || !reopenPlaylists) return@LaunchedEffect
+        enterTarget.value = playlistsOpener
+        withFrameNanos { }
+        runCatching { playlistsOpener.requestFocus() }
+        enterTarget.value = null
+        reopenPlaylists = false
     }
     LaunchedEffect(syncOpen) {
         if (syncOpen || !reopenSync) return@LaunchedEffect
@@ -194,7 +208,7 @@ fun SettingsScreen(vm: SettingsViewModel, onAddPlaylist: () -> Unit, onEditPlayl
                     FocusBox(
                         onClick = { runCatching { rowsFocus.requestFocus() } },
                         modifier = if (g == group) Modifier.focusRequester(groupFocus) else Modifier,
-                        onFocused = { if (g != group) { page = null; playlist = null; sourcesOpen = false; mediaOpen = false; syncOpen = false; backupOpen = false; server = null }; group = g },
+                        onFocused = { if (g != group) { page = null; playlist = null; sourcesOpen = false; mediaOpen = false; playlistsOpen = false; syncOpen = false; backupOpen = false; server = null }; group = g },
                     ) { f ->
                         Text(
                             stringResource(g.labelRes), fontSize = 15.sp, color = if (f && !parked) Color.Black else if (g == group) Color.White else LocalTheme.current.colors.muted,
@@ -250,9 +264,15 @@ fun SettingsScreen(vm: SettingsViewModel, onAddPlaylist: () -> Unit, onEditPlayl
                 Text(stringResource(R.string.set_b_group_media_servers), fontSize = 20.sp, color = Color.White, modifier = Modifier.padding(top = 6.dp, bottom = 18.dp))
                 MediaServerRows(vm, Modifier.focusRequester(rowsFocus), serverOpeners) { park(); server = it }
             }
+            if (playlistsOpen && playlist == null) Column(pane.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                BackHandler { park(); reopenPlaylists = true; playlistsOpen = false }
+                LaunchedEffect(Unit) { if (reopenPlaylist == null) { withFrameNanos { }; runCatching { rowsFocus.requestFocus() } } }
+                Text(stringResource(R.string.set_b_group_playlists), fontSize = 20.sp, color = Color.White, modifier = Modifier.padding(top = 6.dp, bottom = 18.dp))
+                PlaylistGroupRows(vm, Modifier.focusRequester(rowsFocus), playlistOpeners, onAddPlaylist) { park(); playlist = it }
+            }
             if (syncOpen) SyncPage(vm, pane, rowsFocus) { park(); reopenSync = true; syncOpen = false }
             if (backupOpen) BackupPage(vm, pane, rowsFocus) { park(); reopenBackup = true; backupOpen = false }
-            if (page == null && playlist == null && server == null && !sourcesOpen && !mediaOpen && !syncOpen && !backupOpen) Column(pane.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            if (page == null && playlist == null && server == null && !sourcesOpen && !mediaOpen && !playlistsOpen && !syncOpen && !backupOpen) Column(pane.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 val syncNow by vm.sync.state.collectAsState()
                 syncNow.master?.takeIf { syncNow.role == org.imdtv.iptvtv.data.sync.SyncRole.FOLLOWER }?.let {
                     Text(stringResource(R.string.set_b_following, it.name), fontSize = 14.sp, color = LocalTheme.current.colors.muted)
@@ -261,7 +281,8 @@ fun SettingsScreen(vm: SettingsViewModel, onAddPlaylist: () -> Unit, onEditPlayl
                 val first = Modifier.focusRequester(rowsFocus)
                 when (group) {
                     SettingsGroup.PLAYLISTS -> {
-                        PlaylistGroupRows(vm, first, playlistOpeners, onAddPlaylist) { park(); playlist = it }
+                        SettingRow(stringResource(R.string.set_b_group_playlists), stringResource(R.string.set_b_playlists_expl), "${vm.providers.collectAsState().value.count { it.type !in SERVER_TYPES }} ›",
+                            first.focusRequester(playlistsOpener)) { park(); playlistsOpen = true }
                         SettingRow(stringResource(R.string.set_b_group_media_servers), stringResource(R.string.set_b_media_servers_expl), "›",
                             Modifier.focusRequester(mediaOpener)) { park(); mediaOpen = true }
                     }
@@ -344,12 +365,14 @@ fun SettingsScreen(vm: SettingsViewModel, onAddPlaylist: () -> Unit, onEditPlayl
                         SettingRow(historyCleared,
                             stringResource(if (confirmHistory) R.string.set_b_clear_history_confirm else R.string.set_b_clear_history_expl), null,
                         ) { if (confirmHistory) { vm.clearWatchHistory(); confirmHistory = false; vm.notice.value = cleared } else confirmHistory = true }
+                    }
+                    SettingsGroup.BACKUP -> {
                         SettingRow(stringResource(R.string.set_b_backup_restore), stringResource(R.string.set_b_backup_restore_expl), "›",
-                            Modifier.focusRequester(backupOpener)) { park(); backupOpen = true }
+                            first.focusRequester(backupOpener)) { park(); backupOpen = true }
                         SettingRow(stringResource(R.string.set_b_sync), stringResource(R.string.set_b_sync_expl),
                             syncRoleLabel(syncNow.role) + " ›", Modifier.focusRequester(syncOpener)) { park(); syncOpen = true }
-                        AboutRows(Modifier)
                     }
+                    SettingsGroup.ABOUT -> AboutRows(first)
                 }
             }
         }

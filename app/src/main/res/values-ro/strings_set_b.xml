@@ -415,8 +415,9 @@
     <string name="set_b_group_recording">Înregistrare și pauză în direct</string>
     <string name="set_b_group_picture">Imagine și sunet</string>
     <string name="set_b_group_remote">Telecomandă</string>
-    <string name="set_b_group_system">Sistem</string>
+    <string name="set_b_group_system">Aplicație</string>
     <string name="set_b_media_servers_expl">Plex, Jellyfin, Emby, Stremio și foldere de rețea</string>
+    <string name="set_b_playlists_expl">Adaugă, actualizează și gestionează playlisturile</string>
     <string name="set_b_watching_full">În timpul vizionării pe tot ecranul</string>
     <string name="set_b_watching_full_expl">Ce face fiecare săgeată în TV live pe tot ecranul</string>
     <string name="set_a_update_servers_every">Actualizează serverele media la fiecare</string>
@@ -432,6 +433,6 @@
     <string name="set_a_delete_server_confirm">Ștergi %1$s? Filmele, serialele și progresul vizionării vor fi eliminate. OK pentru confirmare.</string>
     <string name="vod_rec_save_recordings_to">Salvează înregistrările în</string>
     <string name="set_b_save_shift_to">Salvează pauza în direct în</string>
-    <string name="set_a_offset_hint">Scrie orele și minutele, ca +1, -2:30 sau 0</string>
-    <string name="set_a_offset_bad">Aceasta nu este o decalare de timp. Scrie-o ca +1, -2:30 sau 0 (până la 12 ore)</string>
+    <string name="set_a_offset_hint">Alege + sau −, apoi scrie orele și minutele</string>
+    <string name="set_a_offset_bad">Acesta nu este un decalaj de timp: minutele merg până la 59, iar decalajul până la 12 ore</string>
 </resources>

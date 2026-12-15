@@ -415,8 +415,9 @@
     <string name="set_b_group_recording">Gravação e pausa em direto</string>
     <string name="set_b_group_picture">Imagem e som</string>
     <string name="set_b_group_remote">Telecomando</string>
-    <string name="set_b_group_system">Sistema</string>
+    <string name="set_b_group_system">App</string>
     <string name="set_b_media_servers_expl">Plex, Jellyfin, Emby, Stremio e pastas de rede</string>
+    <string name="set_b_playlists_expl">Adicione, atualize e gerencie suas playlists</string>
     <string name="set_b_watching_full">Ao ver em ecrã inteiro</string>
     <string name="set_b_watching_full_expl">O que cada seta faz na TV em direto em ecrã inteiro</string>
     <string name="set_a_update_servers_every">Atualizar servidores de mídia a cada</string>
@@ -432,6 +433,6 @@
     <string name="set_a_delete_server_confirm">Eliminar %1$s? Os respetivos filmes, séries e progresso de visualização são removidos. OK para confirmar.</string>
     <string name="vod_rec_save_recordings_to">Guardar gravações em</string>
     <string name="set_b_save_shift_to">Guardar pausa em direto em</string>
-    <string name="set_a_offset_hint">Escreva horas e minutos, como +1, -2:30 ou 0</string>
-    <string name="set_a_offset_bad">Isso não é um desvio horário. Escreva-o como +1, -2:30 ou 0 (até 12 horas)</string>
+    <string name="set_a_offset_hint">Escolha + ou −, depois digite as horas e os minutos</string>
+    <string name="set_a_offset_bad">Isso não é um desvio de tempo: os minutos vão até 59 e o desvio até 12 horas</string>
 </resources>

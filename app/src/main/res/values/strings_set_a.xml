@@ -166,7 +166,7 @@
     <string name="set_a_update_on_start_expl">Download the guide each time the app opens</string>
     <string name="set_a_update_on_playlist">Update when the playlist changes</string>
     <string name="set_a_update_on_playlist_expl">Download the guide after a playlist update</string>
-    <string name="set_a_days_keep">Days to keep</string>
+    <string name="set_a_days_keep">Upcoming days to keep</string>
     <string name="set_a_days_keep_expl">Days of upcoming programmes stored at each update</string>
     <string name="set_a_past_days_keep">Past days to keep</string>
     <string name="set_a_past_days_keep_expl">Days of past programmes stored at each update</string>
@@ -379,6 +379,10 @@
     <string name="set_a_genre_groups">Genres</string>
     <string name="set_a_genre_groups_expl">Adds All sports, All news, All kids and more to the list, each gathering the playlist\'s categories with that in the name</string>
     <string name="set_a_sources_provider">From your provider</string>
+    <string name="set_a_new_source">New source</string>
+    <string name="set_a_time_offsets">Time offsets</string>
+    <string name="set_a_offset_hours">Hours</string>
+    <string name="set_a_offset_minutes">Minutes</string>
     <string name="set_a_sources_yours">Your sources</string>
     <string name="set_a_sources_open">Open-source</string>
 </resources>

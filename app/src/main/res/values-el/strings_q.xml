@@ -10,4 +10,5 @@
     <string name="q_home_series">Συνέχεια σειρών</string>
     <string name="q_home_channels">Πρόσφατα κανάλια</string>
     <string name="q_home_empty">Δεν υπάρχει τίποτα ακόμα. Τα κανάλια, οι ταινίες και οι σειρές που βλέπετε εμφανίζονται εδώ.</string>
+    <string name="q_ping">Ping: %1$dms</string>
 </resources>

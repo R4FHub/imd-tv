@@ -415,8 +415,9 @@
     <string name="set_b_group_recording">Inspelning och livepaus</string>
     <string name="set_b_group_picture">Bild och ljud</string>
     <string name="set_b_group_remote">Fjärrkontroll</string>
-    <string name="set_b_group_system">System</string>
+    <string name="set_b_group_system">App</string>
     <string name="set_b_media_servers_expl">Plex, Jellyfin, Emby, Stremio och nätverksmappar</string>
+    <string name="set_b_playlists_expl">Lägg till, uppdatera och hantera dina spellistor</string>
     <string name="set_b_watching_full">När du tittar i helskärm</string>
     <string name="set_b_watching_full_expl">Vad varje pil gör i live-TV i helskärm</string>
     <string name="set_a_update_servers_every">Uppdatera medieservrar var</string>
@@ -432,6 +433,6 @@
     <string name="set_a_delete_server_confirm">Ta bort %1$s? Dess filmer, serier och tittarförlopp tas bort. OK för att bekräfta.</string>
     <string name="vod_rec_save_recordings_to">Spara inspelningar i</string>
     <string name="set_b_save_shift_to">Spara livepaus i</string>
-    <string name="set_a_offset_hint">Skriv timmar och minuter, som +1, -2:30 eller 0</string>
-    <string name="set_a_offset_bad">Det är inte en tidsförskjutning. Skriv den som +1, -2:30 eller 0 (upp till 12 timmar)</string>
+    <string name="set_a_offset_hint">Välj + eller − och skriv sedan timmar och minuter</string>
+    <string name="set_a_offset_bad">Det är ingen tidsförskjutning: minuter upp till 59 och förskjutning upp till 12 timmar</string>
 </resources>

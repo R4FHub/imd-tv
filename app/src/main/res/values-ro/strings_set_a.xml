@@ -164,7 +164,7 @@
     <string name="set_a_update_on_start_expl">Descarcă ghidul de fiecare dată când se deschide aplicația</string>
     <string name="set_a_update_on_playlist">Actualizează când se schimbă playlistul</string>
     <string name="set_a_update_on_playlist_expl">Descarcă ghidul după o actualizare a playlistului</string>
-    <string name="set_a_days_keep">Zile viitoare păstrate</string>
+    <string name="set_a_days_keep">Zile viitoare de păstrat</string>
     <string name="set_a_days_keep_expl">Zilele de emisiuni viitoare stocate la fiecare actualizare</string>
     <string name="set_a_past_days_keep">Zile trecute păstrate</string>
     <string name="set_a_past_days_keep_expl">Zilele de emisiuni trecute stocate la fiecare actualizare</string>
@@ -386,6 +386,10 @@
     <string name="set_a_genre_groups">Genuri</string>
     <string name="set_a_genre_groups_expl">Adaugă Tot sportul, Toate știrile, Tot pentru copii și altele în listă, fiecare adunând categoriile playlistului cu asta în nume</string>
     <string name="set_a_sources_provider">De la furnizorul tău</string>
+    <string name="set_a_new_source">Sursă nouă</string>
+    <string name="set_a_time_offsets">Decalaje de timp</string>
+    <string name="set_a_offset_hours">Ore</string>
+    <string name="set_a_offset_minutes">Minute</string>
     <string name="set_a_sources_yours">Sursele tale</string>
     <string name="set_a_sources_open">Open-source</string>
 </resources>

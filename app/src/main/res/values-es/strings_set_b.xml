@@ -415,8 +415,9 @@
     <string name="set_b_group_recording">Grabación y pausa en directo</string>
     <string name="set_b_group_picture">Imagen y sonido</string>
     <string name="set_b_group_remote">Mando a distancia</string>
-    <string name="set_b_group_system">Sistema</string>
+    <string name="set_b_group_system">App</string>
     <string name="set_b_media_servers_expl">Plex, Jellyfin, Emby, Stremio y carpetas de red</string>
+    <string name="set_b_playlists_expl">Añade, actualiza y gestiona tus listas</string>
     <string name="set_b_watching_full">Al ver en pantalla completa</string>
     <string name="set_b_watching_full_expl">Qué hace cada flecha en la TV en directo a pantalla completa</string>
     <string name="set_a_update_servers_every">Actualizar servidores multimedia cada</string>
@@ -432,6 +433,6 @@
     <string name="set_a_delete_server_confirm">¿Eliminar %1$s? Se borrarán sus películas, series y progreso de visionado. OK para confirmar.</string>
     <string name="vod_rec_save_recordings_to">Guardar grabaciones en</string>
     <string name="set_b_save_shift_to">Guardar pausa en directo en</string>
-    <string name="set_a_offset_hint">Escribe horas y minutos, como +1, -2:30 o 0</string>
-    <string name="set_a_offset_bad">Eso no es un desfase horario. Escríbelo como +1, -2:30 o 0 (hasta 12 horas)</string>
+    <string name="set_a_offset_hint">Elige + o −, luego escribe las horas y los minutos</string>
+    <string name="set_a_offset_bad">Eso no es un desfase horario: los minutos llegan hasta 59 y el desfase hasta 12 horas</string>
 </resources>

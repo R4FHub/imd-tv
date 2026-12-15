@@ -54,6 +54,7 @@ import androidx.compose.ui.unit.sp
 import androidx.tv.material3.Icon
 import androidx.tv.material3.Text
 import org.imdtv.iptvtv.R
+import kotlinx.coroutines.launch
 import org.imdtv.iptvtv.data.catalogue.displayName
 import org.imdtv.iptvtv.data.db.ChannelEntity
 import org.imdtv.iptvtv.data.model.Kind
@@ -101,6 +102,11 @@ class QNav(val items: List<QItem>, val selected: QItem, val onPick: (QItem) -> U
 
 /** Left column width (the reference's column is a quarter of the screen). */
 val QCOL = 236.dp
+private val Q_IN = 22.dp
+private val Q_PREVIEW_TOP = 80.dp
+private val Q_PREVIEW_W = QCOL - Q_IN - 10.dp
+private val Q_PREVIEW_H = Q_PREVIEW_W * 9 / 16
+private val Q_MENU_TOP = Q_PREVIEW_TOP + Q_PREVIEW_H + 36.dp
 /** The menu's selected box and its light glow line (reference: "TV guide" / "Sky Store"). */
 private val Q_SELECT = Color(0xFF0A2C7E)
 private val Q_GLOW = Color(0xFF8FD3FF)
@@ -118,7 +124,7 @@ fun Modifier.qBackground(): Modifier = background(Brush.linearGradient(LocalThem
 fun QFrame(nav: QNav, live: LiveViewModel, content: @Composable () -> Unit) {
     Box(Modifier.fillMaxSize().qBackground()) {
         Box(Modifier.padding(start = QCOL)) { content() }
-        QColumn(nav, live, preview = null)
+        QColumn(nav, live, preview = { m -> Preview(live, visible = live.previewingId.collectAsState().value != null, screen = Size.Zero, edge = PreviewEdge.NONE, liveTop = 6.dp, liveEnd = 6.dp, modifier = m) })
     }
 }
 
@@ -129,30 +135,38 @@ fun QLiveScreen(live: LiveViewModel, vod: VodViewModel, nav: QNav, onFullScreen:
 }
 
 /**
- * The column: logo with the date and time (and ping) top right, the preview with its channel and programme under it, then the
- * menu. [preview] null: a dark box where the picture would be (the player stops on these pages).
+ * The column: logo top left, the time (date and ping under it) top right, the preview with its channel and programme under
+ * it, then the menu, or in the guide its categories under a "TV Guide" heading (Sky Q). Kept in from the edges: TVs that
+ * overscan cut ~24dp off the left (user, 15 Dec: the logo and the text under the preview were cut).
  */
 @Composable
-private fun QColumn(nav: QNav, live: LiveViewModel, preview: (@Composable (Modifier) -> Unit)?, menuKeys: Modifier = Modifier) {
+private fun QColumn(nav: QNav, live: LiveViewModel, preview: @Composable (Modifier) -> Unit, menuKeys: Modifier = Modifier,
+                    categories: (@Composable (Modifier) -> Unit)? = null) {
     val colors = LocalTheme.current.colors
     val settings by live.settings.collectAsState()
     val now by live.now.collectAsState()
     Box(Modifier.width(QCOL).fillMaxHeight().background(colors.panel).drawBehind {
         drawRect(Q_DIVIDER, Offset(size.width - 1.dp.toPx(), 0f), Size(1.dp.toPx(), size.height))
     }) {
-        AppLogo(Modifier.padding(start = 18.dp, top = 12.dp).size(40.dp))
-        Column(Modifier.align(Alignment.TopEnd).padding(top = 16.dp, end = 14.dp), horizontalAlignment = Alignment.End) {
-            val line = listOfNotNull(dayDate(now).takeIf { settings.showDate }, clockTime(now).takeIf { settings.showDateTime }).joinToString("  ")
-            if (line.isNotEmpty()) Text(line, fontSize = 14.sp, fontWeight = FontWeight.Medium, color = Color.White, maxLines = 1)
-            nav.pingMs?.let { Text(org.imdtv.iptvtv.ui.pingLabel(it), fontSize = 11.sp, color = colors.muted, maxLines = 1) }
+        AppLogo(Modifier.padding(start = Q_IN, top = 16.dp).size(40.dp))
+        // Own lines, right-aligned beside the logo: a long date format sat over the logo on one line with the time.
+        if (settings.showDate) Text(dayDate(now), fontSize = 11.sp, color = Color.White, maxLines = 1, softWrap = false,
+            modifier = Modifier.padding(start = Q_IN, top = 60.dp, end = 12.dp))
+        Column(Modifier.align(Alignment.TopEnd).padding(start = Q_IN + 48.dp, top = 14.dp, end = 14.dp), horizontalAlignment = Alignment.End) {
+            if (settings.showDateTime) Text(clockTime(now), fontSize = 16.sp, fontWeight = FontWeight.Medium, color = Color.White, maxLines = 1)
+            nav.pingMs?.let { Text(if (it < 0) stringResource(R.string.live_ping_offline) else stringResource(R.string.q_ping, it), fontSize = 11.sp, color = colors.muted, maxLines = 1) }
         }
-        val box = Modifier.padding(start = 10.dp, top = 62.dp).size(QCOL - 20.dp, (QCOL - 20.dp) * 9 / 16)
-        if (preview != null) preview(box)
-        else Box(box.background(Color(0x40000000)), contentAlignment = Alignment.Center) {
+        val box = Modifier.padding(start = Q_IN, top = Q_PREVIEW_TOP).size(Q_PREVIEW_W, Q_PREVIEW_H)
+        Box(box.background(Color(0x40000000)), contentAlignment = Alignment.Center) {
             Icon(painterResource(R.drawable.ic_tab_live), null, tint = Color(0x66FFFFFF), modifier = Modifier.size(28.dp))
         }
-        if (preview != null) NowPlaying(live, Modifier.padding(start = 12.dp, top = 62.dp + (QCOL - 20.dp) * 9 / 16 + 4.dp, end = 12.dp))
-        QMenu(nav, Modifier.padding(start = 10.dp, end = 12.dp, top = 222.dp).then(menuKeys))
+        preview(box)
+        NowPlaying(live, Modifier.padding(start = Q_IN, top = Q_PREVIEW_TOP + Q_PREVIEW_H + 4.dp, end = 12.dp))
+        val below = Modifier.padding(start = Q_IN - 10.dp, end = 12.dp, top = Q_MENU_TOP)
+        if (categories != null) Column(below) {
+            Text(stringResource(R.string.q_menu_guide), fontSize = 20.sp, color = Color.White, maxLines = 1, modifier = Modifier.padding(start = 10.dp, bottom = 4.dp))
+            categories(Modifier)
+        } else QMenu(nav, below.then(menuKeys))
     }
 }
 
@@ -179,16 +193,17 @@ private fun QMenu(nav: QNav, modifier: Modifier) {
         nav.items.forEachIndexed { i, item ->
             FocusBox(onClick = { nav.onPick(item) }, modifier = (if (item == nav.selected) Modifier.focusRequester(nav.menuFocus) else Modifier)
                 .focusProperties { if (i == 0) up = FocusRequester.Cancel; if (i == nav.items.lastIndex) down = FocusRequester.Cancel }
-                .fillMaxWidth().height(31.dp)) { f ->
-                // Sky Q: the box sits on the focused item, or on the page's own item while the menu isn't focused.
+                .fillMaxWidth().height(30.dp)) { f ->
+                // Focused: gloss white, as Celestial Glass (user, 15 Dec). The page's own item, while the menu isn't focused: Sky Q's dark box.
                 val boxed = f || (!hasFocus && item == nav.selected)
-                Box(Modifier.fillMaxSize().then(if (boxed) Modifier.clip(RoundedCornerShape(4.dp)).background(Q_SELECT)
+                Box(Modifier.fillMaxSize().then(if (f) Modifier.clip(RoundedCornerShape(6.dp)).background(Brush.verticalGradient(listOf(Color.White, Color(0xFFD9E4F7))))
+                    else if (boxed) Modifier.clip(RoundedCornerShape(4.dp)).background(Q_SELECT)
                     .border(1.dp, Color(0x334FA8FF), RoundedCornerShape(4.dp)).drawBehind {
                         val h = 2.dp.toPx()
                         drawRect(Brush.horizontalGradient(listOf(Color.Transparent, Q_GLOW, Color.Transparent)), Offset(0f, size.height - h), Size(size.width, h))
                     } else Modifier).padding(start = 10.dp), contentAlignment = Alignment.CenterStart) {
                     Text(stringResource(item.label), fontSize = if (boxed) 17.sp else 15.sp, fontWeight = if (boxed) FontWeight.SemiBold else FontWeight.Normal,
-                        color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        color = if (f) Q_SELECT else Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
         }
@@ -199,19 +214,29 @@ private fun QMenu(nav: QNav, modifier: Modifier) {
 @Composable
 private fun QGuide(vm: LiveViewModel, nav: QNav, onFullScreen: (ChannelEntity) -> Unit) {
     val state = rememberGuideState(vm)
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
     LaunchedEffect(vm.openRail) { if (vm.openRail) { vm.openRail = false; state.railOpen = true } }
     var screen by remember { mutableStateOf(Size.Zero) }
     Box(Modifier.fillMaxSize().qBackground().onSizeChanged { screen = Size(it.width.toFloat(), it.height.toFloat()) }) {
-        QHero(vm, Modifier.padding(start = QCOL + 18.dp, top = 12.dp, end = 30.dp).height(178.dp).clipToBounds())
-        GuideGrid(vm, state, Q_GRID, onFullScreen, onLeftAtStart = { state.railOpen = true }, rows = 8,
+        QHero(vm, Modifier.padding(start = QCOL + 18.dp, top = 14.dp, end = 30.dp).height(156.dp).qGlass().padding(horizontal = 14.dp, vertical = 8.dp).clipToBounds())
+        // The hint sits above Today and the times (user, 15 Dec).
+        Text(stringResource(R.string.live_press_left).trim(), fontSize = 11.sp, color = LocalTheme.current.colors.muted, maxLines = 1,
+            modifier = Modifier.padding(start = QCOL + 20.dp, top = 176.dp))
+        // Left at the start: the menu; held: the categories, in the column (user, 15 Dec: Left opening the categories every time wasn't intuitive).
+        GuideGrid(vm, state, Q_GRID, onFullScreen, onLeftAtStart = { runCatching { nav.menuFocus.requestFocus() } }, onHoldLeft = { state.railOpen = true }, rows = 8,
             modifier = Modifier.backOpensRail(vm, state).padding(start = QCOL, top = 196.dp).fillMaxSize())
         // Right from the menu goes to the guide row (focus search would stop at the closed category list).
         QColumn(nav, vm, preview = { m -> Preview(vm, visible = state.previewing, screen = screen, edge = PreviewEdge.NONE, liveTop = 6.dp, liveEnd = 6.dp, modifier = m) },
             menuKeys = Modifier.onPreviewKeyEvent { e ->
                 if (e.key != Key.DirectionRight) false
                 else { if (e.type == KeyEventType.KeyDown) runCatching { state.rowFocus.requestFocus() }; true }
-            })
-        if (state.railOpen) CategoryRail(vm, state, nav.menuFocus, Modifier, onLeft = { state.heldFocus = nav.menuFocus; state.railOpen = false })
+            },
+            categories = if (state.railOpen) { m -> CategoryRail(vm, state, nav.menuFocus, m, onLeft = {
+                // heldFocus: the guide's own refocus after the list closes goes to the menu, not back to the row.
+                state.heldFocus = nav.menuFocus; state.railOpen = false
+                // The menu replaces the list in the column, so it isn't there to take focus until a frame or two later.
+                scope.launch { repeat(10) { androidx.compose.runtime.withFrameNanos { }; if (runCatching { nav.menuFocus.requestFocus() }.isSuccess) return@launch } }
+            }) } else null)
         GuideMenus(vm, state)
     }
 }
@@ -231,7 +256,7 @@ private fun QHero(vm: LiveViewModel, modifier: Modifier) {
     val hero = channels.find { it.id == focused?.id } ?: focused
     Box(modifier) {
         Hero(hero, hero?.displayName(strip).orEmpty(), programmes[focused?.id].orEmpty(), now, logoSource, heroBadges(focused?.id, previewingId, formats), Modifier,
-            HeaderSize.LARGE, at = Timeline.cursorAt(cursor, now, vm.inPast.collectAsState().value), sky = true, descLines = 2)
+            HeaderSize.MEDIUM, at = Timeline.cursorAt(cursor, now, vm.inPast.collectAsState().value), sky = true, descLines = 2)
     }
 }
 
@@ -250,6 +275,8 @@ private fun QHome(live: LiveViewModel, vod: VodViewModel, nav: QNav, onOpen: (Vo
     var hero by remember { mutableStateOf<Any?>(null) }
     val first = remember { FocusRequester() }
     val loaded = movies != null && series != null
+    // The card opened last (user, 15 Dec: Back always landed on the first card), else the first one.
+    val back = remember { live.qHomeKey }
     // Something must hold focus: the first card, else (nothing watched yet) the menu.
     LaunchedEffect(loaded) {
         if (!loaded) return@LaunchedEffect
@@ -276,24 +303,19 @@ private fun QHome(live: LiveViewModel, vod: VodViewModel, nav: QNav, onOpen: (Vo
             )
             if (loaded && rows.isEmpty() && recents.isEmpty())
                 Text(stringResource(R.string.q_home_empty), fontSize = 15.sp, color = Color.White, modifier = Modifier.padding(start = 20.dp, top = 200.dp, end = 40.dp))
-            LazyColumn(Modifier.padding(top = 176.dp).fillMaxSize(), contentPadding = PaddingValues(bottom = 200.dp)) {
-                rows.forEachIndexed { r, (label, items) ->
-                    item(key = label) {
-                        QRowTitle(stringResource(label))
-                        LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(start = 16.dp, end = 40.dp, top = 6.dp, bottom = 6.dp)) {
-                            itemsIndexed(items, key = { _, it -> it.id }) { i, item ->
-                                Poster(item, if (r == 0 && i == 0) Modifier.focusRequester(first) else Modifier, progress = progressFraction(item, progress), height = 132.dp,
-                                    onFocused = { hero = item }, onClick = { onOpen(item) })
-                            }
-                        }
-                    }
-                }
+            // Recent channels first (user, 15 Dec: on top, so Home never opens scrolled down to an empty-looking page).
+            val keyRows = listOfNotNull(recents.takeIf { it.isNotEmpty() }?.map { "c${it.id}" }) + rows.map { (_, items) -> items.map { "v${it.id}" } }
+            val target = back?.takeIf { k -> keyRows.any { k in it } } ?: keyRows.firstOrNull()?.firstOrNull()
+            val targetRow = keyRows.indexOfFirst { target in it }.coerceAtLeast(0)
+            fun rowState(r: Int) = keyRows.getOrNull(r)?.indexOf(target)?.takeIf { it >= 0 } ?: 0
+            val col = androidx.compose.foundation.lazy.rememberLazyListState(targetRow)
+            LazyColumn(Modifier.padding(top = 176.dp).fillMaxSize(), col, contentPadding = PaddingValues(bottom = 200.dp)) {
                 if (recents.isNotEmpty()) item(key = "channels") {
                     QRowTitle(stringResource(R.string.q_home_channels))
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(start = 16.dp, end = 40.dp, top = 6.dp, bottom = 6.dp)) {
-                        itemsIndexed(recents, key = { _, it -> it.id }) { i, ch ->
-                            FocusBox(onClick = { onChannel(ch) }, onFocused = { hero = ch },
-                                modifier = if (rows.isEmpty() && i == 0) Modifier.focusRequester(first) else Modifier) { f ->
+                    LazyRow(state = androidx.compose.foundation.lazy.rememberLazyListState(rowState(0)), horizontalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(start = 16.dp, end = 40.dp, top = 6.dp, bottom = 6.dp)) {
+                        itemsIndexed(recents, key = { _, it -> it.id }) { _, ch ->
+                            FocusBox(onClick = { live.qHomeKey = "c${ch.id}"; onChannel(ch) }, onFocused = { hero = ch },
+                                modifier = if (target == "c${ch.id}") Modifier.focusRequester(first) else Modifier) { f ->
                                 Column(Modifier.width(150.dp)) {
                                     Box(Modifier.size(150.dp, 84.dp).clip(RoundedCornerShape(4.dp)).background(Color(0x33000000))
                                         .border(2.dp, if (f) Color.White else Color(0x339CC4FF), RoundedCornerShape(4.dp)).padding(14.dp)) {
@@ -305,12 +327,31 @@ private fun QHome(live: LiveViewModel, vod: VodViewModel, nav: QNav, onOpen: (Vo
                         }
                     }
                 }
+                rows.forEachIndexed { r, (label, items) ->
+                    item(key = label) {
+                        QRowTitle(stringResource(label))
+                        val kr = r + if (recents.isNotEmpty()) 1 else 0
+                        LazyRow(state = androidx.compose.foundation.lazy.rememberLazyListState(rowState(kr)), horizontalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(start = 16.dp, end = 40.dp, top = 6.dp, bottom = 6.dp)) {
+                            itemsIndexed(items, key = { _, it -> it.id }) { _, item ->
+                                Poster(item, if (target == "v${item.id}") Modifier.focusRequester(first) else Modifier, progress = progressFraction(item, progress), height = 132.dp,
+                                    onFocused = { hero = item }, onClick = { live.qHomeKey = "v${item.id}"; onOpen(item) })
+                            }
+                        }
+                    }
+                }
             }
         }
         QColumn(nav, live, preview = { m ->
             Preview(live, visible = live.previewingId.collectAsState().value != null, screen = Size.Zero, edge = PreviewEdge.NONE, liveTop = 6.dp, liveEnd = 6.dp, modifier = m)
         })
     }
+}
+
+/** Celestial Glass's look for a panel on the flat blue: a faint white tint, a light edge and a soft highlight at the top (user, 15 Dec). */
+private fun Modifier.qGlass(): Modifier {
+    val shape = RoundedCornerShape(14.dp)
+    return clip(shape).background(Color(0x1CFFFFFF)).background(Brush.verticalGradient(0f to Color(0x24FFFFFF), .45f to Color.Transparent))
+        .border(1.dp, Color(0x45FFFFFF), shape)
 }
 
 @Composable

@@ -10,4 +10,5 @@
     <string name="q_home_series">Series verder kijken</string>
     <string name="q_home_channels">Recente zenders</string>
     <string name="q_home_empty">Nog niets hier. Zenders, films en series die je kijkt verschijnen hier.</string>
+    <string name="q_ping">Ping: %1$dms</string>
 </resources>

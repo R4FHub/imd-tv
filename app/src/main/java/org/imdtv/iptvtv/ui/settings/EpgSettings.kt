@@ -50,7 +50,8 @@ import androidx.compose.ui.input.key.type
 import org.imdtv.iptvtv.data.db.EpgSourceEntity
 import org.imdtv.iptvtv.data.epg.OFFSET_STEPS
 import org.imdtv.iptvtv.data.epg.formatOffset
-import org.imdtv.iptvtv.data.epg.parseOffset
+import org.imdtv.iptvtv.data.epg.offsetOf
+import androidx.compose.foundation.layout.width
 import org.imdtv.iptvtv.data.settings.EPG_INTERVALS
 
 /**
@@ -68,12 +69,40 @@ fun OffsetRow(vm: SettingsViewModel, s: EpgSourceEntity, modifier: Modifier = Mo
         vm.setOffset(s.id, it)
     }
 
-/** A time offset typed in ("+1", "-2:30", "1.5"), not picked from 97 steps (user, 15 Dec); a bad one says how to write it. */
+/**
+ * A time offset: + or − picked from a list, then the hours and minutes typed with numbers only (user, 15 Dec: no full
+ * keyboard). A plain row until OK, then the sign, two number boxes, Save and Cancel; a bad one says how to write it.
+ */
 @Composable
 fun OffsetEntryRow(vm: SettingsViewModel, title: String, explanation: String, minutes: Int, modifier: Modifier = Modifier, onChange: (Int) -> Unit) {
     val bad = stringResource(R.string.set_a_offset_bad)
-    EditRow(title, explanation + "\n" + stringResource(R.string.set_a_offset_hint), formatOffset(minutes), formatOffset(minutes), modifier) { t ->
-        parseOffset(t)?.let(onChange) ?: vm.notice(bad)
+    var editing by remember { mutableStateOf(false) }
+    var minus by remember { mutableStateOf(false) }
+    var hours by remember { mutableStateOf("") }
+    var mins by remember { mutableStateOf("") }
+    var picking by remember { mutableStateOf(false) }
+    val rowFocus = remember { FocusRequester() }
+    val signFocus = remember { FocusRequester() }
+    fun close() { runCatching { rowFocus.requestFocus() }; editing = false }
+    BackHandler(enabled = editing && !picking) { close() }
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        SettingRow(title, explanation + "\n" + stringResource(R.string.set_a_offset_hint), formatOffset(minutes), modifier.focusRequester(rowFocus)) {
+            minus = minutes < 0; hours = (kotlin.math.abs(minutes) / 60).toString(); mins = "%02d".format(kotlin.math.abs(minutes) % 60); editing = true
+        }
+        if (editing) {
+            LaunchedEffect(Unit) { withFrameNanos { }; runCatching { signFocus.requestFocus() } }
+            androidx.compose.foundation.layout.Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                PillButton(if (minus) "−" else "+", Modifier.focusRequester(signFocus)) { picking = true }
+                org.imdtv.iptvtv.ui.Field(stringResource(R.string.set_a_offset_hours), hours, KeyboardType.Number, modifier = Modifier.width(150.dp)) { hours = it.filter(Char::isDigit).take(2) }
+                Text(":", fontSize = 20.sp, color = Color.White)
+                org.imdtv.iptvtv.ui.Field(stringResource(R.string.set_a_offset_minutes), mins, KeyboardType.Number, modifier = Modifier.width(150.dp)) { mins = it.filter(Char::isDigit).take(2) }
+            }
+            androidx.compose.foundation.layout.Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(bottom = 6.dp)) {
+                PillButton(stringResource(R.string.set_a_save)) { offsetOf(minus, hours, mins)?.let(onChange) ?: vm.notice(bad); close() }
+                PillButton(stringResource(R.string.set_a_cancel)) { close() }
+            }
+            if (picking) org.imdtv.iptvtv.ui.ContextMenu(title, listOf("+" to { minus = false; picking = false }, "−" to { minus = true; picking = false }), if (minus) 1 else 0) { picking = false }
+        }
     }
 }
 
@@ -161,6 +190,8 @@ fun EpgSourcesPage(vm: SettingsViewModel, modifier: Modifier, first: FocusReques
         } else key(shown.id) {
             val p = shown
             val sources by remember(p.id) { vm.sources(p.id) }.collectAsState(emptyList())
+// Sub-headings for each part (user, 15 Dec).
+            Text(stringResource(R.string.set_a_new_source), fontSize = 15.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, color = Color.White, modifier = Modifier.padding(top = 0.dp))
             EditRow(stringResource(R.string.set_a_add_source), stringResource(R.string.set_a_add_source_expl), null, "", Modifier.focusRequester(first), KeyboardType.Uri) { url ->
                 if (Uri.parse(url).host != null) vm.addSource(p.id, url)
             }
@@ -176,6 +207,7 @@ fun EpgSourcesPage(vm: SettingsViewModel, modifier: Modifier, first: FocusReques
                 }, Modifier.fillMaxWidth().padding(top = 6.dp).bringIntoViewRequester(qrSpot),
                 done = stringResource(R.string.set_a_phone_epg_done))
             // #149: the provider's archive can run off from its guide; this moves only the times asked for in catch-up.
+Text(stringResource(R.string.set_a_time_offsets), fontSize = 15.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, color = Color.White, modifier = Modifier.padding(top = 22.dp))
             OffsetEntryRow(vm, stringResource(R.string.set_a_catchup_offset), stringResource(R.string.set_a_catchup_offset_expl), p.catchUpOffsetMinutes, Modifier.padding(top = 12.dp)) { vm.setCatchUpOffset(p.id, it) }
             // One offset for every source: each has its own, so setting one left the channels matched to the others unchanged.
             if (sources.size > 1) OffsetEntryRow(vm, stringResource(R.string.set_a_time_offset_all), stringResource(R.string.set_a_time_offset_all_expl),

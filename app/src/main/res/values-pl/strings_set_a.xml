@@ -164,7 +164,7 @@
     <string name="set_a_update_on_start_expl">Pobieraj przewodnik przy każdym otwarciu aplikacji</string>
     <string name="set_a_update_on_playlist">Aktualizuj po zmianie playlisty</string>
     <string name="set_a_update_on_playlist_expl">Pobieraj przewodnik po aktualizacji playlisty</string>
-    <string name="set_a_days_keep">Dni do zachowania</string>
+    <string name="set_a_days_keep">Dni do przodu do zachowania</string>
     <string name="set_a_days_keep_expl">Liczba dni nadchodzących audycji zapisywanych przy każdej aktualizacji</string>
     <string name="set_a_past_days_keep">Minione dni do zachowania</string>
     <string name="set_a_past_days_keep_expl">Liczba dni minionych audycji zapisywanych przy każdej aktualizacji</string>
@@ -397,6 +397,10 @@
     <string name="set_a_genre_groups">Gatunki</string>
     <string name="set_a_genre_groups_expl">Dodaje do listy Wszystkie sportowe, Wszystkie wiadomości, Wszystkie dla dzieci i inne; każdy zbiera kategorie playlisty z tym w nazwie</string>
     <string name="set_a_sources_provider">Od Twojego dostawcy</string>
+    <string name="set_a_new_source">Nowe źródło</string>
+    <string name="set_a_time_offsets">Przesunięcia czasu</string>
+    <string name="set_a_offset_hours">Godziny</string>
+    <string name="set_a_offset_minutes">Minuty</string>
     <string name="set_a_sources_yours">Twoje źródła</string>
     <string name="set_a_sources_open">Open source</string>
 </resources>

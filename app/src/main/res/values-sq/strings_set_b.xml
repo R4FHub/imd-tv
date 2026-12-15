@@ -415,8 +415,9 @@
     <string name="set_b_group_recording">Regjistrimi dhe pauza në transmetim</string>
     <string name="set_b_group_picture">Figura dhe zëri</string>
     <string name="set_b_group_remote">Telekomanda</string>
-    <string name="set_b_group_system">Sistemi</string>
+    <string name="set_b_group_system">Aplikacioni</string>
     <string name="set_b_media_servers_expl">Plex, Jellyfin, Emby, Stremio dhe dosje rrjeti</string>
+    <string name="set_b_playlists_expl">Shto, përditëso dhe menaxho listat e tua</string>
     <string name="set_b_watching_full">Gjatë shikimit në ekran të plotë</string>
     <string name="set_b_watching_full_expl">Çfarë bën çdo shigjetë në TV live në ekran të plotë</string>
     <string name="set_a_update_servers_every">Përditëso serverët e mediave çdo</string>
@@ -432,6 +433,6 @@
     <string name="set_a_delete_server_confirm">Të fshihet %1$s? Filmat, serialet dhe ecuria e shikimit hiqen. OK për të konfirmuar.</string>
     <string name="vod_rec_save_recordings_to">Ruaj regjistrimet në</string>
     <string name="set_b_save_shift_to">Ruaj pauzën në transmetim në</string>
-    <string name="set_a_offset_hint">Shkruaj orët dhe minutat, si +1, -2:30 ose 0</string>
-    <string name="set_a_offset_bad">Ky nuk është zhvendosje ore. Shkruaje si +1, -2:30 ose 0 (deri në 12 orë)</string>
+    <string name="set_a_offset_hint">Zgjidh + ose −, pastaj shkruaj orët dhe minutat</string>
+    <string name="set_a_offset_bad">Ky nuk është zhvendosje kohe: minutat shkojnë deri në 59 dhe zhvendosja deri në 12 orë</string>
 </resources>

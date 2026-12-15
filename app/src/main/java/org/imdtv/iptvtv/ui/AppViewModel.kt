@@ -154,7 +154,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun selectTab(t: Tab) {
         if (pickingMulti && t != Tab.LIVE) { pickingMulti = false; dropTiles() } // gave up adding: the hidden tiles stop
         if (t == Tab.SETTINGS) { push(Screen.Settings()); return }
-        if (t != Tab.LIVE) player.stop() // the live preview shouldn't keep playing behind Movies/Series
+        // The live preview shouldn't keep playing behind Movies/Series; Celestial Q shows it in its left column on every page (Sky Q).
+        if (t != Tab.LIVE && settings.value.theme != org.imdtv.iptvtv.data.settings.ThemeId.CELESTIAL_Q) player.stop()
         tab.value = t
         stack.value = listOf(when (t) { Tab.LIVE -> Screen.Live; Tab.SEARCH -> Screen.Search; Tab.RECORDINGS -> Screen.Recordings; Tab.SPORTS -> Screen.Sports; else -> Screen.Vod })
     }

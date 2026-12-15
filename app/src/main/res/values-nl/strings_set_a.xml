@@ -164,7 +164,7 @@
     <string name="set_a_update_on_start_expl">Download de gids elke keer dat de app opent</string>
     <string name="set_a_update_on_playlist">Bijwerken als de playlist verandert</string>
     <string name="set_a_update_on_playlist_expl">Download de gids na een update van de playlist</string>
-    <string name="set_a_days_keep">Dagen bewaren</string>
+    <string name="set_a_days_keep">Komende dagen bewaren</string>
     <string name="set_a_days_keep_expl">Aantal dagen aankomende programma\'s dat bij elke update wordt opgeslagen</string>
     <string name="set_a_past_days_keep">Afgelopen dagen bewaren</string>
     <string name="set_a_past_days_keep_expl">Aantal dagen afgelopen programma\'s dat bij elke update wordt opgeslagen</string>
@@ -375,6 +375,10 @@
     <string name="set_a_genre_groups">Genres</string>
     <string name="set_a_genre_groups_expl">Voegt Alle sport, Alle nieuws, Alle kinderen en meer toe aan de lijst, elk met de categorieën van de playlist die dat in de naam hebben</string>
     <string name="set_a_sources_provider">Van je aanbieder</string>
+    <string name="set_a_new_source">Nieuwe bron</string>
+    <string name="set_a_time_offsets">Tijdverschuivingen</string>
+    <string name="set_a_offset_hours">Uren</string>
+    <string name="set_a_offset_minutes">Minuten</string>
     <string name="set_a_sources_yours">Jouw bronnen</string>
     <string name="set_a_sources_open">Open source</string>
 </resources>

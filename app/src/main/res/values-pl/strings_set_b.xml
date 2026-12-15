@@ -415,8 +415,9 @@
     <string name="set_b_group_recording">Nagrywanie i pauza na żywo</string>
     <string name="set_b_group_picture">Obraz i dźwięk</string>
     <string name="set_b_group_remote">Pilot</string>
-    <string name="set_b_group_system">System</string>
+    <string name="set_b_group_system">Aplikacja</string>
     <string name="set_b_media_servers_expl">Plex, Jellyfin, Emby, Stremio i foldery sieciowe</string>
+    <string name="set_b_playlists_expl">Dodawaj, aktualizuj i zarządzaj playlistami</string>
     <string name="set_b_watching_full">Podczas oglądania na pełnym ekranie</string>
     <string name="set_b_watching_full_expl">Co robi każda strzałka w telewizji na żywo na pełnym ekranie</string>
     <string name="set_a_update_servers_every">Aktualizuj serwery multimediów co</string>
@@ -432,6 +433,6 @@
     <string name="set_a_delete_server_confirm">Usunąć %1$s? Jego filmy, seriale i postęp oglądania zostaną usunięte. OK, aby potwierdzić.</string>
     <string name="vod_rec_save_recordings_to">Zapisuj nagrania w</string>
     <string name="set_b_save_shift_to">Zapisuj pauzę na żywo w</string>
-    <string name="set_a_offset_hint">Wpisz godziny i minuty, np. +1, -2:30 lub 0</string>
-    <string name="set_a_offset_bad">To nie jest przesunięcie czasu. Wpisz je jako +1, -2:30 lub 0 (do 12 godzin)</string>
+    <string name="set_a_offset_hint">Wybierz + lub −, potem wpisz godziny i minuty</string>
+    <string name="set_a_offset_bad">To nie jest przesunięcie czasu: minuty do 59, a przesunięcie do 12 godzin</string>
 </resources>

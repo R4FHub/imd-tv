@@ -10,4 +10,5 @@
     <string name="q_home_series">Continuar a ver séries</string>
     <string name="q_home_channels">Canais recentes</string>
     <string name="q_home_empty">Ainda não há nada. Os canais, filmes e séries que vir aparecem aqui.</string>
+    <string name="q_ping">Ping: %1$dms</string>
 </resources>

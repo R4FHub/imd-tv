@@ -415,8 +415,9 @@
     <string name="set_b_group_recording">Kayıt ve canlı duraklatma</string>
     <string name="set_b_group_picture">Görüntü ve ses</string>
     <string name="set_b_group_remote">Uzaktan kumanda</string>
-    <string name="set_b_group_system">Sistem</string>
+    <string name="set_b_group_system">Uygulama</string>
     <string name="set_b_media_servers_expl">Plex, Jellyfin, Emby, Stremio ve ağ klasörleri</string>
+    <string name="set_b_playlists_expl">Oynatma listelerinizi ekleyin, güncelleyin ve yönetin</string>
     <string name="set_b_watching_full">Tam ekran izlerken</string>
     <string name="set_b_watching_full_expl">Tam ekran canlı TV\'de her okun ne yaptığı</string>
     <string name="set_a_update_servers_every">Medya sunucularını şu sıklıkla güncelle</string>
@@ -432,6 +433,6 @@
     <string name="set_a_delete_server_confirm">%1$s silinsin mi? Filmleri, dizileri ve izleme ilerlemesi kaldırılır. Onaylamak için Tamam.</string>
     <string name="vod_rec_save_recordings_to">Kayıtların kaydedileceği yer</string>
     <string name="set_b_save_shift_to">Canlı duraklatmanın kaydedileceği yer</string>
-    <string name="set_a_offset_hint">Saat ve dakika yazın, örneğin +1, -2:30 veya 0</string>
-    <string name="set_a_offset_bad">Bu bir zaman farkı değil. +1, -2:30 veya 0 gibi yazın (en çok 12 saat)</string>
+    <string name="set_a_offset_hint">+ veya − seçin, sonra saat ve dakikayı yazın</string>
+    <string name="set_a_offset_bad">Bu bir zaman kaydırması değil: dakika en fazla 59, kaydırma en fazla 12 saat</string>
 </resources>

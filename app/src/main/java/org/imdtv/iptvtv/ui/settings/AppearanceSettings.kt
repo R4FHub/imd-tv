@@ -126,9 +126,8 @@ fun DateTimeRows(vm: SettingsViewModel, first: FocusRequester) {
     // Each with today's date as the example: the codes alone mean little to most people.
     val today = java.time.LocalDate.now()
     ChoiceRow(stringResource(R.string.set_a_date_format), stringResource(R.string.set_a_date_format_expl), DateFormat.entries, s.dateFormat,
-        // The date alone on the row and in the list, its code on a small second line: "dddd…" plus the date wrapped and got cut.
-        { f -> java.time.format.DateTimeFormatter.ofPattern(f.pattern, org.imdtv.iptvtv.ui.namesLocale).format(today) }, default = AppSettings().dateFormat,
-        note = { it.code }) { f ->
+        // "dd/mm - 15/12 (Default)" (user, 15 Dec).
+        { f -> f.code + " - " + java.time.format.DateTimeFormatter.ofPattern(f.pattern, org.imdtv.iptvtv.ui.namesLocale).format(today) }, default = AppSettings().dateFormat) { f ->
         vm.update { it.copy(dateFormat = f) }
     }
     ChoiceRow(stringResource(R.string.set_a_player_clock), stringResource(R.string.set_a_player_clock_expl), PlayerClock.entries, s.playerClock, { stringResource(it.labelRes) }, default = AppSettings().playerClock) { c ->
@@ -148,7 +147,7 @@ private fun ThemePreview(t: ThemeId) = androidx.compose.foundation.Image(
         ThemeId.XCUBE_180 -> R.drawable.theme_preview_xcube_180
         ThemeId.GAMESTATION -> R.drawable.theme_preview_gamestation
         ThemeId.TELETEXT -> R.drawable.theme_preview_teletext
-        ThemeId.CELESTIAL_Q -> R.drawable.theme_preview_tv_friend // shortcut: TV Friend's picture until Celestial Q's screenshot is taken
+        ThemeId.CELESTIAL_Q -> R.drawable.theme_preview_celestial_q
     }),
     contentDescription = null,
     modifier = androidx.compose.ui.Modifier.width(480.dp).height(270.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(12.dp)),

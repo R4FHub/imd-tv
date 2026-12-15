@@ -87,6 +87,29 @@ import org.imdtv.iptvtv.ui.live.toggled
 
 private val leftKey: (androidx.compose.ui.input.key.KeyEvent) -> Boolean = { it.type == KeyEventType.KeyDown && it.key == Key.DirectionLeft }
 
+/**
+ * Left on a row's first poster: opens the categories. Celestial Q: a tap goes to its menu and a hold opens the categories,
+ * as in its guide (user, 15 Dec).
+ */
+@Composable
+private fun rememberRailLeft(openRail: () -> Unit): (androidx.compose.ui.input.key.KeyEvent) -> Boolean {
+    val q = org.imdtv.iptvtv.ui.theme.LocalTheme.current.id == org.imdtv.iptvtv.data.settings.ThemeId.CELESTIAL_Q
+    val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
+    val held = remember { booleanArrayOf(false) }
+    return { e ->
+        if (!q) { if (leftKey(e)) { openRail(); true } else false }
+        else if (e.key != Key.DirectionLeft) false
+        else {
+            when {
+                e.type == KeyEventType.KeyDown && e.nativeKeyEvent.repeatCount == 0 -> held[0] = false
+                e.type == KeyEventType.KeyDown -> if (!held[0]) { held[0] = true; openRail() }
+                else -> if (!held[0]) focusManager.moveFocus(androidx.compose.ui.focus.FocusDirection.Left)
+            }
+            true
+        }
+    }
+}
+
 /** Movies/Series home (mockup 02 screen 1): backdrop + hero for the focused item, rows per category, ← opens the rail. */
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
@@ -163,6 +186,7 @@ fun VodHomeScreen(vm: VodViewModel, nav: @Composable () -> Unit, onOpen: (VodIte
         focused?.let { Hero(it, details[it.detailKey], Modifier.padding(start = 50.dp, top = 100.dp).width(410.dp), titleLines = 1) }
 
         val openRail = { railOpen = true }
+        val railLeft = rememberRailLeft(openRail)
         val rowToTop = with(androidx.compose.ui.platform.LocalDensity.current) { remember { rowToTop(6.dp.toPx()) } }
         Box(Modifier.padding(start = 50.dp, top = 260.dp).fillMaxSize()) {
             val found = matches
@@ -174,7 +198,7 @@ fun VodHomeScreen(vm: VodViewModel, nav: @Composable () -> Unit, onOpen: (VodIte
                     // Back from detail refocuses the opened match (the screen's first-item focus lands here).
                     val home = found.indexOfFirst { it.id == focused?.id }.coerceAtLeast(0)
                     itemsIndexed(found, key = { _, it -> it.id }) { i, item ->
-                        Poster(item, Modifier.then(if (i == home) Modifier.focusRequester(firstItem) else Modifier).onPreviewKeyEvent { if (i % 7 == 0 && leftKey(it)) { openRail(); true } else false }, onFocused = { vm.focused.value = item }, onClick = { onOpen(item) })
+                        Poster(item, Modifier.then(if (i == home) Modifier.focusRequester(firstItem) else Modifier).onPreviewKeyEvent { i % 7 == 0 && railLeft(it) }, onFocused = { vm.focused.value = item }, onClick = { onOpen(item) })
                     }
                 } }
             } else if (gridCat != null || allOneList) {
@@ -185,7 +209,7 @@ fun VodHomeScreen(vm: VodViewModel, nav: @Composable () -> Unit, onOpen: (VodIte
                     itemsIndexed(grid, key = { _, it -> it.id }) { i, item ->
                         if (i == home) claim()
                         Poster(item, Modifier.then(if (i == home) Modifier.focusRequester(firstItem) else Modifier)
-                            .onPreviewKeyEvent { if (i % 7 == 0 && leftKey(it)) { openRail(); true } else false },
+                            .onPreviewKeyEvent { i % 7 == 0 && railLeft(it) },
                             onFocused = { vm.focused.value = item }, onClick = { opened(null, i, rows = false); onOpen(item) })
                     }
                 } }
@@ -256,6 +280,7 @@ private fun PosterRow(title: String, items: List<VodItem>?, focus: FocusRequeste
                       progress: (VodItem) -> Float? = { null }, poster: androidx.compose.ui.unit.Dp = 165.dp, gap: androidx.compose.ui.unit.Dp = 18.dp,
                       sideways: androidx.compose.foundation.gestures.BringIntoViewSpec,
                       back: Pair<Int, FocusRequester>? = null, onOpened: (Int) -> Unit = {}) {
+    val railLeft = rememberRailLeft(openRail)
     // [back]: the poster opened before (#55) takes the screen's first focus, with the row scrolled to it.
     val target = (back?.first ?: 0).let { if (items != null) it.coerceAtMost(items.lastIndex.coerceAtLeast(0)) else it }
     val req = back?.second ?: focus
@@ -276,7 +301,7 @@ private fun PosterRow(title: String, items: List<VodItem>?, focus: FocusRequeste
             itemsIndexed(items ?: List(PLACEHOLDERS) { null }, key = { i, _ -> i }) { i, item ->
                 if (i == target && req != null) claim()
                 Poster(item, Modifier.then(if (i == target && req != null) Modifier.focusRequester(req) else Modifier)
-                    .onPreviewKeyEvent { if (i == 0 && leftKey(it)) { openRail(); true } else false },
+                    .onPreviewKeyEvent { i == 0 && railLeft(it) },
                     progress = item?.let(progress), height = poster, onFocused = { item?.let { vm.focused.value = it } }, onClick = { item?.let { onOpened(i); onOpen(it) } })
             }
         }

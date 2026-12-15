@@ -164,7 +164,7 @@
     <string name="set_a_update_on_start_expl">Scarica la guida a ogni apertura dell\'app</string>
     <string name="set_a_update_on_playlist">Aggiorna quando cambia la playlist</string>
     <string name="set_a_update_on_playlist_expl">Scarica la guida dopo l\'aggiornamento di una playlist</string>
-    <string name="set_a_days_keep">Giorni da conservare</string>
+    <string name="set_a_days_keep">Giorni futuri da conservare</string>
     <string name="set_a_days_keep_expl">Giorni di programmi futuri salvati a ogni aggiornamento</string>
     <string name="set_a_past_days_keep">Giorni passati da conservare</string>
     <string name="set_a_past_days_keep_expl">Giorni di programmi passati salvati a ogni aggiornamento</string>
@@ -375,6 +375,10 @@
     <string name="set_a_genre_groups">Generi</string>
     <string name="set_a_genre_groups_expl">Aggiunge Tutto sport, Tutte le notizie, Tutto bambini e altro all\'elenco, ognuno raccoglie le categorie della playlist che lo hanno nel nome</string>
     <string name="set_a_sources_provider">Dal tuo fornitore</string>
+    <string name="set_a_new_source">Nuova fonte</string>
+    <string name="set_a_time_offsets">Scostamenti orari</string>
+    <string name="set_a_offset_hours">Ore</string>
+    <string name="set_a_offset_minutes">Minuti</string>
     <string name="set_a_sources_yours">Le tue fonti</string>
     <string name="set_a_sources_open">Open source</string>
 </resources>

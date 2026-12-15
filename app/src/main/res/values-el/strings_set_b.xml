@@ -415,8 +415,9 @@
     <string name="set_b_group_recording">Εγγραφή και παύση ζωντανά</string>
     <string name="set_b_group_picture">Εικόνα και ήχος</string>
     <string name="set_b_group_remote">Τηλεχειριστήριο</string>
-    <string name="set_b_group_system">Σύστημα</string>
+    <string name="set_b_group_system">Εφαρμογή</string>
     <string name="set_b_media_servers_expl">Plex, Jellyfin, Emby, Stremio και φάκελοι δικτύου</string>
+    <string name="set_b_playlists_expl">Προσθήκη, ενημέρωση και διαχείριση των playlist</string>
     <string name="set_b_watching_full">Κατά την προβολή σε πλήρη οθόνη</string>
     <string name="set_b_watching_full_expl">Τι κάνει κάθε βέλος στο ζωντανό TV σε πλήρη οθόνη</string>
     <string name="set_a_update_servers_every">Ενημέρωση διακομιστών πολυμέσων κάθε</string>
@@ -432,6 +433,6 @@
     <string name="set_a_delete_server_confirm">Διαγραφή του %1$s; Αφαιρούνται οι ταινίες, οι σειρές και η πρόοδος προβολής του. OK για επιβεβαίωση.</string>
     <string name="vod_rec_save_recordings_to">Αποθήκευση εγγραφών σε</string>
     <string name="set_b_save_shift_to">Αποθήκευση παύσης ζωντανά σε</string>
-    <string name="set_a_offset_hint">Πληκτρολογήστε ώρες και λεπτά, όπως +1, -2:30 ή 0</string>
-    <string name="set_a_offset_bad">Αυτό δεν είναι μετατόπιση ώρας. Πληκτρολογήστε την ως +1, -2:30 ή 0 (έως 12 ώρες)</string>
+    <string name="set_a_offset_hint">Επιλέξτε + ή −, μετά πληκτρολογήστε ώρες και λεπτά</string>
+    <string name="set_a_offset_bad">Αυτό δεν είναι χρονική μετατόπιση: τα λεπτά φτάνουν έως 59 και η μετατόπιση έως 12 ώρες</string>
 </resources>

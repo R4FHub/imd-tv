@@ -10,4 +10,5 @@
     <string name="q_home_series">Continuă serialele</string>
     <string name="q_home_channels">Canale recente</string>
     <string name="q_home_empty">Nimic încă. Canalele, filmele și serialele pe care le vizionezi apar aici.</string>
+    <string name="q_ping">Ping: %1$dms</string>
 </resources>

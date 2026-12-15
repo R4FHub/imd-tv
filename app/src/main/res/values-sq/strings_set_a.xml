@@ -165,7 +165,7 @@
     <string name="set_a_update_on_start_expl">Shkarko programin sa herë hapet aplikacioni</string>
     <string name="set_a_update_on_playlist">Përditëso kur ndryshon lista</string>
     <string name="set_a_update_on_playlist_expl">Shkarko programin pas përditësimit të listës</string>
-    <string name="set_a_days_keep">Ditë për t\'u ruajtur</string>
+    <string name="set_a_days_keep">Ditët e ardhshme për t\'u ruajtur</string>
     <string name="set_a_days_keep_expl">Ditët e emisioneve të ardhshme që ruhen në çdo përditësim</string>
     <string name="set_a_past_days_keep">Ditë të kaluara për t\'u ruajtur</string>
     <string name="set_a_past_days_keep_expl">Ditët e emisioneve të kaluara që ruhen në çdo përditësim</string>
@@ -376,6 +376,10 @@
     <string name="set_a_genre_groups">Zhanret</string>
     <string name="set_a_genre_groups_expl">Shton Gjithë sportet, Gjithë lajmet, Gjithë për fëmijë e më shumë në listë, secili duke mbledhur kategoritë e listës me atë në emër</string>
     <string name="set_a_sources_provider">Nga ofruesi juaj</string>
+    <string name="set_a_new_source">Burim i ri</string>
+    <string name="set_a_time_offsets">Zhvendosjet e kohës</string>
+    <string name="set_a_offset_hours">Orë</string>
+    <string name="set_a_offset_minutes">Minuta</string>
     <string name="set_a_sources_yours">Burimet tuaja</string>
     <string name="set_a_sources_open">Burim i hapur</string>
 </resources>
