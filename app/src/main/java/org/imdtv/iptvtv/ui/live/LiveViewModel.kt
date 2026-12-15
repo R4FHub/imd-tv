@@ -1,5 +1,6 @@
 package org.imdtv.iptvtv.ui.live
 
+import org.imdtv.iptvtv.ui.hasCatchUp
 import org.imdtv.iptvtv.data.settings.encodeChannelDelays
 import org.imdtv.iptvtv.R
 
@@ -377,6 +378,18 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
             val now = System.currentTimeMillis()
             val p = guide.programmes(ch.providerId, listOf(ch), now, now + 1)[ch.id].orEmpty().firstOrNull { it.start <= now && now < it.stop } ?: return@launch
             playCatchUp(ch, p, if (fromStart) 0 else (now - 30_000 - p.start).coerceAtLeast(0))
+        }
+    }
+
+    // #140: rewinding live past what live pause kept (or with it off) goes on in catch-up, 30 s further back.
+    init {
+        player.onRewindPastStart = { behind ->
+            previewed.value?.takeIf { it.hasCatchUp }?.let { ch ->
+                viewModelScope.launch {
+                    val at = System.currentTimeMillis() - behind - 30_000
+                    catchUpTarget(guide.programmes(ch.providerId, listOf(ch), at, at + 1)[ch.id].orEmpty(), at)?.let { (p, off) -> playCatchUp(ch, p, off) }
+                }
+            }
         }
     }
 
@@ -927,3 +940,7 @@ internal fun <T> stepAmong(all: List<T>, item: T, delta: Int, peer: (T) -> Boole
 
 /** Settings key of a channel that uses its name as guide: playlist and the provider's id survive refreshes. */
 internal fun nameGuideKey(ch: ChannelEntity) = "${ch.providerId}:${ch.remoteId}"
+
+/** #140: the programme of [progs] on at [at], and how far into it [at] is; null when none covers it. */
+fun catchUpTarget(progs: List<org.imdtv.iptvtv.data.repo.GuideProgramme>, at: Long): Pair<org.imdtv.iptvtv.data.repo.GuideProgramme, Long>? =
+    progs.firstOrNull { it.start <= at && at < it.stop }?.let { it to at - it.start }

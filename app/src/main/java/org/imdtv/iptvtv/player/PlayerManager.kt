@@ -576,8 +576,11 @@ class PlayerManager(private val context: Context) {
     fun shiftScan(dir: Int) = setScan(nextScan(_scan.value, dir))
 
     /** Held: [speed] (signed) until let go, then plays on from there. */
+    /** #140: rewinding live reached the oldest moment kept ([behindMs] behind live; 0 = no live pause): the guide's catch-up takes over. */
+    var onRewindPastStart: ((behindMs: Long) -> Unit)? = null
+
     fun setScan(speed: Int) {
-        if (shift == null) return
+        if (shift == null) { if (speed < 0 && !vod) onRewindPastStart?.invoke(0); return }
         handler.removeCallbacks(scanTick)
         _scan.value = speed
         // Forward plays faster; back can't be played, so it steps back each tick while paused.
@@ -600,7 +603,8 @@ class PlayerManager(private val context: Context) {
             val speed = _scan.value
             val (behind, most) = shiftState() ?: return setScan(0)
             // At live, or at the oldest kept: plays on normally from there.
-            if (speed > 0 && behind <= LIVE_MS + SCAN_TICK_MS * speed || speed < 0 && behind >= most - 5_000) return setScan(0)
+            if (speed < 0 && behind >= most - 5_000) { setScan(0); onRewindPastStart?.invoke(behind); return }
+            if (speed > 0 && behind <= LIVE_MS + SCAN_TICK_MS * speed) return setScan(0)
             if (speed < 0) scanAt?.let { at -> (at + speed * SCAN_TICK_MS).also { scanAt = it; if (shift is HlsShift) hlsSeek(it) else shiftTo(it) } }
             handler.postDelayed(this, SCAN_TICK_MS)
         }
