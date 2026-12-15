@@ -62,6 +62,6 @@ class ThemesTest {
         ThemeId.entries.forEach { assertTrue(it.name, colorsOf(it).bg.size >= 2) }
     }
 
-    @Test fun interForTheGlassThemesAndTvFriend() = assertEquals(
-        setOf(ThemeId.CELESTIAL_GLASS, ThemeId.LIQUID_GLASS, ThemeId.TV_FRIEND), ThemeId.entries.filter { themeFont(it) == Inter }.toSet())
+    @Test fun interForTheGlassThemesTvFriendAndCelestialQ() = assertEquals(
+        setOf(ThemeId.CELESTIAL_GLASS, ThemeId.LIQUID_GLASS, ThemeId.TV_FRIEND, ThemeId.CELESTIAL_Q), ThemeId.entries.filter { themeFont(it) == Inter }.toSet())
 }

@@ -130,7 +130,7 @@ fun Preview(vm: LiveViewModel, visible: Boolean, screen: Size, modifier: Modifie
             onDrawBehind { drawImage(left); drawImage(bottom) }
         })
         // Not over catch-up (#140: it keeps playing here after Back).
-        if (vm.previewingId.collectAsState().value != null) Row(
+        if (vm.previewingId.collectAsState().value != null && vm.settings.collectAsState().value.showLiveBadge) Row(
             Modifier.align(Alignment.TopEnd).padding(top = liveTop, end = liveEnd).clip(RoundedCornerShape(10.dp)) // below the menu row's Cloudflare ping (it sat over it)
                 .background(Color(0x59000000)).padding(horizontal = 7.dp, vertical = 3.dp),
             verticalAlignment = Alignment.CenterVertically,

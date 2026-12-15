@@ -135,6 +135,13 @@ private fun baseColors(id: ThemeId): ThemeColors = when (id) {
         focus = Color(0xFFEEF3FF), onFocus = Color.Unspecified, accent = Color(0xFF8FA2FF),
         text = Color.White, muted = Color(0xFFB4B9D9), vodBg = Color.Unspecified, vodCard = Color.Unspecified,
     ), Color(0xFF0A1753), Color(0xFF1A39A6), Color(0xFF3459CA))
+    // Celestial Q (Sky Q look): bright royal blue, a darker left column (panel), white focus with blue text.
+    ThemeId.CELESTIAL_Q -> ThemeColors(
+        bg = listOf(Color(0xFF1A63D6), Color(0xFF0C3FA8)),
+        panel = Color(0xFF0B3A9C), cell = Color(0x00000000), cellDim = Color(0x00000000),
+        focus = Color(0xFFEEF3FF), onFocus = Color(0xFF0C3FA8), accent = Color(0xFF7FC4FF),
+        text = Color.White, muted = Color(0xCCFFFFFF), vodBg = Color(0xFF1450C2), vodCard = Color(0xFF1F5ACB),
+    )
     // Spec §6A.8: deep blue, white text that glows when focused; no cell boxes.
     ThemeId.GAMESTATION -> ThemeColors(
         bg = listOf(Color(0xFF0B2A5A), Color(0xFF0E5C8C)),
@@ -152,7 +159,7 @@ val LocalTheme = staticCompositionLocalOf { themeOf(ThemeId.CELESTIAL_GLASS) }
 
 /** Celestial Glass, Liquid Glass and TV Friend use Inter (the website's font), Teletext the Bedstead teletext font; the others keep the TV's default font. */
 fun themeFont(id: ThemeId): androidx.compose.ui.text.font.FontFamily? = when (id) {
-    ThemeId.CELESTIAL_GLASS, ThemeId.LIQUID_GLASS, ThemeId.TV_FRIEND -> Inter
+    ThemeId.CELESTIAL_GLASS, ThemeId.LIQUID_GLASS, ThemeId.TV_FRIEND, ThemeId.CELESTIAL_Q -> Inter
     ThemeId.TELETEXT -> Bedstead
     else -> null
 }

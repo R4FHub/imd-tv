@@ -146,6 +146,7 @@ private fun ThemePreview(t: ThemeId) = androidx.compose.foundation.Image(
         ThemeId.XCUBE_180 -> R.drawable.theme_preview_xcube_180
         ThemeId.GAMESTATION -> R.drawable.theme_preview_gamestation
         ThemeId.TELETEXT -> R.drawable.theme_preview_teletext
+        ThemeId.CELESTIAL_Q -> R.drawable.theme_preview_tv_friend // shortcut: TV Friend's picture until Celestial Q's screenshot is taken
     }),
     contentDescription = null,
     modifier = androidx.compose.ui.Modifier.width(480.dp).height(270.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(12.dp)),
