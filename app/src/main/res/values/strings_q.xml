@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- #164 -->
-    <string name="set_b_live_badge">LIVE tag on the preview</string>
+    <string name="set_b_live_badge">LIVE Tag on the Preview</string>
     <string name="set_b_live_badge_expl">The red LIVE tag over the TV guide\'s preview picture</string>
     <!-- Celestial Q theme -->
     <string name="set_a_theme_celestial_q">Celestial Q</string>

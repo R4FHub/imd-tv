@@ -31,7 +31,7 @@
     <string name="pl_hidden">Categories hidden by your settings: %1$s</string>
     <string name="pl_skipped">Entries that could not be read: %1$s</string>
     <string name="pl_logos_expl">On or off, and which countries they come from</string>
-    <string name="pl_logos_use">Use open-source logos</string>
+    <string name="pl_logos_use">Use Open-Source Logos</string>
     <string name="pl_logos_use_expl">Channel logos from the tv-logos collection. Each one is downloaded the first time it is shown</string>
     <string name="pl_logos_auto_expl">The countries in your playlists and your TV\'s country</string>
     <string name="pl_logos_none_yet">Not downloaded</string>

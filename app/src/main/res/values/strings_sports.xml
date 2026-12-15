@@ -44,13 +44,13 @@
     <string name="sports_sport_cricket">Cricket</string>
     <string name="sports_show_tab">Show SportsHub</string>
     <string name="sports_show_tab_expl">The SportsHub tab in the top menu. Scores are only fetched while it is open.</string>
-    <string name="sports_spoiler_free">Spoiler-free</string>
+    <string name="sports_spoiler_free">Spoiler-Free</string>
     <string name="sports_spoiler_free_expl">Hide scores, results, match events and recent form</string>
-    <string name="sports_reminders">Game reminders</string>
+    <string name="sports_reminders">Game Reminders</string>
     <string name="sports_reminders_expl">A popup 5 minutes before a followed team plays, with Watch when the guide shows it. Scores are then fetched while the app is open</string>
     <string name="sports_reminder_body">%1$s starts at %2$s</string>
     <string name="sports_reminder_match">Match details</string>
-    <string name="sports_preview_fade">Preview fade</string>
+    <string name="sports_preview_fade">Preview Fade</string>
     <string name="sports_preview_fade_expl">Fade the preview into the background, like the TV guide. Off: a framed box.</string>
     <string name="sports_sports_title">Sports</string>
     <string name="sports_sport_shown_expl">Listed in Change sport</string>
@@ -63,7 +63,7 @@
     <string name="sports_more_from_leagues">More from your competitions</string>
     <string name="sports_live_now">Live now</string>
     <string name="sports_ok_watch">OK to watch</string>
-    <string name="sports_team_results">Today\'s results</string>
+    <string name="sports_team_results">Today\'s Results</string>
     <string name="sports_team_results_expl">Keep a favourite team\'s game in the favourites box after full time. Off: it moves down to its league.</string>
     <string name="sports_events">Match events</string>
     <string name="sports_events_soon">Goals, cards and subs appear here from kick-off</string>
@@ -71,7 +71,7 @@
     <string name="sports_ev_halftime">Half-time</string>
     <string name="sports_ev_second_half">Second half</string>
     <string name="sports_ev_fulltime">Full time</string>
-    <string name="sports_focus_preview">Preview on focus</string>
+    <string name="sports_focus_preview">Preview on Focus</string>
     <string name="sports_focus_preview_expl">Resting on a game switches the preview to it. Off: hold OK on a game and choose Preview.</string>
     <string name="sports_watch_full">Watch full screen</string>
     <!-- Favourite competitions: rugby union and rugby league together. -->

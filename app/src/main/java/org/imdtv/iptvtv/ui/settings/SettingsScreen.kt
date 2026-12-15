@@ -287,6 +287,7 @@ fun SettingsScreen(vm: SettingsViewModel, onAddPlaylist: () -> Unit, onEditPlayl
                             Modifier.focusRequester(mediaOpener)) { park(); mediaOpen = true }
                     }
                     SettingsGroup.LIVE -> {
+                        SettingsHeading(R.string.set_h_playing, top = false)
                         SwitchRow(stringResource(R.string.set_b_autoplay_title), stringResource(R.string.set_b_autoplay_expl),
                             s.autoplayOnScroll, first) { on -> vm.update { it.copy(autoplayOnScroll = on) } }
                         SwitchRow(stringResource(R.string.set_b_ok_full), stringResource(R.string.set_b_ok_full_expl),
@@ -296,6 +297,7 @@ fun SettingsScreen(vm: SettingsViewModel, onAddPlaylist: () -> Unit, onEditPlayl
                         SwitchRow(stringResource(R.string.set_b_last_channel), stringResource(R.string.set_b_last_channel_expl), s.lastChannelOnStart) { on ->
                             vm.update { it.copy(lastChannelOnStart = on) }
                         }
+                        SettingsHeading(R.string.set_h_tv_guide)
                         ChoiceRow(stringResource(R.string.set_b_guide_timeout), stringResource(R.string.set_b_guide_timeout_expl), listOf(0, 1, 2, 5, 10, 30), s.guideTimeoutMin,
                             { if (it == 0) stringResource(R.string.set_b_off) else stringResource(R.string.set_b_minutes, it) }, default = 0) { v -> vm.update { it.copy(guideTimeoutMin = v) } }
                     }
@@ -311,14 +313,17 @@ fun SettingsScreen(vm: SettingsViewModel, onAddPlaylist: () -> Unit, onEditPlayl
                     }
                     SettingsGroup.RECORDING -> org.imdtv.iptvtv.recording.RecordingGroupRows(vm, first)
                     SettingsGroup.PICTURE -> {
+                        SettingsHeading(R.string.set_h_picture, top = false)
                         SwitchRow(stringResource(R.string.set_b_match_fps), stringResource(R.string.set_b_match_fps_expl),
                             s.matchFrameRate, first) { on -> vm.update { it.copy(matchFrameRate = on) } }
+                        SettingsHeading(R.string.set_h_sound)
                         ChoiceRow(stringResource(R.string.set_b_audio_decoder), stringResource(R.string.set_b_audio_decoder_expl),
                             listOf(AudioDecoder.SOFTWARE, AudioDecoder.HARDWARE), s.audioDecoder,
                             { if (it == AudioDecoder.HARDWARE) stringResource(R.string.set_b_hardware) else stringResource(R.string.set_b_software) }, default = AppSettings().audioDecoder) { d -> vm.update { it.copy(audioDecoder = d) } }
                         ChoiceRow(stringResource(R.string.set_b_audio_sync), stringResource(R.string.set_b_audio_sync_expl), (-1000..1000 step 50).toList(), s.audioDelayMs,
                             { if (it == 0) stringResource(R.string.set_b_audio_sync_off) else stringResource(R.string.set_b_audio_sync_ms, (if (it > 0) "+" else "") + it) },
                             default = AppSettings().audioDelayMs) { v -> vm.update { it.copy(audioDelayMs = v) } }
+                        SettingsHeading(R.string.set_h_playback)
                         ChoiceRow(stringResource(R.string.set_b_buffer), stringResource(R.string.set_b_buffer_expl), listOf(0, 5, 10, 15, 30), s.bufferSeconds,
                             { if (it == 0) stringResource(R.string.set_b_buffer_default) else stringResource(R.string.set_b_buffer_s, it) },
                             ) { v -> vm.update { it.copy(bufferSeconds = v) } } // no "(Default)" tag: the option is already called Default
@@ -327,8 +332,10 @@ fun SettingsScreen(vm: SettingsViewModel, onAddPlaylist: () -> Unit, onEditPlayl
                     }
                     SettingsGroup.APPEARANCE -> PageRows(listOf(ChannelPage.APPEARANCE_APP, ChannelPage.APPEARANCE_LIVE, ChannelPage.APPEARANCE_VOD), vm, rowsFocus, openers) { park(); page = it }
                     SettingsGroup.REMOTE -> {
+                        SettingsHeading(R.string.set_h_full_screen, top = false)
                         val watching = ChannelPage.WATCHING
                         SettingRow(stringResource(watching.titleRes), stringResource(watching.explanationRes), "›", first.focusRequester(openers.getValue(watching))) { park(); page = watching }
+                        SettingsHeading(R.string.set_h_tv_guide)
                         ChoiceRow(stringResource(R.string.set_b_back_guide), stringResource(R.string.set_b_back_guide_expl),
                             listOf(0, 1, 2), if (s.backToFullScreen) 2 else if (s.backToCategories) 1 else 0,
                             { stringResource(when (it) { 2 -> R.string.set_b_go_fullscreen; 1 -> R.string.set_b_go_categories; else -> R.string.set_b_go_menu }) }, default = 0) { v ->
@@ -340,6 +347,7 @@ fun SettingsScreen(vm: SettingsViewModel, onAddPlaylist: () -> Unit, onEditPlayl
                             if (!s.railHoldJump) 0 else if (s.railHoldSides) 2 else 1,
                             { stringResource(when (it) { 2 -> R.string.set_a_rail_hold_sides; 1 -> R.string.set_a_rail_hold_updown; else -> R.string.set_b_off }) }, default = 1,
                         ) { v -> vm.update { it.copy(railHoldJump = v != 0, railHoldSides = v == 2) } }
+                        SettingsHeading(R.string.set_h_app)
                         SwitchRow(stringResource(R.string.set_b_confirm_exit), stringResource(R.string.set_b_confirm_exit_expl), s.confirmExit) { on ->
                             vm.update { it.copy(confirmExit = on) }
                         }
@@ -355,9 +363,11 @@ fun SettingsScreen(vm: SettingsViewModel, onAddPlaylist: () -> Unit, onEditPlayl
                     }
                     SettingsGroup.SPORTS -> org.imdtv.iptvtv.ui.sports.SportsSettingsRows(s, vm::update, first)
                     SettingsGroup.SYSTEM -> {
+                        SettingsHeading(R.string.set_h_android_tv, top = false)
                         StartOnBootRow(s.startOnBoot, first) { on -> vm.update { it.copy(startOnBoot = on) } }
                         SwitchRow(stringResource(R.string.set_b_home_live), stringResource(R.string.set_b_home_live_expl), s.homeLive) { on -> vm.update { it.copy(homeLive = on) } }
                         SwitchRow(stringResource(R.string.set_b_home_vod), stringResource(R.string.set_b_home_vod_expl), s.homeVod) { on -> vm.update { it.copy(homeVod = on) } }
+                        SettingsHeading(R.string.set_h_general)
                         LanguageChoiceRow()
                         var confirmHistory by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
                         val historyCleared = stringResource(R.string.set_b_clear_history)
@@ -384,6 +394,11 @@ fun SettingsScreen(vm: SettingsViewModel, onAddPlaylist: () -> Unit, onEditPlayl
         notice?.let { androidx.compose.ui.window.Popup(alignment = Alignment.BottomCenter) { org.imdtv.iptvtv.ui.InfoBar(it, Modifier.padding(bottom = 40.dp)) } }
     }
 }
+
+/** A sub-heading over related rows, as on the EPG sources page (user, 15 Dec). [top] false for a page's first. */
+@Composable
+fun SettingsHeading(@StringRes res: Int, top: Boolean = true) =
+    Text(stringResource(res), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = Color.White, modifier = Modifier.padding(top = if (top) 16.dp else 0.dp))
 
 /** Playback › Subtitles: movies & series (with their language) and live TV. */
 @Composable

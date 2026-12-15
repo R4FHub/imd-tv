@@ -51,8 +51,10 @@ private fun ProviderEntity.typeLabel() = when (type) { ProviderType.XTREAM -> "X
 fun PlaylistGroupRows(vm: SettingsViewModel, first: Modifier, openers: MutableMap<Long, FocusRequester>, onAdd: () -> Unit, onOpen: (Long) -> Unit) {
     val providers by vm.providers.collectAsState()
     val activeId by vm.providerId.collectAsState()
+    SettingsHeading(R.string.set_h_add_update, top = false)
     SettingRow(stringResource(R.string.set_a_add_playlist), stringResource(R.string.set_a_add_playlist_expl), null, first, onClick = onAdd)
     PlaylistUpdateRow(vm)
+    SettingsHeading(R.string.set_h_your_playlists)
     providers.filter { it.type !in SERVER_TYPES }.forEach { p -> // media servers live under Media servers
         SettingRow(p.name, stringResource(if (p.id == activeId) R.string.set_a_playlist_row_in_use else R.string.set_a_playlist_row, p.typeLabel(), updatedLabel(p.lastSync)), "›",
             Modifier.focusRequester(openers.getOrPut(p.id) { FocusRequester() })) { onOpen(p.id) }

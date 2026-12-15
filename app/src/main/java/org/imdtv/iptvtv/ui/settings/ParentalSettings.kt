@@ -31,12 +31,14 @@ fun ParentalRows(vm: SettingsViewModel, first: FocusRequester) {
         if (on) step = 0 else vm.update { it.copy(parentalOn = false, parentalPin = null, parentalWord = null) }
     }
     if (s.parentalOn) {
+        SettingsHeading(R.string.set_h_whats_locked)
         ChoiceRow(stringResource(R.string.set_b_age_limit), stringResource(R.string.set_b_age_limit_expl), AgeLimit.entries, s.ageLimit, { stringResource(it.labelRes) },
             default = AppSettings().ageLimit) { v -> vm.update { it.copy(ageLimit = v) } }
         ChoiceRow(stringResource(R.string.set_b_unlock_for), stringResource(R.string.set_b_unlock_for_expl), UnlockFor.entries, s.unlockFor, { stringResource(it.labelRes) },
             default = AppSettings().unlockFor) { v -> vm.update { it.copy(unlockFor = v) } }
         SwitchRow(stringResource(R.string.set_b_lock_unrated), stringResource(R.string.set_b_lock_unrated_expl), s.lockUnrated) { on -> vm.update { it.copy(lockUnrated = on) } }
         SwitchRow(stringResource(R.string.set_b_lock_settings), stringResource(R.string.set_b_lock_settings_expl), s.lockSettings) { on -> vm.update { it.copy(lockSettings = on) } }
+        SettingsHeading(R.string.set_h_pin)
         SettingRow(stringResource(R.string.set_b_change_pin), stringResource(R.string.set_b_change_pin_expl), null) { step = 0 }
     }
     when (step) {

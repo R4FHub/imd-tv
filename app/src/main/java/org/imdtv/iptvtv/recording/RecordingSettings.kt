@@ -35,6 +35,7 @@ import org.imdtv.iptvtv.ui.MenuItem
 import org.imdtv.iptvtv.ui.settings.ChoiceRow
 import org.imdtv.iptvtv.ui.settings.EditRow
 import org.imdtv.iptvtv.ui.settings.SettingRow
+import org.imdtv.iptvtv.ui.settings.SettingsHeading
 import org.imdtv.iptvtv.ui.settings.SettingsViewModel
 import org.imdtv.iptvtv.ui.settings.SwitchRow
 
@@ -54,12 +55,14 @@ fun RecordingGroupRows(vm: SettingsViewModel, first: Modifier) {
     }
     val usbLabel = stringResource(if (drives.isEmpty()) R.string.vod_rec_usb_none else R.string.vod_rec_usb)
     val storeLabel: @Composable (RecStorage) -> String = { when (it) { RecStorage.INTERNAL -> stringResource(R.string.vod_rec_store_internal_title); RecStorage.USB -> usbLabel; RecStorage.SMB -> stringResource(R.string.vod_rec_store_smb_title) } }
+    SettingsHeading(R.string.set_h_recording, top = false)
     SwitchRow(stringResource(R.string.vod_rec_title), stringResource(R.string.vod_rec_switch_expl), s.recordingOn, first) { on ->
         if (on) info = true else confirmOff = true
     }
     if (s.recordingOn) ChoiceRow(stringResource(R.string.vod_rec_save_recordings_to), stringResource(R.string.vod_rec_save_to_expl), RecStorage.entries, s.recordTo, storeLabel, default = AppSettings().recordTo) { to ->
         if (to == RecStorage.USB && drives.isEmpty()) vm.notice(str(R.string.vod_rec_plug_usb)) else vm.update { it.copy(recordTo = to) }
     }
+    SettingsHeading(R.string.set_h_live_pause)
     ChoiceRow(stringResource(R.string.set_b_timeshift), stringResource(R.string.set_b_timeshift_expl), listOf(0, 15, 30, 60), s.timeshiftMinutes,
         { if (it == 0) stringResource(R.string.set_b_off) else stringResource(R.string.set_b_timeshift_min, it) },
         default = AppSettings().timeshiftMinutes) { v -> vm.update { it.copy(timeshiftMinutes = v) } }
@@ -69,10 +72,12 @@ fun RecordingGroupRows(vm: SettingsViewModel, first: Modifier) {
     }
     // One drive and one share for both, shown once when either uses it.
     val uses = { r: RecStorage -> s.recordingOn && s.recordTo == r || shiftOn && s.shiftTo == r }
+    if (s.recordingOn || uses(RecStorage.USB) || uses(RecStorage.SMB)) SettingsHeading(R.string.set_h_storage)
     if (uses(RecStorage.USB)) UsbDriveRow(vm, drives, s.recordUsbPath)
     if (uses(RecStorage.SMB)) SmbRows(vm)
     if (s.recordingOn) {
         SettingRow(stringResource(R.string.vod_rec_free_space_title), stringResource(R.string.vod_rec_free_space_expl), free?.let { freeSpaceText(context, it) } ?: "…") {}
+        SettingsHeading(R.string.set_h_timing)
         ChoiceRow(stringResource(R.string.vod_rec_start_early), stringResource(R.string.vod_rec_start_early_expl), START_EARLY, s.startEarlyMin, { stringResource(R.string.vod_minutes_short, it) }, default = AppSettings().startEarlyMin) { m ->
             vm.update { it.copy(startEarlyMin = m) }
         }

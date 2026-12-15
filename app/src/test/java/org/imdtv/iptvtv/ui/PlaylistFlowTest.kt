@@ -143,7 +143,7 @@ class PlaylistFlowTest {
     @Test fun matchTvLanguageThenContinue() {
         var done: Pair<Set<String?>?, Boolean>? = null
         show { CountriesScreen(countries) { s, m -> done = s to m } }
-        focusedOn("Match TV language (English)"); press(Key.DirectionCenter); focusedOn("Continue"); assertEquals(null, done)
+        focusedOn("Match TV Language (English)"); press(Key.DirectionCenter); focusedOn("Continue"); assertEquals(null, done)
         press(Key.DirectionCenter); assertEquals(setOf("GB", "US", null) to true, done)
     }
 
@@ -157,7 +157,7 @@ class PlaylistFlowTest {
     /** A playlist with nothing in the TV's language. */
     @Test fun nothingToMatchStartsOnContinue() {
         show { CountriesScreen(FormState(countries = listOf(CountryCount("DE", 5, false), CountryCount("FR", 5, false)))) { _, _ -> } }
-        focusedOn("Continue"); rule.onNodeWithText("Match TV language (English)").assertDoesNotExist()
+        focusedOn("Continue"); rule.onNodeWithText("Match TV Language (English)").assertDoesNotExist()
     }
 
     @Test fun findingChannelsCanBeSkipped() {

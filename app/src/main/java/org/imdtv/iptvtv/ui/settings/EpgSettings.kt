@@ -122,9 +122,8 @@ fun EpgGroupRows(vm: SettingsViewModel, first: Modifier, sourcesOpener: Modifier
     var osPrompt by remember { mutableStateOf(false) }
     val updating by vm.guideUpdating.collectAsState()
     val waiting by vm.guideWaiting.collectAsState()
-    SettingRow(stringResource(R.string.set_a_update_now), if (waiting != null) org.imdtv.iptvtv.ui.live.guideWaitText(waiting!!).trim() else if (updating) vm.guideProgress.collectAsState().value?.let { guideProgressText(it) } ?: stringResource(R.string.set_a_updating_guide) else guideStatus(sources, s.guidesOff) ?: stringResource(R.string.set_a_download_guide),
-        null, first, busy = updating) { vm.refreshGuide() }
-    SettingRow(stringResource(R.string.set_a_epg_sources), stringResource(R.string.set_a_epg_sources_expl), "${sources.size} ›", sourcesOpener) { onOpenSources() }
+    SettingsHeading(R.string.set_h_sources, top = false)
+    SettingRow(stringResource(R.string.set_a_epg_sources), stringResource(R.string.set_a_epg_sources_expl), "${sources.size} ›", first.then(sourcesOpener)) { onOpenSources() }
     PriorityRows(R.string.set_a_priority_where_guides, s.guideOrder, GuideKind.entries, 3, { stringResource(it.labelRes) }, defaults = DEFAULT_GUIDE_ORDER) { order ->
         // #135: open-source first downloads every shown country's guide, which is slow; offer the page that turns them off.
         if (order.firstOrNull() == GuideKind.OPEN_SOURCE && s.guideOrder.firstOrNull() != GuideKind.OPEN_SOURCE) osPrompt = true
@@ -136,14 +135,13 @@ fun EpgGroupRows(vm: SettingsViewModel, first: Modifier, sourcesOpener: Modifier
         org.imdtv.iptvtv.ui.MenuItem(stringResource(R.string.set_a_os_prompt_choose), Modifier.focusRequester(f)) { osPrompt = false; onOpenSources() }
         org.imdtv.iptvtv.ui.MenuItem(stringResource(R.string.set_a_os_prompt_later), Modifier) { osPrompt = false }
     }
+    SettingsHeading(R.string.set_h_missing)
     SwitchRow(stringResource(R.string.set_a_borrow_guide), stringResource(R.string.set_a_borrow_guide_expl),
         s.borrowSiblingGuide) { on -> vm.setBorrowSiblingGuide(on) }
     SwitchRow(stringResource(R.string.set_a_name_guide), stringResource(R.string.set_a_name_guide_expl), s.nameGuideAuto) { on -> vm.update { it.copy(nameGuideAuto = on) } }
-    SettingRow(
-        stringResource(R.string.set_a_clear_guide),
-        if (confirmClear) stringResource(R.string.set_a_clear_guide_confirm) else stringResource(R.string.set_a_clear_guide_expl),
-        null,
-    ) { if (confirmClear) { vm.clearGuideData(); confirmClear = false } else confirmClear = true }
+    SettingsHeading(R.string.set_h_updates)
+    SettingRow(stringResource(R.string.set_a_update_now), if (waiting != null) org.imdtv.iptvtv.ui.live.guideWaitText(waiting!!).trim() else if (updating) vm.guideProgress.collectAsState().value?.let { guideProgressText(it) } ?: stringResource(R.string.set_a_updating_guide) else guideStatus(sources, s.guidesOff) ?: stringResource(R.string.set_a_download_guide),
+        null, busy = updating) { vm.refreshGuide() }
     ChoiceRow(stringResource(R.string.set_a_update_every), stringResource(R.string.set_a_update_every_expl), EPG_INTERVALS, s.epgUpdateIntervalHours, { pluralStringResource(R.plurals.set_a_hours, it, it) }, default = AppSettings().epgUpdateIntervalHours) { h ->
         vm.update { it.copy(epgUpdateIntervalHours = h) }
     }
@@ -153,12 +151,18 @@ fun EpgGroupRows(vm: SettingsViewModel, first: Modifier, sourcesOpener: Modifier
     SwitchRow(stringResource(R.string.set_a_update_on_playlist), stringResource(R.string.set_a_update_on_playlist_expl), s.epgUpdateOnPlaylistChange) { on ->
         vm.update { it.copy(epgUpdateOnPlaylistChange = on) }
     }
+    SettingsHeading(R.string.set_h_storage)
     StepperRow(stringResource(R.string.set_a_days_keep), stringResource(R.string.set_a_days_keep_expl), (1..14).toList(), s.epgDaysToKeep, { "$it" }) { n ->
         vm.update { it.copy(epgDaysToKeep = n) }
     }
     StepperRow(stringResource(R.string.set_a_past_days_keep), stringResource(R.string.set_a_past_days_keep_expl), (0..7).toList(), s.epgPastDays, { "$it" }) { n ->
         vm.update { it.copy(epgPastDays = n) }
     }
+    SettingRow(
+        stringResource(R.string.set_a_clear_guide),
+        if (confirmClear) stringResource(R.string.set_a_clear_guide_confirm) else stringResource(R.string.set_a_clear_guide_expl),
+        null,
+    ) { if (confirmClear) { vm.clearGuideData(); confirmClear = false } else confirmClear = true }
 }
 
 /** EPG sources: one row per playlist, each opening its sources (add, rename, time offset, remove, open-source on/off). */

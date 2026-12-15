@@ -115,8 +115,10 @@ private fun ChannelsPageRows(vm: SettingsViewModel, first: FocusRequester, opene
     val logos = ChannelPage.CHANNEL_LOGOS
     // Scrolls: in short themes (Xcube) the rows below Channel logos were out of reach.
     Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        SettingsHeading(R.string.set_h_manage, top = false)
         val manage = ChannelPage.MANAGE_CHANNELS
         SettingRow(stringResource(manage.titleRes), stringResource(manage.explanationRes), "›", Modifier.focusRequester(first).focusRequester(openers.getValue(manage))) { onOpen(manage) }
+        SettingsHeading(R.string.set_h_merging)
         // On: Merge options › appears (Merge across, Merge by, Playlists), so all of them hide at once when it's off.
         // Spinner while a merge run works in the background (about 10 s for a 46k-channel playlist on a Chromecast).
         val merging by vm.merging.collectAsState()
@@ -127,6 +129,7 @@ private fun ChannelsPageRows(vm: SettingsViewModel, first: FocusRequester, opene
             val opts = ChannelPage.MERGE_OPTIONS
             SettingRow(stringResource(opts.titleRes), stringResource(opts.explanationRes), "›", Modifier.focusRequester(openers.getValue(opts))) { onOpen(opts) }
         }
+        SettingsHeading(R.string.set_h_logos_names)
         SettingRow(stringResource(logos.titleRes), stringResource(logos.explanationRes), s.logoOrder.map { it.short() }.joinToString(" → ") + "  ›",
             Modifier.focusRequester(openers.getValue(logos)), matching) { onOpen(logos) }
         val names = ChannelPage.CHANNEL_NAME_CLEANUP
@@ -160,8 +163,10 @@ fun ChannelPageView(
                 BackHandler(onBack = onClose)
                 // Its own scroll: the last row was cut off and out of reach on 1080p boxes (email 11 Dec).
                 Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    SettingsHeading(R.string.set_h_manage, top = false)
                     PageRows(listOf(ChannelPage.LANGUAGES, ChannelPage.YOUR_CATEGORIES, ChannelPage.PROVIDER_CATEGORIES, ChannelPage.CATEGORY_NAME_CLEANUP), vm, first, openers, onOpen)
                     val s by vm.settings.collectAsState()
+                    SettingsHeading(R.string.set_h_category_list)
                     SwitchRow(stringResource(R.string.set_a_recently_watched), stringResource(R.string.set_a_recently_watched_expl), s.showRecent) { on -> vm.update { it.copy(showRecent = on) } }
                     SwitchRow(stringResource(R.string.set_a_categories_az), stringResource(R.string.set_a_categories_az_expl), s.categoriesAz) { on -> vm.update { it.copy(categoriesAz = on) } }
                     SwitchRow(stringResource(R.string.set_a_rail_other_playlists), stringResource(R.string.set_a_rail_other_playlists_expl), s.railOtherPlaylists) { on -> vm.update { it.copy(railOtherPlaylists = on) } }

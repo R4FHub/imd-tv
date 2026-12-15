@@ -63,7 +63,9 @@ const val CONTACT_EMAIL = "support@imd-tv.com"
 @Composable
 fun AboutRows(first: Modifier) {
     // Support IMD TV first (user, 15 Dec).
+    SettingsHeading(R.string.set_h_support, top = false)
     QrRow(stringResource(R.string.set_b_support), stringResource(R.string.set_b_support_expl), null, R.drawable.support_qr, SUPPORT_LABEL, first)
+    SettingsHeading(R.string.app_name)
     VersionRow(Modifier)
     QrRow(stringResource(R.string.set_b_website), stringResource(R.string.set_b_website_expl), WEBSITE_LABEL, R.drawable.website_qr, WEBSITE_LABEL)
     QrRow(stringResource(R.string.set_b_source), stringResource(R.string.set_b_source_expl), SITE_LABEL, R.drawable.site_qr, SITE_LABEL)
