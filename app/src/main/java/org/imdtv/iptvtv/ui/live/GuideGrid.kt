@@ -251,7 +251,13 @@ fun GuideGrid(
                             .onPreviewKeyEvent { e ->
                                 if (moving && move != null) return@onPreviewKeyEvent moveKey(e, move, i, state, vm)
                                 if (merging != null && e.key in OK_KEYS) return@onPreviewKeyEvent mergeKey(e, merging, ch, state, vm)
-                                if (state.railOpen) return@onPreviewKeyEvent true // rail is taking focus; don't move the guide behind it
+                                if (state.railOpen) {
+                                    // Rail taking focus: don't move the guide behind it. Still here after that, the rail never kept focus:
+                                    // every key (Back too) was swallowed and the guide froze (TV Friend, 15 Dec). Drop the flag, handle the key.
+                                    if (railStillOpening(state.railOpenedAt, android.os.SystemClock.uptimeMillis())) return@onPreviewKeyEvent true
+                                    android.util.Log.w("GuideGrid", "category list marked open but the grid has focus: closed it")
+                                    state.railOpen = false
+                                }
                                 if (vm.numberKey(e, false)) return@onPreviewKeyEvent true
                                 if (e.key == Key.DirectionLeft) return@onPreviewKeyEvent leftKey(e, leftHold, ch, programmes[ch.id].orEmpty(), style.windowMin, vm) { state.focusIndex = i; onLeftAtStart() }
                                 if (e.key == Key.DirectionRight) {
@@ -544,3 +550,7 @@ fun CatchUpClock(color: Color, modifier: Modifier = Modifier) {
  */
 fun Modifier.marquee(times: Int): Modifier =
     if (android.os.Build.VERSION.SDK_INT >= 29) basicMarquee(times) else this
+
+/** A key reaching the grid this soon after the rail opened belongs to the press that opened it (e.g. the hold's repeats). */
+internal fun railStillOpening(openedAt: Long, now: Long) = now - openedAt < RAIL_OPENING_MS
+private const val RAIL_OPENING_MS = 500L

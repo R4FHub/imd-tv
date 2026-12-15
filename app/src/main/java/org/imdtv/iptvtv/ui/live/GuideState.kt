@@ -28,7 +28,12 @@ class GuideState internal constructor(
     // Set when an action removes the focused row; once the list updates, focus the row now at that index.
     var refocusOnChange by mutableStateOf(false)
     var previewing by mutableStateOf(previewing)
-    var railOpen by mutableStateOf(false)
+    private var railOpenState by mutableStateOf(false)
+    /** When [railOpen] last became true (uptime ms): the grid tells a rail still taking focus from one that never kept it. */
+    var railOpenedAt = 0L; private set
+    var railOpen: Boolean
+        get() = railOpenState
+        set(v) { if (v && !railOpenState) railOpenedAt = android.os.SystemClock.uptimeMillis(); railOpenState = v }
     internal var menu by mutableStateOf<GuideMenu?>(null)
     internal var railMove by mutableStateOf<RailMove?>(null)
     /** A channel picked up from its long-press menu: the guide shows [RowMove.order] until OK drops it or Back cancels. */

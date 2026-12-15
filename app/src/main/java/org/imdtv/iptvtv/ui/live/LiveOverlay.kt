@@ -31,9 +31,11 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
@@ -143,7 +145,9 @@ fun LiveOverlay(vm: LiveViewModel, onGuide: () -> Unit, onPick: (ChannelEntity) 
                     }
                 }
             }
-            if (!plus) Box(Modifier.padding(top = 14.dp).fillMaxWidth().height(2.dp).background(Color(0x33FFFFFF))) {
+            // #158: with live pause, the line is what it kept: Up from the buttons, then Left/Right jump in 30 s chunks.
+            if (shift != null) ShiftSeekBar(vm.player, Modifier.padding(top = 14.dp, start = 48.dp, end = 48.dp).focusProperties { down = guideFocus })
+            else if (!plus) Box(Modifier.padding(top = 14.dp).fillMaxWidth().height(2.dp).background(Color(0x33FFFFFF))) {
                 if (progress != null) Box(Modifier.fillMaxHeight().fillMaxWidth(progress).background(Color.White))
             }
             LazyRow(
@@ -182,6 +186,37 @@ fun LiveOverlay(vm: LiveViewModel, onGuide: () -> Unit, onPick: (ChannelEntity) 
         }
     }
 }
+
+/**
+ * Live pause's kept stretch as a bar, live at the right end (#158). Focused it thickens and shows how far behind;
+ * Left/Right jump [SEEK_STEP_MS] back or forward (forward stops at live). Key-ups are swallowed with their presses.
+ */
+@Composable
+private fun ShiftSeekBar(player: org.imdtv.iptvtv.player.PlayerManager, modifier: Modifier = Modifier) {
+    val state = androidx.compose.runtime.produceState(player.shiftState(), player) {
+        // A jump reloads the stream and the state reads null a moment: keep the bar (and its focus) meanwhile.
+        while (true) { kotlinx.coroutines.delay(500); value = player.shiftState() ?: value }
+    }.value ?: return
+    val (behind, most) = state
+    val at = shiftBarFraction(behind, most)
+    FocusBox(onClick = {}, modifier = modifier.fillMaxWidth().height(22.dp).onPreviewKeyEvent { e ->
+        val dir = when (e.key) { androidx.compose.ui.input.key.Key.DirectionLeft -> -1; androidx.compose.ui.input.key.Key.DirectionRight -> 1; else -> return@onPreviewKeyEvent false }
+        if (e.type == androidx.compose.ui.input.key.KeyEventType.KeyDown) player.shiftBy(dir * SEEK_STEP_MS)
+        true
+    }) { f ->
+        Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.weight(1f).height(if (f) 6.dp else 2.dp).clip(RoundedCornerShape(3.dp)).background(Color(0x33FFFFFF))) {
+                Box(Modifier.fillMaxHeight().fillMaxWidth(at).background(if (f) LocalTheme.current.colors.focus else Color.White))
+            }
+            if (f) Text(if (behind < org.imdtv.iptvtv.ui.SHIFT_LIVE) stringResource(R.string.live_badge_live) else org.imdtv.iptvtv.ui.shiftLabel(behind),
+                fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Color.White, modifier = Modifier.padding(start = 10.dp))
+        }
+    }
+}
+
+/** Where the picture is along what live pause kept: 0 = the oldest kept, 1 = live. */
+internal fun shiftBarFraction(behind: Long, most: Long): Float = if (most <= 0) 1f else (1f - behind.toFloat() / most).coerceIn(0f, 1f)
+internal const val SEEK_STEP_MS = 30_000L
 
 private val ROW_HEIGHT = 78.dp
 private val ROW_BOTTOM = 24.dp

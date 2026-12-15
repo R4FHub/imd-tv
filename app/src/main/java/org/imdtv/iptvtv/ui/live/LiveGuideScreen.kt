@@ -42,6 +42,9 @@ import org.imdtv.iptvtv.data.db.ChannelEntity
 import org.imdtv.iptvtv.data.settings.HeaderSize
 import androidx.compose.foundation.border
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.type
 
 @Composable
 fun LiveGuideScreen(vm: LiveViewModel, nav: @Composable () -> Unit, onFullScreen: (ChannelEntity) -> Unit, menuFocus: androidx.compose.ui.focus.FocusRequester, pingMs: Int? = null) {
@@ -80,7 +83,11 @@ fun LiveGuideScreen(vm: LiveViewModel, nav: @Composable () -> Unit, onFullScreen
             modifier = Modifier.align(Alignment.TopEnd).then(
                 if (boxed) Modifier.padding(top = 80.dp, end = 30.dp).size(boxH * 16 / 9, boxH)
                 else Modifier.size((300.dp - shift) * 53 / 30, 300.dp - shift)))
-        Box(Modifier.padding(start = 24.dp, top = 22.dp)) { nav() }
+        // #160: categories docked, Down from the top menu goes into them (menu → categories → guide, as TV Friend's Left/Right).
+        Box(Modifier.padding(start = 24.dp, top = 22.dp).then(if (docked) Modifier.onPreviewKeyEvent { e ->
+            if (e.key != androidx.compose.ui.input.key.Key.DirectionDown) false
+            else { if (e.type == androidx.compose.ui.input.key.KeyEventType.KeyDown) state.railOpen = true; true }
+        } else Modifier)) { nav() }
         // Medium/Small: the hero runs up to the preview, so the description fits beside the title.
         val previewW = if (boxed) boxH * 16 / 9 + 30.dp else (300.dp - shift) * 53 / 30
         // Celestial Glass with the faded preview: Sky Glass style, text across ~60% of the screen over the faded video.
