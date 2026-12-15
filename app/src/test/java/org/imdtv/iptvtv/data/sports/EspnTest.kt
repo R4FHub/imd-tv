@@ -110,6 +110,16 @@ class EspnTest {
         assertFalse(titleNamesGame("UK| Championship PPV 03", wolves, leeds))
     }
 
+    @Test fun clubCalledByItsSharedLastWord() {
+        val city = Side("382", "Manchester City", "Man City", "MNC", null, null)
+        val bradford = Side("3", "Bradford City", "Bradford", "BRA", null, null)
+        // Real UK guide, Main Event (user, 15 Dec): the description calls Man City just "City".
+        assertEquals(1, gameMatch("Live Carabao Cup Football. City's defence of the Carabao cup continues with a quarter final clash at home to third-tier Bradford", city, bradford))
+        // "City" inside Bradford City's own name doesn't count as Man City.
+        assertEquals(null, gameMatch("Bradford City: The Season So Far", city, bradford))
+        assertEquals(null, gameMatch("Live EFL: Bradford City v Walsall", city, bradford))
+    }
+
     @Test fun programmeTitlesNameBothTeams() {
         val gala = Side("1", "Galatasaray", "Galatasaray", "GAL", null, null)
         val villa = Side("362", "Aston Villa", "Aston Villa", "AVL", null, null)

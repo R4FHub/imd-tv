@@ -41,11 +41,12 @@ object Timeline {
      * Left/Right among past programmes (catch-up): the start of the previous/next one. Left stays on [at] when the one
      * before starts before [limit] (or isn't known); null = Right reached the programme on now.
      */
-    fun stepPast(progs: List<org.imdtv.iptvtv.data.repo.GuideProgramme>, at: Long, now: Long, dir: Int, limit: Long): Long? {
+    fun stepPast(progs: List<org.imdtv.iptvtv.data.repo.GuideProgramme>, at: Long, now: Long, dir: Int, limit: Long, current: Boolean = false): Long? {
         val cur = progs.firstOrNull { it.start <= at && at < it.stop }
         if (dir > 0) {
             val next = progs.firstOrNull { it.start >= (cur?.stop ?: (at + 1)) } ?: return null
-            return next.start.takeIf { next.stop <= now }
+            // [current]: Catch-Up TV goes on to the programme on now, to watch it from the start (user, 15 Dec).
+            return next.start.takeIf { next.stop <= now || current && next.start < now }
         }
         return progs.lastOrNull { it.stop <= (cur?.start ?: at) && it.start >= limit }?.start ?: at
     }

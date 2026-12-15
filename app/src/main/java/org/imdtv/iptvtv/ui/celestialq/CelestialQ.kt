@@ -109,6 +109,8 @@ class QCategories(val menuFocus: FocusRequester) {
     var content by mutableStateOf<(@Composable (Modifier) -> Unit)?>(null)
     var heading by mutableStateOf("")
     var onClose: () -> Unit = {}
+    /** Set by the menu's Movies/Series: the page opens its list, as TV Guide does (user, 15 Dec). */
+    var openRail by mutableStateOf(false)
 }
 val LocalQCategories = androidx.compose.runtime.compositionLocalOf<QCategories?> { null }
 
@@ -137,6 +139,7 @@ fun QFrame(nav: QNav, live: LiveViewModel, content: @Composable () -> Unit) {
     Box(Modifier.fillMaxSize().qBackground()) {
         val cats = remember(nav.menuFocus) { QCategories(nav.menuFocus) }
         Box(Modifier.padding(start = QCOL)) { androidx.compose.runtime.CompositionLocalProvider(LocalQCategories provides cats) { content() } }
+        LaunchedEffect(live.qOpenVodRail) { if (live.qOpenVodRail) { live.qOpenVodRail = false; cats.openRail = true } }
         QColumn(nav, live, preview = { m -> Preview(live, visible = live.previewingId.collectAsState().value != null, screen = Size.Zero, edge = PreviewEdge.NONE, liveTop = 6.dp, liveEnd = 6.dp, modifier = m) },
             categories = cats.content, heading = cats.heading, onHeading = { cats.onClose() })
     }
@@ -241,7 +244,12 @@ private fun QGuide(vm: LiveViewModel, nav: QNav, onFullScreen: (ChannelEntity) -
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     LaunchedEffect(vm.openRail) { if (vm.openRail) { vm.openRail = false; state.railOpen = true } }
     // heldFocus: the guide's refocus once the list closes goes to the menu (still composed under it), not the row.
-    val toMenu = { state.heldFocus = nav.menuFocus; state.railOpen = false }
+    // catsShown: the list stays in the column while focus is in the guide (user, 15 Dec: Right shouldn't fold it away); only the heading, Back or Left fold it.
+    var catsShown by remember { mutableStateOf(false) }
+    LaunchedEffect(state.railOpen) { if (state.railOpen) catsShown = true }
+    val toMenu = { state.heldFocus = nav.menuFocus; catsShown = false; state.railOpen = false }
+    // Back in the guide with the list showing: back into the list (its Back then folds it into the menu).
+    androidx.activity.compose.BackHandler(enabled = catsShown && !state.railOpen) { state.railOpen = true }
     // The focused row may be scrolled out of the list (a new category): bring it in, then focus it (Right stuck on the menu).
     val toGrid: () -> Unit = {
         if (runCatching { state.rowFocus.requestFocus() }.isFailure) scope.launch {
@@ -262,10 +270,11 @@ private fun QGuide(vm: LiveViewModel, nav: QNav, onFullScreen: (ChannelEntity) -
     Box(Modifier.fillMaxSize().qBackground().onSizeChanged { screen = Size(it.width.toFloat(), it.height.toFloat()) }) {
         QHero(vm, Modifier.padding(start = QCOL + 18.dp, top = 14.dp, end = 30.dp).height(156.dp).qGlass().padding(horizontal = 14.dp, vertical = 8.dp).clipToBounds())
         // The hint sits above Today and the times (user, 15 Dec).
-        Text(stringResource(R.string.live_press_left).trim(), fontSize = 11.sp, color = LocalTheme.current.colors.muted, maxLines = 1,
-            modifier = Modifier.padding(start = QCOL + 20.dp, top = 176.dp))
+        // Top right, in white: easy to miss on the left (user, 15 Dec).
+        Text(stringResource(R.string.live_press_left).trim(), fontSize = 12.sp, color = Color.White.copy(alpha = .85f), maxLines = 1,
+            modifier = Modifier.align(Alignment.TopEnd).padding(end = 30.dp, top = 175.dp))
         // Left at the start: the menu; held: the categories, in the column (user, 15 Dec: Left opening the categories every time wasn't intuitive).
-        GuideGrid(vm, state, Q_GRID, onFullScreen, pastOnly = catchUp, onLeftAtStart = { runCatching { nav.menuFocus.requestFocus() } }, onHoldLeft = { state.railOpen = true }, rows = 8,
+        GuideGrid(vm, state, Q_GRID, onFullScreen, pastOnly = catchUp, onLeftAtStart = { if (catsShown) state.railOpen = true else runCatching { nav.menuFocus.requestFocus() } }, onHoldLeft = { state.railOpen = true }, rows = 8,
             modifier = Modifier.backOpensRail(vm, state).padding(start = QCOL, top = 196.dp).fillMaxSize())
         // Right from the menu goes to the guide row (focus search would stop at the closed category list).
         QColumn(nav, vm, preview = { m -> Preview(vm, visible = state.previewing, screen = screen, edge = PreviewEdge.NONE, liveTop = 6.dp, liveEnd = 6.dp, modifier = m) },
@@ -273,7 +282,7 @@ private fun QGuide(vm: LiveViewModel, nav: QNav, onFullScreen: (ChannelEntity) -
                 if (e.key != Key.DirectionRight) false
                 else { if (e.type == KeyEventType.KeyDown) toGrid(); true }
             },
-            categories = if (state.railOpen) { m -> CategoryRail(vm, state, nav.menuFocus, m, onLeft = toMenu) } else null,
+            categories = if (state.railOpen || catsShown) { m -> CategoryRail(vm, state, nav.menuFocus, m, onLeft = toMenu) } else null,
             heading = stringResource(if (catchUp) R.string.q_menu_catchup else R.string.q_menu_guide), onHeading = toMenu)
         GuideMenus(vm, state)
     }

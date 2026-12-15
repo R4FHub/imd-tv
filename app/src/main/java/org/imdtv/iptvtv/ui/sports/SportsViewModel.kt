@@ -233,7 +233,7 @@ class SportsViewModel(app: Application) : AndroidViewModel(app) {
         val nascar = g.league.sport == org.imdtv.iptvtv.data.sports.Sport.NASCAR
         val tennis = g.league.sport == org.imdtv.iptvtv.data.sports.Sport.TENNIS
         val sdb = g.league.sdbWords?.takeIf { race != null }
-        val names = when { sdb != null -> sdb.toSet(); nascar -> listOf("nascar"); tennis -> teamNames(g.home) + "tennis"; golf -> listOf("golf") + race!!.place; race != null -> listOf("formula 1", "f1", "grand prix"); else -> teamNames(g.home) }
+        val names = when { sdb != null -> sdb.toSet(); nascar -> listOf("nascar"); tennis -> teamNames(g.home) + "tennis"; golf -> listOf("golf") + race!!.place; race != null -> listOf("formula 1", "f1", "grand prix"); else -> teamNames(g.home) + teamNames(g.away) } // the away side too: a guide may name only it (Bradford, 15 Dec)
         fun strength(text: String) = when { sdb != null -> org.imdtv.iptvtv.data.sports.sdbMatch(text, g); nascar -> org.imdtv.iptvtv.data.sports.nascarMatch(text, race!!); tennis -> org.imdtv.iptvtv.data.sports.tennisMatch(text, g); golf -> org.imdtv.iptvtv.data.sports.golfMatch(text, race!!); race != null -> org.imdtv.iptvtv.data.sports.raceMatch(text, race); else -> gameMatch(text, g.home, g.away) }
         for (q in names) {
             // From kick-off (not now), so earlier mentions of a common word ("Villa") can't use up the cap before the game.
@@ -242,7 +242,7 @@ class SportsViewModel(app: Application) : AndroidViewModel(app) {
                 // For Send logs: what the guide has for this team at kick-off, so a miss can be explained from the user's own guide.
                 .also { on -> android.util.Log.i("SportsHub", "${g.home.name} v ${g.away.name} \"$q\": ${on.size} on at kick-off; " + on.take(8).joinToString(" / ") { "${it.ch.name}: ${it.p.title} — ${it.p.desc.orEmpty().take(80)}" }) }
                 .forEach { h ->
-                    val m = strength(h.p.title + " " + h.p.desc.orEmpty()) ?: return@forEach
+                    val m = strength(h.p.title + ". " + h.p.desc.orEmpty()) ?: return@forEach // ". ": the description starts a sentence (see gameMatch)
                     if (hits[h.ch.id].let { it == null || m < it.second }) hits[h.ch.id] = h to m
                 }
         }

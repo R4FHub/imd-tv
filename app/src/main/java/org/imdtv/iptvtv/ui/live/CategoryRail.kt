@@ -95,7 +95,11 @@ internal fun Rail(
     // Hold Up/Down jumps by section: this playlist's categories, then each other playlist (see railJump).
     val keys = remember(shownItems, others, expanded, head) { (if (head == 1) listOf(ACTIVE_HEADER_KEY) else emptyList()) + shownItems.map { it.entry.key } + otherPlaylistKeys(others, expanded) }
     val starts = remember(keys) { keys.indices.filter { it == 0 || keys[it].startsWith("p") && it >= head + shownItems.size } }
-    val railKeys = rememberRailKeys(state, keys, starts)
+    // Celestial Q: the list sits in its left column, under the column's own "TV Guide" heading (Sky Q).
+    val inColumn = LocalTheme.current.id == org.imdtv.iptvtv.data.settings.ThemeId.CELESTIAL_Q && !docked
+    // There hold Right jumps down too (user, 15 Dec: it picked over and over); Left and Right then act on release.
+    val both = inColumn && org.imdtv.iptvtv.ui.LocalRailHoldJump.current
+    val railKeys = rememberRailKeys(state, keys, starts, both)
     val track = railKeys::track
     LaunchedEffect(movingIndex) {
         if (movingIndex >= 0 && movingIndex !in state.layoutInfo.visibleItemsInfo.map { it.index }.drop(1).dropLast(1)) {
@@ -106,10 +110,8 @@ internal fun Rail(
     if (docked) LaunchedEffect(start, enterable) {
         if (!enterable && start !in state.layoutInfo.visibleItemsInfo.map { it.index }.drop(1).dropLast(1)) state.scrollToItem((start - 3).coerceAtLeast(0))
     }
-    val sides = org.imdtv.iptvtv.ui.LocalRailHoldSides.current
+    val sides = org.imdtv.iptvtv.ui.LocalRailHoldSides.current || both
     val leftArmed = remember { booleanArrayOf(false) }
-    // Celestial Q: the list sits in its left column, under the column's own "TV Guide" heading (Sky Q).
-    val inColumn = LocalTheme.current.id == org.imdtv.iptvtv.data.settings.ThemeId.CELESTIAL_Q && !docked
     Column(
         Modifier.fillMaxHeight().width(if (inColumn) org.imdtv.iptvtv.ui.celestialq.QCOL - 22.dp else 260.dp).railFocusTrap(enterable, trapUp = !inColumn)
             // Docked beside the grid it takes the grid's look (#101): Liquid's plain glass panel, or Glass's cell colour.
@@ -150,7 +152,7 @@ internal fun Rail(
                 modifier = Modifier.weight(1f))
             AppLogo(Modifier.size(60.dp))
         }
-        if (move == null && !docked && !inColumn && org.imdtv.iptvtv.ui.LocalRailHoldJump.current) Text(stringResource(if (sides) R.string.live_rail_jump_hint_sides else R.string.live_rail_jump_hint), fontSize = 11.sp, color = LocalTheme.current.colors.muted,
+        if (move == null && !docked && org.imdtv.iptvtv.ui.LocalRailHoldJump.current) Text(stringResource(if (org.imdtv.iptvtv.ui.LocalRailHoldSides.current) R.string.live_rail_jump_hint_sides else R.string.live_rail_jump_hint), fontSize = 11.sp, color = LocalTheme.current.colors.muted,
             modifier = Modifier.padding(bottom = 8.dp))
         if (move != null) Text(stringResource(R.string.live_rail_move_hint), fontSize = 11.sp, color = LocalTheme.current.colors.muted,
             modifier = Modifier.padding(bottom = 8.dp))

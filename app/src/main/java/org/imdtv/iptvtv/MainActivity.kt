@@ -294,7 +294,7 @@ class MainActivity : ComponentActivity() {
                                 live.qHome = false; live.openRail = true; selectTab(Tab.LIVE)
                             }
                             QItem.CATCHUP -> { live.qHome = false; live.select(org.imdtv.iptvtv.data.repo.RailEntry.CatchUp); selectTab(Tab.LIVE) }
-                            QItem.RECORDINGS -> selectTab(Tab.RECORDINGS); QItem.MOVIES -> selectTab(Tab.MOVIES); QItem.SERIES -> selectTab(Tab.SERIES)
+                            QItem.RECORDINGS -> selectTab(Tab.RECORDINGS); QItem.MOVIES -> { live.qOpenVodRail = true; selectTab(Tab.MOVIES) }; QItem.SERIES -> { live.qOpenVodRail = true; selectTab(Tab.SERIES) }
                             QItem.SEARCH -> selectTab(Tab.SEARCH); QItem.SPORTS -> selectTab(Tab.SPORTS); QItem.SETTINGS -> selectTab(Tab.SETTINGS)
                         }
                     }, menuFocus, { menuFocused = it }, pingMs)

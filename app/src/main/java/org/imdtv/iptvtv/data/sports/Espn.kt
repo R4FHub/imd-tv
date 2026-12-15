@@ -737,7 +737,18 @@ fun gameMatch(text: String, home: Side, away: Side): Int? {
     val t = " ${normTeam(text)} "
     val h = teamNames(home).filter { t.contains(" $it ") }
     val a = teamNames(away).filter { t.contains(" $it ") }
-    if (h.isEmpty() || a.isEmpty()) return null
+    if (h.isEmpty() && a.isEmpty()) return null
+    if (h.isEmpty() || a.isEmpty()) {
+        // One side named, the other only by its shared last word ("City's defence … at home to Bradford", user 15 Dec):
+        // loose, and only the word on its own, not ending another club's name ("Newcastle United", "Bradford City").
+        val other = if (h.isEmpty()) home else away
+        val word = other.name.substringAfterLast(' ', "").takeIf { it.lowercase() in GENERIC_TEAM_WORDS } ?: return null
+        val alone = Regex("\\b${Regex.escape(word)}(?:'s|’s)?\\b").findAll(text).any { m ->
+            val before = text.substring(0, m.range.first).trimEnd()
+            before.isEmpty() || before.last() in ".!?:;,|-" || before.takeLastWhile { it.isLetter() }.firstOrNull()?.isLowerCase() == true
+        }
+        return if (alone) 1 else null
+    }
     // Up to two words between "v" and [y]: [y] may be the club's last word only ("Brighton vs Universitatea Craiova").
     fun pair(x: String, y: String) = Regex(" ${Regex.escape(x)} (\\S* )?((\\S+ ){0,2})${Regex.escape(y)} ").findAll(t)
         .any { m -> m.groupValues[1].trim().let { it in VERSUS && (it.isNotEmpty() || m.groupValues[2].isEmpty()) } }

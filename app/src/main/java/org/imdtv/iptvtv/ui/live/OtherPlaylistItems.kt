@@ -71,6 +71,8 @@ class RailKeys internal constructor(private val state: androidx.compose.foundati
     internal var starts: List<Int> = emptyList()
     internal var holdJump = true
     internal var holdSides = false
+    /** Celestial Q's column: hold Left/Right jumps as well as hold Up/Down. */
+    internal var holdBoth = false
     private var focused: String? = null
     /** Left/Right mode: the side key pressed in this rail (a hold that opened the rail isn't one) and whether it jumped. */
     private var sidePress: Key? = null
@@ -90,7 +92,7 @@ class RailKeys internal constructor(private val state: androidx.compose.foundati
             return true
         }
         if (holdSides && (e.key == Key.DirectionLeft || e.key == Key.DirectionRight)) return sideKey(e, down)
-        if (holdSides || e.key != Key.DirectionUp && e.key != Key.DirectionDown || !down || !holdJump) return false
+        if (holdSides && !holdBoth || e.key != Key.DirectionUp && e.key != Key.DirectionDown || !down || !holdJump) return false
         val r = e.nativeKeyEvent.repeatCount
         // Remember where the press started: its first step already moved focus a row before the hold shows.
         if (r == 0) { holdFrom = keys.indexOf(focused); return false }
@@ -121,9 +123,9 @@ fun androidx.compose.ui.input.key.KeyEvent.railSide(key: Key, sides: Boolean): B
 
 /** [keys] and [starts] as in [RailKeys]; the jump scrolls the target into view, then focuses it. */
 @Composable
-fun rememberRailKeys(state: androidx.compose.foundation.lazy.LazyListState, keys: List<String>, starts: List<Int>): RailKeys {
+fun rememberRailKeys(state: androidx.compose.foundation.lazy.LazyListState, keys: List<String>, starts: List<Int>, both: Boolean = false): RailKeys {
     val k = androidx.compose.runtime.remember(state) { RailKeys(state) }
-    k.keys = keys; k.starts = starts; k.holdJump = org.imdtv.iptvtv.ui.LocalRailHoldJump.current; k.holdSides = org.imdtv.iptvtv.ui.LocalRailHoldSides.current
+    k.keys = keys; k.starts = starts; k.holdJump = org.imdtv.iptvtv.ui.LocalRailHoldJump.current; k.holdSides = org.imdtv.iptvtv.ui.LocalRailHoldSides.current || both; k.holdBoth = both
     androidx.compose.runtime.LaunchedEffect(k.jumpKey) {
         val target = k.jumpKey ?: return@LaunchedEffect
         state.scrollToItem((k.keys.indexOf(target) - 3).coerceAtLeast(0)); androidx.compose.runtime.withFrameNanos { }

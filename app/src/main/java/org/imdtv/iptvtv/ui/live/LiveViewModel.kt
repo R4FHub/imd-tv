@@ -224,6 +224,8 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
     var qHome by androidx.compose.runtime.mutableStateOf(false)
     /** Celestial Q Home: the card opened last ("c<channel id>" / "v<title id>"), focused again on coming back. */
     var qHomeKey: String? = null
+    /** Celestial Q: Movies/Series picked in the menu; the page opens its category list (user, 15 Dec). */
+    var qOpenVodRail by androidx.compose.runtime.mutableStateOf(false)
     /** The category before Catch-up was picked: Celestial Q's TV Guide goes back to it (it went to the first, Favourites). */
     var beforeCatchUp: RailEntry? = null
     /** Celestial Q's Catch-Up TV: Right never leaves the past. */
@@ -297,7 +299,7 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
     fun moveCursor(progs: List<GuideProgramme>, dir: Int, windowMin: Int, archiveDays: Int? = null): Boolean {
         val now = System.currentTimeMillis()
         if (inPast.value) {
-            val to = Timeline.stepPast(progs, cursor.value ?: now, now, dir, now - (archiveDays ?: 0) * DAY)
+            val to = Timeline.stepPast(progs, cursor.value ?: now, now, dir, now - (archiveDays ?: 0) * DAY, current = pastOnly)
             if (to == null) { if (pastOnly) return false; leavePast() } else if (to != cursor.value) showCursor(to, windowMin) else return false // at the archive limit
             return true
         }

@@ -149,6 +149,7 @@ fun VodHomeScreen(vm: VodViewModel, nav: @Composable () -> Unit, onOpen: (VodIte
     // Celestial Q: its column shows the categories; closing them with Left/Back goes to its menu.
     val qCats = org.imdtv.iptvtv.ui.celestialq.LocalQCategories.current
     var toMenu by remember { mutableStateOf(false) }
+    LaunchedEffect(qCats?.openRail) { if (qCats?.openRail == true) { qCats.openRail = false; railOpen = true } }
     LaunchedEffect(refocus, railOpen, gridCat?.id, kind) {
         // A few frames: in Celestial Q the list (or the menu again) is drawn by the column, a frame or two later.
         for (i in 0 until 5) {
@@ -413,15 +414,17 @@ private fun VodRail(cats: List<RailCategory>, selectedId: Long?, focus: FocusReq
     val starts = remember(keys) { keys.indices.filter { it == 0 || keys[it].startsWith("p") } }
     val selectedKey = "v${selectedId ?: -1L}".takeIf { it in keys } ?: "v-1"
     val state = rememberLazyListState(keys.indexOf(selectedKey).coerceAtLeast(0))
-    val railKeys = org.imdtv.iptvtv.ui.live.rememberRailKeys(state, keys, starts)
-    val sides = org.imdtv.iptvtv.ui.LocalRailHoldSides.current
+    // Celestial Q's column: hold Right jumps down as well (as the guide's list there).
+    val both = inColumn && org.imdtv.iptvtv.ui.LocalRailHoldJump.current
+    val railKeys = org.imdtv.iptvtv.ui.live.rememberRailKeys(state, keys, starts, both)
+    val sides = org.imdtv.iptvtv.ui.LocalRailHoldSides.current || both
     Column(
         Modifier.fillMaxHeight().width(if (inColumn) org.imdtv.iptvtv.ui.celestialq.QCOL - 22.dp else 260.dp).railFocusTrap(trapUp = !inColumn)
             .then(if (inColumn) Modifier else Modifier.shadow(30.dp).background(Color(0xF515171D)).padding(horizontal = 20.dp, vertical = 35.dp))
             .onPreviewKeyEvent { e -> if (railKeys.onKey(e)) true else if (e.type == KeyEventType.KeyDown && e.key == Key.Back || e.railSide(Key.DirectionLeft, sides)) { onClose(); true } else false },
     ) {
         if (!inColumn) Text(stringResource(R.string.vod_categories_header), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = LocalTheme.current.colors.muted, letterSpacing = 2.sp, modifier = Modifier.padding(bottom = 12.dp))
-        if (others.isNotEmpty() && org.imdtv.iptvtv.ui.LocalRailHoldJump.current) Text(stringResource(if (sides) R.string.live_rail_jump_hint_sides else R.string.live_rail_jump_hint), fontSize = 11.sp, color = LocalTheme.current.colors.muted, modifier = Modifier.padding(bottom = 8.dp))
+        if (others.isNotEmpty() && org.imdtv.iptvtv.ui.LocalRailHoldJump.current) Text(stringResource(if (org.imdtv.iptvtv.ui.LocalRailHoldSides.current) R.string.live_rail_jump_hint_sides else R.string.live_rail_jump_hint), fontSize = 11.sp, color = LocalTheme.current.colors.muted, modifier = Modifier.padding(bottom = 8.dp))
         @Composable
         fun CatRow(rc: RailCategory?, nested: Boolean) {
             // Right picks, as on the Live rail; unhandled it moved focus behind the rail and left the rail open.
