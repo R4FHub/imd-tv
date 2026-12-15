@@ -67,7 +67,7 @@ fun TvFriendGuideScreen(vm: LiveViewModel, sideNav: @Composable (Modifier) -> Un
     val colors = LocalTheme.current.colors
     val docked = vm.settings.collectAsState().value.railDocked
     // Preview, programme and clock stay top-left; docked, the categories sit under them beside the grid.
-    val start by androidx.compose.animation.core.animateDpAsState(if (menuHidden) HIDDEN_START else NAV_W + 8.dp, label = "friendStart")
+    val start by androidx.compose.animation.core.animateDpAsState(if (menuHidden) HIDDEN_START else NAV_W + 8.dp, FRIEND_SLIDE, label = "friendStart")
     val gridStart = if (docked) start + RAIL_W + 12.dp else start
     Box(Modifier.fillMaxSize().background(colors.bg.first()).onSizeChanged { screen = Size(it.width.toFloat(), it.height.toFloat()) }) {
         // In from the edge: TVs that overscan cut the focus circle off at 12dp.
@@ -103,6 +103,8 @@ internal fun FriendLogo(modifier: Modifier = Modifier) = org.imdtv.iptvtv.ui.App
 private val NAV_W = 80.dp
 /** Where the page starts with the side menu hidden. */
 val HIDDEN_START = 16.dp
+/** The slide: eased over 350 ms (the default spring covered most of it in one frame on a Chromecast). */
+val FRIEND_SLIDE = androidx.compose.animation.core.tween<androidx.compose.ui.unit.Dp>(350, easing = androidx.compose.animation.core.FastOutSlowInEasing)
 private val RAIL_W = 260.dp // CategoryRail's own width
 private val PREVIEW_H = 176.dp
 /** Down to just above the grid's time line: logo row, times, five lines of description and the progress bar. */
