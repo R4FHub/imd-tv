@@ -34,8 +34,11 @@ fun AppearanceAppRows(vm: SettingsViewModel, first: FocusRequester, openers: Map
     // Glass themes add two rows and padding: more than fits, so the page scrolls (as Live TV does).
     androidx.compose.foundation.layout.Column(Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState()), verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp)) {
     // Each theme keeps its own colour, mode, rows, header and fade (withTheme).
-    ChoiceRow(stringResource(R.string.set_a_theme), stringResource(R.string.set_a_theme_expl), ThemeId.entries, s.theme, { stringResource(it.labelRes) + if (it == ThemeId.TV_FRIEND) "  NEW!" else "" }, // shortcut: NEW! is for 1.2 only, remove next release
-        Modifier.focusRequester(first), default = AppSettings().theme, onPick = { t -> vm.update { it.withTheme(t) } })
+    ChoiceRow(stringResource(R.string.set_a_theme), stringResource(R.string.set_a_theme_expl), ThemeId.entries, s.theme, { stringResource(it.labelRes) }, Modifier.focusRequester(first), default = AppSettings().theme,
+        // NEW! on the new themes until each has been highlighted once (not picked): seen when focus lands on it.
+        badge = { t -> if (t.isNew && t.name !in s.seenThemes) "NEW!" else null },
+        onFocusOption = { t -> if (t.isNew && t.name !in s.seenThemes) vm.update { it.copy(seenThemes = it.seenThemes + t.name) } },
+        onPick = { t -> vm.update { it.withTheme(t) } })
     if (s.colourable()) {
         ChoiceRow(stringResource(R.string.set_a_theme_colour), stringResource(R.string.set_a_theme_colour_expl, stringResource(s.theme.labelRes)), ThemeColour.entries, s.themeColour, { stringResource(it.labelRes) }) { c -> vm.update { it.copy(themeColour = c) } }
         // #92: four hex colours; an empty one keeps the theme's own. Under their own row, folded until it's opened.

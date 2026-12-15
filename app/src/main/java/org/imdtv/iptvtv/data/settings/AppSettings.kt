@@ -10,6 +10,9 @@ enum class ThemeId(val label: String, @StringRes val labelRes: Int) {
     LIQUID_GLASS("Liquid Glass", R.string.set_a_theme_liquid_glass),
     XCUBE_180("Xcube 360", R.string.set_a_theme_xcube), GAMESTATION("Gamestation", R.string.set_a_theme_gamestation),
     TELETEXT("Teletext", R.string.set_a_theme_teletext),
+    ;
+    // shortcut: the 1.2 themes, hard-coded; empty it (or swap in the next release's) when they're no longer new.
+    val isNew get() = this == TV_FRIEND || this == TELETEXT
 }
 
 /** A stored theme name this build doesn't know (old SKY_GLASS/MIDNIGHT…, or a newer build's theme) reads as the default. */
@@ -309,6 +312,8 @@ data class AppSettings(
     val themeLooks: Map<String, String> = emptyMap(),
     /** Open-source guide files (URLs) turned off in EPG sources: kept in the list, never imported or matched. */
     val guidesOff: Set<String> = emptySet(),
+    /** New themes ([ThemeId.isNew]) highlighted once in the theme list: their NEW! badge is gone. By name. */
+    val seenThemes: Set<String> = emptySet(),
     /** Settings › Playlists › Update playlists every: each playlist (media servers too) is synced again once this old. */
     val playlistUpdateHours: Int = 24,
     /** SportsHub (#26): its tab after Recordings; nothing is fetched until the screen opens. */

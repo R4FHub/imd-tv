@@ -30,13 +30,17 @@ fun defaultTag(o: Any?, default: Any?) = if (default !== NoDefault && o == defau
 @Composable
 fun <T> ChoiceRow(
     title: String, explanation: String, options: List<T>, current: T, label: @Composable (T) -> String,
-    modifier: Modifier = Modifier, busy: Boolean = false, default: Any? = NoDefault, onPick: (T) -> Unit,
+    modifier: Modifier = Modifier, busy: Boolean = false, default: Any? = NoDefault,
+    /** A highlighted tag on an option in the list (NEW!); read when the list opens, so it stays while that list is open. */
+    badge: (T) -> String? = { null }, onFocusOption: (T) -> Unit = {}, onPick: (T) -> Unit,
 ) {
     var open by remember { mutableStateOf(false) }
     SettingRow(title, explanation, label(current) + "  ▾", modifier, busy) { open = true }
+    val badges = remember(open) { if (open) options.associateWith(badge) else emptyMap() }
     if (open) MenuFrame(title, onDismiss = { open = false }) { first ->
         options.forEach { o ->
-            MenuItem((if (o == current) "✓  " else "     ") + label(o) + defaultTag(o, default), if (o == current) Modifier.focusRequester(first) else Modifier) {
+            MenuItem((if (o == current) "✓  " else "     ") + label(o) + defaultTag(o, default), if (o == current) Modifier.focusRequester(first) else Modifier,
+                badge = badges[o], onFocused = { onFocusOption(o) }) {
                 open = false
                 if (o != current) onPick(o)
             }

@@ -113,9 +113,10 @@ internal fun MenuFrame(title: String, onDismiss: () -> Unit, content: @Composabl
 
 @Composable
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
-internal fun MenuItem(label: String, modifier: Modifier, enabled: Boolean = true, more: Boolean = false, /** A second, smaller line. */ note: String? = null, onClick: () -> Unit) {
+internal fun MenuItem(label: String, modifier: Modifier, enabled: Boolean = true, more: Boolean = false, /** A second, smaller line. */ note: String? = null,
+                      /** A highlighted tag after the label, e.g. NEW! */ badge: String? = null, onFocused: () -> Unit = {}, onClick: () -> Unit) {
     // Disabled: still focusable so it reads as unavailable, greyed, OK does nothing.
-    FocusBox(onClick = { if (enabled) onClick() }, modifier = modifier) { f ->
+    FocusBox(onClick = { if (enabled) onClick() }, modifier = modifier, onFocused = onFocused) { f ->
         val fg = if (!enabled) Color(0x80FFFFFF).let { if (f) Color(0x99000000) else it } else if (f) Color.Black else Color.White
         // The menu's first focus lands before the dialog has its size, so a current choice far down a long list (Audio sync)
         // stayed below the edge: scroll to it once laid out.
@@ -127,6 +128,8 @@ internal fun MenuItem(label: String, modifier: Modifier, enabled: Boolean = true
                 Text(label, fontSize = 15.sp, color = fg)
                 if (note != null) Text(note, fontSize = 12.sp, color = fg.copy(alpha = .7f), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             }
+            if (badge != null) Text(badge, fontSize = 11.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, color = Color.Black,
+                modifier = Modifier.padding(start = 12.dp).background(Color(0xFFFFC83D), RoundedCornerShape(4.dp)).padding(horizontal = 6.dp, vertical = 2.dp))
             if (more) Text("›", fontSize = 18.sp, color = fg, modifier = Modifier.padding(start = 12.dp))
         }
     }
