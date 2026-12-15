@@ -6,9 +6,10 @@ import org.imdtv.iptvtv.R
 /** Layout themes (spec §6A); each sub-stage appends its entry, so the drop-down lists only built themes. */
 enum class ThemeId(val label: String, @StringRes val labelRes: Int) {
     CELESTIAL_GLASS("Celestial Glass", R.string.set_a_theme_celestial_glass), CELESTIAL_PLUS("Celestial +", R.string.set_a_theme_celestial_plus),
-    CELESTIAL_RETRO("Celestial Retro", R.string.set_a_theme_celestial_retro), LIQUID_GLASS("Liquid Glass", R.string.set_a_theme_liquid_glass),
+    CELESTIAL_RETRO("Celestial Retro", R.string.set_a_theme_celestial_retro), TV_FRIEND("TV Friend", R.string.set_a_theme_tv_friend),
+    LIQUID_GLASS("Liquid Glass", R.string.set_a_theme_liquid_glass),
     XCUBE_180("Xcube 360", R.string.set_a_theme_xcube), GAMESTATION("Gamestation", R.string.set_a_theme_gamestation),
-    TELETEXT("Teletext", R.string.set_a_theme_teletext), TV_FRIEND("TV Friend", R.string.set_a_theme_tv_friend),
+    TELETEXT("Teletext", R.string.set_a_theme_teletext),
 }
 
 /** A stored theme name this build doesn't know (old SKY_GLASS/MIDNIGHT…, or a newer build's theme) reads as the default. */
