@@ -46,6 +46,11 @@ import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.foundation.focusGroup
 import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
@@ -83,6 +88,7 @@ fun SettingsScreen(vm: SettingsViewModel, onAddPlaylist: () -> Unit, onEditPlayl
     var page by remember { mutableStateOf<ChannelPage?>(null) }
     var reopen by remember { mutableStateOf<ChannelPage?>(null) }
     val groupFocus = remember { FocusRequester() }
+    val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
     val rowsFocus = remember { FocusRequester() }
     var playlist by remember { mutableStateOf(editedPlaylist) }
     var sourcesOpen by remember { mutableStateOf(false) }
@@ -221,6 +227,12 @@ fun SettingsScreen(vm: SettingsViewModel, onAddPlaylist: () -> Unit, onEditPlayl
                         }
                     }
                     .focusGroup()
+                    // #157: a Left nobody handled, whose search finds nothing (rows lower than the last group), still goes back to the groups
+                    .onKeyEvent { e ->
+                        if (e.type != KeyEventType.KeyDown || e.key != Key.DirectionLeft) return@onKeyEvent false
+                        if (!focusManager.moveFocus(FocusDirection.Left)) runCatching { groupFocus.requestFocus() }
+                        true
+                    }
             // Removing the focused node hands focus to the first focusable (Playlists), so park it on this group first.
             fun park() { parked = true; runCatching { groupFocus.requestFocus() } }
             page?.let { p ->
