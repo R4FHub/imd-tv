@@ -120,8 +120,8 @@ class BackupRepository(
             if (needsLogin(pl) && login == null && !hasLogin(pl)) return@forEachIndexed
             onPlaylist(pl)
             try {
-                val r = restorePlaylist(pl, login?.first, login?.second, onStage) { onProgress(pl, it) }
-                db.providerDao().all().find { it.url == pl.url && it.type.name == pl.type }?.let { after(it.id) }
+                val (id, r) = put(pl, login?.first, login?.second, mirror = false, onStage) { onProgress(pl, it) }
+                after(id)
                 applied += r.applied; skipped += r.skipped
             } catch (e: Exception) {
                 if (e is kotlinx.coroutines.CancellationException) throw e
@@ -182,7 +182,10 @@ class BackupRepository(
     private suspend fun put(b: BPlaylist, username: String?, password: String?, mirror: Boolean, onStage: (SyncStage) -> Unit, onProgress: (String) -> Unit): Pair<Long, RestoreResult> {
         val type = ProviderType.entries.find { it.name == b.type } ?: throw BackupException("Unknown playlist type ${b.type}")
         val format = StreamFormat.entries.find { it.name == b.streamFormat } ?: StreamFormat.TS
-        val existing = db.providerDao().all().find { it.type == type && (it.url == b.url || m3uBackupUrl(it.url) == b.url) }
+        val same = db.providerDao().all().filter { it.type == type && (it.url == b.url || m3uBackupUrl(it.url) == b.url) }
+        // #159: one server can hold several logins. Given one, only that login's playlist is the same; else the same name, else the first.
+        val loginOf = { p: ProviderEntity -> if (type == ProviderType.M3U) m3uLogin(p.url)?.username else p.username }
+        val existing = if (username != null) same.find { loginOf(it) == username } else same.find { it.name == b.name } ?: same.firstOrNull()
         // M3U: the login goes back into the address (it never had separate fields); Xtream keeps it in its fields.
         val m3uLogin = if (type == ProviderType.M3U && username != null && password != null) Login(username, password) else null
         val url = m3uLogin?.let { withLogin(b.url, it) } ?: existing?.url ?: b.url

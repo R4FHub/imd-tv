@@ -453,4 +453,23 @@ class BackupTest {
         val reordered = snap.copy(backup = snap.backup.copy(settings = snap.backup.settings.copy(guideKinds = snap.backup.settings.guideKinds!!.reversed())))
         assertTrue(b.backup.mirror(reordered) {}.guideChanged)
     }
+
+    /** #159: three logins on one Xtream server stayed one playlist after a restore or a sync. */
+    @Test fun sameServerDifferentLoginsStaySeparate() = runTest {
+        val a = env()
+        a.providers.add(xtream())
+        a.providers.add(xtream().copy(name = "Second", username = "bob-user", password = "pw2"))
+        a.providers.add(xtream().copy(name = "Third", username = "cat-user", password = "pw3"))
+        val backup = decodeBackup(encodeBackup(a.backup.create()))
+
+        val b = env()
+        b.backup.restore(backup, backup.playlists.indices.associateWith { i -> listOf("alice-user" to "s3cret-pw", "bob-user" to "pw2", "cat-user" to "pw3")[i] }, { false }, { it.message.orEmpty() })
+        assertEquals(setOf("alice-user", "bob-user", "cat-user"), b.db.providerDao().all().mapNotNull { it.username }.toSet())
+
+        val c = env()
+        c.backup.mirror(a.backup.syncSnapshot()) {}
+        assertEquals(listOf("Main", "Second", "Third"), c.db.providerDao().all().map { it.name }.sorted())
+        c.backup.mirror(a.backup.syncSnapshot()) {}
+        assertEquals(3, c.db.providerDao().all().size)
+    }
 }
