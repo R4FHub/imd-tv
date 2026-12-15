@@ -67,7 +67,8 @@ fun AppearanceAppRows(vm: SettingsViewModel, first: FocusRequester, openers: Map
         ChoiceRow(stringResource(R.string.set_a_theme_mode), stringResource(R.string.set_a_theme_mode_expl), listOf(false, true), s.themeDark, { if (it) stringResource(R.string.set_a_mode_dark) else stringResource(R.string.set_a_mode_light) }, default = AppSettings().themeDark, onPick = { d -> vm.update { it.copy(themeDark = d) } })
     }
     SettingsHeading(R.string.set_h_menu_top_bar)
-    SwitchRow(stringResource(R.string.set_a_auto_hide_menu), stringResource(R.string.set_a_auto_hide_menu_expl), s.autoHideMenu) { on -> vm.update { it.copy(autoHideMenu = on) } }
+    // Celestial Q's column always shows (user, 15 Dec): no switch there.
+    if (s.theme != ThemeId.CELESTIAL_Q) SwitchRow(stringResource(R.string.set_a_auto_hide_menu), stringResource(R.string.set_a_auto_hide_menu_expl), s.autoHideMenu) { on -> vm.update { it.copy(autoHideMenu = on) } }
     val dt = ChannelPage.DATE_TIME
     SettingRow(stringResource(dt.titleRes), stringResource(dt.explanationRes), "›", Modifier.focusRequester(openers.getValue(dt))) { onOpen(dt) }
     SwitchRow(stringResource(R.string.set_b_show_ping), stringResource(R.string.set_b_show_ping_expl), s.showPing) { on -> vm.update { it.copy(showPing = on) } }

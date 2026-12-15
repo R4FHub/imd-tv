@@ -11,6 +11,7 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import org.imdtv.iptvtv.ui.autoHide
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -58,14 +59,15 @@ val TV_FRIEND_GRID = GLASS_GRID.copy(rowHeight = 36.dp, channelCol = 230.dp, gap
  * the date and time over the grid. Left goes grid → categories → menu, Right the other way.
  */
 @Composable
-fun TvFriendGuideScreen(vm: LiveViewModel, sideNav: @Composable (Modifier) -> Unit, onFullScreen: (ChannelEntity) -> Unit, menuFocus: androidx.compose.ui.focus.FocusRequester, pingMs: Int? = null) {
+fun TvFriendGuideScreen(vm: LiveViewModel, sideNav: @Composable (Modifier) -> Unit, onFullScreen: (ChannelEntity) -> Unit, menuFocus: androidx.compose.ui.focus.FocusRequester, pingMs: Int? = null,
+                        /** Hide the menu until it's used, and it's hidden: the page slides left into its space (user, 15 Dec). */ menuHidden: Boolean = false) {
     val state = rememberGuideState(vm)
     androidx.compose.runtime.LaunchedEffect(vm.openRail) { if (vm.openRail) { vm.openRail = false; state.railOpen = true } }
     var screen by remember { mutableStateOf(Size.Zero) }
     val colors = LocalTheme.current.colors
     val docked = vm.settings.collectAsState().value.railDocked
     // Preview, programme and clock stay top-left; docked, the categories sit under them beside the grid.
-    val start = NAV_W + 8.dp
+    val start by androidx.compose.animation.core.animateDpAsState(if (menuHidden) HIDDEN_START else NAV_W + 8.dp, label = "friendStart")
     val gridStart = if (docked) start + RAIL_W + 12.dp else start
     Box(Modifier.fillMaxSize().background(colors.bg.first()).onSizeChanged { screen = Size(it.width.toFloat(), it.height.toFloat()) }) {
         // In from the edge: TVs that overscan cut the focus circle off at 12dp.
@@ -74,7 +76,7 @@ fun TvFriendGuideScreen(vm: LiveViewModel, sideNav: @Composable (Modifier) -> Un
             if (e.key != Key.DirectionRight) false
             else { if (e.type == KeyEventType.KeyDown) { if (docked) state.railOpen = true else runCatching { state.rowFocus.requestFocus() } }; true }
         })
-        FriendLogo()
+        FriendLogo(Modifier.autoHide(menuHidden, false))
         Preview(vm, visible = state.previewing, screen = screen, edge = PreviewEdge.RIM, flatBg = colors.bg.first(), liveTop = 10.dp, liveEnd = 12.dp,
             modifier = Modifier.padding(start = start, top = 14.dp).size(PREVIEW_H * 16 / 9, PREVIEW_H))
         // Fixed height and clipped: a logo, title, times and description never reach the date or the grid.
@@ -88,7 +90,7 @@ fun TvFriendGuideScreen(vm: LiveViewModel, sideNav: @Composable (Modifier) -> Un
         // heldFocus: closing the list refocuses the guide row unless a layout holds focus elsewhere.
         val toMenu = { state.heldFocus = menuFocus; state.railOpen = false }
         if (docked) CategoryRail(vm, state, menuFocus, Modifier.padding(start = start, top = 222.dp, bottom = 8.dp), docked = true, onLeft = toMenu)
-        else if (state.railOpen) CategoryRail(vm, state, menuFocus, Modifier.padding(start = NAV_W), onLeft = toMenu)
+        else if (state.railOpen) CategoryRail(vm, state, menuFocus, Modifier.padding(start = start - 8.dp), onLeft = toMenu)
         GuideMenus(vm, state)
     }
 }
@@ -96,9 +98,11 @@ fun TvFriendGuideScreen(vm: LiveViewModel, sideNav: @Composable (Modifier) -> Un
 /** The menu column: 28dp in, a 40dp circle, and a gap. */
 /** The app's logo in the top-left corner, above the menu (Live and the side-menu pages). */
 @Composable
-internal fun FriendLogo() = org.imdtv.iptvtv.ui.AppLogo(Modifier.padding(start = 23.dp, top = 14.dp).size(48.dp))
+internal fun FriendLogo(modifier: Modifier = Modifier) = org.imdtv.iptvtv.ui.AppLogo(modifier.padding(start = 23.dp, top = 14.dp).size(48.dp))
 
 private val NAV_W = 80.dp
+/** Where the page starts with the side menu hidden. */
+val HIDDEN_START = 16.dp
 private val RAIL_W = 260.dp // CategoryRail's own width
 private val PREVIEW_H = 176.dp
 /** Down to just above the grid's time line: logo row, times, five lines of description and the progress bar. */

@@ -366,7 +366,7 @@ class MainActivity : ComponentActivity() {
                             ThemeId.TELETEXT -> org.imdtv.iptvtv.ui.teletext.TeletextGuideScreen(live, nav, full, menuFocus)
                             ThemeId.TV_FRIEND -> org.imdtv.iptvtv.ui.tvfriend.TvFriendGuideScreen(live, { m ->
                                 org.imdtv.iptvtv.ui.SideNav(tab, selectTab, m.onFocusChanged { menuFocused = it.hasFocus }.autoHide(settings.autoHideMenu, menuFocused), menuFocus, org.imdtv.iptvtv.ui.visibleTabs(settings.recordingOn, settings.sportsTab))
-                            }, full, menuFocus, pingMs)
+                            }, full, menuFocus, pingMs, menuHidden = settings.autoHideMenu && !menuFocused)
                             ThemeId.CELESTIAL_Q -> org.imdtv.iptvtv.ui.celestialq.QLiveScreen(live, vod, qNav, full, app::open)
                             ThemeId.CELESTIAL_RETRO -> if (live.retroGuideOpen) RetroGuideScreen(live, full) else retroMenu(Tab.LIVE)
                             else -> if (card != null) XcubeLive(live, card, full) else LiveGuideScreen(live, nav, full, menuFocus, pingMs)
@@ -406,8 +406,10 @@ class MainActivity : ComponentActivity() {
                             onCardFocused = { menuFocused = it }, tabs = org.imdtv.iptvtv.ui.visibleTabs(settings.recordingOn)) { card -> screens(card) }
                     } else if (qSide) org.imdtv.iptvtv.ui.celestialq.QFrame(qNav, live) { screens(null) }
                     else if (friendSide) Box(Modifier.fillMaxSize().background(LocalTheme.current.colors.bg.first())) {
-                        Box(Modifier.padding(start = 80.dp)) { screens(null) }
-                        org.imdtv.iptvtv.ui.tvfriend.FriendLogo()
+                        // Menu hidden until used: the page slides left into its space, and back when the menu is used (user, 15 Dec).
+                        val friendStart by androidx.compose.animation.core.animateDpAsState(if (settings.autoHideMenu && !menuFocused) org.imdtv.iptvtv.ui.tvfriend.HIDDEN_START else 80.dp, label = "friendStart")
+                        Box(Modifier.padding(start = friendStart)) { screens(null) }
+                        org.imdtv.iptvtv.ui.tvfriend.FriendLogo(Modifier.autoHide(settings.autoHideMenu, menuFocused))
                         org.imdtv.iptvtv.ui.SideNav(tab, selectTab, Modifier.align(Alignment.CenterStart).padding(start = 28.dp).onFocusChanged { menuFocused = it.hasFocus }.autoHide(settings.autoHideMenu, menuFocused),
                             menuFocus, org.imdtv.iptvtv.ui.visibleTabs(settings.recordingOn, settings.sportsTab))
                     } else screens(null)
