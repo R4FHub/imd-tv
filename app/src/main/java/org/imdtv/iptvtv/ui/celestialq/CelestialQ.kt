@@ -273,7 +273,7 @@ private fun QGuide(vm: LiveViewModel, nav: QNav, onFullScreen: (ChannelEntity) -
         // The hint sits above Today and the times (user, 15 Dec).
         // Top right, in white: easy to miss on the left (user, 15 Dec).
         Text(stringResource(R.string.live_press_left).trim(), fontSize = 12.sp, color = Color.White.copy(alpha = .85f), maxLines = 1,
-            modifier = Modifier.align(Alignment.TopEnd).padding(end = 30.dp, top = 186.dp))
+            modifier = Modifier.align(Alignment.TopEnd).padding(end = 40.dp, top = 186.dp))
         // Left at the start: the menu; held: the categories, in the column (user, 15 Dec: Left opening the categories every time wasn't intuitive).
         GuideGrid(vm, state, Q_GRID, onFullScreen, pastOnly = catchUp, onLeftAtStart = { if (catsShown) state.railOpen = true else runCatching { nav.menuFocus.requestFocus() } }, onHoldLeft = { state.railOpen = true }, rows = 8,
             modifier = Modifier.backOpensRail(vm, state).padding(start = QCOL, top = 206.dp).fillMaxSize())

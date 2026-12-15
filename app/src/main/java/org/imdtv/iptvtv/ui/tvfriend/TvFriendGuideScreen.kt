@@ -84,7 +84,7 @@ fun TvFriendGuideScreen(vm: LiveViewModel, sideNav: @Composable (Modifier) -> Un
         Clock(vm, pingMs, !docked, Modifier.padding(start = start, top = 198.dp).width(PREVIEW_H * 16 / 9 + 12.dp)) // no wider than the preview: the programme sits beside it
         // The other themes' hint, top right above the times (user, 15 Dec: TV Friend had none).
         Text(stringResource(org.imdtv.iptvtv.R.string.live_press_left).trim(), fontSize = 12.sp, color = colors.muted, maxLines = 1,
-            modifier = Modifier.align(Alignment.TopEnd).padding(top = 203.dp, end = 16.dp))
+            modifier = Modifier.align(Alignment.TopEnd).padding(top = 203.dp, end = 40.dp)) // in from the edge: overscan cut "top" off (user, 15 Dec)
         GuideGrid(vm, state, TV_FRIEND_GRID, onFullScreen, onLeftAtStart = { state.railOpen = true }, rows = 7,
             modifier = Modifier.backOpensRail(vm, state).padding(start = gridStart, top = 222.dp, bottom = 8.dp, end = 12.dp).fillMaxSize())
         // heldFocus: closing the list refocuses the guide row unless a layout holds focus elsewhere.
