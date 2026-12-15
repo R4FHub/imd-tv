@@ -262,15 +262,15 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             val at = p.currentPosition.takeIf { p.duration <= 0 || it < p.duration - 30_000 } ?: 0 // watched to the end: start over next time
             viewModelScope.launch { c.recordings.setPosition(top.recordingId, at) }
         }
-        if (top is Screen.Player && !top.live) player.stop()
+        // #140: catch-up opened from the guide carries on in the preview until something else is picked.
+        val keepCatchUp = top is Screen.Player && !top.live && top.recordingId == null && stack.value.getOrNull(stack.value.size - 2) == Screen.Live
+        if (top is Screen.Player && !top.live && !keepCatchUp) player.stop()
         stack.value = stack.value.dropLast(1)
         if (top == Screen.MultiWatch) { dropTiles(); player.toForeground() } // the stream it paused
         // A channel played from search: there is no preview to return to.
         if (top is Screen.Player && stack.value.last() == Screen.Search) player.stop()
         // Catch-up opened from live full screen: back to the live stream.
         if (top is Screen.Player && !top.live && (stack.value.last() as? Screen.Player)?.live == true) resumeLive()
-        // #140: catch-up opened from the guide: the preview goes back to the channel live, not an empty frame.
-        if (top is Screen.Player && !top.live && top.recordingId == null && stack.value.last() == Screen.Live) resumeLive()
         // Back from Settings on the first-run form: a restore there has added playlists, so go on to the guide (#37).
         if (top is Screen.Settings && stack.value == listOf(Screen.Setup())) viewModelScope.launch {
             if (c.providerRepository.activeProviderId.first() != null && stack.value == listOf(Screen.Setup())) done()
