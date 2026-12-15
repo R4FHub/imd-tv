@@ -241,7 +241,7 @@ fun SettingsScreen(vm: SettingsViewModel, onAddPlaylist: () -> Unit, onEditPlayl
                     MediaServerPage(vm, t, pane, rowsFocus, focusFirst = reopenPlaylist == null, playlistOpeners, { park(); playlist = it }) { park(); reopenServer = t; server = null }
                 }
             }
-            if (sourcesOpen) EpgSourcesPage(vm, pane, rowsFocus, { park() }) { park(); reopenSources = true; sourcesOpen = false }
+            if (sourcesOpen) EpgSourcesPage(vm, pane, rowsFocus, { park() }, { enterTarget.value = it }) { park(); reopenSources = true; sourcesOpen = false }
             // Hidden while one of its servers (or a server's playlist page) is open over it.
             if (mediaOpen && server == null && playlist == null) Column(pane.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 BackHandler { park(); reopenMedia = true; mediaOpen = false }

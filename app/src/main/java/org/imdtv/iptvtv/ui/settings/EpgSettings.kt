@@ -135,7 +135,8 @@ fun EpgGroupRows(vm: SettingsViewModel, first: Modifier, sourcesOpener: Modifier
 /** EPG sources: one row per playlist, each opening its sources (add, rename, time offset, remove, open-source on/off). */
 @Composable
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
-fun EpgSourcesPage(vm: SettingsViewModel, modifier: Modifier, first: FocusRequester, park: () -> Unit, onClose: () -> Unit) {
+fun EpgSourcesPage(vm: SettingsViewModel, modifier: Modifier, first: FocusRequester, park: () -> Unit,
+                   /** Sets the pane's enter target: focus comes back from the parked group, and the pane's enter rule would pick the first row. */ setEnter: (FocusRequester?) -> Unit, onClose: () -> Unit) {
     val all by vm.providers.collectAsState()
     val providers = all.filterNot { it.type.mediaServer } // Plex, Jellyfin, SMB…: no live TV, so no guide
     val settings by vm.settings.collectAsState()
@@ -146,7 +147,7 @@ fun EpgSourcesPage(vm: SettingsViewModel, modifier: Modifier, first: FocusReques
     val shown = providers.find { it.id == (open ?: single) }
     // Swapping the rows removes the focused one, which would drop focus to the Settings root: park it first.
     BackHandler { if (open != null && single == null) { park(); refocus = open; open = null } else onClose() }
-    LaunchedEffect(open) { withFrameNanos { }; runCatching { (refocus?.let(rows::get) ?: first).requestFocus() }; refocus = null }
+    LaunchedEffect(open) { val t = refocus?.let(rows::get) ?: first; setEnter(t); withFrameNanos { }; runCatching { t.requestFocus() }; setEnter(null); refocus = null }
     Column(modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(if (shown != null && single == null) stringResource(R.string.set_a_epg_sources_of, shown.name) else stringResource(R.string.set_a_epg_sources), fontSize = 20.sp, color = Color.White,
             modifier = Modifier.padding(top = 6.dp, bottom = 18.dp))
