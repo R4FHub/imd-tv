@@ -37,6 +37,11 @@ any box. Every screen is designed for the remote first, and it's tested on budge
 boxes. Your logins stay encrypted on your box, and nothing about what you watch leaves it.
 
 > [!IMPORTANT]
+> **New in 1.2:** three new themes (**Celestial Q**, a Sky Q-style layout, **TV Friend** and **Teletext**) and custom
+> theme colours, **live pause to a USB drive or network share**, **watch from the start** on catch-up, Stats for geeks,
+> online subtitles, parental locks for unrated content and Settings, and a tidier Settings with sub-headings on every page.
+> 46 GitHub issues in all. [1.2 changes](https://github.com/majorleeevil/imd-tv/releases/tag/v1.2.0).
+>
 > **New in 1.1:** **record past programmes from catch-up** (and resume an interrupted download), **match frame rate**,
 > your last channel and part-watched films and series on the **Android TV home screen**, the category list kept on the
 > left of the guide, **channel name as guide** for event channels, copy a category's channels, the playlist name in the
@@ -130,9 +135,9 @@ A **PIN** and backup word. Lock by **rating**, by **category** or by **channel**
 </td>
 <td width="50%" valign="top">
 
-### Six themes
+### Nine themes
 
-**Celestial Glass**, **Celestial +**, **Celestial Retro**, **Liquid Glass**, **Xcube 360** and **Gamestation**: each changes the whole app, not just its colours.
+**Celestial Glass**, **Celestial Q**, **Celestial +**, **Celestial Retro**, **TV Friend**, **Teletext**, **Liquid Glass**, **Xcube 360** and **Gamestation**: each changes the whole app, not just its colours.
 
 </td>
 </tr>
@@ -171,19 +176,26 @@ A **PIN** and backup word. Lock by **rating**, by **category** or by **channel**
 </tr>
 </table>
 
-Six themes, all with the same fast guide:
+Nine themes, all with the same fast guide:
 
 <table>
 <tr>
 <td width="50%" align="center"><img src="site/img/themes/celestial-glass.webp" alt="Celestial Glass"><br><sub>Celestial Glass</sub></td>
+<td width="50%" align="center"><img src="site/img/themes/celestial-q.webp" alt="Celestial Q"><br><sub>Celestial Q</sub></td>
+</tr>
+<tr>
 <td width="50%" align="center"><img src="site/img/themes/celestial-plus.webp" alt="Celestial +"><br><sub>Celestial +</sub></td>
-</tr>
-<tr>
 <td width="50%" align="center"><img src="site/img/themes/celestial-retro.webp" alt="Celestial Retro"><br><sub>Celestial Retro</sub></td>
-<td width="50%" align="center"><img src="site/img/themes/liquid-glass.webp" alt="Liquid Glass"><br><sub>Liquid Glass</sub></td>
 </tr>
 <tr>
+<td width="50%" align="center"><img src="site/img/themes/tv-friend.webp" alt="TV Friend"><br><sub>TV Friend</sub></td>
+<td width="50%" align="center"><img src="site/img/themes/teletext.webp" alt="Teletext"><br><sub>Teletext</sub></td>
+</tr>
+<tr>
+<td width="50%" align="center"><img src="site/img/themes/liquid-glass.webp" alt="Liquid Glass"><br><sub>Liquid Glass</sub></td>
 <td width="50%" align="center"><img src="site/img/themes/xcube-360.webp" alt="Xcube 360"><br><sub>Xcube 360</sub></td>
+</tr>
+<tr>
 <td width="50%" align="center"><img src="site/img/themes/gamestation.webp" alt="Gamestation"><br><sub>Gamestation</sub></td>
 </tr>
 </table>
@@ -258,12 +270,11 @@ Six themes, all with the same fast guide:
 
 <table>
 <tr>
-<td width="50%" align="center"><img src="site/img/settings/playlists-1.webp" alt="Settings, Playlists: the list of playlists, with iptv-org.github.io in use"><br><sub>Settings, Playlists: the list of playlists, with iptv-org.github.io in use</sub></td>
-<td width="50%" align="center"><img src="site/img/settings/playlists-2.webp" alt="Settings, Playlists: the Add playlist form"><br><sub>Settings, Playlists: the Add playlist form</sub></td>
+<td width="50%" align="center"><img src="site/img/settings/playlists-0.webp" alt="Settings, Playlists & Servers: Playlists and Media Servers"><br><sub>Settings, Playlists & Servers: Playlists and Media Servers</sub></td>
+<td width="50%" align="center"><img src="site/img/settings/playlists-1.webp" alt="Settings, Playlists: add or update playlists, and your playlists"><br><sub>Settings, Playlists: add or update playlists, and your playlists</sub></td>
 </tr>
 <tr>
-<td width="50%" align="center"><img src="site/img/settings/playlists-3.webp" alt="Settings, a playlist's page: Use this playlist and switches for Live TV, Movies and Series"><br><sub>Settings, a playlist's page: Use this playlist and switches for Live TV, Movies and Series</sub></td>
-<td width="50%"></td>
+<td width="50%" align="center"><img src="site/img/settings/playlists-2.webp" alt="Settings, a playlist's page: Use this playlist and switches for Live TV, Movies and Series"><br><sub>Settings, a playlist's page: Use this playlist and switches for Live TV, Movies and Series</sub></td>
 </tr>
 </table>
 
@@ -274,7 +285,7 @@ Six themes, all with the same fast guide:
 
 <table>
 <tr>
-<td width="50%" align="center"><img src="site/img/settings/media-servers.webp" alt="Settings, Media servers: Plex, Jellyfin, Emby, Stremio, SMB / NAS and update playlists every"><br><sub>Settings, Media servers: Plex, Jellyfin, Emby, Stremio, SMB / NAS and update playlists every</sub></td>
+<td width="50%" align="center"><img src="site/img/settings/media-servers.webp" alt="Settings, Media Servers: Plex, Jellyfin, Emby, Stremio, SMB / NAS, and how often to update them"><br><sub>Settings, Media Servers: Plex, Jellyfin, Emby, Stremio, SMB / NAS, and how often to update them</sub></td>
 <td width="50%" align="center"><img src="site/img/settings/plex-link.webp" alt="Add Plex server: a code to enter at plex.tv/link, and a QR code"><br><sub>Add Plex server: a code to enter at plex.tv/link, and a QR code</sub></td>
 </tr>
 <tr>
@@ -294,8 +305,12 @@ Six themes, all with the same fast guide:
 
 <table>
 <tr>
-<td width="50%" align="center"><img src="site/img/settings/guide-1.webp" alt="Settings, TV guide: update now, guide sources, three guide priorities and borrow guide from similar channels"><br><sub>Settings, TV guide: update now, guide sources, three guide priorities and borrow guide from similar channels</sub></td>
-<td width="50%" align="center"><img src="site/img/settings/guide-2.webp" alt="Settings, TV guide: borrow guide from similar channels, event channels: name as guide, clear guide data, update every and update on app start"><br><sub>Settings, TV guide: borrow guide from similar channels, event channels: name as guide, clear guide data, update every and update on app start</sub></td>
+<td width="50%" align="center"><img src="site/img/settings/guide-1.webp" alt="Settings, TV Guide (EPG): Sources, with EPG sources and the three guide priorities"><br><sub>Settings, TV Guide (EPG): Sources, with EPG sources and the three guide priorities</sub></td>
+<td width="50%" align="center"><img src="site/img/settings/guide-2.webp" alt="Settings, TV Guide (EPG): Missing Guides, borrow guide and event channels: name as guide"><br><sub>Settings, TV Guide (EPG): Missing Guides, borrow guide and event channels: name as guide</sub></td>
+</tr>
+<tr>
+<td width="50%" align="center"><img src="site/img/settings/guide-3.webp" alt="Settings, TV Guide (EPG): Updates, update now, update every, on app start and when the playlist changes"><br><sub>Settings, TV Guide (EPG): Updates, update now, update every, on app start and when the playlist changes</sub></td>
+<td width="50%" align="center"><img src="site/img/settings/guide-4.webp" alt="Settings, TV Guide (EPG): Storage, upcoming and past days to keep, and clear guide data"><br><sub>Settings, TV Guide (EPG): Storage, upcoming and past days to keep, and clear guide data</sub></td>
 </tr>
 </table>
 
@@ -306,16 +321,16 @@ Six themes, all with the same fast guide:
 
 <table>
 <tr>
-<td width="50%" align="center"><img src="site/img/settings/channels-1.webp" alt="Settings, Channels: manage channels, merge channels, merge options, channel logos and channel name clean-up"><br><sub>Settings, Channels: manage channels, merge channels, merge options, channel logos and channel name clean-up</sub></td>
-<td width="50%" align="center"><img src="site/img/settings/channels-2.webp" alt="Settings, Channels: remove special characters, hide header channels, channel numbers and channel display"><br><sub>Settings, Channels: remove special characters, hide header channels, channel numbers and channel display</sub></td>
+<td width="50%" align="center"><img src="site/img/settings/channels-1.webp" alt="Settings, Channels: Manage and Merging"><br><sub>Settings, Channels: Manage and Merging</sub></td>
+<td width="50%" align="center"><img src="site/img/settings/channels-2.webp" alt="Settings, Channels: Merging and Logos & Names"><br><sub>Settings, Channels: Merging and Logos & Names</sub></td>
 </tr>
 <tr>
-<td width="50%" align="center"><img src="site/img/settings/channels-3.webp" alt="Settings, Merge options: merge across, merge by and playlists"><br><sub>Settings, Merge options: merge across, merge by and playlists</sub></td>
-<td width="50%" align="center"><img src="site/img/settings/categories-1.webp" alt="Settings, Categories: languages, your categories, manage provider categories, category name clean-up and a Recently watched switch"><br><sub>Settings, Categories: languages, your categories, manage provider categories, category name clean-up and a Recently watched switch</sub></td>
+<td width="50%" align="center"><img src="site/img/settings/channels-3.webp" alt="Settings, Channels: Logos & Names, logos, name clean-up, channel numbers and channel display"><br><sub>Settings, Channels: Logos & Names, logos, name clean-up, channel numbers and channel display</sub></td>
+<td width="50%" align="center"><img src="site/img/settings/categories-1.webp" alt="Settings, Categories: Manage, languages, your categories, provider categories and name clean-up"><br><sub>Settings, Categories: Manage, languages, your categories, provider categories and name clean-up</sub></td>
 </tr>
 <tr>
+<td width="50%" align="center"><img src="site/img/settings/categories-2.webp" alt="Settings, Categories: Category List, recently watched, A–Z, other playlists and genres"><br><sub>Settings, Categories: Category List, recently watched, A–Z, other playlists and genres</sub></td>
 <td width="50%" align="center"><img src="site/img/settings/manage-categories.webp" alt="Manage provider categories: each Live category with its channel count, a show or hide switch and hold OK to move"><br><sub>Manage provider categories: each Live category with its channel count, a show or hide switch and hold OK to move</sub></td>
-<td width="50%"></td>
 </tr>
 </table>
 
@@ -326,16 +341,16 @@ Six themes, all with the same fast guide:
 
 <table>
 <tr>
-<td width="50%" align="center"><img src="site/img/settings/playback-0.webp" alt="Settings, Playback: autoplay while scrolling, OK opens full screen, match frame rate, audio decoder and audio sync"><br><sub>Settings, Playback: autoplay while scrolling, OK opens full screen, match frame rate, audio decoder and audio sync</sub></td>
-<td width="50%" align="center"><img src="site/img/settings/playback-1.webp" alt="Settings, Playback: buffer before playing, live pause and rewind, and what each arrow does while watching"><br><sub>Settings, Playback: buffer before playing, live pause and rewind, and what each arrow does while watching</sub></td>
+<td width="50%" align="center"><img src="site/img/settings/live-tv-1.webp" alt="Settings, Live TV: Playing and TV Guide"><br><sub>Settings, Live TV: Playing and TV Guide</sub></td>
+<td width="50%" align="center"><img src="site/img/settings/picture-1.webp" alt="Settings, Picture & Sound: Picture, Sound and Playback"><br><sub>Settings, Picture & Sound: Picture, Sound and Playback</sub></td>
 </tr>
 <tr>
-<td width="50%" align="center"><img src="site/img/settings/playback-2.webp" alt="Settings, Playback: what the left and right arrows do while watching, auto-play next episode, external player, recording and catch-up"><br><sub>Settings, Playback: what the left and right arrows do while watching, auto-play next episode, external player, recording and catch-up</sub></td>
-<td width="50%" align="center"><img src="site/img/settings/recording.webp" alt="Settings, Recording: recording switch, save to, free space, start early, end late and keep the box awake"><br><sub>Settings, Recording: recording switch, save to, free space, start early, end late and keep the box awake</sub></td>
+<td width="50%" align="center"><img src="site/img/settings/recording.webp" alt="Settings, Recording & Live Pause: Recording"><br><sub>Settings, Recording & Live Pause: Recording</sub></td>
+<td width="50%" align="center"><img src="site/img/settings/recording-2.webp" alt="Settings, Recording & Live Pause: Live Pause and Storage"><br><sub>Settings, Recording & Live Pause: Live Pause and Storage</sub></td>
 </tr>
 <tr>
-<td width="50%" align="center"><img src="site/img/settings/vod-sort.webp" alt="Settings, Movies and Series: show Movies and Series tabs, and Sort by Playlist, Alphabetical or Recently added"><br><sub>Settings, Movies and Series: show Movies and Series tabs, and Sort by Playlist, Alphabetical or Recently added</sub></td>
-<td width="50%"></td>
+<td width="50%" align="center"><img src="site/img/settings/recording-3.webp" alt="Settings, Recording & Live Pause: Timing"><br><sub>Settings, Recording & Live Pause: Timing</sub></td>
+<td width="50%" align="center"><img src="site/img/settings/vod-sort.webp" alt="Settings, Movies & Series: show the tabs, sort by and all as one list"><br><sub>Settings, Movies & Series: show the tabs, sort by and all as one list</sub></td>
 </tr>
 </table>
 
@@ -346,20 +361,20 @@ Six themes, all with the same fast guide:
 
 <table>
 <tr>
-<td width="50%" align="center"><img src="site/img/settings/appearance-1.webp" alt="Settings, Appearance: App, Live TV and Movies and Series"><br><sub>Settings, Appearance: App, Live TV and Movies and Series</sub></td>
-<td width="50%" align="center"><img src="site/img/settings/appearance-2.webp" alt="Settings, Appearance, App: theme, theme colour, theme mode, date and time, and reset"><br><sub>Settings, Appearance, App: theme, theme colour, theme mode, date and time, and reset</sub></td>
+<td width="50%" align="center"><img src="site/img/settings/appearance-1.webp" alt="Settings, Appearance: App, Live TV and Movies & Series"><br><sub>Settings, Appearance: App, Live TV and Movies & Series</sub></td>
+<td width="50%" align="center"><img src="site/img/settings/appearance-2.webp" alt="Settings, Appearance, App: Theme, Menu & Top Bar and Reset"><br><sub>Settings, Appearance, App: Theme, Menu & Top Bar and Reset</sub></td>
 </tr>
 <tr>
-<td width="50%" align="center"><img src="site/img/settings/appearance-3.webp" alt="Settings, Appearance, Live TV: the Text sizing choices Large, Medium and Small"><br><sub>Settings, Appearance, Live TV: the Text sizing choices Large, Medium and Small</sub></td>
-<td width="50%" align="center"><img src="site/img/settings/behaviour-1.webp" alt="Settings, App behaviour: last channel on start, last channel and Movies and Series on the home screen, Back in TV guide, hold Back in TV guide and full screen after"><br><sub>Settings, App behaviour: last channel on start, last channel and Movies and Series on the home screen, Back in TV guide, hold Back in TV guide and full screen after</sub></td>
+<td width="50%" align="center"><img src="site/img/settings/appearance-live-tv-1.webp" alt="Settings, Appearance, Live TV: Guide Layout"><br><sub>Settings, Appearance, Live TV: Guide Layout</sub></td>
+<td width="50%" align="center"><img src="site/img/settings/appearance-live-tv-2.webp" alt="Settings, Appearance, Live TV: Channel Names and Playlist Name"><br><sub>Settings, Appearance, Live TV: Channel Names and Playlist Name</sub></td>
 </tr>
 <tr>
-<td width="50%" align="center"><img src="site/img/settings/appearance-live-tv-1.webp" alt="Settings, Appearance, Live TV: channels in guide, header size, preview fade and keep categories on the left"><br><sub>Settings, Appearance, Live TV: channels in guide, header size, preview fade and keep categories on the left</sub></td>
-<td width="50%" align="center"><img src="site/img/settings/appearance-live-tv-2.webp" alt="Settings, Appearance, Live TV: playlist name in the guide, playlist name in the player, text sizing and channel logo size"><br><sub>Settings, Appearance, Live TV: playlist name in the guide, playlist name in the player, text sizing and channel logo size</sub></td>
+<td width="50%" align="center"><img src="site/img/settings/appearance-live-tv-3.webp" alt="Settings, Appearance, Live TV: Text"><br><sub>Settings, Appearance, Live TV: Text</sub></td>
+<td width="50%" align="center"><img src="site/img/settings/remote-1.webp" alt="Settings, Remote Control: Full Screen and TV Guide"><br><sub>Settings, Remote Control: Full Screen and TV Guide</sub></td>
 </tr>
 <tr>
-<td width="50%" align="center"><img src="site/img/settings/appearance-live-tv-3.webp" alt="Settings, Appearance, Live TV: channel logo size, text size and description time to scroll"><br><sub>Settings, Appearance, Live TV: channel logo size, text size and description time to scroll</sub></td>
-<td width="50%"></td>
+<td width="50%" align="center"><img src="site/img/settings/remote-2.webp" alt="Settings, Remote Control: TV Guide and App"><br><sub>Settings, Remote Control: TV Guide and App</sub></td>
+<td width="50%" align="center"><img src="site/img/settings/app-1.webp" alt="Settings, App: Android TV and General"><br><sub>Settings, App: Android TV and General</sub></td>
 </tr>
 </table>
 
@@ -370,7 +385,7 @@ Six themes, all with the same fast guide:
 
 <table>
 <tr>
-<td width="50%" align="center"><img src="site/img/settings/sportshub-1.webp" alt="Settings, SportsHub: show SportsHub, game reminders, spoiler-free, preview fade and today's results"><br><sub>Settings, SportsHub: show SportsHub, game reminders, spoiler-free, preview fade and today's results</sub></td>
+<td width="50%" align="center"><img src="site/img/settings/sportshub-1.webp" alt="Settings, SportsHub: Games and Preview"><br><sub>Settings, SportsHub: Games and Preview</sub></td>
 <td width="50%" align="center"><img src="site/img/sportshub-teams.webp" alt="SportsHub, Favourite teams: pick teams league by league"><br><sub>SportsHub, Favourite teams: pick teams league by league</sub></td>
 </tr>
 </table>
@@ -382,8 +397,7 @@ Six themes, all with the same fast guide:
 
 <table>
 <tr>
-<td width="50%" align="center"><img src="site/img/settings/parental.webp" alt="Settings, Parental controls: on, lock content rated 12A and up, ask for the PIN until the app closes, change PIN"><br><sub>Settings, Parental controls: on, lock content rated 12A and up, ask for the PIN until the app closes, change PIN</sub></td>
-<td width="50%"></td>
+<td width="50%" align="center"><img src="site/img/settings/parental.webp" alt="Settings, Parental Controls: What's Locked and PIN"><br><sub>Settings, Parental Controls: What's Locked and PIN</sub></td>
 </tr>
 </table>
 
@@ -394,12 +408,12 @@ Six themes, all with the same fast guide:
 
 <table>
 <tr>
-<td width="50%" align="center"><img src="site/img/settings/backup-1.webp" alt="Settings, Backup and restore"><br><sub>Settings, Backup and restore</sub></td>
-<td width="50%" align="center"><img src="site/img/settings/backup-2.webp" alt="Settings, Sync: this box is the master and has no followers"><br><sub>Settings, Sync: this box is the master and has no followers</sub></td>
+<td width="50%" align="center"><img src="site/img/settings/backup-1.webp" alt="Settings, Backup & Sync: Backup & Restore and Sync"><br><sub>Settings, Backup & Sync: Backup & Restore and Sync</sub></td>
+<td width="50%" align="center"><img src="site/img/settings/sync-1.webp" alt="Settings, Sync: this box is the master"><br><sub>Settings, Sync: this box is the master</sub></td>
 </tr>
 <tr>
+<td width="50%" align="center"><img src="site/img/settings/sync-2.webp" alt="Settings, Sync: the master and its followers"><br><sub>Settings, Sync: the master and its followers</sub></td>
 <td width="50%" align="center"><img src="site/img/settings/backup-3.webp" alt="Settings, Sync: this box is a follower, looking for a master on the network"><br><sub>Settings, Sync: this box is a follower, looking for a master on the network</sub></td>
-<td width="50%"></td>
 </tr>
 </table>
 
