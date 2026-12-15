@@ -32,7 +32,7 @@ fun <T> ChoiceRow(
     title: String, explanation: String, options: List<T>, current: T, label: @Composable (T) -> String,
     modifier: Modifier = Modifier, busy: Boolean = false, default: Any? = NoDefault,
     /** A highlighted tag on an option in the list (NEW!); read when the list opens, so it stays while that list is open. */
-    badge: (T) -> String? = { null }, onFocusOption: (T) -> Unit = {},
+    badge: (T) -> String? = { null }, /** A smaller second line under an option in the list. */ note: (T) -> String? = { null }, onFocusOption: (T) -> Unit = {},
     /** Shown beside the open list for the highlighted option (theme pictures). */ preview: (@Composable (T) -> Unit)? = null, onPick: (T) -> Unit,
 ) {
     var open by remember { mutableStateOf(false) }
@@ -42,7 +42,7 @@ fun <T> ChoiceRow(
     if (open) MenuFrame(title, onDismiss = { open = false }, side = preview?.let { p -> { p(highlighted) } }) { first ->
         options.forEach { o ->
             MenuItem((if (o == current) "✓  " else "     ") + label(o) + defaultTag(o, default), if (o == current) Modifier.focusRequester(first) else Modifier,
-                badge = badges[o], onFocused = { highlighted = o; onFocusOption(o) }) {
+                note = note(o)?.let { "     $it" }, badge = badges[o], onFocused = { highlighted = o; onFocusOption(o) }) {
                 open = false
                 if (o != current) onPick(o)
             }

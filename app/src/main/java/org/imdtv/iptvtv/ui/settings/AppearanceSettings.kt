@@ -126,7 +126,9 @@ fun DateTimeRows(vm: SettingsViewModel, first: FocusRequester) {
     // Each with today's date as the example: the codes alone mean little to most people.
     val today = java.time.LocalDate.now()
     ChoiceRow(stringResource(R.string.set_a_date_format), stringResource(R.string.set_a_date_format_expl), DateFormat.entries, s.dateFormat,
-        { f -> f.code + "   " + java.time.format.DateTimeFormatter.ofPattern(f.pattern, org.imdtv.iptvtv.ui.namesLocale).format(today) }, default = AppSettings().dateFormat) { f ->
+        // The date alone on the row and in the list, its code on a small second line: "dddd…" plus the date wrapped and got cut.
+        { f -> java.time.format.DateTimeFormatter.ofPattern(f.pattern, org.imdtv.iptvtv.ui.namesLocale).format(today) }, default = AppSettings().dateFormat,
+        note = { it.code }) { f ->
         vm.update { it.copy(dateFormat = f) }
     }
     ChoiceRow(stringResource(R.string.set_a_player_clock), stringResource(R.string.set_a_player_clock_expl), PlayerClock.entries, s.playerClock, { stringResource(it.labelRes) }, default = AppSettings().playerClock) { c ->
