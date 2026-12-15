@@ -83,6 +83,8 @@ data class GridStyle(
     val rowDividers: Boolean = false,
     /** Flat cells with slightly rounded corners and a small gap instead of touching (Glass, Liquid). */
     val roundedCells: Boolean = false,
+    /** Celestial Q (Sky Q photo, 15 Dec): thin lines between programmes, the focused channel a lighter band to the cell's edge, no gap before the programmes. */
+    val sky: Boolean = false,
     /** Set by [forGuide]: scales the guide's fonts to the row height; [lines] is the max lines for names and titles. */
     val textScale: Float = 1f, val lines: Int = 1,
 ) {
@@ -160,6 +162,7 @@ fun GuideGrid(
     vm: LiveViewModel, state: GuideState, base: GridStyle, onFullScreen: (ChannelEntity) -> Unit, onLeftAtStart: () -> Unit,
     modifier: Modifier = Modifier, onUpAtTop: (() -> Unit)? = null, rows: Int = 0,
     /** Left held down; null = as [onLeftAtStart] (Celestial Q: a tap goes to the menu, a hold to the categories). */ onHoldLeft: (() -> Unit)? = null,
+    /** Celestial Q's Catch-Up TV: programmes that started before now only. */ pastOnly: Boolean = false,
 ) {
     val multiLine = vm.settings.collectAsState().value.multiLineGuide
     val epg = vm.settings.collectAsState().value.epgTextSize.scale
@@ -246,7 +249,7 @@ fun GuideGrid(
                     val hasFocus by remember(ch.id) { androidx.compose.runtime.derivedStateOf { focused.value?.id == ch.id } }
                     val focusTarget by remember(i) { androidx.compose.runtime.derivedStateOf { i == state.focusIndex } }
                     GuideRow(
-                        ch, (if (moving && merging == null) "↕ " else if (markPlaying && ch.id == playingId) "▶ " else "") + ch.displayName(strip), programmes[ch.id].orEmpty(), now, at, windowStart, style, isFocused = hasFocus && !state.railOpen && state.heldFocus == null, moving = moving, logos = logos, display = display,
+                        ch, (if (moving && merging == null) "↕ " else if (markPlaying && ch.id == playingId) "▶ " else "") + ch.displayName(strip), programmes[ch.id].orEmpty().let { ps -> if (pastOnly) ps.filter { it.start < now } else ps }, now, at, windowStart, style, isFocused = hasFocus && !state.railOpen && state.heldFocus == null, moving = moving, logos = logos, display = display,
                         marked = { p -> (ch.id to p.start) in marks || ch.id in recordingOnChannel && p.start <= now && now < p.stop },
                         modifier = (if (focusTarget) Modifier.focusRequester(state.rowFocus) else Modifier)
                             .onPreviewKeyEvent { e ->
@@ -413,19 +416,19 @@ private fun GuideRow(
     Row(Modifier.height(style.rowHeight).then(if (style.rowDividers) Modifier.drawBehind {
         drawRect(Color(0x40FFFFFF), Offset(0f, size.height - 1.dp.toPx()), Size(size.width, 1.dp.toPx()))
     } else Modifier)) {
-        FocusBox(onClick = onClick, onFocused = onFocused, modifier = modifier.width(style.channelCol - 5.dp).fillMaxHeight()) { focusedBox ->
+        FocusBox(onClick = onClick, onFocused = onFocused, modifier = modifier.width(style.channelCol - if (style.sky) 0.dp else 5.dp).fillMaxHeight()) { focusedBox ->
             val f = focusedBox && !moving
             // No logo for this channel: the name, as with the setting off.
             val logo = logos?.takeIf { org.imdtv.iptvtv.data.logos.shownLogos(ch, it).isNotEmpty() }
             // A logo keeps the dark cell and gets a focus-coloured border: white logos vanished on the light fill (#23).
-            val fill = f && logo == null
+            val fill = f && logo == null && !style.sky
             Row(
                 Modifier.fillMaxSize()
                     // A bordered logo row stays its size: grown, its border's left edge was clipped by the column.
                     .graphicsLayer { val s = if (fill && !style.boxed) 1.03f else 1f; scaleX = s; scaleY = s }
                     .then(if (fill && !style.boxed) Modifier.shadow(14.dp, RoundedCornerShape(5.dp), ambientColor = Color(0xFFA0BEFF), spotColor = Color(0xFFA0BEFF)) else Modifier)
                     .background(if (moving) Color(0xFFE5A00D) else if (fill) colors.focus else colors.cell, if (style.boxed) BOX else PILL)
-                    .then(if (f && !fill) Modifier.border(1.5.dp, colors.focus, if (style.boxed) BOX else PILL) else Modifier)
+                    .then(if (f && style.sky) Modifier.background(Color(0x40FFFFFF)) else if (f && !fill) Modifier.border(1.5.dp, colors.focus, if (style.boxed) BOX else PILL) else Modifier)
                     .padding(horizontal = 11.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -467,7 +470,7 @@ private fun GuideRow(
                 }
             }
         }
-        Spacer(Modifier.width(5.dp))
+        if (!style.sky) Spacer(Modifier.width(5.dp))
         Box(Modifier.fillMaxSize().clipToBounds().then(if (onTapAt == null) Modifier else Modifier.pointerInput(windowStart, style.dpPerMin) {
             val perMin = style.dpPerMin.toPx()
             detectTapGestures { o -> onTapAt(windowStart + (o.x / perMin * 60_000).toLong()) }
@@ -505,6 +508,7 @@ private fun GuideRow(
                         .border(1.dp, Color.White.copy(alpha = if (past) .08f else .16f), CELL)
                     else -> Modifier.width(style.dpPerMin * span.lengthMin)
                         .background(colors.cellDim.copy(alpha = if (past) .19f else .35f), RectangleShape)
+                        .then(if (style.sky) Modifier.drawBehind { drawRect(Color(0x40FFFFFF), Offset.Zero, Size(1.dp.toPx(), size.height)) } else Modifier)
                 }
                 val runsBefore = style.overflowArrows && from < windowStart
                 val runsAfter = style.overflowArrows && p.stop > end

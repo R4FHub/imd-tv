@@ -138,7 +138,8 @@ private fun baseColors(id: ThemeId): ThemeColors = when (id) {
     // Celestial Q (Sky Q look): bright royal blue, a darker left column (panel), white focus with blue text.
     ThemeId.CELESTIAL_Q -> ThemeColors(
         bg = listOf(Color(0xFF1A63D6), Color(0xFF0C3FA8)),
-        panel = Color(0xFF0B3A9C), cell = Color(0x00000000), cellDim = Color(0x00000000),
+        // cellDim is drawn at 35% alpha: black made the guide too dark (user, 15 Dec); a lighter blue keeps Sky Q's bright cells.
+        panel = Color(0xFF0B3A9C), cell = Color(0x00000000), cellDim = Color(0xFF3B7FE6),
         focus = Color(0xFFEEF3FF), onFocus = Color(0xFF0C3FA8), accent = Color(0xFF7FC4FF),
         text = Color.White, muted = Color(0xCCFFFFFF), vodBg = Color(0xFF1450C2), vodCard = Color(0xFF1F5ACB),
     )

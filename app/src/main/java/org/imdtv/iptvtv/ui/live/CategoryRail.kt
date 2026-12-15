@@ -111,10 +111,10 @@ internal fun Rail(
     // Celestial Q: the list sits in its left column, under the column's own "TV Guide" heading (Sky Q).
     val inColumn = LocalTheme.current.id == org.imdtv.iptvtv.data.settings.ThemeId.CELESTIAL_Q && !docked
     Column(
-        Modifier.fillMaxHeight().width(if (inColumn) org.imdtv.iptvtv.ui.celestialq.QCOL - 22.dp else 260.dp).railFocusTrap(enterable)
+        Modifier.fillMaxHeight().width(if (inColumn) org.imdtv.iptvtv.ui.celestialq.QCOL - 22.dp else 260.dp).railFocusTrap(enterable, trapUp = !inColumn)
             // Docked beside the grid it takes the grid's look (#101): Liquid's plain glass panel, or Glass's cell colour.
             // Celestial Glass and TV Friend: a little darker than the guide, so it reads as the category list.
-            .then(if (inColumn) Modifier else if (docked) { if (LocalTheme.current.id == org.imdtv.iptvtv.data.settings.ThemeId.TV_FRIEND) Modifier.background(RAIL_SHADE, RoundedCornerShape(4.dp))
+            .then(if (inColumn) Modifier else if (docked) { if (LocalTheme.current.id == org.imdtv.iptvtv.data.settings.ThemeId.TV_FRIEND) Modifier.background(RAIL_SHADE, RoundedCornerShape(4.dp)).border(1.dp, Color.White.copy(alpha = .16f), RoundedCornerShape(4.dp)) // the light edge the guide's cells have (user, 15 Dec)
                 else if (LocalGlassBackdrop.current != null) Modifier.glass(blur = false) else Modifier.background(LocalTheme.current.colors.cellDim, RoundedCornerShape(4.dp)).background(RAIL_SHADE, RoundedCornerShape(4.dp)).border(1.dp, Color.White.copy(alpha = .16f), RoundedCornerShape(4.dp)) } // the guide cells' faint edge
                 else if (LocalGlassBackdrop.current != null) Modifier.glass(RoundedCornerShape(topEnd = 16.dp, bottomEnd = 16.dp))
                 else Modifier.shadow(30.dp).background(LocalTheme.current.colors.panel))
@@ -199,8 +199,8 @@ private const val ACTIVE_HEADER_KEY = "pactive"
 
 /** Up/Down past the rail's ends stay in it: Up from the top row went to the nav bar and left the rail open (26 Nov). */
 @OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
-internal fun Modifier.railFocusTrap(enterable: Boolean = true) = focusProperties {
-    exit = { if (it == androidx.compose.ui.focus.FocusDirection.Up || it == androidx.compose.ui.focus.FocusDirection.Down) FocusRequester.Cancel else FocusRequester.Default }
+internal fun Modifier.railFocusTrap(enterable: Boolean = true, /** Celestial Q: Up from the top reaches the column's heading. */ trapUp: Boolean = true) = focusProperties {
+    exit = { if (it == androidx.compose.ui.focus.FocusDirection.Up && trapUp || it == androidx.compose.ui.focus.FocusDirection.Down) FocusRequester.Cancel else FocusRequester.Default }
     // A docked rail is entered only through railOpen (Left at the grid's start), never by a focus search from the nav bar.
     if (!enterable) enter = { FocusRequester.Cancel }
 }.focusGroup()
@@ -249,7 +249,8 @@ fun CategoryRail(vm: LiveViewModel, state: GuideState, menu: androidx.compose.ui
             onMoveEnd = { cancel -> endRailMove(vm, state, rail.orEmpty(), cancel) },
             onClose = onLeft ?: if (docked) { {} } else { { state.railOpen = false; state.refocus() } }, // docked: Left has nowhere to go
             // Back in TV guide › Go to the categories: Back here goes on to the menu, so it never loops with the grid's Back.
-            onBack = if (backOpensRail(vm)) { { state.heldFocus = menu; state.railOpen = false } } else { { state.railOpen = false; state.refocus() } },
+            // Celestial Q: Back folds the list back into the menu, as Left does (user, 15 Dec).
+            onBack = if (LocalTheme.current.id == org.imdtv.iptvtv.data.settings.ThemeId.CELESTIAL_Q && !docked && onLeft != null) onLeft else if (backOpensRail(vm)) { { state.heldFocus = menu; state.railOpen = false } } else { { state.railOpen = false; state.refocus() } },
             others = if (showOthers) others else emptyList(), expanded = expanded, onToggle = { id -> vm.expandedPlaylists.value = vm.expandedPlaylists.value.toggled(id) },
             // The playlist picked from becomes the active one, open (the active header's closed state isn't per playlist).
             onPickOther = { cat -> vm.activeCollapsed.value = false; vm.usePlaylistAt(cat.providerId, cat.id); state.railOpen = false },

@@ -62,6 +62,7 @@ import org.imdtv.iptvtv.data.settings.HeaderSize
 import org.imdtv.iptvtv.ui.AppLogo
 import org.imdtv.iptvtv.ui.ChannelLogo
 import org.imdtv.iptvtv.ui.FocusBox
+import org.imdtv.iptvtv.ui.hasCatchUp
 import org.imdtv.iptvtv.ui.clockTime
 import org.imdtv.iptvtv.ui.dayDate
 import org.imdtv.iptvtv.ui.live.CategoryRail
@@ -100,6 +101,17 @@ enum class QItem(@StringRes val label: Int) {
 class QNav(val items: List<QItem>, val selected: QItem, val onPick: (QItem) -> Unit, val menuFocus: FocusRequester,
            val onMenuFocused: (Boolean) -> Unit, val pingMs: Int?)
 
+/**
+ * Movies and Series: their category list shown in the column (as the guide's), set by the page inside [QFrame].
+ * [onClose]: the heading's OK, back to the menu.
+ */
+class QCategories(val menuFocus: FocusRequester) {
+    var content by mutableStateOf<(@Composable (Modifier) -> Unit)?>(null)
+    var heading by mutableStateOf("")
+    var onClose: () -> Unit = {}
+}
+val LocalQCategories = androidx.compose.runtime.compositionLocalOf<QCategories?> { null }
+
 /** Left column width (the reference's column is a quarter of the screen). */
 val QCOL = 236.dp
 private val Q_IN = 22.dp
@@ -113,7 +125,7 @@ private val Q_GLOW = Color(0xFF8FD3FF)
 private val Q_DIVIDER = Color(0x669CC4FF)
 
 /** Reference guide: name + number column, flat cells with thin lighter separators, the focused cell a lighter blue band. */
-val Q_GRID = GridStyle(36.dp, 188.dp, 5.2.dp, 120, 0.dp, FontWeight.Normal, focusedProgramme = Color(0xFF4A8EF2), rowDividers = true)
+val Q_GRID = GridStyle(36.dp, 188.dp, 5.2.dp, 120, 0.dp, FontWeight.Normal, focusedProgramme = Color(0xFF0A1C6B), rowDividers = true, sky = true)
 
 /** Bright royal blue, lighter top right. */
 @Composable
@@ -123,8 +135,10 @@ fun Modifier.qBackground(): Modifier = background(Brush.linearGradient(LocalThem
 @Composable
 fun QFrame(nav: QNav, live: LiveViewModel, content: @Composable () -> Unit) {
     Box(Modifier.fillMaxSize().qBackground()) {
-        Box(Modifier.padding(start = QCOL)) { content() }
-        QColumn(nav, live, preview = { m -> Preview(live, visible = live.previewingId.collectAsState().value != null, screen = Size.Zero, edge = PreviewEdge.NONE, liveTop = 6.dp, liveEnd = 6.dp, modifier = m) })
+        val cats = remember(nav.menuFocus) { QCategories(nav.menuFocus) }
+        Box(Modifier.padding(start = QCOL)) { androidx.compose.runtime.CompositionLocalProvider(LocalQCategories provides cats) { content() } }
+        QColumn(nav, live, preview = { m -> Preview(live, visible = live.previewingId.collectAsState().value != null, screen = Size.Zero, edge = PreviewEdge.NONE, liveTop = 6.dp, liveEnd = 6.dp, modifier = m) },
+            categories = cats.content, heading = cats.heading, onHeading = { cats.onClose() })
     }
 }
 
@@ -141,7 +155,7 @@ fun QLiveScreen(live: LiveViewModel, vod: VodViewModel, nav: QNav, onFullScreen:
  */
 @Composable
 private fun QColumn(nav: QNav, live: LiveViewModel, preview: @Composable (Modifier) -> Unit, menuKeys: Modifier = Modifier,
-                    categories: (@Composable (Modifier) -> Unit)? = null) {
+                    categories: (@Composable (Modifier) -> Unit)? = null, heading: String = "", onHeading: () -> Unit = {}) {
     val colors = LocalTheme.current.colors
     val settings by live.settings.collectAsState()
     val now by live.now.collectAsState()
@@ -162,11 +176,21 @@ private fun QColumn(nav: QNav, live: LiveViewModel, preview: @Composable (Modifi
         }
         preview(box)
         NowPlaying(live, Modifier.padding(start = Q_IN, top = Q_PREVIEW_TOP + Q_PREVIEW_H + 4.dp, end = 12.dp))
-        val below = Modifier.padding(start = Q_IN - 10.dp, end = 12.dp, top = Q_MENU_TOP)
-        if (categories != null) Column(below) {
-            Text(stringResource(R.string.q_menu_guide), fontSize = 20.sp, color = Color.White, maxLines = 1, modifier = Modifier.padding(start = 10.dp, bottom = 4.dp))
-            categories(Modifier)
-        } else QMenu(nav, below.then(menuKeys))
+        // In from the edge: the focus boxes' left side was cut off by overscan (user, 15 Dec).
+        val below = Modifier.padding(start = Q_IN - 2.dp, end = 12.dp, top = Q_MENU_TOP)
+        // The menu stays composed under the categories (unfocusable meanwhile), so closing them can focus it straight away:
+        // composed only once they closed, focus fell back to the guide (user, 15 Dec).
+        QMenu(nav, below.then(menuKeys), enabled = categories == null)
+        if (categories != null) Column(below.fillMaxSize().background(colors.panel)) {
+            // Up from the first category, OK: back to the menu (user, 15 Dec).
+            FocusBox(onClick = onHeading, modifier = Modifier.fillMaxWidth().height(32.dp)) { f ->
+                Box(Modifier.fillMaxSize().then(if (f) Modifier.clip(RoundedCornerShape(6.dp)).background(Brush.verticalGradient(listOf(Color.White, Color(0xFFD9E4F7)))) else Modifier)
+                    .padding(start = 10.dp), contentAlignment = Alignment.CenterStart) {
+                    Text(heading, fontSize = 20.sp, color = if (f) Q_SELECT else Color.White, maxLines = 1)
+                }
+            }
+            categories(Modifier.padding(top = 4.dp))
+        }
     }
 }
 
@@ -186,13 +210,13 @@ private fun NowPlaying(live: LiveViewModel, modifier: Modifier) {
 
 @OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
 @Composable
-private fun QMenu(nav: QNav, modifier: Modifier) {
+private fun QMenu(nav: QNav, modifier: Modifier, enabled: Boolean = true) {
     var hasFocus by remember { mutableStateOf(false) }
     Column(modifier.onFocusChanged { hasFocus = it.hasFocus; nav.onMenuFocused(it.hasFocus) }
         .focusProperties { enter = { nav.menuFocus } }.focusGroup(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         nav.items.forEachIndexed { i, item ->
             FocusBox(onClick = { nav.onPick(item) }, modifier = (if (item == nav.selected) Modifier.focusRequester(nav.menuFocus) else Modifier)
-                .focusProperties { if (i == 0) up = FocusRequester.Cancel; if (i == nav.items.lastIndex) down = FocusRequester.Cancel }
+                .focusProperties { canFocus = enabled; if (i == 0) up = FocusRequester.Cancel; if (i == nav.items.lastIndex) down = FocusRequester.Cancel }
                 .fillMaxWidth().height(30.dp)) { f ->
                 // Focused: gloss white, as Celestial Glass (user, 15 Dec). The page's own item, while the menu isn't focused: Sky Q's dark box.
                 val boxed = f || (!hasFocus && item == nav.selected)
@@ -216,6 +240,24 @@ private fun QGuide(vm: LiveViewModel, nav: QNav, onFullScreen: (ChannelEntity) -
     val state = rememberGuideState(vm)
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     LaunchedEffect(vm.openRail) { if (vm.openRail) { vm.openRail = false; state.railOpen = true } }
+    // heldFocus: the guide's refocus once the list closes goes to the menu (still composed under it), not the row.
+    val toMenu = { state.heldFocus = nav.menuFocus; state.railOpen = false }
+    // The focused row may be scrolled out of the list (a new category): bring it in, then focus it (Right stuck on the menu).
+    val toGrid: () -> Unit = {
+        if (runCatching { state.rowFocus.requestFocus() }.isFailure) scope.launch {
+            state.list.scrollToItem(state.focusIndex); androidx.compose.runtime.withFrameNanos { }; runCatching { state.rowFocus.requestFocus() }
+        }
+    }
+    // Catch-Up TV: past programmes only (user, 15 Dec: it's catch-up), starting in the past, with focus in the guide.
+    val catchUp = vm.entry.collectAsState().value == org.imdtv.iptvtv.data.repo.RailEntry.CatchUp
+    androidx.compose.runtime.SideEffect { vm.pastOnly = catchUp }
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { vm.pastOnly = false } }
+    val focusedCh by vm.focused.collectAsState()
+    LaunchedEffect(catchUp, focusedCh?.id) {
+        if (!catchUp) return@LaunchedEffect
+        vm.channels.value.find { it.id == focusedCh?.id }?.takeIf { it.hasCatchUp && !vm.inPast.value }?.let { vm.enterPast(it, Q_GRID.windowMin) }
+    }
+    LaunchedEffect(catchUp) { if (catchUp && !state.railOpen) { androidx.compose.runtime.withFrameNanos { }; toGrid() } }
     var screen by remember { mutableStateOf(Size.Zero) }
     Box(Modifier.fillMaxSize().qBackground().onSizeChanged { screen = Size(it.width.toFloat(), it.height.toFloat()) }) {
         QHero(vm, Modifier.padding(start = QCOL + 18.dp, top = 14.dp, end = 30.dp).height(156.dp).qGlass().padding(horizontal = 14.dp, vertical = 8.dp).clipToBounds())
@@ -223,20 +265,16 @@ private fun QGuide(vm: LiveViewModel, nav: QNav, onFullScreen: (ChannelEntity) -
         Text(stringResource(R.string.live_press_left).trim(), fontSize = 11.sp, color = LocalTheme.current.colors.muted, maxLines = 1,
             modifier = Modifier.padding(start = QCOL + 20.dp, top = 176.dp))
         // Left at the start: the menu; held: the categories, in the column (user, 15 Dec: Left opening the categories every time wasn't intuitive).
-        GuideGrid(vm, state, Q_GRID, onFullScreen, onLeftAtStart = { runCatching { nav.menuFocus.requestFocus() } }, onHoldLeft = { state.railOpen = true }, rows = 8,
+        GuideGrid(vm, state, Q_GRID, onFullScreen, pastOnly = catchUp, onLeftAtStart = { runCatching { nav.menuFocus.requestFocus() } }, onHoldLeft = { state.railOpen = true }, rows = 8,
             modifier = Modifier.backOpensRail(vm, state).padding(start = QCOL, top = 196.dp).fillMaxSize())
         // Right from the menu goes to the guide row (focus search would stop at the closed category list).
         QColumn(nav, vm, preview = { m -> Preview(vm, visible = state.previewing, screen = screen, edge = PreviewEdge.NONE, liveTop = 6.dp, liveEnd = 6.dp, modifier = m) },
             menuKeys = Modifier.onPreviewKeyEvent { e ->
                 if (e.key != Key.DirectionRight) false
-                else { if (e.type == KeyEventType.KeyDown) runCatching { state.rowFocus.requestFocus() }; true }
+                else { if (e.type == KeyEventType.KeyDown) toGrid(); true }
             },
-            categories = if (state.railOpen) { m -> CategoryRail(vm, state, nav.menuFocus, m, onLeft = {
-                // heldFocus: the guide's own refocus after the list closes goes to the menu, not back to the row.
-                state.heldFocus = nav.menuFocus; state.railOpen = false
-                // The menu replaces the list in the column, so it isn't there to take focus until a frame or two later.
-                scope.launch { repeat(10) { androidx.compose.runtime.withFrameNanos { }; if (runCatching { nav.menuFocus.requestFocus() }.isSuccess) return@launch } }
-            }) } else null)
+            categories = if (state.railOpen) { m -> CategoryRail(vm, state, nav.menuFocus, m, onLeft = toMenu) } else null,
+            heading = stringResource(if (catchUp) R.string.q_menu_catchup else R.string.q_menu_guide), onHeading = toMenu)
         GuideMenus(vm, state)
     }
 }

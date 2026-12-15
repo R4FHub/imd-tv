@@ -146,9 +146,16 @@ fun VodHomeScreen(vm: VodViewModel, nav: @Composable () -> Unit, onOpen: (VodIte
     }
 
     LaunchedEffect(focused?.detailKey) { val f = focused ?: return@LaunchedEffect; delay(500); vm.loadDetail(f) }
+    // Celestial Q: its column shows the categories; closing them with Left/Back goes to its menu.
+    val qCats = org.imdtv.iptvtv.ui.celestialq.LocalQCategories.current
+    var toMenu by remember { mutableStateOf(false) }
     LaunchedEffect(refocus, railOpen, gridCat?.id, kind) {
-        withFrameNanos { }
-        runCatching { if (railOpen) railFocus.requestFocus() else firstItem.requestFocus() }
+        // A few frames: in Celestial Q the list (or the menu again) is drawn by the column, a frame or two later.
+        for (i in 0 until 5) {
+            withFrameNanos { }
+            if (runCatching { if (railOpen) railFocus.requestFocus() else if (toMenu && qCats != null) qCats.menuFocus.requestFocus() else firstItem.requestFocus() }.isSuccess) break
+        }
+        toMenu = false
     }
     // Rows can move while away (Continue watching appears after playing), so the opened row is found by its key.
     LaunchedEffect(back) {
@@ -252,13 +259,27 @@ fun VodHomeScreen(vm: VodViewModel, nav: @Composable () -> Unit, onOpen: (VodIte
         var lockMenu by remember { mutableStateOf<CategoryEntity?>(null) }
         lockMenu?.let { cat -> org.imdtv.iptvtv.ui.ContextMenu(cat.name, listOf(
             stringResource(if (cat.parentalLock) R.string.live_menu_parental_off else R.string.live_menu_parental_on) to { vm.setParentalLock(cat, !cat.parentalLock); lockMenu = null })) { lockMenu = null } }
-        if (railOpen) VodRail(cats, gridCat?.id, railFocus, onLongPress = { c -> if (vm.parentalOn.value) lockMenu = c },
-            onPick = { vm.gridCategory.value = it; railOpen = false },
-            onClose = { railOpen = false; refocus++ },
-            others = others, expanded = vm.expandedPlaylists.collectAsState().value,
-            onToggle = { id -> vm.expandedPlaylists.value = vm.expandedPlaylists.value.toggled(id) },
-            onPickOther = { cat -> if (vm.openOther(cat)) onUsePlaylist(cat); railOpen = false },
-            activeTitle = vm.activeProvider.collectAsState().value?.railTitle())
+        val expanded by vm.expandedPlaylists.collectAsState()
+        val activeTitle = vm.activeProvider.collectAsState().value?.railTitle()
+        val rail = @Composable { inColumn: Boolean ->
+            VodRail(cats, gridCat?.id, railFocus, onLongPress = { c -> if (vm.parentalOn.value) lockMenu = c },
+                onPick = { vm.gridCategory.value = it; railOpen = false },
+                // Celestial Q: Left/Back fold the list back into the menu, as in its guide.
+                onClose = { if (inColumn) toMenu = true; railOpen = false; refocus++ },
+                others = others, expanded = expanded,
+                onToggle = { id -> vm.expandedPlaylists.value = vm.expandedPlaylists.value.toggled(id) },
+                onPickOther = { cat -> if (vm.openOther(cat)) onUsePlaylist(cat); railOpen = false },
+                activeTitle = activeTitle, inColumn = inColumn)
+        }
+        if (qCats != null) {
+            val heading = stringResource(if (kind == org.imdtv.iptvtv.data.model.Kind.SERIES) R.string.live_tab_series else R.string.live_tab_movies)
+            androidx.compose.runtime.SideEffect {
+                qCats.content = if (railOpen) { _ -> rail(true) } else null
+                qCats.heading = heading
+                qCats.onClose = { toMenu = true; railOpen = false; refocus++ }
+            }
+            androidx.compose.runtime.DisposableEffect(qCats) { onDispose { qCats.content = null } }
+        } else if (railOpen) rail(false)
     }
 }
 
@@ -380,7 +401,7 @@ private fun Hero(item: VodItem, d: VodDetail?, modifier: Modifier, extra: String
 @Composable
 private fun VodRail(cats: List<RailCategory>, selectedId: Long?, focus: FocusRequester, onLongPress: (CategoryEntity) -> Unit, onPick: (CategoryEntity?) -> Unit, onClose: () -> Unit,
                     others: List<org.imdtv.iptvtv.data.repo.OtherPlaylist>, expanded: Set<Long>, onToggle: (Long) -> Unit, onPickOther: (CategoryEntity) -> Unit,
-                    activeTitle: String?) {
+                    activeTitle: String?, /** Celestial Q: in its left column, under the column's own heading. */ inColumn: Boolean = false) {
     var open by remember { mutableStateOf(true) }
     val (lead, own) = (listOf<RailCategory?>(null) + cats).partition { it == null || it.category.id == VodViewModel.CONTINUE_ID }
     fun key(rc: RailCategory?) = "v${rc?.category?.id ?: -1L}"
@@ -395,10 +416,11 @@ private fun VodRail(cats: List<RailCategory>, selectedId: Long?, focus: FocusReq
     val railKeys = org.imdtv.iptvtv.ui.live.rememberRailKeys(state, keys, starts)
     val sides = org.imdtv.iptvtv.ui.LocalRailHoldSides.current
     Column(
-        Modifier.fillMaxHeight().width(260.dp).railFocusTrap().shadow(30.dp).background(Color(0xF515171D)).padding(horizontal = 20.dp, vertical = 35.dp)
+        Modifier.fillMaxHeight().width(if (inColumn) org.imdtv.iptvtv.ui.celestialq.QCOL - 22.dp else 260.dp).railFocusTrap(trapUp = !inColumn)
+            .then(if (inColumn) Modifier else Modifier.shadow(30.dp).background(Color(0xF515171D)).padding(horizontal = 20.dp, vertical = 35.dp))
             .onPreviewKeyEvent { e -> if (railKeys.onKey(e)) true else if (e.type == KeyEventType.KeyDown && e.key == Key.Back || e.railSide(Key.DirectionLeft, sides)) { onClose(); true } else false },
     ) {
-        Text(stringResource(R.string.vod_categories_header), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = LocalTheme.current.colors.muted, letterSpacing = 2.sp, modifier = Modifier.padding(bottom = 12.dp))
+        if (!inColumn) Text(stringResource(R.string.vod_categories_header), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = LocalTheme.current.colors.muted, letterSpacing = 2.sp, modifier = Modifier.padding(bottom = 12.dp))
         if (others.isNotEmpty() && org.imdtv.iptvtv.ui.LocalRailHoldJump.current) Text(stringResource(if (sides) R.string.live_rail_jump_hint_sides else R.string.live_rail_jump_hint), fontSize = 11.sp, color = LocalTheme.current.colors.muted, modifier = Modifier.padding(bottom = 8.dp))
         @Composable
         fun CatRow(rc: RailCategory?, nested: Boolean) {

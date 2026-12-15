@@ -393,7 +393,8 @@ class MainActivity : ComponentActivity() {
                         is Screen.Detail -> VodDetailScreen(vod, top.item, onPlay = { url, title, episode, startMs ->
                             // Network shares (smb://) need the app's own player.
                             if (settings.externalPlayer && !url.startsWith("smb://")) vod.play(url, top.item, episode, startMs, external = title)
-                            else { vod.play(url, top.item, episode, startMs); app.playFullScreen(title, live = false) }
+                            // The live preview's last picture showed until the movie loaded (Celestial Q keeps the preview playing).
+                            else { live.player.stop(); vod.play(url, top.item, episode, startMs); app.playFullScreen(title, live = false) }
                         }, onOpen = app::open)
                         Screen.MultiWatch -> MultiWatchHost()
                         is Screen.Player -> Unit // drawn over the screens, below

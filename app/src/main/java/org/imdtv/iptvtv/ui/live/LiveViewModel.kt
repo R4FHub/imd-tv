@@ -226,6 +226,8 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
     var qHomeKey: String? = null
     /** The category before Catch-up was picked: Celestial Q's TV Guide goes back to it (it went to the first, Favourites). */
     var beforeCatchUp: RailEntry? = null
+    /** Celestial Q's Catch-Up TV: Right never leaves the past. */
+    var pastOnly = false
     /** An arrow set to Categories (#21) left full screen: the rail themes' guide opens its category rail once. */
     var openRail by androidx.compose.runtime.mutableStateOf(false)
     /** Gamestation: where the XMB is (column, item, open folder). Kept here so full screen, detail and Settings return to it. */
@@ -296,7 +298,7 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
         val now = System.currentTimeMillis()
         if (inPast.value) {
             val to = Timeline.stepPast(progs, cursor.value ?: now, now, dir, now - (archiveDays ?: 0) * DAY)
-            if (to == null) leavePast() else if (to != cursor.value) showCursor(to, windowMin) else return false // at the archive limit
+            if (to == null) { if (pastOnly) return false; leavePast() } else if (to != cursor.value) showCursor(to, windowMin) else return false // at the archive limit
             return true
         }
         val to = Timeline.stepCursor(progs, cursor.value, now, dir)
