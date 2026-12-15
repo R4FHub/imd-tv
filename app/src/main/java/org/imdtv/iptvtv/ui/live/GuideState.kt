@@ -33,7 +33,8 @@ class GuideState internal constructor(
     var railOpenedAt = 0L; private set
     var railOpen: Boolean
         get() = railOpenState
-        set(v) { if (v && !railOpenState) railOpenedAt = android.os.SystemClock.uptimeMillis(); railOpenState = v }
+        // Opening drops [heldFocus]: a pick or Right out of the rail goes to the guide, not back to the menu it came from.
+        set(v) { if (v && !railOpenState) { railOpenedAt = android.os.SystemClock.uptimeMillis(); heldFocus = null }; railOpenState = v }
     internal var menu by mutableStateOf<GuideMenu?>(null)
     internal var railMove by mutableStateOf<RailMove?>(null)
     /** A channel picked up from its long-press menu: the guide shows [RowMove.order] until OK drops it or Back cancels. */
