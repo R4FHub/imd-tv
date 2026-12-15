@@ -5,11 +5,13 @@ import org.imdtv.iptvtv.R
 
 /** Layout themes (spec §6A); each sub-stage appends its entry, so the drop-down lists only built themes. */
 enum class ThemeId(val label: String, @StringRes val labelRes: Int) {
-    CELESTIAL_GLASS("Celestial Glass", R.string.set_a_theme_celestial_glass), CELESTIAL_PLUS("Celestial +", R.string.set_a_theme_celestial_plus),
+    // List order (user, 15 Dec): Celestial Q under Celestial Glass, Teletext under TV Friend. Stored by name, so reordering is safe.
+    CELESTIAL_GLASS("Celestial Glass", R.string.set_a_theme_celestial_glass), CELESTIAL_Q("Celestial Q", R.string.set_a_theme_celestial_q),
+    CELESTIAL_PLUS("Celestial +", R.string.set_a_theme_celestial_plus),
     CELESTIAL_RETRO("Celestial Retro", R.string.set_a_theme_celestial_retro), TV_FRIEND("TV Friend", R.string.set_a_theme_tv_friend),
+    TELETEXT("Teletext", R.string.set_a_theme_teletext),
     LIQUID_GLASS("Liquid Glass", R.string.set_a_theme_liquid_glass),
     XCUBE_180("Xcube 360", R.string.set_a_theme_xcube), GAMESTATION("Gamestation", R.string.set_a_theme_gamestation),
-    TELETEXT("Teletext", R.string.set_a_theme_teletext), CELESTIAL_Q("Celestial Q", R.string.set_a_theme_celestial_q),
     ;
     // shortcut: the 1.2 themes, hard-coded; empty it (or swap in the next release's) when they're no longer new.
     val isNew get() = this == TV_FRIEND || this == TELETEXT || this == CELESTIAL_Q

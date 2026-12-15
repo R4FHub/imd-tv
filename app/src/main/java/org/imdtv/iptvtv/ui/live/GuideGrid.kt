@@ -168,8 +168,7 @@ fun GuideGrid(
     val epg = vm.settings.collectAsState().value.epgTextSize.scale
     val logoSource by vm.logoSource.collectAsState()
     val display = vm.settings.collectAsState().value.guideDisplay
-    // Celestial Q: names and numbers only, as Sky Q (user, 15 Dec).
-    val logos = logoSource.takeIf { display != org.imdtv.iptvtv.data.settings.GuideChannelDisplay.NAME && !base.sky }
+    val logos = logoSource.takeIf { display != org.imdtv.iptvtv.data.settings.GuideChannelDisplay.NAME }
     val wide = vm.settings.collectAsState().value.wideGuideNames
     val markPlaying = vm.settings.collectAsState().value.markPlaying
     val playingId by vm.previewingId.collectAsState()
