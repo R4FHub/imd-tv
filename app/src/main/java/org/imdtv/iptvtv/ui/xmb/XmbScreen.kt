@@ -113,7 +113,7 @@ fun XmbScreen(
     // Six columns need a little less room each to fit the screen.
     val colW = if (columns.size > 5) 135.dp else COL_W
     val app = androidx.compose.ui.platform.LocalContext.current.applicationContext as org.imdtv.iptvtv.IptvApp
-    val recordings by remember { app.container.recordings.observe() }.collectAsState(emptyList())
+    val recordings = org.imdtv.iptvtv.recording.rememberRecordingRows().orEmpty()
     var recordingMenu by remember { mutableStateOf<org.imdtv.iptvtv.recording.RecordingEntity?>(null) }
     LaunchedEffect(recordingOn) { if (!recordingOn && live.xmb.column == XmbColumn.RECORDINGS) live.xmb = XmbState(column = XmbColumn.LIVE) }
     LaunchedEffect(org.imdtv.iptvtv.ui.vodTabsOn) { if (!org.imdtv.iptvtv.ui.vodTabsOn && (live.xmb.column == XmbColumn.MOVIES || live.xmb.column == XmbColumn.SERIES)) live.xmb = XmbState(column = XmbColumn.LIVE) }

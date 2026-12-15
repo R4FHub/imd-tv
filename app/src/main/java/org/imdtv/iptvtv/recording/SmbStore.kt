@@ -117,6 +117,12 @@ class SmbStore(private val s: SmbSettings) : RecordingStore {
         connectShare(s, server, share).use { it.share.rm(path.replace('/', '\\')) }
     }
 
+    /** #155: the .ts files in the recordings folder, other boxes' included (empty when it can't be read). */
+    fun listTs(): List<String> = runCatching { connectShare(s).use { c ->
+        c.share.list(s.folder.trim('/', '\\').replace('/', '\\')).map { it.fileName }.filter { it.endsWith(".ts", true) } } }.getOrDefault(emptyList())
+
+    fun locationOf(name: String) = smbLocation(s.server, s.share, pathIn(s.folder, name).replace('\\', '/'))
+
     override fun freeBytes(): Long? = runCatching { connectShare(s).use { it.share.shareInformation.freeSpace } }.getOrNull()
 }
 

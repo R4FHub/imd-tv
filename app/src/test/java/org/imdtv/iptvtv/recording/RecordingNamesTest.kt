@@ -42,4 +42,10 @@ class RecordingNamesTest {
         assertEquals("a (3).ts", uniqueName("a.ts") { it == "a.ts" || it == "a (2).ts" })
         assertEquals("a.ts", uniqueName("a.ts") { false })
     }
+
+    @Test fun parsesOwnNames() {
+        assertEquals(Triple("BBC One", "News", t), parseRecordingName(recordingFileName("BBC One", "News", t, utc), utc))
+        assertEquals(Triple("X", "Y", t), parseRecordingName("X - Y - 2026-11-15 1800 (2).ts", utc))
+        assertEquals(null, parseRecordingName("film.ts", utc))
+    }
 }

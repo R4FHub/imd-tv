@@ -29,3 +29,12 @@ fun uniqueName(name: String, exists: (String) -> Boolean): String {
     val stem = name.removeSuffix(".ts")
     return generateSequence(2) { it + 1 }.map { "$stem ($it).ts" }.first { !exists(it) }
 }
+
+private val NAME = Regex("""(.+?) - (.+) - (\d{4}-\d{2}-\d{2} \d{4})(?: \(\d+\))?\.ts""")
+
+/** #155: (channel, title, start) back from a [recordingFileName], or null for any other file. */
+fun parseRecordingName(name: String, zone: ZoneId = ZoneId.systemDefault()): Triple<String, String, Long>? {
+    val m = NAME.matchEntire(name) ?: return null
+    val start = runCatching { java.time.LocalDateTime.parse(m.groupValues[3], STAMP).atZone(zone).toInstant().toEpochMilli() }.getOrNull() ?: return null
+    return Triple(m.groupValues[1], m.groupValues[2], start)
+}

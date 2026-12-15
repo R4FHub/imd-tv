@@ -127,11 +127,34 @@ fun RecordingMenu(r: RecordingEntity, all: Boolean, onPlay: (RecordingEntity) ->
             else -> {
                 if (r.fromCatchUp && r.status == RecStatus.STOPPED && r.location != null)
                     add(stringResource(R.string.vod_rec_resume) to { scope.launch { c.recordings.resumeDownload(r.id) }; onDismiss() })
-                add(stringResource(R.string.vod_rec_delete) to { confirm = true })
+                if (r.id > 0) add(stringResource(R.string.vod_rec_delete) to { confirm = true })
             }
         }
     }
     ContextMenu(r.title, items, onDismiss)
+}
+
+/** The box's own recordings, plus (#155) those other boxes saved to the same share: no database row here, so they play but can't be deleted from here. */
+@Composable
+fun rememberRecordingRows(): List<RecordingEntity>? {
+    val c = (LocalContext.current.applicationContext as IptvApp).container
+    val own by remember { c.recordings.observe() }.collectAsState(null)
+    val settings by remember { c.settings.settings }.collectAsState(null)
+    val others by androidx.compose.runtime.produceState(emptyList<RecordingEntity>(), settings?.recordTo, settings?.let(c::smbSettings)) {
+        val s = settings?.takeIf { it.recordTo == RecStorage.SMB }?.let(c::smbSettings)?.takeIf { it.complete }
+        val store = s?.let(::SmbStore)
+        value = if (store == null) emptyList() else kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            store.listTs().mapIndexedNotNull { i, n -> parseRecordingName(n)?.let { (ch, t, at) ->
+                RecordingEntity(id = -(i + 1L), providerId = 0, channelId = null, channelName = ch, channelLogo = null, title = t, description = null,
+                    scheduledStart = at, scheduledEnd = at, programmeStart = null, status = RecStatus.DONE, storage = RecStorage.SMB, location = store.locationOf(n))
+            } }
+        }
+    }
+    return own?.let { list ->
+        val mine = list.mapNotNull { it.location }.toSet()
+        val (top, done) = list.partition { it.status == RecStatus.SCHEDULED || it.status == RecStatus.RECORDING }
+        top + (done + others.filter { it.location !in mine }).sortedByDescending { it.actualStart ?: it.scheduledStart }
+    }
 }
 
 /**
@@ -143,7 +166,7 @@ fun RecordingMenu(r: RecordingEntity, all: Boolean, onPlay: (RecordingEntity) ->
 @Composable
 fun RecordingsScreen(nav: (@Composable () -> Unit)?, onPlay: (RecordingEntity) -> Unit, firstModifier: Modifier = Modifier, textColor: Color = Color.White) {
     val c = (LocalContext.current.applicationContext as IptvApp).container
-    val rows by remember { c.recordings.observe() }.collectAsState(null)
+    val rows = rememberRecordingRows()
     val colors = LocalTheme.current.colors
     var menu by remember { mutableStateOf<Pair<RecordingEntity, Boolean>?>(null) }
     // Back from playing a recording lands on its row again (the screen is rebuilt meanwhile).
@@ -174,7 +197,7 @@ fun RecordingsScreen(nav: (@Composable () -> Unit)?, onPlay: (RecordingEntity) -
                         onClick = { if (r.playable()) onPlay(r) else menu = r to false },
                         modifier = (if (i == 0) firstModifier else Modifier)
                             .focusRequester(rowFocus.getOrPut(r.id) { androidx.compose.ui.focus.FocusRequester() })
-                            .onLongOk { menu = r to false },
+                            .onLongOk { if (r.id > 0) menu = r to false },
                         onFocused = { lastRow = r.id },
                     ) { f -> RecordingRow(r, f, textColor) }
                 }
