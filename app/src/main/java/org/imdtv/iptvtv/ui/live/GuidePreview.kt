@@ -6,6 +6,7 @@ import org.imdtv.iptvtv.R
 import androidx.compose.ui.graphics.drawscope.clipPath
 import org.imdtv.iptvtv.ui.theme.LocalGlassBackdrop
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import org.imdtv.iptvtv.ui.theme.LocalTheme
 import org.imdtv.iptvtv.ui.theme.ThemeColors
@@ -128,7 +129,8 @@ fun Preview(vm: LiveViewModel, visible: Boolean, screen: Size, modifier: Modifie
             }
             onDrawBehind { drawImage(left); drawImage(bottom) }
         })
-        Row(
+        // Not over catch-up (#140: it keeps playing here after Back).
+        if (vm.previewingId.collectAsState().value != null) Row(
             Modifier.align(Alignment.TopEnd).padding(top = liveTop, end = liveEnd).clip(RoundedCornerShape(10.dp)) // below the menu row's Cloudflare ping (it sat over it)
                 .background(Color(0x59000000)).padding(horizontal = 7.dp, vertical = 3.dp),
             verticalAlignment = Alignment.CenterVertically,
