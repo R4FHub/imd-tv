@@ -41,6 +41,21 @@ class SettingsRepositoryTest {
         assertEquals(PlayerClock.ALL, repo.settings.first().playerClock)
     }
 
+    @Test fun oldMonthFirstReadsAsMonthDayFormat() = runTest {
+        prefs.edit { it[androidx.datastore.preferences.core.booleanPreferencesKey("date_month_first")] = true }
+        assertEquals(DateFormat.MD, repo.settings.first().dateFormat)
+        repo.update { it.copy(dateFormat = DateFormat.D_MON_Y) }
+        assertEquals(DateFormat.D_MON_Y, repo.settings.first().dateFormat)
+    }
+
+    @Test fun dateFormatsShowTheWeekdayOnce() {
+        val d = java.time.LocalDate.of(2026, 12, 15)
+        fun f(x: DateFormat) = java.time.format.DateTimeFormatter.ofPattern(org.imdtv.iptvtv.ui.dayDatePattern(x), java.util.Locale.UK).format(d)
+        assertEquals("Tue 15/12", f(DateFormat.DM))
+        assertEquals("Tue 12/15/26", f(DateFormat.MDY))
+        assertEquals("Tuesday 15 December 2026", f(DateFormat.FULL))
+    }
+
     @Test fun aSportAddedSinceIsSwitchedOnButAHiddenOneStaysHidden() = runTest {
         // Saved by 0.7.x (no "sports_known"), with cricket switched off.
         prefs.edit { it[androidx.datastore.preferences.core.stringSetPreferencesKey("sports")] = setOf("soccer", "football", "basketball", "hockey", "rugby") }

@@ -139,7 +139,8 @@ internal fun Rail(
                 if (railKeys.onKey(e)) return@onPreviewKeyEvent true
                 // Left only on a fresh press: the repeats of the hold that opened the rail would close it again at once.
                 if (down && e.key == Key.Back) { onBack(); true }
-                else if (e.railSide(Key.DirectionLeft, sides)) { onClose(); true } else false
+                // Disarm: leaving on the press, its release never comes back here, and a later hold into the rail would go straight on through.
+                else if (e.railSide(Key.DirectionLeft, sides)) { leftArmed[0] = false; onClose(); true } else false
             },
     ) {
         if (!docked) Row(Modifier.fillMaxWidth().padding(bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {

@@ -45,7 +45,7 @@
     <string name="pl_restore_backup">Restaurar cópia</string>
     <string name="pl_sync_follower">Sincronizar como seguidor</string>
     <string name="pl_restore_expl">Escolha uma cópia de segurança. Os dados de acesso nunca são guardados nela, por isso ser-lhe-ão pedidos.</string>
-    <string name="pl_follow_expl">No dispositivo a copiar, abra Definições › Cópia e sincronização › Sincronização e defina a função como Mestre. Depois escolha-o aqui.</string>
+    <string name="pl_follow_expl">No dispositivo a copiar, abra Definições › Sistema › Sincronização e defina a função como Mestre. Depois escolha-o aqui.</string>
     <string name="pl_restoring_title">A restaurar %1$s</string>
     <string name="pl_copying_title">A copiar %1$s</string>
     <string name="pl_restored_title">Cópia restaurada</string>

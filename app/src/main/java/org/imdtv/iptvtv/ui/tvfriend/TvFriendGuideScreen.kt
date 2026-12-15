@@ -69,10 +69,10 @@ fun TvFriendGuideScreen(vm: LiveViewModel, sideNav: @Composable (Modifier) -> Un
     val gridStart = if (docked) start + RAIL_W + 12.dp else start
     Box(Modifier.fillMaxSize().background(colors.bg.first()).onSizeChanged { screen = Size(it.width.toFloat(), it.height.toFloat()) }) {
         // In from the edge: TVs that overscan cut the focus circle off at 12dp.
-        // Right from the menu goes back to the guide row (focus search would find the closed category list and stop).
+        // Right from the menu goes to what's beside it: the docked categories, else the guide row (focus search would find the closed category list and stop).
         sideNav(Modifier.align(Alignment.CenterStart).padding(start = 28.dp).onPreviewKeyEvent { e ->
             if (e.key != Key.DirectionRight) false
-            else { if (e.type == KeyEventType.KeyDown) runCatching { state.rowFocus.requestFocus() }; true }
+            else { if (e.type == KeyEventType.KeyDown) { if (docked) state.railOpen = true else runCatching { state.rowFocus.requestFocus() } }; true }
         })
         FriendLogo()
         Preview(vm, visible = state.previewing, screen = screen, edge = PreviewEdge.RIM, flatBg = colors.bg.first(), liveTop = 10.dp, liveEnd = 12.dp,

@@ -45,7 +45,7 @@
     <string name="pl_restore_backup">Rikthe kopjen</string>
     <string name="pl_sync_follower">Sinkronizo si ndjekës</string>
     <string name="pl_restore_expl">Zgjidh një kopje rezervë. Të dhënat e hyrjes nuk ruhen kurrë në të, prandaj do t\'ju kërkohen.</string>
-    <string name="pl_follow_expl">Në pajisjen që do të kopjohet, hap Cilësimet › Kopja dhe sinkronizimi › Sinkronizimi dhe vendos rolin Master. Pastaj zgjidhe këtu.</string>
+    <string name="pl_follow_expl">Në pajisjen që do të kopjohet, hap Cilësimet › Sistemi › Sinkronizimi dhe vendos rolin Master. Pastaj zgjidhe këtu.</string>
     <string name="pl_restoring_title">Po rikthehet %1$s</string>
     <string name="pl_copying_title">Po kopjohet %1$s</string>
     <string name="pl_restored_title">Kopja u rikthye</string>

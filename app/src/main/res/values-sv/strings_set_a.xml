@@ -284,7 +284,7 @@
         <item quantity="other">%d serier · OK för att visa/dölja · håll in OK för att flytta</item>
     </plurals>
     <string name="set_a_page_app">App</string>
-    <string name="set_a_page_app_expl">Tema, färger, språk, datum och tid</string>
+    <string name="set_a_page_app_expl">Tema, färger, datum och tid</string>
     <string name="set_a_page_live_tv_expl">Guiderader, rubrik och titlar</string>
     <string name="set_a_page_vod_expl">Rader och titlar</string>
     <string name="set_a_title_size_live_expl">Storlek på kanalnamn och programtitlar</string>
@@ -325,7 +325,7 @@
     <string name="set_a_epg_text_size">Textstorlek</string>
     <string name="set_a_epg_text_size_expl">Storlek på all text i guiden</string>
     <string name="set_a_update_playlists_every">Uppdatera spellistor var</string>
-    <string name="set_a_update_playlists_every_expl">Hur ofta varje spellista, inklusive Plex- och Jellyfin-servrar, laddas ned igen i bakgrunden</string>
+    <string name="set_a_update_playlists_every_expl">Hur ofta varje spellista hämtas igen i bakgrunden</string>
     <string name="set_a_deleting">Tar bort…</string>
     <string name="set_a_mark_playing">Markera kanalen som spelas</string>
     <string name="set_a_mark_playing_expl">En ▶ före namnet på kanalen som spelas, så att du hittar den igen efter att ha bläddrat i guiden</string>
@@ -354,8 +354,8 @@
     <string name="set_a_categories_az_expl">Spellistans kategorier i tv-guiden i alfabetisk ordning. Dina kategorier, Favoriter och Nyligen sedda ligger kvar</string>
     <string name="set_a_clock_colon">Kolon i klockslag</string>
     <string name="set_a_clock_colon_expl">På: 11:20pm. Av: 11.20pm</string>
-    <string name="set_a_date_month_first">Månad före dag</string>
-    <string name="set_a_date_month_first_expl">På: datum visas som 12/13. Av: 13/12</string>
+    <string name="set_a_date_format">Datumformat</string>
+    <string name="set_a_date_format_expl">Hur datum visas bredvid klockan. Varje val visar dagens datum som exempel</string>
     <string name="set_a_os_prompt">Varje visat lands open source-guide laddas ner, vilket kan gå långsamt. Välja bara de du behöver?</string>
     <string name="set_a_os_prompt_choose">Välj guider</string>
     <string name="set_a_os_prompt_later">Inte nu</string>
@@ -374,4 +374,7 @@
     <string name="set_a_global_groups_expl">Dina kategorier från alla spellistor visas i den spellista som används och kan innehålla kanaler från flera spellistor. Favoriter gör det redan</string>
     <string name="set_a_genre_groups">Genrer</string>
     <string name="set_a_genre_groups_expl">Lägger till Alla sport, Alla nyheter, Alla barn och mer i listan, var och en samlar spellistans kategorier med det i namnet</string>
+    <string name="set_a_sources_provider">Från din leverantör</string>
+    <string name="set_a_sources_yours">Dina källor</string>
+    <string name="set_a_sources_open">Öppen källkod</string>
 </resources>

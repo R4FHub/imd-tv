@@ -45,7 +45,7 @@
     <string name="pl_restore_backup">Back-up terugzetten</string>
     <string name="pl_sync_follower">Synchroniseren als volger</string>
     <string name="pl_restore_expl">Kies een back-up. Inloggegevens worden daarin nooit bewaard, dus er wordt om gevraagd.</string>
-    <string name="pl_follow_expl">Open op het te kopiëren apparaat Instellingen › Back-up en synchronisatie › Synchronisatie en zet de rol op Master. Kies het daarna hier.</string>
+    <string name="pl_follow_expl">Open op het te kopiëren apparaat Instellingen › Systeem › Synchronisatie en zet de rol op Master. Kies het daarna hier.</string>
     <string name="pl_restoring_title">%1$s terugzetten</string>
     <string name="pl_copying_title">%1$s kopiëren</string>
     <string name="pl_restored_title">Back-up teruggezet</string>

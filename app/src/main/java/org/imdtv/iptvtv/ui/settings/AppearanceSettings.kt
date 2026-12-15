@@ -14,9 +14,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import org.imdtv.iptvtv.data.settings.AppSettings
+import org.imdtv.iptvtv.data.settings.DateFormat
 import org.imdtv.iptvtv.data.settings.guideRowChoices
 import org.imdtv.iptvtv.data.settings.HeaderSize
 import org.imdtv.iptvtv.data.settings.PlayerClock
@@ -38,6 +42,7 @@ fun AppearanceAppRows(vm: SettingsViewModel, first: FocusRequester, openers: Map
         // NEW! on the new themes until each has been highlighted once (not picked): seen when focus lands on it.
         badge = { t -> if (t.isNew && t.name !in s.seenThemes) "NEW!" else null },
         onFocusOption = { t -> if (t.isNew && t.name !in s.seenThemes) vm.update { it.copy(seenThemes = it.seenThemes + t.name) } },
+        preview = { t -> ThemePreview(t) },
         onPick = { t -> vm.update { it.withTheme(t) } })
     if (s.colourable()) {
         ChoiceRow(stringResource(R.string.set_a_theme_colour), stringResource(R.string.set_a_theme_colour_expl, stringResource(s.theme.labelRes)), ThemeColour.entries, s.themeColour, { stringResource(it.labelRes) }) { c -> vm.update { it.copy(themeColour = c) } }
@@ -61,16 +66,9 @@ fun AppearanceAppRows(vm: SettingsViewModel, first: FocusRequester, openers: Map
         ChoiceRow(stringResource(R.string.set_a_theme_mode), stringResource(R.string.set_a_theme_mode_expl), listOf(false, true), s.themeDark, { if (it) stringResource(R.string.set_a_mode_dark) else stringResource(R.string.set_a_mode_light) }, default = AppSettings().themeDark, onPick = { d -> vm.update { it.copy(themeDark = d) } })
     }
     SwitchRow(stringResource(R.string.set_a_auto_hide_menu), stringResource(R.string.set_a_auto_hide_menu_expl), s.autoHideMenu) { on -> vm.update { it.copy(autoHideMenu = on) } }
-    // Not an AppSettings value: Android (13+) or AppLanguage keeps it, and the screen restarts in the new language.
-    val ctx = androidx.compose.ui.platform.LocalContext.current
-    val activity = remember(ctx) { generateSequence(ctx) { (it as? android.content.ContextWrapper)?.baseContext }.filterIsInstance<android.app.Activity>().first() }
-    ChoiceRow(stringResource(R.string.set_b_language), stringResource(R.string.set_b_language_expl), listOf("") + org.imdtv.iptvtv.ui.AppLanguage.TAGS,
-        remember(activity) { org.imdtv.iptvtv.ui.AppLanguage.get(activity).substringBefore('-').substringBefore(',') },
-        { if (it.isEmpty()) stringResource(R.string.set_b_system_default) else org.imdtv.iptvtv.ui.AppLanguage.nativeName(it) }) { tag -> // no "(Default)": the option is already called System default
-        org.imdtv.iptvtv.ui.AppLanguage.set(activity, tag)
-    }
     val dt = ChannelPage.DATE_TIME
     SettingRow(stringResource(dt.titleRes), stringResource(dt.explanationRes), "›", Modifier.focusRequester(openers.getValue(dt))) { onOpen(dt) }
+    SwitchRow(stringResource(R.string.set_b_show_ping), stringResource(R.string.set_b_show_ping_expl), s.showPing) { on -> vm.update { it.copy(showPing = on) } }
     var confirmReset by remember { mutableStateOf(false) }
     val resetNotice = stringResource(R.string.set_b_appearance_reset)
     SettingRow(stringResource(R.string.set_a_reset_appearance), if (confirmReset) stringResource(R.string.set_a_reset_appearance_confirm) else stringResource(R.string.set_a_reset_appearance_expl), null) {
@@ -125,8 +123,43 @@ fun DateTimeRows(vm: SettingsViewModel, first: FocusRequester) {
     SwitchRow(stringResource(R.string.set_a_clock_24h), stringResource(R.string.set_a_clock_24h_expl), s.clock24h) { on -> vm.update { it.copy(clock24h = on) } }
     // #116: the 12-hour style only matters with the 24-hour clock off.
     if (!s.clock24h) SwitchRow(stringResource(R.string.set_a_clock_colon), stringResource(R.string.set_a_clock_colon_expl), s.clock12Colon) { on -> vm.update { it.copy(clock12Colon = on) } }
-    SwitchRow(stringResource(R.string.set_a_date_month_first), stringResource(R.string.set_a_date_month_first_expl), s.dateMonthFirst) { on -> vm.update { it.copy(dateMonthFirst = on) } }
+    // Each with today's date as the example: the codes alone mean little to most people.
+    val today = java.time.LocalDate.now()
+    ChoiceRow(stringResource(R.string.set_a_date_format), stringResource(R.string.set_a_date_format_expl), DateFormat.entries, s.dateFormat,
+        { f -> f.code + "   " + java.time.format.DateTimeFormatter.ofPattern(f.pattern, org.imdtv.iptvtv.ui.namesLocale).format(today) }, default = AppSettings().dateFormat) { f ->
+        vm.update { it.copy(dateFormat = f) }
+    }
     ChoiceRow(stringResource(R.string.set_a_player_clock), stringResource(R.string.set_a_player_clock_expl), PlayerClock.entries, s.playerClock, { stringResource(it.labelRes) }, default = AppSettings().playerClock) { c ->
         vm.update { it.copy(playerClock = c) }
     }
 }
+
+/** A picture of [t]'s guide beside the theme list. */
+@Composable
+private fun ThemePreview(t: ThemeId) = androidx.compose.foundation.Image(
+    androidx.compose.ui.res.painterResource(when (t) {
+        ThemeId.CELESTIAL_GLASS -> R.drawable.theme_preview_celestial_glass
+        ThemeId.CELESTIAL_PLUS -> R.drawable.theme_preview_celestial_plus
+        ThemeId.CELESTIAL_RETRO -> R.drawable.theme_preview_celestial_retro
+        ThemeId.TV_FRIEND -> R.drawable.theme_preview_tv_friend
+        ThemeId.LIQUID_GLASS -> R.drawable.theme_preview_liquid_glass
+        ThemeId.XCUBE_180 -> R.drawable.theme_preview_xcube_180
+        ThemeId.GAMESTATION -> R.drawable.theme_preview_gamestation
+        ThemeId.TELETEXT -> R.drawable.theme_preview_teletext
+    }),
+    contentDescription = null,
+    modifier = androidx.compose.ui.Modifier.width(480.dp).height(270.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(12.dp)),
+)
+
+/** Settings › System › Language. Not an AppSettings value: Android (13+) or AppLanguage keeps it, and the screen restarts in the new language. */
+@Composable
+fun LanguageChoiceRow() {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val activity = remember(ctx) { generateSequence(ctx) { (it as? android.content.ContextWrapper)?.baseContext }.filterIsInstance<android.app.Activity>().first() }
+    ChoiceRow(stringResource(R.string.set_b_language), stringResource(R.string.set_b_language_expl), listOf("") + org.imdtv.iptvtv.ui.AppLanguage.TAGS,
+        remember(activity) { org.imdtv.iptvtv.ui.AppLanguage.get(activity).substringBefore('-').substringBefore(',') },
+        { if (it.isEmpty()) stringResource(R.string.set_b_system_default) else org.imdtv.iptvtv.ui.AppLanguage.nativeName(it) }) { tag -> // no "(Default)": the option is already called System default
+        org.imdtv.iptvtv.ui.AppLanguage.set(activity, tag)
+    }
+}
+

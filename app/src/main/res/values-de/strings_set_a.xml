@@ -284,7 +284,7 @@
         <item quantity="other">%d Serien · OK zum Ein-/Ausblenden · OK halten zum Verschieben</item>
     </plurals>
     <string name="set_a_page_app">App</string>
-    <string name="set_a_page_app_expl">Design, Farben, Sprache, Datum und Uhrzeit</string>
+    <string name="set_a_page_app_expl">Design, Farben, Datum und Uhrzeit</string>
     <string name="set_a_page_live_tv_expl">Programmzeilen, Kopfzeile und Titel</string>
     <string name="set_a_page_vod_expl">Zeilen und Titel</string>
     <string name="set_a_title_size_live_expl">Größe von Sendernamen und Sendungstiteln</string>
@@ -325,7 +325,7 @@
     <string name="set_a_epg_text_size">Textgröße</string>
     <string name="set_a_epg_text_size_expl">Größe des gesamten Texts im Programm</string>
     <string name="set_a_update_playlists_every">Playlists aktualisieren alle</string>
-    <string name="set_a_update_playlists_every_expl">Wie oft jede Playlist, auch Plex- und Jellyfin-Server, im Hintergrund neu heruntergeladen wird</string>
+    <string name="set_a_update_playlists_every_expl">Wie oft jede Playlist im Hintergrund erneut geladen wird</string>
     <string name="set_a_deleting">Wird gelöscht…</string>
     <string name="set_a_mark_playing">Laufenden Sender markieren</string>
     <string name="set_a_mark_playing_expl">Ein ▶ vor dem Namen des laufenden Senders, damit Sie ihn nach dem Blättern im Programmführer wiederfinden</string>
@@ -354,8 +354,8 @@
     <string name="set_a_categories_az_expl">Die Kategorien der Playlist im Programmführer in alphabetischer Reihenfolge. Deine Kategorien, Favoriten und Zuletzt gesehen bleiben an ihrem Platz</string>
     <string name="set_a_clock_colon">Doppelpunkt bei Uhrzeiten</string>
     <string name="set_a_clock_colon_expl">An: 11:20pm. Aus: 11.20pm</string>
-    <string name="set_a_date_month_first">Monat vor Tag</string>
-    <string name="set_a_date_month_first_expl">An: Datumsangaben wie 12/13. Aus: 13/12</string>
+    <string name="set_a_date_format">Datumsformat</string>
+    <string name="set_a_date_format_expl">So werden Daten neben der Uhr angezeigt. Jede Auswahl zeigt das heutige Datum als Beispiel</string>
     <string name="set_a_os_prompt">Der Open-Source-Guide jedes angezeigten Landes wird heruntergeladen, was langsam sein kann. Nur die nötigen auswählen?</string>
     <string name="set_a_os_prompt_choose">Guides wählen</string>
     <string name="set_a_os_prompt_later">Nicht jetzt</string>
@@ -374,4 +374,7 @@
     <string name="set_a_global_groups_expl">Deine Kategorien aus allen Playlists erscheinen in jeder verwendeten Playlist und können Sender aus mehreren Playlists enthalten. Favoriten tun das schon</string>
     <string name="set_a_genre_groups">Genres</string>
     <string name="set_a_genre_groups_expl">Fügt der Liste Alle Sport, Alle Nachrichten, Alle Kinder und mehr hinzu; jede sammelt die Kategorien der Playlist mit diesem Begriff im Namen</string>
+    <string name="set_a_sources_provider">Von deinem Anbieter</string>
+    <string name="set_a_sources_yours">Deine Quellen</string>
+    <string name="set_a_sources_open">Open Source</string>
 </resources>

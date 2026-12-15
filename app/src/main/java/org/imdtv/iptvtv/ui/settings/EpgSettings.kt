@@ -50,6 +50,7 @@ import androidx.compose.ui.input.key.type
 import org.imdtv.iptvtv.data.db.EpgSourceEntity
 import org.imdtv.iptvtv.data.epg.OFFSET_STEPS
 import org.imdtv.iptvtv.data.epg.formatOffset
+import org.imdtv.iptvtv.data.epg.parseOffset
 import org.imdtv.iptvtv.data.settings.EPG_INTERVALS
 
 /**
@@ -60,12 +61,21 @@ import org.imdtv.iptvtv.data.settings.EPG_INTERVALS
 fun <T> StepperRow(title: String, explanation: String, values: List<T>, current: T, label: (T) -> String, modifier: Modifier = Modifier,
     onChange: (T) -> Unit) = ChoiceRow(title, explanation, values, current, { label(it) }, modifier, onPick = onChange)
 
-/** A source's time offset, −12:00 to +12:00 in 15-minute steps; its last status is the explanation. */
+/** A source's time offset, typed (up to ±12 hours); its last status is the explanation. */
 @Composable
 fun OffsetRow(vm: SettingsViewModel, s: EpgSourceEntity, modifier: Modifier = Modifier) =
-    StepperRow(stringResource(R.string.set_a_time_offset, sourceLabel(s)), s.lastStatus ?: stringResource(R.string.set_a_not_updated_yet), OFFSET_STEPS, s.offsetMinutes, ::formatOffset, modifier) {
+    OffsetEntryRow(vm, stringResource(R.string.set_a_time_offset, sourceLabel(s)), s.lastStatus ?: stringResource(R.string.set_a_not_updated_yet), s.offsetMinutes, modifier) {
         vm.setOffset(s.id, it)
     }
+
+/** A time offset typed in ("+1", "-2:30", "1.5"), not picked from 97 steps (user, 15 Dec); a bad one says how to write it. */
+@Composable
+fun OffsetEntryRow(vm: SettingsViewModel, title: String, explanation: String, minutes: Int, modifier: Modifier = Modifier, onChange: (Int) -> Unit) {
+    val bad = stringResource(R.string.set_a_offset_bad)
+    EditRow(title, explanation + "\n" + stringResource(R.string.set_a_offset_hint), formatOffset(minutes), formatOffset(minutes), modifier) { t ->
+        parseOffset(t)?.let(onChange) ?: vm.notice(bad)
+    }
+}
 
 fun sourceLabel(s: EpgSourceEntity) = s.name ?: android.net.Uri.parse(s.url).host ?: s.url
 
@@ -165,11 +175,17 @@ fun EpgSourcesPage(vm: SettingsViewModel, modifier: Modifier, first: FocusReques
                 }, Modifier.fillMaxWidth().padding(top = 6.dp).bringIntoViewRequester(qrSpot),
                 done = stringResource(R.string.set_a_phone_epg_done))
             // #149: the provider's archive can run off from its guide; this moves only the times asked for in catch-up.
-            StepperRow(stringResource(R.string.set_a_catchup_offset), stringResource(R.string.set_a_catchup_offset_expl), OFFSET_STEPS, p.catchUpOffsetMinutes, ::formatOffset, Modifier.padding(top = 12.dp)) { vm.setCatchUpOffset(p.id, it) }
+            OffsetEntryRow(vm, stringResource(R.string.set_a_catchup_offset), stringResource(R.string.set_a_catchup_offset_expl), p.catchUpOffsetMinutes, Modifier.padding(top = 12.dp)) { vm.setCatchUpOffset(p.id, it) }
             // One offset for every source: each has its own, so setting one left the channels matched to the others unchanged.
-            if (sources.size > 1) StepperRow(stringResource(R.string.set_a_time_offset_all), stringResource(R.string.set_a_time_offset_all_expl), OFFSET_STEPS,
-                sources.map { it.offsetMinutes }.distinct().singleOrNull() ?: 0, ::formatOffset, Modifier.padding(top = 12.dp)) { vm.setOffsetAll(p.id, it) }
-            sources.forEach { s ->
+            if (sources.size > 1) OffsetEntryRow(vm, stringResource(R.string.set_a_time_offset_all), stringResource(R.string.set_a_time_offset_all_expl),
+                sources.map { it.offsetMinutes }.distinct().singleOrNull() ?: 0, Modifier.padding(top = 12.dp)) { vm.setOffsetAll(p.id, it) }
+            // Headed by where each came from (user, 15 Dec): the provider's own, ones typed in, then the open-source ones.
+            val own = remember(p) { vm.ownGuideUrls(p) }
+            listOf(R.string.set_a_sources_provider to sources.filter { it.origin != ORIGIN_EPGSHARE && it.url in own },
+                R.string.set_a_sources_yours to sources.filter { it.origin != ORIGIN_EPGSHARE && it.url !in own },
+                R.string.set_a_sources_open to sources.filter { it.origin == ORIGIN_EPGSHARE }).filter { it.second.isNotEmpty() }.forEach { (heading, list) ->
+            Text(stringResource(heading), fontSize = 15.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, color = Color.White, modifier = Modifier.padding(top = 22.dp))
+            list.forEach { s ->
                 key(s.id) {
                     var confirmRemove by remember { mutableStateOf(false) }
                     OffsetRow(vm, s, Modifier.padding(top = 12.dp))
@@ -183,6 +199,7 @@ fun EpgSourcesPage(vm: SettingsViewModel, modifier: Modifier, first: FocusReques
                         }
                     }
                 }
+            }
             }
         }
     }

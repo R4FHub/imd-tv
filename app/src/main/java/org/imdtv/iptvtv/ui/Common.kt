@@ -167,25 +167,25 @@ private fun NavClock(showClock: Boolean, showDate: Boolean) {
 @Volatile var use24Hour = true
 /** #116: 11:20pm instead of 11.20pm, and 12/13 instead of 13/12 (same shortcut as [use24Hour]). */
 @Volatile var clockColon = false
-@Volatile var monthFirst = false
+@Volatile var dateFormat = org.imdtv.iptvtv.data.settings.DateFormat.DM
 
 private val clockDot = DateTimeFormatter.ofPattern("h.mma", Locale.UK)
 private val clockColonF = DateTimeFormatter.ofPattern("h:mma", Locale.UK)
 /** The 12-hour time pattern ("h.mm" or "h:mm"), for formatters that add a date. */
 fun clock12Pattern() = if (clockColon) "h:mma" else "h.mma"
-/** "d/M" or "M/d". */
-fun shortDatePattern() = if (monthFirst) "M/d" else "d/M"
+/** The chosen date pattern ("d/M", "d MMM yyyy", ...). */
+fun shortDatePattern() = dateFormat.pattern
 private val clock24 = DateTimeFormatter.ofPattern("HH:mm", Locale.UK)
 fun clockTime(t: Long): String =
     (if (use24Hour) clock24 else if (clockColon) clockColonF else clockDot).format(Instant.ofEpochMilli(t).atZone(ZoneId.systemDefault())).lowercase()
 
-private val dayDM = DateTimeFormatter.ofPattern("EEE d/M", Locale.UK)
-private val dayMD = DateTimeFormatter.ofPattern("EEE M/d", Locale.UK)
-private val day get() = if (monthFirst) dayMD else dayDM
+/** The weekday, then the date; a format with the whole weekday in it already has one. */
+fun dayDatePattern(f: org.imdtv.iptvtv.data.settings.DateFormat) = if (f.pattern.startsWith("EEEE")) f.pattern else "EEE " + f.pattern
+private val day get() = DateTimeFormatter.ofPattern(dayDatePattern(dateFormat), Locale.UK)
 
 /** Day and month names in the app's language (English keeps the UK forms). MainActivity sets it on every (re)start. */
 var namesLocale: Locale = Locale.UK
-/** "Fri 13/11" (or "Fri 11/13"). */
+/** "Fri 13/11", "Fri 13 Nov 2026", ... as Date format says. */
 fun dayDate(t: Long): String = day.withLocale(namesLocale).format(Instant.ofEpochMilli(t).atZone(ZoneId.systemDefault()))
 
 /** "12 ms", or "offline" when the last check failed (-1). */

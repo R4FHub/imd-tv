@@ -118,8 +118,8 @@ class MainActivity : ComponentActivity() {
                 .collect { (on, language, live) -> app.player.setSubtitles(on, language, live) }
         }
         lifecycleScope.launch {
-            (application as IptvApp).container.settings.settings.map { Triple(it.clock24h, it.clock12Colon, it.dateMonthFirst) }.distinctUntilChanged()
-                .collect { (h24, colon, md) -> org.imdtv.iptvtv.ui.use24Hour = h24; org.imdtv.iptvtv.ui.clockColon = colon; org.imdtv.iptvtv.ui.monthFirst = md }
+            (application as IptvApp).container.settings.settings.map { Triple(it.clock24h, it.clock12Colon, it.dateFormat) }.distinctUntilChanged()
+                .collect { (h24, colon, md) -> org.imdtv.iptvtv.ui.use24Hour = h24; org.imdtv.iptvtv.ui.clockColon = colon; org.imdtv.iptvtv.ui.dateFormat = md }
         }
         lifecycleScope.launch {
             (application as IptvApp).container.settings.settings.map { it.timeshiftMinutes }.distinctUntilChanged().collect { app.player.timeshiftMinutes = it }

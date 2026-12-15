@@ -70,6 +70,8 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
     val smb = SmbAddFlow(c, viewModelScope)
     val stremio = StremioAddFlow(c, viewModelScope)
     val deletingPlaylists = c.providerRepository.removing
+    /** The guide addresses that came with [p] (its own, or typed when it was added): EPG sources' "From your provider". */
+    fun ownGuideUrls(p: org.imdtv.iptvtv.data.db.ProviderEntity): Set<String> = p.epgOverrideUrls.toSet() + runCatching { c.providerRepository.ownEpgUrls(p) }.getOrDefault(emptyList())
     val sync get() = c.sync
     private val categoryRepo = CategoryRepository(c.db)
 

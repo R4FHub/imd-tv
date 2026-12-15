@@ -284,7 +284,7 @@
         <item quantity="other">%d séries · OK para mostrar/ocultar · manter OK para mover</item>
     </plurals>
     <string name="set_a_page_app">Aplicação</string>
-    <string name="set_a_page_app_expl">Tema, cores, idioma, data e hora</string>
+    <string name="set_a_page_app_expl">Tema, cores, data e hora</string>
     <string name="set_a_page_live_tv_expl">Linhas do guia, cabeçalho e títulos</string>
     <string name="set_a_page_vod_expl">Linhas e títulos</string>
     <string name="set_a_title_size_live_expl">Tamanho dos nomes dos canais e dos títulos dos programas</string>
@@ -325,7 +325,7 @@
     <string name="set_a_epg_text_size">Tamanho do texto</string>
     <string name="set_a_epg_text_size_expl">Tamanho de todo o texto do guia</string>
     <string name="set_a_update_playlists_every">Atualizar listas a cada</string>
-    <string name="set_a_update_playlists_every_expl">Com que frequência cada lista, incluindo servidores Plex e Jellyfin, é transferida novamente em segundo plano</string>
+    <string name="set_a_update_playlists_every_expl">Com que frequência cada lista volta a ser transferida em segundo plano</string>
     <string name="set_a_deleting">A eliminar…</string>
     <string name="set_a_mark_playing">Marcar o canal em reprodução</string>
     <string name="set_a_mark_playing_expl">Um ▶ antes do nome do canal em reprodução, para o encontrar de novo depois de percorrer o guia</string>
@@ -354,8 +354,8 @@
     <string name="set_a_categories_az_expl">As categorias da lista no guia de TV por ordem alfabética. As suas categorias, Favoritos e Vistos recentemente ficam onde estão</string>
     <string name="set_a_clock_colon">Dois pontos nas horas</string>
     <string name="set_a_clock_colon_expl">Ligado: 11:20pm. Desligado: 11.20pm</string>
-    <string name="set_a_date_month_first">Mês antes do dia</string>
-    <string name="set_a_date_month_first_expl">Ligado: as datas aparecem como 12/13. Desligado: 13/12</string>
+    <string name="set_a_date_format">Formato da data</string>
+    <string name="set_a_date_format_expl">Como as datas aparecem junto ao relógio. Cada opção mostra a data de hoje como exemplo</string>
     <string name="set_a_os_prompt">O guia de código aberto de cada país mostrado é transferido, o que pode demorar. Escolher só os que precisa?</string>
     <string name="set_a_os_prompt_choose">Escolher guias</string>
     <string name="set_a_os_prompt_later">Agora não</string>
@@ -374,4 +374,7 @@
     <string name="set_a_global_groups_expl">As suas categorias de todas as listas aparecem na lista em uso e podem ter canais de várias listas. Os Favoritos já o fazem</string>
     <string name="set_a_genre_groups">Géneros</string>
     <string name="set_a_genre_groups_expl">Adiciona Todo o desporto, Todas as notícias, Todo o infantil e mais à lista, cada um reunindo as categorias da lista com isso no nome</string>
+    <string name="set_a_sources_provider">Do seu fornecedor</string>
+    <string name="set_a_sources_yours">As suas fontes</string>
+    <string name="set_a_sources_open">Código aberto</string>
 </resources>

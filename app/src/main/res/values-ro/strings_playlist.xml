@@ -45,7 +45,7 @@
     <string name="pl_restore_backup">Restaurează copia</string>
     <string name="pl_sync_follower">Sincronizează ca urmăritor</string>
     <string name="pl_restore_expl">Alege o copie de rezervă. Datele de conectare nu sunt salvate niciodată în ea, așa că ți se vor cere.</string>
-    <string name="pl_follow_expl">Pe dispozitivul de copiat, deschide Setări › Copie și sincronizare › Sincronizare și setează rolul Master. Apoi alege-l aici.</string>
+    <string name="pl_follow_expl">Pe dispozitivul de copiat, deschide Setări › Sistem › Sincronizare și setează rolul Master. Apoi alege-l aici.</string>
     <string name="pl_restoring_title">Se restaurează %1$s</string>
     <string name="pl_copying_title">Se copiază %1$s</string>
     <string name="pl_restored_title">Copie restaurată</string>

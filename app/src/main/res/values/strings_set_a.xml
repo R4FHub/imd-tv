@@ -290,7 +290,7 @@
         <item quantity="other">%d series · OK to show/hide · hold OK to move</item>
     </plurals>
     <string name="set_a_page_app">App</string>
-    <string name="set_a_page_app_expl">Theme, colours, language, date and time</string>
+    <string name="set_a_page_app_expl">Theme, colours, date and time</string>
     <string name="set_a_page_live_tv_expl">Guide rows, header and titles</string>
     <string name="set_a_page_vod_expl">Rows and titles</string>
     <string name="set_a_title_size_live_expl">Size of channel names and programme titles</string>
@@ -329,7 +329,7 @@
     <string name="set_a_remove_symbols">Remove special characters</string>
     <string name="set_a_remove_symbols_expl">Remove small and circled letters and symbols such as “ᴿᴬᵂ”, “ⓋⒾⓅ” and “◉” from channel names</string>
     <string name="set_a_update_playlists_every">Update playlists every</string>
-    <string name="set_a_update_playlists_every_expl">How often every playlist, Plex and Jellyfin server included, downloads again in the background</string>
+    <string name="set_a_update_playlists_every_expl">How often every playlist downloads again in the background</string>
     <string name="set_a_deleting">Deleting…</string>
     <string name="set_a_mark_playing">Mark the playing channel</string>
     <string name="set_a_mark_playing_expl">A ▶ before the name of the channel that is playing, so you can find it again after scrolling the guide</string>
@@ -358,8 +358,8 @@
     <string name="set_a_categories_az_expl">The playlist\'s categories in the TV guide in alphabetical order. Your categories, Favourites and Recently watched stay where they are</string>
     <string name="set_a_clock_colon">Colon in times</string>
     <string name="set_a_clock_colon_expl">On: 11:20pm. Off: 11.20pm</string>
-    <string name="set_a_date_month_first">Month before day</string>
-    <string name="set_a_date_month_first_expl">On: dates show as 12/13. Off: 13/12</string>
+    <string name="set_a_date_format">Date format</string>
+    <string name="set_a_date_format_expl">How dates show next to the clock. Each choice shows today as an example</string>
     <string name="set_a_os_prompt">Every shown country\'s open-source guide is downloaded, which can be slow. Pick only the ones you need?</string>
     <string name="set_a_os_prompt_choose">Choose guides</string>
     <string name="set_a_os_prompt_later">Not now</string>
@@ -378,4 +378,7 @@
     <string name="set_a_global_groups_expl">Your categories from every playlist show whichever playlist is in use, and can hold channels from several playlists. Favourites already do</string>
     <string name="set_a_genre_groups">Genres</string>
     <string name="set_a_genre_groups_expl">Adds All sports, All news, All kids and more to the list, each gathering the playlist\'s categories with that in the name</string>
+    <string name="set_a_sources_provider">From your provider</string>
+    <string name="set_a_sources_yours">Your sources</string>
+    <string name="set_a_sources_open">Open-source</string>
 </resources>

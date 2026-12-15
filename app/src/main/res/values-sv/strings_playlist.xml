@@ -45,7 +45,7 @@
     <string name="pl_restore_backup">Återställ säkerhetskopia</string>
     <string name="pl_sync_follower">Synka som följare</string>
     <string name="pl_restore_expl">Välj en säkerhetskopia. Inloggningar sparas aldrig i den, så du får ange dem.</string>
-    <string name="pl_follow_expl">På enheten som ska kopieras: öppna Inställningar › Säkerhetskopia och synk › Synk och sätt rollen till Master. Välj den sedan här.</string>
+    <string name="pl_follow_expl">På enheten som ska kopieras: öppna Inställningar › System › Synk och sätt rollen till Master. Välj den sedan här.</string>
     <string name="pl_restoring_title">Återställer %1$s</string>
     <string name="pl_copying_title">Kopierar %1$s</string>
     <string name="pl_restored_title">Säkerhetskopian är återställd</string>

@@ -82,7 +82,7 @@ fun TextPrompt(title: String, initial: String, hint: String, onSave: (String) ->
 private val OK_KEYS = setOf(Key.DirectionCenter, Key.Enter, Key.NumPadEnter)
 
 @Composable
-internal fun MenuFrame(title: String, onDismiss: () -> Unit, content: @Composable (FocusRequester) -> Unit) {
+internal fun MenuFrame(title: String, onDismiss: () -> Unit, /** Beside the list, e.g. a picture of the highlighted choice. */ side: (@Composable () -> Unit)? = null, content: @Composable (FocusRequester) -> Unit) {
     val first = remember { FocusRequester() }
     LaunchedEffect(Unit) { withFrameNanos { }; runCatching { first.requestFocus() } }
     // A long OK opens this menu while the button is still down: its repeats and release must not pick an item.
@@ -107,8 +107,13 @@ internal fun MenuFrame(title: String, onDismiss: () -> Unit, content: @Composabl
                 verticalArrangement = Arrangement.spacedBy(2.dp)) { content(first) } // compact: the channel menu's 13 items fit a 1080p screen unscrolled
         }
     }
-    if (anchor == null) Dialog(onDismissRequest = onDismiss) { body() }
-    else Popup(Alignment.BottomStart, anchor, onDismissRequest = onDismiss, properties = PopupProperties(focusable = true)) { body() }
+    val withSide = @Composable {
+        if (side == null) body()
+        else androidx.compose.foundation.layout.Row(verticalAlignment = Alignment.CenterVertically) { body(); androidx.compose.foundation.layout.Spacer(Modifier.width(20.dp)); side() }
+    }
+    // With a side panel the dialog is wider than the platform's default width allows.
+    if (anchor == null) Dialog(onDismissRequest = onDismiss, properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = side == null)) { withSide() }
+    else Popup(Alignment.BottomStart, anchor, onDismissRequest = onDismiss, properties = PopupProperties(focusable = true)) { withSide() }
 }
 
 @Composable

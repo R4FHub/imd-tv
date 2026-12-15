@@ -45,7 +45,7 @@
     <string name="pl_restore_backup">Ripristina backup</string>
     <string name="pl_sync_follower">Sincronizza come follower</string>
     <string name="pl_restore_expl">Scegli un backup. I dati di accesso non vengono mai salvati, quindi ti saranno chiesti.</string>
-    <string name="pl_follow_expl">Sul dispositivo da copiare apri Impostazioni › Backup e sincronizzazione › Sincronizzazione e imposta il ruolo su Master. Poi sceglilo qui.</string>
+    <string name="pl_follow_expl">Sul dispositivo da copiare apri Impostazioni › Sistema › Sincronizzazione e imposta il ruolo su Master. Poi sceglilo qui.</string>
     <string name="pl_restoring_title">Ripristino di %1$s</string>
     <string name="pl_copying_title">Copia di %1$s</string>
     <string name="pl_restored_title">Backup ripristinato</string>

@@ -294,7 +294,7 @@
         <item quantity="other">%d de seriale · OK pentru afișare/ascundere · ține apăsat OK pentru a muta</item>
     </plurals>
     <string name="set_a_page_app">Aplicație</string>
-    <string name="set_a_page_app_expl">Temă, culori, limbă, dată și oră</string>
+    <string name="set_a_page_app_expl">Temă, culori, dată și oră</string>
     <string name="set_a_page_live_tv_expl">Rândurile ghidului, antet și titluri</string>
     <string name="set_a_page_vod_expl">Rânduri și titluri</string>
     <string name="set_a_title_size_live_expl">Dimensiunea numelor de canale și a titlurilor emisiunilor</string>
@@ -336,7 +336,7 @@
     <string name="set_a_epg_text_size">Dimensiunea textului</string>
     <string name="set_a_epg_text_size_expl">Dimensiunea întregului text din ghid</string>
     <string name="set_a_update_playlists_every">Actualizează playlisturile la fiecare</string>
-    <string name="set_a_update_playlists_every_expl">Cât de des este descărcat din nou în fundal fiecare playlist, inclusiv serverele Plex și Jellyfin</string>
+    <string name="set_a_update_playlists_every_expl">Cât de des fiecare playlist se descarcă din nou în fundal</string>
     <string name="set_a_deleting">Se șterge…</string>
     <string name="set_a_mark_playing">Marchează canalul redat</string>
     <string name="set_a_mark_playing_expl">Un ▶ înaintea numelui canalului redat, ca să-l găsești din nou după ce derulezi ghidul</string>
@@ -365,8 +365,8 @@
     <string name="set_a_categories_az_expl">Categoriile playlistului în ghidul TV în ordine alfabetică. Categoriile tale, Favorite și Vizionate recent rămân la locul lor</string>
     <string name="set_a_clock_colon">Două puncte în ore</string>
     <string name="set_a_clock_colon_expl">Pornit: 11:20pm. Oprit: 11.20pm</string>
-    <string name="set_a_date_month_first">Luna înaintea zilei</string>
-    <string name="set_a_date_month_first_expl">Pornit: datele apar ca 12/13. Oprit: 13/12</string>
+    <string name="set_a_date_format">Format dată</string>
+    <string name="set_a_date_format_expl">Cum apar datele lângă ceas. Fiecare opțiune arată data de azi ca exemplu</string>
     <string name="set_a_os_prompt">Ghidul open-source al fiecărei țări afișate este descărcat, ceea ce poate fi lent. Alegi doar ce ai nevoie?</string>
     <string name="set_a_os_prompt_choose">Alege ghidurile</string>
     <string name="set_a_os_prompt_later">Nu acum</string>
@@ -385,4 +385,7 @@
     <string name="set_a_global_groups_expl">Categoriile tale din toate playlisturile apar în playlistul folosit și pot conține canale din mai multe playlisturi. Favoritele deja o fac</string>
     <string name="set_a_genre_groups">Genuri</string>
     <string name="set_a_genre_groups_expl">Adaugă Tot sportul, Toate știrile, Tot pentru copii și altele în listă, fiecare adunând categoriile playlistului cu asta în nume</string>
+    <string name="set_a_sources_provider">De la furnizorul tău</string>
+    <string name="set_a_sources_yours">Sursele tale</string>
+    <string name="set_a_sources_open">Open-source</string>
 </resources>

@@ -86,6 +86,7 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
     private val startOnBoot = booleanPreferencesKey("start_on_boot")
     private val interval = intPreferencesKey("epg_update_interval_hours")
     private val playlistHours = intPreferencesKey("playlist_update_hours")
+    private val serverHours = intPreferencesKey("server_update_hours")
     private val epgOnStart = booleanPreferencesKey("epg_update_on_start")
     private val epgOnPlaylist = booleanPreferencesKey("epg_update_on_playlist_change")
     private val daysToKeep = intPreferencesKey("epg_days_to_keep")
@@ -114,7 +115,8 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
     private val globalGroups = booleanPreferencesKey("global_groups")
     private val customColours = stringPreferencesKey("custom_colours")
     private val railOtherPlaylists = booleanPreferencesKey("rail_other_playlists")
-    private val dateMonthFirst = booleanPreferencesKey("date_month_first")
+    private val dateMonthFirst = booleanPreferencesKey("date_month_first") // before Date format: read once to carry month-first over
+    private val dateFormat = stringPreferencesKey("date_format")
     private val clock12Colon = booleanPreferencesKey("clock_12_colon")
     private val categoriesAz = booleanPreferencesKey("categories_az")
     private val wideGuideNames = booleanPreferencesKey("wide_guide_names")
@@ -209,6 +211,7 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
             startOnBoot = this[startOnBoot] ?: d.startOnBoot,
             epgUpdateIntervalHours = this[interval] ?: d.epgUpdateIntervalHours,
             playlistUpdateHours = this[playlistHours] ?: d.playlistUpdateHours,
+            serverUpdateHours = this[serverHours] ?: this[playlistHours] ?: d.serverUpdateHours,
             epgUpdateOnStart = this[epgOnStart] ?: d.epgUpdateOnStart,
             epgUpdateOnPlaylistChange = this[epgOnPlaylist] ?: d.epgUpdateOnPlaylistChange,
             epgDaysToKeep = this[daysToKeep] ?: d.epgDaysToKeep,
@@ -234,7 +237,7 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
             globalGroups = this[globalGroups] ?: d.globalGroups,
             customColours = this[customColours] ?: d.customColours,
             railOtherPlaylists = this[railOtherPlaylists] ?: d.railOtherPlaylists,
-            dateMonthFirst = this[dateMonthFirst] ?: d.dateMonthFirst,
+            dateFormat = this[dateFormat]?.let { n -> DateFormat.entries.find { it.name == n } } ?: if (this[dateMonthFirst] == true) DateFormat.MD else d.dateFormat,
             clock12Colon = this[clock12Colon] ?: d.clock12Colon,
             categoriesAz = this[categoriesAz] ?: d.categoriesAz,
             wideGuideNames = this[wideGuideNames] ?: d.wideGuideNames,
@@ -318,6 +321,7 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
         this[startOnBoot] = s.startOnBoot
         this[interval] = s.epgUpdateIntervalHours
         this[playlistHours] = s.playlistUpdateHours
+        this[serverHours] = s.serverUpdateHours
         this[epgOnStart] = s.epgUpdateOnStart
         this[epgOnPlaylist] = s.epgUpdateOnPlaylistChange
         this[daysToKeep] = s.epgDaysToKeep
@@ -339,7 +343,7 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
         this[globalGroups] = s.globalGroups
         this[customColours] = s.customColours
         this[railOtherPlaylists] = s.railOtherPlaylists
-        this[dateMonthFirst] = s.dateMonthFirst
+        this[dateFormat] = s.dateFormat.name
         this[clock12Colon] = s.clock12Colon
         this[categoriesAz] = s.categoriesAz
         this[wideGuideNames] = s.wideGuideNames

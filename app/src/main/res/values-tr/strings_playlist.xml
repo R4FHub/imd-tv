@@ -45,7 +45,7 @@
     <string name="pl_restore_backup">Yedeği geri yükle</string>
     <string name="pl_sync_follower">Takipçi olarak eşitle</string>
     <string name="pl_restore_expl">Bir yedek seçin. Giriş bilgileri yedeğe asla kaydedilmez, bu yüzden sizden istenir.</string>
-    <string name="pl_follow_expl">Kopyalanacak cihazda Ayarlar › Yedekleme ve eşitleme › Eşitleme bölümünü açın ve rolü Ana cihaz yapın. Sonra burada seçin.</string>
+    <string name="pl_follow_expl">Kopyalanacak cihazda Ayarlar › Sistem › Eşitleme bölümünü açın ve rolü Ana cihaz yapın. Sonra burada seçin.</string>
     <string name="pl_restoring_title">%1$s geri yükleniyor</string>
     <string name="pl_copying_title">%1$s kopyalanıyor</string>
     <string name="pl_restored_title">Yedek geri yüklendi</string>

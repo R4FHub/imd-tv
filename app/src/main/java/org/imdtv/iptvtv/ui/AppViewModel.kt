@@ -109,7 +109,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 .collect { EpgRefreshWorker.schedule(getApplication(), it) }
         }
         viewModelScope.launch {
-            c.settings.settings.map { it.playlistUpdateHours }.distinctUntilChanged()
+            // One periodic run at the shorter interval; each playlist or server is synced only once its own interval is up.
+            c.settings.settings.map { minOf(it.playlistUpdateHours, it.serverUpdateHours) }.distinctUntilChanged()
                 .collect { org.imdtv.iptvtv.work.CatalogueSyncWorker.schedule(getApplication(), it) }
         }
         viewModelScope.launch {

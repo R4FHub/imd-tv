@@ -35,6 +35,20 @@ fun formatOffset(minutes: Int): String {
 /** −12:00 to +12:00 in 15-minute steps (spec §5). */
 val OFFSET_STEPS = (-720..720 step 15).toList()
 
+/** A typed offset in minutes: "+1", "-2:30", "1.5", "0:45" (sign optional); null if it isn't one or is past ±12 hours. */
+fun parseOffset(text: String): Int? {
+    val t = text.replace(" ", "").replace('−', '-')
+    val m = Regex("""([+-]?)(\d{1,2})(?::(\d{2})|[.,](\d{1,2}))?""").matchEntire(t) ?: return null
+    val (sign, h, mm, frac) = m.destructured
+    val minutes = when {
+        mm.isNotEmpty() -> mm.toInt().takeIf { it < 60 } ?: return null
+        frac.isNotEmpty() -> Math.round(("0.$frac").toDouble() * 60).toInt()
+        else -> 0
+    }
+    val total = (h.toInt() * 60 + minutes) * if (sign == "-") -1 else 1
+    return total.takeIf { kotlin.math.abs(it) <= 720 }
+}
+
 /** Clear guide data: programmes, XMLTV channels and automatic links go; manual links stay. */
 suspend fun clearGuide(db: AppDatabase) = db.withTransaction {
     db.programmeDao().deleteAll()

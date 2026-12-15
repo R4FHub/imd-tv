@@ -285,7 +285,7 @@
         <item quantity="other">%d seriale · OK për të shfaqur/fshehur · mbani OK për të zhvendosur</item>
     </plurals>
     <string name="set_a_page_app">Aplikacioni</string>
-    <string name="set_a_page_app_expl">Tema, ngjyrat, gjuha, data dhe ora</string>
+    <string name="set_a_page_app_expl">Tema, ngjyrat, data dhe ora</string>
     <string name="set_a_page_live_tv_expl">Rreshtat e programit, kreu dhe titujt</string>
     <string name="set_a_page_vod_expl">Rreshtat dhe titujt</string>
     <string name="set_a_title_size_live_expl">Madhësia e emrave të kanaleve dhe titujve të emisioneve</string>
@@ -326,7 +326,7 @@
     <string name="set_a_epg_text_size">Madhësia e tekstit</string>
     <string name="set_a_epg_text_size_expl">Madhësia e gjithë tekstit në program</string>
     <string name="set_a_update_playlists_every">Përditëso listat çdo</string>
-    <string name="set_a_update_playlists_every_expl">Sa shpesh shkarkohet sërish në sfond çdo listë, përfshirë serverat Plex dhe Jellyfin</string>
+    <string name="set_a_update_playlists_every_expl">Sa shpesh çdo listë shkarkohet sërish në sfond</string>
     <string name="set_a_deleting">Po fshihet…</string>
     <string name="set_a_mark_playing">Shëno kanalin që po luan</string>
     <string name="set_a_mark_playing_expl">Një ▶ para emrit të kanalit që po luan, që ta gjeni sërish pasi të lëvizni në udhëzues</string>
@@ -355,8 +355,8 @@
     <string name="set_a_categories_az_expl">Kategoritë e listës në udhëzuesin TV sipas rendit alfabetik. Kategoritë e tua, Të preferuarat dhe Shikuar së fundmi mbeten ku janë</string>
     <string name="set_a_clock_colon">Dy pika te orët</string>
     <string name="set_a_clock_colon_expl">Aktiv: 11:20pm. Joaktiv: 11.20pm</string>
-    <string name="set_a_date_month_first">Muaji para ditës</string>
-    <string name="set_a_date_month_first_expl">Aktiv: datat shfaqen si 12/13. Joaktiv: 13/12</string>
+    <string name="set_a_date_format">Formati i datës</string>
+    <string name="set_a_date_format_expl">Si shfaqen datat pranë orës. Çdo zgjedhje tregon datën e sotme si shembull</string>
     <string name="set_a_os_prompt">Udhëzuesi me burim të hapur i çdo vendi të shfaqur shkarkohet, gjë që mund të jetë e ngadaltë. Zgjidh vetëm ato që të duhen?</string>
     <string name="set_a_os_prompt_choose">Zgjidh udhëzuesit</string>
     <string name="set_a_os_prompt_later">Jo tani</string>
@@ -375,4 +375,7 @@
     <string name="set_a_global_groups_expl">Kategoritë e tua nga të gjitha listat shfaqen në listën që përdor dhe mund të mbajnë kanale nga disa lista. Të preferuarat e bëjnë tashmë</string>
     <string name="set_a_genre_groups">Zhanret</string>
     <string name="set_a_genre_groups_expl">Shton Gjithë sportet, Gjithë lajmet, Gjithë për fëmijë e më shumë në listë, secili duke mbledhur kategoritë e listës me atë në emër</string>
+    <string name="set_a_sources_provider">Nga ofruesi juaj</string>
+    <string name="set_a_sources_yours">Burimet tuaja</string>
+    <string name="set_a_sources_open">Burim i hapur</string>
 </resources>

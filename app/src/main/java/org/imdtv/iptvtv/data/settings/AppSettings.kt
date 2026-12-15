@@ -207,8 +207,8 @@ data class AppSettings(
     val customColours: String = "",
     /** #118: the other playlists' sections in the live category list; off = only this playlist, and its header row picks another. */
     val railOtherPlaylists: Boolean = true,
-    /** #116: short dates as month/day (12/13) instead of day/month (13/12). */
-    val dateMonthFirst: Boolean = false,
+    /** #116: how dates show beside the clock (was a month-first switch). */
+    val dateFormat: DateFormat = DateFormat.DM,
     /** #116: 12-hour times as 11:20pm instead of 11.20pm. */
     val clock12Colon: Boolean = false,
     /** #136: the guide's playlist categories in A–Z order instead of the playlist's (or the hand-moved) order. */
@@ -314,8 +314,10 @@ data class AppSettings(
     val guidesOff: Set<String> = emptySet(),
     /** New themes ([ThemeId.isNew]) highlighted once in the theme list: their NEW! badge is gone. By name. */
     val seenThemes: Set<String> = emptySet(),
-    /** Settings › Playlists › Update playlists every: each playlist (media servers too) is synced again once this old. */
+    /** Settings › Playlists & servers › Update playlists every: each playlist is synced again once this old. */
     val playlistUpdateHours: Int = 24,
+    /** Media servers › Update media servers every (was shared with playlists until 1.2; starts from the playlists' value). */
+    val serverUpdateHours: Int = 24,
     /** SportsHub (#26): its tab after Recordings; nothing is fetched until the screen opens. */
     val sportsTab: Boolean = true,
     /** SportsHub › Spoiler-free (#90): scores, results and match events hidden. */
@@ -387,12 +389,13 @@ data class AppSettings(
     fun resetAppearance() = AppSettings().let { d ->
         copy(theme = d.theme, themeColour = d.themeColour, themeDark = d.themeDark, guideRows = d.guideRows, headerSize = d.headerSize,
             previewFade = d.previewFade, themeLooks = emptyMap(), multiLineGuide = d.multiLineGuide, wideGuideNames = d.wideGuideNames, markPlaying = d.markPlaying, playlistInPlayer = d.playlistInPlayer, playlistInGuide = d.playlistInGuide, railDocked = d.railDocked, autoHideMenu = d.autoHideMenu, showDateTime = d.showDateTime,
-            showDate = d.showDate, clock24h = d.clock24h, playerClock = d.playerClock, epgTextSize = d.epgTextSize, logoSize = d.logoSize, customColours = d.customColours, clock12Colon = d.clock12Colon, dateMonthFirst = d.dateMonthFirst)
+            showDate = d.showDate, clock24h = d.clock24h, playerClock = d.playerClock, epgTextSize = d.epgTextSize, logoSize = d.logoSize, customColours = d.customColours, clock12Colon = d.clock12Colon, dateFormat = d.dateFormat)
     }
 
     fun clamped() = copy(
         epgUpdateIntervalHours = epgUpdateIntervalHours.takeIf { it in EPG_INTERVALS } ?: 12,
         playlistUpdateHours = playlistUpdateHours.takeIf { it in EPG_INTERVALS } ?: 24,
+        serverUpdateHours = serverUpdateHours.takeIf { it in EPG_INTERVALS } ?: 24,
         epgDaysToKeep = epgDaysToKeep.coerceIn(1, 14),
         epgPastDays = epgPastDays.coerceIn(0, 7),
         startEarlyMin = startEarlyMin.takeIf { it in START_EARLY } ?: 2,
@@ -422,3 +425,12 @@ fun guideRowChoices(h: HeaderSize, liquid: Boolean): List<Int> =
 /** The Subtitle language choices besides "TV language" (ISO 639-1); shown sorted by display name. */
 val SUBTITLE_LANGUAGES = listOf("ar", "bg", "cs", "da", "de", "el", "en", "es", "et", "fa", "fi", "fr", "he", "hi", "hr",
     "hu", "id", "it", "ja", "ko", "nl", "no", "pl", "pt", "ro", "ru", "sk", "sv", "th", "tr")
+
+/** Appearance › Date format: [pattern] for java.time, [code] shown in the list before today's date as an example. */
+enum class DateFormat(val pattern: String, val code: String) {
+    DM("d/M", "dd/mm"), MD("M/d", "mm/dd"), DMY("dd/MM/yy", "dd/mm/yy"), MDY("MM/dd/yy", "mm/dd/yy"),
+    D_MON("d MMM", "dd mmm"), MON_D("MMM d", "mmm dd"), D_MON_Y("d MMM yyyy", "dd mmm yyyy"), ISO("yyyy-MM-dd", "yyyy-mm-dd"),
+    FULL("EEEE d MMMM yyyy", "dddd dd mmmm yyyy");
+    /** For backups read by older versions, which only knew month-first or not. */
+    val monthFirst get() = this == MD || this == MDY || this == MON_D
+}

@@ -284,7 +284,7 @@
         <item quantity="other">%d dizi · göster/gizle için OK · taşımak için OK\'a basılı tutun</item>
     </plurals>
     <string name="set_a_page_app">Uygulama</string>
-    <string name="set_a_page_app_expl">Tema, renkler, dil, tarih ve saat</string>
+    <string name="set_a_page_app_expl">Tema, renkler, tarih ve saat</string>
     <string name="set_a_page_live_tv_expl">Rehber satırları, başlık ve başlıklar</string>
     <string name="set_a_page_vod_expl">Satırlar ve başlıklar</string>
     <string name="set_a_title_size_live_expl">Kanal adlarının ve program başlıklarının boyutu</string>
@@ -325,7 +325,7 @@
     <string name="set_a_epg_text_size">Metin boyutu</string>
     <string name="set_a_epg_text_size_expl">Rehberdeki tüm metnin boyutu</string>
     <string name="set_a_update_playlists_every">Oynatma listelerini şu sıklıkla güncelle</string>
-    <string name="set_a_update_playlists_every_expl">Plex ve Jellyfin sunucuları dahil her oynatma listesinin arka planda ne sıklıkla yeniden indirileceği</string>
+    <string name="set_a_update_playlists_every_expl">Her oynatma listesinin arka planda ne sıklıkla yeniden indirildiği</string>
     <string name="set_a_deleting">Siliniyor…</string>
     <string name="set_a_mark_playing">Oynatılan kanalı işaretle</string>
     <string name="set_a_mark_playing_expl">Oynatılan kanalın adının önünde bir ▶, rehberde gezindikten sonra onu yeniden bulmanız için</string>
@@ -354,8 +354,8 @@
     <string name="set_a_categories_az_expl">Oynatma listesinin kategorileri rehberde alfabetik sırada. Kendi kategorileriniz, Favoriler ve Son izlenenler yerinde kalır</string>
     <string name="set_a_clock_colon">Saatlerde iki nokta</string>
     <string name="set_a_clock_colon_expl">Açık: 11:20pm. Kapalı: 11.20pm</string>
-    <string name="set_a_date_month_first">Ay önce, gün sonra</string>
-    <string name="set_a_date_month_first_expl">Açık: tarihler 12/13 gibi görünür. Kapalı: 13/12</string>
+    <string name="set_a_date_format">Tarih biçimi</string>
+    <string name="set_a_date_format_expl">Tarihlerin saatin yanında nasıl gösterileceği. Her seçenek örnek olarak bugünün tarihini gösterir</string>
     <string name="set_a_os_prompt">Gösterilen her ülkenin açık kaynak rehberi indirilir, bu yavaş olabilir. Yalnızca ihtiyacınız olanlar seçilsin mi?</string>
     <string name="set_a_os_prompt_choose">Rehber seç</string>
     <string name="set_a_os_prompt_later">Şimdi değil</string>
@@ -374,4 +374,7 @@
     <string name="set_a_global_groups_expl">Tüm listelerdeki kategorileriniz kullanılan listede görünür ve birden fazla listeden kanal içerebilir. Favoriler zaten böyledir</string>
     <string name="set_a_genre_groups">Türler</string>
     <string name="set_a_genre_groups_expl">Listeye Tüm spor, Tüm haberler, Tüm çocuk ve daha fazlasını ekler; her biri listenin adında bunu geçen kategorilerini toplar</string>
+    <string name="set_a_sources_provider">Sağlayıcınızdan</string>
+    <string name="set_a_sources_yours">Kaynaklarınız</string>
+    <string name="set_a_sources_open">Açık kaynak</string>
 </resources>

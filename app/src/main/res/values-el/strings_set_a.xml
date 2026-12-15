@@ -284,7 +284,7 @@
         <item quantity="other">%d σειρές · OK για εμφάνιση/απόκρυψη · κρατήστε OK για μετακίνηση</item>
     </plurals>
     <string name="set_a_page_app">Εφαρμογή</string>
-    <string name="set_a_page_app_expl">Θέμα, χρώματα, γλώσσα, ημερομηνία και ώρα</string>
+    <string name="set_a_page_app_expl">Θέμα, χρώματα, ημερομηνία και ώρα</string>
     <string name="set_a_page_live_tv_expl">Γραμμές οδηγού, επικεφαλίδα και τίτλοι</string>
     <string name="set_a_page_vod_expl">Γραμμές και τίτλοι</string>
     <string name="set_a_title_size_live_expl">Μέγεθος ονομάτων καναλιών και τίτλων εκπομπών</string>
@@ -325,7 +325,7 @@
     <string name="set_a_epg_text_size">Μέγεθος κειμένου</string>
     <string name="set_a_epg_text_size_expl">Μέγεθος όλου του κειμένου στον οδηγό</string>
     <string name="set_a_update_playlists_every">Ενημέρωση λιστών κάθε</string>
-    <string name="set_a_update_playlists_every_expl">Πόσο συχνά κάθε λίστα, συμπεριλαμβανομένων των διακομιστών Plex και Jellyfin, ξαναλαμβάνεται στο παρασκήνιο</string>
+    <string name="set_a_update_playlists_every_expl">Πόσο συχνά κάθε λίστα κατεβάζει ξανά τα δεδομένα της στο παρασκήνιο</string>
     <string name="set_a_deleting">Διαγραφή…</string>
     <string name="set_a_mark_playing">Σήμανση του καναλιού που παίζει</string>
     <string name="set_a_mark_playing_expl">Ένα ▶ πριν από το όνομα του καναλιού που παίζει, για να το βρίσκετε ξανά μετά την κύλιση του οδηγού</string>
@@ -354,8 +354,8 @@
     <string name="set_a_categories_az_expl">Οι κατηγορίες της λίστας στον οδηγό σε αλφαβητική σειρά. Οι δικές σας κατηγορίες, τα Αγαπημένα και οι Πρόσφατες προβολές μένουν στη θέση τους</string>
     <string name="set_a_clock_colon">Άνω τελεία στις ώρες</string>
     <string name="set_a_clock_colon_expl">Ενεργό: 11:20pm. Ανενεργό: 11.20pm</string>
-    <string name="set_a_date_month_first">Μήνας πριν από ημέρα</string>
-    <string name="set_a_date_month_first_expl">Ενεργό: οι ημερομηνίες εμφανίζονται ως 12/13. Ανενεργό: 13/12</string>
+    <string name="set_a_date_format">Μορφή ημερομηνίας</string>
+    <string name="set_a_date_format_expl">Πώς εμφανίζονται οι ημερομηνίες δίπλα στο ρολόι. Κάθε επιλογή δείχνει τη σημερινή ημερομηνία ως παράδειγμα</string>
     <string name="set_a_os_prompt">Ο οδηγός ανοιχτού κώδικα κάθε χώρας που εμφανίζεται κατεβαίνει, κάτι που μπορεί να αργήσει. Να επιλέξετε μόνο όσους χρειάζεστε;</string>
     <string name="set_a_os_prompt_choose">Επιλογή οδηγών</string>
     <string name="set_a_os_prompt_later">Όχι τώρα</string>
@@ -374,4 +374,7 @@
     <string name="set_a_global_groups_expl">Οι κατηγορίες σας από όλες τις λίστες εμφανίζονται σε όποια λίστα χρησιμοποιείται και μπορούν να περιέχουν κανάλια από πολλές λίστες. Τα Αγαπημένα ήδη το κάνουν</string>
     <string name="set_a_genre_groups">Είδη</string>
     <string name="set_a_genre_groups_expl">Προσθέτει στη λίστα Όλα τα αθλητικά, Όλες οι ειδήσεις, Όλα τα παιδικά και άλλα, καθένα με τις κατηγορίες της λίστας που το έχουν στο όνομα</string>
+    <string name="set_a_sources_provider">Από τον πάροχό σας</string>
+    <string name="set_a_sources_yours">Οι πηγές σας</string>
+    <string name="set_a_sources_open">Ανοιχτού κώδικα</string>
 </resources>

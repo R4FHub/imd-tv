@@ -284,7 +284,7 @@
         <item quantity="other">%d series · OK om te tonen/verbergen · houd OK ingedrukt om te verplaatsen</item>
     </plurals>
     <string name="set_a_page_app">App</string>
-    <string name="set_a_page_app_expl">Thema, kleuren, taal, datum en tijd</string>
+    <string name="set_a_page_app_expl">Thema, kleuren, datum en tijd</string>
     <string name="set_a_page_live_tv_expl">Gidsrijen, koptekst en titels</string>
     <string name="set_a_page_vod_expl">Rijen en titels</string>
     <string name="set_a_title_size_live_expl">Grootte van zendernamen en programmatitels</string>
@@ -325,7 +325,7 @@
     <string name="set_a_epg_text_size">Tekstgrootte</string>
     <string name="set_a_epg_text_size_expl">Grootte van alle tekst in de gids</string>
     <string name="set_a_update_playlists_every">Afspeellijsten bijwerken elke</string>
-    <string name="set_a_update_playlists_every_expl">Hoe vaak elke afspeellijst, inclusief Plex- en Jellyfin-servers, op de achtergrond opnieuw wordt gedownload</string>
+    <string name="set_a_update_playlists_every_expl">Hoe vaak elke playlist op de achtergrond opnieuw wordt gedownload</string>
     <string name="set_a_deleting">Verwijderen…</string>
     <string name="set_a_mark_playing">Spelende zender markeren</string>
     <string name="set_a_mark_playing_expl">Een ▶ voor de naam van de zender die speelt, zodat je hem terugvindt na het scrollen door de gids</string>
@@ -354,8 +354,8 @@
     <string name="set_a_categories_az_expl">De categorieën van de playlist in de tv-gids op alfabetische volgorde. Je eigen categorieën, Favorieten en Onlangs bekeken blijven staan waar ze staan</string>
     <string name="set_a_clock_colon">Dubbele punt in tijden</string>
     <string name="set_a_clock_colon_expl">Aan: 11:20pm. Uit: 11.20pm</string>
-    <string name="set_a_date_month_first">Maand voor dag</string>
-    <string name="set_a_date_month_first_expl">Aan: datums worden 12/13. Uit: 13/12</string>
+    <string name="set_a_date_format">Datumnotatie</string>
+    <string name="set_a_date_format_expl">Hoe datums naast de klok worden getoond. Elke keuze toont de datum van vandaag als voorbeeld</string>
     <string name="set_a_os_prompt">De open-sourcegids van elk getoond land wordt gedownload, wat traag kan zijn. Alleen kiezen wat je nodig hebt?</string>
     <string name="set_a_os_prompt_choose">Gidsen kiezen</string>
     <string name="set_a_os_prompt_later">Nu niet</string>
@@ -374,4 +374,7 @@
     <string name="set_a_global_groups_expl">Je categorieën uit alle playlists staan in de playlist die je gebruikt en kunnen zenders uit meerdere playlists bevatten. Favorieten doen dat al</string>
     <string name="set_a_genre_groups">Genres</string>
     <string name="set_a_genre_groups_expl">Voegt Alle sport, Alle nieuws, Alle kinderen en meer toe aan de lijst, elk met de categorieën van de playlist die dat in de naam hebben</string>
+    <string name="set_a_sources_provider">Van je aanbieder</string>
+    <string name="set_a_sources_yours">Jouw bronnen</string>
+    <string name="set_a_sources_open">Open source</string>
 </resources>

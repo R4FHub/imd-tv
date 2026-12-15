@@ -45,7 +45,7 @@
     <string name="pl_restore_backup">Przywróć kopię</string>
     <string name="pl_sync_follower">Synchronizuj jako podrzędne</string>
     <string name="pl_restore_expl">Wybierz kopię zapasową. Dane logowania nigdy nie są w niej zapisywane, więc trzeba je podać.</string>
-    <string name="pl_follow_expl">Na urządzeniu do skopiowania otwórz Ustawienia › Kopia i synchronizacja › Synchronizacja i ustaw rolę nadrzędną. Potem wybierz je tutaj.</string>
+    <string name="pl_follow_expl">Na urządzeniu do skopiowania otwórz Ustawienia › System › Synchronizacja i ustaw rolę nadrzędną. Potem wybierz je tutaj.</string>
     <string name="pl_restoring_title">Przywracanie: %1$s</string>
     <string name="pl_copying_title">Kopiowanie: %1$s</string>
     <string name="pl_restored_title">Kopia przywrócona</string>

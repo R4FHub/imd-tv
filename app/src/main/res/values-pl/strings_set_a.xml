@@ -304,7 +304,7 @@
         <item quantity="other">%d serialu · OK – pokaż/ukryj · przytrzymaj OK – przenieś</item>
     </plurals>
     <string name="set_a_page_app">Aplikacja</string>
-    <string name="set_a_page_app_expl">Motyw, kolory, język, data i godzina</string>
+    <string name="set_a_page_app_expl">Motyw, kolory, data i godzina</string>
     <string name="set_a_page_live_tv_expl">Wiersze przewodnika, nagłówek i tytuły</string>
     <string name="set_a_page_vod_expl">Wiersze i tytuły</string>
     <string name="set_a_title_size_live_expl">Rozmiar nazw kanałów i tytułów programów</string>
@@ -347,7 +347,7 @@
     <string name="set_a_epg_text_size">Rozmiar tekstu</string>
     <string name="set_a_epg_text_size_expl">Rozmiar całego tekstu w przewodniku</string>
     <string name="set_a_update_playlists_every">Aktualizuj playlisty co</string>
-    <string name="set_a_update_playlists_every_expl">Jak często każda playlista, w tym serwery Plex i Jellyfin, jest ponownie pobierana w tle</string>
+    <string name="set_a_update_playlists_every_expl">Jak często każda playlista jest ponownie pobierana w tle</string>
     <string name="set_a_deleting">Usuwanie…</string>
     <string name="set_a_mark_playing">Oznacz odtwarzany kanał</string>
     <string name="set_a_mark_playing_expl">▶ przed nazwą odtwarzanego kanału, aby łatwo go znaleźć po przewinięciu przewodnika</string>
@@ -376,8 +376,8 @@
     <string name="set_a_categories_az_expl">Kategorie playlisty w przewodniku TV w kolejności alfabetycznej. Twoje kategorie, Ulubione i Ostatnio oglądane zostają na miejscu</string>
     <string name="set_a_clock_colon">Dwukropek w godzinach</string>
     <string name="set_a_clock_colon_expl">Wł.: 11:20pm. Wył.: 11.20pm</string>
-    <string name="set_a_date_month_first">Miesiąc przed dniem</string>
-    <string name="set_a_date_month_first_expl">Wł.: daty wyglądają jak 12/13. Wył.: 13/12</string>
+    <string name="set_a_date_format">Format daty</string>
+    <string name="set_a_date_format_expl">Jak daty są pokazywane obok zegara. Każda opcja pokazuje dzisiejszą datę jako przykład</string>
     <string name="set_a_os_prompt">Przewodnik open source każdego pokazanego kraju jest pobierany, co może trwać. Wybrać tylko potrzebne?</string>
     <string name="set_a_os_prompt_choose">Wybierz przewodniki</string>
     <string name="set_a_os_prompt_later">Nie teraz</string>
@@ -396,4 +396,7 @@
     <string name="set_a_global_groups_expl">Twoje kategorie ze wszystkich playlist są widoczne w używanej playliście i mogą zawierać kanały z kilku playlist. Ulubione już tak działają</string>
     <string name="set_a_genre_groups">Gatunki</string>
     <string name="set_a_genre_groups_expl">Dodaje do listy Wszystkie sportowe, Wszystkie wiadomości, Wszystkie dla dzieci i inne; każdy zbiera kategorie playlisty z tym w nazwie</string>
+    <string name="set_a_sources_provider">Od Twojego dostawcy</string>
+    <string name="set_a_sources_yours">Twoje źródła</string>
+    <string name="set_a_sources_open">Open source</string>
 </resources>

@@ -284,7 +284,7 @@
         <item quantity="other">%d séries · OK pour afficher/masquer · OK long pour déplacer</item>
     </plurals>
     <string name="set_a_page_app">Application</string>
-    <string name="set_a_page_app_expl">Thème, couleurs, langue, date et heure</string>
+    <string name="set_a_page_app_expl">Thème, couleurs, date et heure</string>
     <string name="set_a_page_live_tv_expl">Lignes du guide, en-tête et titres</string>
     <string name="set_a_page_vod_expl">Lignes et titres</string>
     <string name="set_a_title_size_live_expl">Taille des noms de chaînes et des titres de programmes</string>
@@ -325,7 +325,7 @@
     <string name="set_a_epg_text_size">Taille du texte</string>
     <string name="set_a_epg_text_size_expl">Taille de tout le texte du guide</string>
     <string name="set_a_update_playlists_every">Actualiser les listes toutes les</string>
-    <string name="set_a_update_playlists_every_expl">Fréquence de téléchargement en arrière-plan de chaque liste, serveurs Plex et Jellyfin compris</string>
+    <string name="set_a_update_playlists_every_expl">Fréquence à laquelle chaque playlist est retéléchargée en arrière-plan</string>
     <string name="set_a_deleting">Suppression…</string>
     <string name="set_a_mark_playing">Marquer la chaîne en cours</string>
     <string name="set_a_mark_playing_expl">Un ▶ devant le nom de la chaîne en cours de lecture, pour la retrouver après avoir fait défiler le guide</string>
@@ -354,8 +354,8 @@
     <string name="set_a_categories_az_expl">Les catégories de la playlist dans le guide TV par ordre alphabétique. Vos catégories, Favoris et Regardées récemment restent à leur place</string>
     <string name="set_a_clock_colon">Deux-points dans les heures</string>
     <string name="set_a_clock_colon_expl">Activé : 11:20pm. Désactivé : 11.20pm</string>
-    <string name="set_a_date_month_first">Mois avant le jour</string>
-    <string name="set_a_date_month_first_expl">Activé : les dates s\'affichent 12/13. Désactivé : 13/12</string>
+    <string name="set_a_date_format">Format de date</string>
+    <string name="set_a_date_format_expl">Comment les dates s’affichent à côté de l’horloge. Chaque choix montre la date du jour en exemple</string>
     <string name="set_a_os_prompt">Le guide open source de chaque pays affiché est téléchargé, ce qui peut être lent. Ne choisir que ceux dont vous avez besoin ?</string>
     <string name="set_a_os_prompt_choose">Choisir les guides</string>
     <string name="set_a_os_prompt_later">Pas maintenant</string>
@@ -374,4 +374,7 @@
     <string name="set_a_global_groups_expl">Vos catégories de toutes les playlists s\'affichent dans la playlist utilisée et peuvent contenir des chaînes de plusieurs playlists. Les Favoris le font déjà</string>
     <string name="set_a_genre_groups">Genres</string>
     <string name="set_a_genre_groups_expl">Ajoute Tout le sport, Toute l\'actualité, Tout pour enfants et plus à la liste, chacun regroupant les catégories de la playlist qui l\'ont dans leur nom</string>
+    <string name="set_a_sources_provider">De votre fournisseur</string>
+    <string name="set_a_sources_yours">Vos sources</string>
+    <string name="set_a_sources_open">Open source</string>
 </resources>

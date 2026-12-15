@@ -45,7 +45,7 @@
     <string name="pl_restore_backup">Επαναφορά αντιγράφου</string>
     <string name="pl_sync_follower">Συγχρονισμός ως ακόλουθος</string>
     <string name="pl_restore_expl">Επιλέξτε ένα αντίγραφο. Τα στοιχεία σύνδεσης δεν αποθηκεύονται ποτέ σε αυτό, οπότε θα σας ζητηθούν.</string>
-    <string name="pl_follow_expl">Στη συσκευή που θα αντιγραφεί, ανοίξτε Ρυθμίσεις › Αντίγραφα και συγχρονισμός › Συγχρονισμός και ορίστε τον ρόλο σε Κύρια. Μετά επιλέξτε την εδώ.</string>
+    <string name="pl_follow_expl">Στη συσκευή που θα αντιγραφεί, ανοίξτε Ρυθμίσεις › Σύστημα › Συγχρονισμός και ορίστε τον ρόλο σε Κύρια. Μετά επιλέξτε την εδώ.</string>
     <string name="pl_restoring_title">Επαναφορά: %1$s</string>
     <string name="pl_copying_title">Αντιγραφή: %1$s</string>
     <string name="pl_restored_title">Το αντίγραφο επαναφέρθηκε</string>

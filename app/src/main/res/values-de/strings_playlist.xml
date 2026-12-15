@@ -45,7 +45,7 @@
     <string name="pl_restore_backup">Backup wiederherstellen</string>
     <string name="pl_sync_follower">Als Follower synchronisieren</string>
     <string name="pl_restore_expl">Wähle ein Backup. Zugangsdaten werden darin nie gespeichert, daher wirst du danach gefragt.</string>
-    <string name="pl_follow_expl">Öffne auf der zu kopierenden Box Einstellungen › Backup &amp; Sync › Sync und stelle die Rolle auf Master. Wähle sie dann hier aus.</string>
+    <string name="pl_follow_expl">Öffne auf der zu kopierenden Box Einstellungen › System › Sync und stelle die Rolle auf Master. Wähle sie dann hier aus.</string>
     <string name="pl_restoring_title">%1$s wird wiederhergestellt</string>
     <string name="pl_copying_title">%1$s wird kopiert</string>
     <string name="pl_restored_title">Backup wiederhergestellt</string>

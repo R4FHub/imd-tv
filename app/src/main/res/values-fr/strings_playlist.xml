@@ -45,7 +45,7 @@
     <string name="pl_restore_backup">Restaurer une sauvegarde</string>
     <string name="pl_sync_follower">Synchroniser comme suiveur</string>
     <string name="pl_restore_expl">Choisissez une sauvegarde. Les identifiants n\'y sont jamais enregistrés, ils vous seront demandés.</string>
-    <string name="pl_follow_expl">Sur le boîtier à copier, ouvrez Paramètres › Sauvegarde et synchro › Synchro et mettez le rôle sur Maître. Choisissez-le ensuite ici.</string>
+    <string name="pl_follow_expl">Sur le boîtier à copier, ouvrez Paramètres › Système › Synchro et mettez le rôle sur Maître. Choisissez-le ensuite ici.</string>
     <string name="pl_restoring_title">Restauration de %1$s</string>
     <string name="pl_copying_title">Copie de %1$s</string>
     <string name="pl_restored_title">Sauvegarde restaurée</string>
