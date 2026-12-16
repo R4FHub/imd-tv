@@ -162,12 +162,13 @@ fun PlayerScreen(player: PlayerManager, title: String, liveVm: LiveViewModel? = 
             // Key target while the overlay is closed. OK opens on key-up, so the same press can't also click the TV guide card.
             // An arrow's action (#21): zaps repeat while held; the others act once, on the first press.
             // #151: actions that leave the player wait for the key-up, as Back does, so the release can't land on the next page.
+            // #170: keys call this on press and release; zaps act on the press (or a swipe / single-shot call with first), not the release.
             fun arrow(k: org.imdtv.iptvtv.data.settings.Dpad, first: Boolean, up: Boolean = true) {
                 when (org.imdtv.iptvtv.data.settings.dpadAction(k, zapLeftRight, dpad)) {
-                    org.imdtv.iptvtv.data.settings.DpadAction.CHANNEL_PREV -> liveVm.zapBy(-1)
-                    org.imdtv.iptvtv.data.settings.DpadAction.CHANNEL_NEXT -> liveVm.zapBy(1)
-                    org.imdtv.iptvtv.data.settings.DpadAction.WATCHED_BACK -> liveVm.toPreviousChannel(1)
-                    org.imdtv.iptvtv.data.settings.DpadAction.WATCHED_FORWARD -> liveVm.toPreviousChannel(-1)
+                    org.imdtv.iptvtv.data.settings.DpadAction.CHANNEL_PREV -> if (!up || first) liveVm.zapBy(-1)
+                    org.imdtv.iptvtv.data.settings.DpadAction.CHANNEL_NEXT -> if (!up || first) liveVm.zapBy(1)
+                    org.imdtv.iptvtv.data.settings.DpadAction.WATCHED_BACK -> if (!up || first) liveVm.toPreviousChannel(1)
+                    org.imdtv.iptvtv.data.settings.DpadAction.WATCHED_FORWARD -> if (!up || first) liveVm.toPreviousChannel(-1)
                     org.imdtv.iptvtv.data.settings.DpadAction.GUIDE -> if (up) onGuide()
                     org.imdtv.iptvtv.data.settings.DpadAction.CATEGORIES -> if (up) onCategories()
                     org.imdtv.iptvtv.data.settings.DpadAction.INFO -> if (first && !up) overlay = true
