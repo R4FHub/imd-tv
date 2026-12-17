@@ -115,6 +115,8 @@
     <string name="vod_rec_notice_title_reason">%1$s: %2$s</string>
 
     <string name="vod_rec_channel_name">Registrazione</string>
+    <string name="sync_channel_name">Aggiornamenti playlist</string>
+    <string name="sync_notification">Aggiornamento playlist…</string>
     <string name="vod_rec_notification_starting">Avvio di una registrazione</string>
     <string name="vod_rec_notification_one">Registrazione di %1$s</string>
     <plurals name="vod_rec_notification_many">

@@ -115,6 +115,8 @@
     <string name="vod_rec_notice_title_reason">%1$s: %2$s</string>
 
     <string name="vod_rec_channel_name">Inspelning</string>
+    <string name="sync_channel_name">Spellisteuppdateringar</string>
+    <string name="sync_notification">Uppdaterar spellistor…</string>
     <string name="vod_rec_notification_starting">Startar en inspelning</string>
     <string name="vod_rec_notification_one">Spelar in %1$s</string>
     <plurals name="vod_rec_notification_many">

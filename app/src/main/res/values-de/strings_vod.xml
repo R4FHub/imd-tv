@@ -115,6 +115,8 @@
     <string name="vod_rec_notice_title_reason">%1$s: %2$s</string>
 
     <string name="vod_rec_channel_name">Aufnahme</string>
+    <string name="sync_channel_name">Playlist-Updates</string>
+    <string name="sync_notification">Playlists werden aktualisiert…</string>
     <string name="vod_rec_notification_starting">Aufnahme wird gestartet</string>
     <string name="vod_rec_notification_one">Nehme %1$s auf</string>
     <plurals name="vod_rec_notification_many">

@@ -108,6 +108,8 @@
     <string name="vod_rec_notice_no_usb">Opname mislukt: geen USB-schijf gevonden</string>
     <string name="vod_rec_notice_title_reason">%1$s: %2$s</string>
     <string name="vod_rec_channel_name">Opnemen</string>
+    <string name="sync_channel_name">Playlist-updates</string>
+    <string name="sync_notification">Playlists bijwerken…</string>
     <string name="vod_rec_notification_starting">Opname starten</string>
     <string name="vod_rec_notification_one">%1$s wordt opgenomen</string>
     <plurals name="vod_rec_notification_many">

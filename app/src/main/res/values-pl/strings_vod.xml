@@ -110,6 +110,8 @@
     <string name="vod_rec_notice_no_usb">Nagrywanie nie powiodło się: nie znaleziono dysku USB</string>
     <string name="vod_rec_notice_title_reason">%1$s: %2$s</string>
     <string name="vod_rec_channel_name">Nagrywanie</string>
+    <string name="sync_channel_name">Aktualizacje list</string>
+    <string name="sync_notification">Aktualizowanie list…</string>
     <string name="vod_rec_notification_starting">Rozpoczynanie nagrywania</string>
     <string name="vod_rec_notification_one">Nagrywanie: %1$s</string>
     <plurals name="vod_rec_notification_many">

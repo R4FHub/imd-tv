@@ -123,6 +123,8 @@
 
     <!-- Recording: notification -->
     <string name="vod_rec_channel_name">Regjistrim</string>
+    <string name="sync_channel_name">Përditësime listash</string>
+    <string name="sync_notification">Po përditësohen listat…</string>
     <string name="vod_rec_notification_starting">Po nis një regjistrim</string>
     <string name="vod_rec_notification_one">Po regjistrohet %1$s</string>
     <plurals name="vod_rec_notification_many">

@@ -123,6 +123,8 @@
 
     <!-- Enregistrement : notification -->
     <string name="vod_rec_channel_name">Enregistrement</string>
+    <string name="sync_channel_name">Mises à jour des listes</string>
+    <string name="sync_notification">Mise à jour des listes…</string>
     <string name="vod_rec_notification_starting">Démarrage d\'un enregistrement</string>
     <string name="vod_rec_notification_one">Enregistrement de %1$s</string>
     <plurals name="vod_rec_notification_many">

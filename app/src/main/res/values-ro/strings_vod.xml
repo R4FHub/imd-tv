@@ -109,6 +109,8 @@
     <string name="vod_rec_notice_no_usb">Înregistrare eșuată: nu s-a găsit nicio unitate USB</string>
     <string name="vod_rec_notice_title_reason">%1$s: %2$s</string>
     <string name="vod_rec_channel_name">Înregistrare</string>
+    <string name="sync_channel_name">Actualizări liste</string>
+    <string name="sync_notification">Se actualizează listele…</string>
     <string name="vod_rec_notification_starting">Începe o înregistrare</string>
     <string name="vod_rec_notification_one">Se înregistrează %1$s</string>
     <plurals name="vod_rec_notification_many">

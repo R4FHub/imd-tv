@@ -16,6 +16,7 @@
     <!-- Recording live TV: a foreground service started by exact alarms, keeping the box and Wi-Fi awake. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
@@ -65,6 +66,8 @@
         </receiver>
 
         <!-- specialUse: dataSync/mediaProcessing are capped at 6 h a day on Android 15; the app isn't on Google Play. -->
+        <!-- #196: playlist updates run as a foreground job (CatalogueSyncWorker.setForeground). -->
+        <service android:name="androidx.work.impl.foreground.SystemForegroundService" android:foregroundServiceType="dataSync" tools:node="merge" />
         <service android:name=".recording.RecordingService" android:exported="false" android:foregroundServiceType="specialUse">
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Recording live TV the user scheduled" />
         </service>

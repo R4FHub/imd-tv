@@ -123,6 +123,8 @@
 
     <!-- Recording: notification -->
     <string name="vod_rec_channel_name">Recording</string>
+    <string name="sync_channel_name">Playlist updates</string>
+    <string name="sync_notification">Updating playlists…</string>
     <string name="vod_rec_notification_starting">Starting a recording</string>
     <string name="vod_rec_notification_one">Recording %1$s</string>
     <plurals name="vod_rec_notification_many">

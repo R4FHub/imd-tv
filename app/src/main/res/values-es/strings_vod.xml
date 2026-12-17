@@ -123,6 +123,8 @@
 
     <!-- Grabación: notificación -->
     <string name="vod_rec_channel_name">Grabación</string>
+    <string name="sync_channel_name">Actualizaciones de listas</string>
+    <string name="sync_notification">Actualizando listas…</string>
     <string name="vod_rec_notification_starting">Iniciando una grabación</string>
     <string name="vod_rec_notification_one">Grabando %1$s</string>
     <plurals name="vod_rec_notification_many">

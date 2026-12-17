@@ -3,6 +3,7 @@ package org.imdtv.iptvtv.data.repo
 import org.imdtv.iptvtv.data.model.Kind
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.async
 import kotlinx.coroutines.sync.withLock
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import org.imdtv.iptvtv.data.db.login
@@ -107,6 +108,8 @@ class ProviderRepository(
     suspend fun remove(id: Long) = withContext(Dispatchers.Default) {
         if (id in removing.value) return@withContext
         removing.value = removing.value + id
+        // #196: a running sync could hold the lock for 10 min, be stopped by Android and start again: cancel it instead of waiting.
+        syncJobs[id]?.cancel()
         try { lockFor(id).withLock { removeNow(id) } } finally { removing.value = removing.value - id } // after a running sync, not into it
     }
 
@@ -216,6 +219,8 @@ class ProviderRepository(
     /** One catalogue job (sync or removal) per playlist at a time: two at once read rows the other is deleting. */
     private val locks = java.util.concurrent.ConcurrentHashMap<Long, kotlinx.coroutines.sync.Mutex>()
     private fun lockFor(providerId: Long) = locks.getOrPut(providerId) { kotlinx.coroutines.sync.Mutex() }
+    /** The running sync per playlist, so deleting it can cancel it (#196). */
+    private val syncJobs = java.util.concurrent.ConcurrentHashMap<Long, kotlinx.coroutines.Job>()
 
     /** Per playlist, the kind a running sync is on (kinds sync in [Kind] order); absent when none runs. */
     val syncing = kotlinx.coroutines.flow.MutableStateFlow<Map<Long, org.imdtv.iptvtv.data.model.Kind>>(emptyMap())
@@ -223,13 +228,16 @@ class ProviderRepository(
     // Off the caller's thread: Settings calls from Main, and mapping/diffing 185k movies there froze the app (ANR).
     suspend fun syncNow(providerId: Long, onStage: (SyncStage) -> Unit = {}, onProgress: (String) -> Unit = {}): SyncResult = withContext(Dispatchers.Default) {
         val p = db.providerDao().get(providerId) ?: throw NoSuchElementException("No provider $providerId")
-        val result = lockFor(providerId).withLock { try {
+        val result = lockFor(providerId).withLock { try { kotlinx.coroutines.coroutineScope {
             // Each kind reads the switch as saved now: it may change while the sync runs.
             // A day's overlap: the TV's and the server's clocks may differ.
-            sync.sync(providerId, sourceFor(p), { k -> db.providerDao().get(providerId)?.loads(k) ?: false }, onProgress, { k ->
+            val job = async { sync.sync(providerId, sourceFor(p), { k -> db.providerDao().get(providerId)?.loads(k) ?: false }, onProgress, { k ->
                 syncing.value = syncing.value + (providerId to k)
-            }, since = p.lastSync?.minus(24 * 3600_000L), onStage = onStage)
-        } finally {
+            }, since = p.lastSync?.minus(24 * 3600_000L), onStage = onStage) }
+            syncJobs[providerId] = job
+            job.await() // cancelled by remove(): throws CancellationException, so nothing below runs for a deleted playlist
+        } } finally {
+            syncJobs.remove(providerId)
             syncing.value = syncing.value - providerId
         } }
         db.providerDao().setLastSync(providerId, now())

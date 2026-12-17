@@ -1,6 +1,7 @@
 package org.imdtv.iptvtv.data.repo
 
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
@@ -65,6 +66,23 @@ class ProviderRepositoryTest {
         points = listOf(org.imdtv.iptvtv.data.source.ResumePoint(Kind.MOVIE, "a", "", 70_000, 600_000, 2_000))
         r.importResume(p, minGapMs = 0)
         assertEquals(90_000L, db.progressDao().all(p).single().positionMs)
+    }
+
+    // #196: a sync that never ends (Android stopped and restarted it forever) mustn't keep the delete waiting.
+    @Test fun removeCancelsARunningSync() = runTest {
+        val started = kotlinx.coroutines.CompletableDeferred<Unit>()
+        val stuck = object : org.imdtv.iptvtv.data.source.PlaylistSource by FakeSource() {
+            override suspend fun liveCategories(): List<org.imdtv.iptvtv.data.model.Category> { started.complete(Unit); kotlinx.coroutines.awaitCancellation() }
+        }
+        val r = ProviderRepository(db = db, sync = CatalogueSync(db), sourceFor = { stuck },
+            prefs = PreferenceDataStoreFactory.create(scope = backgroundScope) { tmp.newFile("prefs.preferences_pb") })
+        val p = r.add(provider("a", "http://a/e.xml"))
+        val sync = backgroundScope.async(kotlinx.coroutines.Dispatchers.Default) { runCatching { r.syncNow(p) } }
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            kotlinx.coroutines.withTimeout(10_000) { started.await(); r.remove(p) } // real time: hangs without the fix
+        }
+        assertNull(db.providerDao().get(p))
+        assertTrue(sync.await().exceptionOrNull() is kotlinx.coroutines.CancellationException)
     }
 
     private fun provider(name: String, epg: String) = ProviderEntity(

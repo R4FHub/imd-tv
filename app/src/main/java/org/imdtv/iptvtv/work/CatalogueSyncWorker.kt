@@ -18,7 +18,21 @@ import kotlin.time.Duration.Companion.minutes
 /** On launch and every Update playlists / media servers every hours (the shorter): re-syncs catalogues that old, then rematches their EPG links. */
 class CatalogueSyncWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     // The launch run and the periodic one may start together: one at a time, so the second finds the playlists fresh.
-    override suspend fun doWork(): Result = running.withLock { work() }
+    override suspend fun doWork(): Result = running.withLock {
+        // #196: as a foreground job Android doesn't stop it at 10 minutes (a big catalogue on a slow box restarted forever).
+        // Refused when started from the background on Android 12+: then it runs as before.
+        runCatching { setForeground(getForegroundInfo()) }.onFailure { Log.i(TAG, "sync not in the foreground: $it") }
+        work()
+    }
+
+    override suspend fun getForegroundInfo(): androidx.work.ForegroundInfo {
+        val nm = applicationContext.getSystemService(android.app.NotificationManager::class.java)
+        if (android.os.Build.VERSION.SDK_INT >= 26) nm.createNotificationChannel(android.app.NotificationChannel(CHANNEL, applicationContext.getString(org.imdtv.iptvtv.R.string.sync_channel_name), android.app.NotificationManager.IMPORTANCE_MIN))
+        @Suppress("DEPRECATION") val n = (if (android.os.Build.VERSION.SDK_INT >= 26) android.app.Notification.Builder(applicationContext, CHANNEL) else android.app.Notification.Builder(applicationContext))
+            .setSmallIcon(org.imdtv.iptvtv.R.drawable.ic_tab_recordings).setContentTitle(applicationContext.getString(org.imdtv.iptvtv.R.string.sync_notification)).setOngoing(true).build()
+        return if (android.os.Build.VERSION.SDK_INT >= 29) androidx.work.ForegroundInfo(NOTIFICATION_ID, n, android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
+        else androidx.work.ForegroundInfo(NOTIFICATION_ID, n)
+    }
 
     private suspend fun work(): Result {
         val c = (applicationContext as IptvApp).container
@@ -38,6 +52,8 @@ class CatalogueSyncWorker(context: Context, params: WorkerParameters) : Coroutin
 
     companion object {
         const val TAG = "IptvSync"
+        private const val CHANNEL = "playlist-update"
+        private const val NOTIFICATION_ID = 2 // RecordingService uses 1
         private val running = kotlinx.coroutines.sync.Mutex()
 
         /** UPDATE keeps the period's timing but applies a changed interval. */

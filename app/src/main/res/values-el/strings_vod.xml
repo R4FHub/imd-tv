@@ -108,6 +108,8 @@
     <string name="vod_rec_notice_no_usb">Η εγγραφή απέτυχε: δεν βρέθηκε μονάδα USB</string>
     <string name="vod_rec_notice_title_reason">%1$s: %2$s</string>
     <string name="vod_rec_channel_name">Εγγραφή</string>
+    <string name="sync_channel_name">Ενημερώσεις λιστών</string>
+    <string name="sync_notification">Ενημέρωση λιστών…</string>
     <string name="vod_rec_notification_starting">Έναρξη εγγραφής</string>
     <string name="vod_rec_notification_one">Εγγραφή του %1$s</string>
     <plurals name="vod_rec_notification_many">
