@@ -58,6 +58,8 @@ internal sealed interface GuideMenu {
     data class Player(val ch: ChannelEntity) : GuideMenu
     /** Player menu › Audio sync: this channel's own, or Settings' (user, 26 Nov). */
     data class AudioSync(val ch: ChannelEntity) : GuideMenu
+    /** #212 Player menu › Source: which of a merged channel's sources plays. */
+    data class Source(val ch: ChannelEntity) : GuideMenu
     /** #221 Player menu › Sleep timer. */
     data object Sleep : GuideMenu
     /** OK on a later programme highlighted in the guide. */
@@ -153,6 +155,7 @@ fun GuideMenus(vm: LiveViewModel, state: GuideState) {
                 if (m.ch.hasCatchUp) add(stringResource(R.string.live_menu_from_start) to { state.menu = null; vm.jumpBack(m.ch, fromStart = true) }) // #140
                 if (m.ch.hasCatchUp) add(stringResource(R.string.live_menu_catchup) to { state.menu = GuideMenu.CatchUp(m.ch) })
                 add(stringResource(R.string.multi_add) to { vm.multiWatch.tryEmit(m.ch); state.menu = null })
+                if (m.ch.mergeHead) add(stringResource(R.string.live_menu_source) to { state.menu = GuideMenu.Source(m.ch) })
                 val sleepAt = vm.sleepAt.collectAsState().value
                 add(stringResource(R.string.live_menu_sleep, sleepAt?.let { stringResource(R.string.live_sleep_left, ((it - System.currentTimeMillis() + 59_999) / 60_000).toInt()) } ?: stringResource(R.string.live_sleep_off)) to { state.menu = GuideMenu.Sleep })
                 add(stringResource(R.string.live_menu_audio_sync, syncLabel(vm.channelAudioDelay(m.ch) ?: vm.settings.collectAsState().value.audioDelayMs)) to { state.menu = GuideMenu.AudioSync(m.ch) })
@@ -208,6 +211,13 @@ fun GuideMenus(vm: LiveViewModel, state: GuideState) {
             val items = offsets.take(mid) + (stringResource(R.string.live_menu_use_guide_offset) to { vm.setEpgOffset(m.ch, null); state.menu = null }) + offsets.drop(mid)
             ContextMenu(stringResource(R.string.live_menu_epg_offset_title, m.ch.displayName(strip)), items,
                 m.ch.epgOffsetMinutes?.let { steps.indexOf(it).let { i -> if (i < mid) i else i + 1 } } ?: mid) { state.menu = null } // on the current value, else Use guide offset: OK on 0:00 pinned the channel to 0, so the guide's offset no longer reached it
+        }
+        is GuideMenu.Source -> {
+            val sources by androidx.compose.runtime.produceState<List<ChannelEntity>?>(null, m.ch.id) { value = vm.mergedSources(m.ch) }
+            val all = sources ?: return
+            ContextMenu(stringResource(R.string.live_menu_source), all.map { s ->
+                (if (s.id == vm.playingSourceId) "✓  " else "     ") + org.imdtv.iptvtv.data.catalogue.displayName(s.name, null, strip) to { vm.preview(m.ch, ask = false, source = s); state.menu = null }
+            }, all.indexOfFirst { it.id == vm.playingSourceId }.coerceAtLeast(0)) { state.menu = GuideMenu.Player(m.ch) }
         }
         is GuideMenu.Sleep -> ContextMenu(stringResource(R.string.live_sleep_title), listOf(stringResource(R.string.live_sleep_off) to { vm.setSleep(null); state.menu = null }) +
             SLEEP_MINUTES.map { n -> stringResource(R.string.live_sleep_minutes, n) to { vm.setSleep(n); state.menu = null } }) { state.menu = null }

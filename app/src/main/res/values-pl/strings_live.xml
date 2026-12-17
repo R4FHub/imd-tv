@@ -185,4 +185,5 @@
     <string name="live_sleep_left">zostało %1$d min</string>
     <string name="live_sleep_minutes">%1$d minut</string>
     <string name="live_sleep_warning">Wyłącznik czasowy: telewizja na żywo zatrzyma się za 1 minutę</string>
+    <string name="live_menu_source">Źródło</string>
 </resources>

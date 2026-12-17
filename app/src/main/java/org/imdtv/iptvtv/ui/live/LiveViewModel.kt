@@ -210,6 +210,8 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
     /** The link [previewed] plays: its own, or one of the channels merged into it. */
     private val previewedUrl = MutableStateFlow<String?>(null)
     private var playingSource = 0L
+    val playingSourceId get() = playingSource
+    suspend fun mergedSources(head: ChannelEntity) = org.imdtv.iptvtv.data.repo.ChannelMerge.sources(c.db.channelDao(), head)
 
     /** #221: when the sleep timer runs out live TV stops, so the box's own screensaver and standby take over. */
     val sleepAt = MutableStateFlow<Long?>(null)
@@ -459,7 +461,8 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
     val lockedChannel = MutableStateFlow<ChannelEntity?>(null)
 
     /** [ask] false (autoplay while scrolling): a locked channel just doesn't play, the PIN is asked only on OK. */
-    fun preview(ch: ChannelEntity, ask: Boolean = true, key: String? = ownListKey(ch)) {
+    /** [source] (#212): one of a merged channel's sources picked in the player menu, instead of the best one. */
+    fun preview(ch: ChannelEntity, ask: Boolean = true, key: String? = ownListKey(ch), source: ChannelEntity? = null) {
         previewed.value = ch
         previewJob?.cancel() // a latency check for the channel scrolled past stops here
         previewJob = viewModelScope.launch {
@@ -482,7 +485,7 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
             val p = if (ch.providerId == c.providerRepository.activeProviderId.first()) provider.first { it?.id == ch.providerId }!!
                 else c.db.providerDao().get(ch.providerId) ?: return@launch
             // Merged channels play their best source (Settings › Channels › Merge by); others play themselves at once.
-            val src = if (ch.mergeHead) org.imdtv.iptvtv.data.repo.ChannelMerge.pick(c.db, c.http, ch,
+            val src = source ?: if (ch.mergeHead) org.imdtv.iptvtv.data.repo.ChannelMerge.pick(c.db, c.http, ch,
                 settings.value.mergeBy, p.userAgent, p.login(), beforeProbe = player::stop) else ch
             if (previewed.value?.id == ch.id) { previewedUrl.value = src.streamUrl; playingSource = src.id; player.play(src.streamUrl, p.userAgent, p.login(), drm = src.drm(), channelAudioDelayMs = channelAudioDelay(ch)) }
             saveLast(ch, key)

@@ -185,4 +185,5 @@
     <string name="live_sleep_left">%1$d min kvar</string>
     <string name="live_sleep_minutes">%1$d minuter</string>
     <string name="live_sleep_warning">Insomningstimer: live-tv stoppas om 1 minut</string>
+    <string name="live_menu_source">Källa</string>
 </resources>
