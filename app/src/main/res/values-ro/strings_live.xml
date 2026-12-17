@@ -188,4 +188,8 @@
     <string name="live_menu_source">Sursă</string>
     <string name="multi_frame_picture">Cadru: în jurul imaginii</string>
     <string name="multi_frame_tile">Cadru: în jurul plăcii</string>
+    <string name="live_menu_audio_track">Audio: %1$s</string>
+    <string name="live_menu_subtitle_track">Pistă subtitrare: %1$s</string>
+    <string name="live_menu_audio_title">Audio</string>
+    <string name="live_menu_subtitle_title">Pistă subtitrare</string>
 </resources>

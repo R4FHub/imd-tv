@@ -308,7 +308,7 @@ class PlayerManager(private val context: Context) {
         fun mbit(bps: Long) = "%.1f Mbit/s".format(java.util.Locale.ROOT, bps / 1_000_000.0)
         return listOfNotNull(
             v?.let { "Video ${it.width}x${it.height} ${mime(it)}" + (it.frameRate.takeIf { r -> r > 0 } ?: measuredFps)?.let { r -> " %.2f fps".format(java.util.Locale.ROOT, r) }.orEmpty() },
-            v?.bitrate?.takeIf { it > 0 }?.let { "Video bitrate ${mbit(it.toLong())}" },
+            v?.bitrate?.takeIf { it > 0 }?.let { "Video bitrate ${mbit(it.toLong())}" } ?: v?.let { measuredRate()?.let { "Stream bitrate ${mbit(it)} (measured)" } },
             videoDecoderName?.takeIf { v != null }?.let { "Video decoder $it" },
             p.videoDecoderCounters?.takeIf { v != null }?.let { "Frames shown ${it.renderedOutputBufferCount}, dropped ${it.droppedBufferCount}" },
             a?.let { "Audio ${mime(it)} ${it.channelCount} ch ${it.sampleRate} Hz" },
@@ -316,6 +316,37 @@ class PlayerManager(private val context: Context) {
             "Buffer %.1f s".format(java.util.Locale.ROOT, p.totalBufferedDuration / 1000.0),
             "Connection ${mbit(androidx.media3.exoplayer.upstream.DefaultBandwidthMeter.getSingletonInstance(context).bitrateEstimate)}",
         )
+    }
+
+    // #198: live TS rarely states its bitrate: the bytes the player read over the last 10 s (video and sound together).
+    private val readBytes = java.util.concurrent.atomic.AtomicLong()
+    private val readCounter = object : androidx.media3.datasource.TransferListener {
+        override fun onTransferInitializing(source: androidx.media3.datasource.DataSource, dataSpec: androidx.media3.datasource.DataSpec, isNetwork: Boolean) = Unit
+        override fun onTransferStart(source: androidx.media3.datasource.DataSource, dataSpec: androidx.media3.datasource.DataSpec, isNetwork: Boolean) = Unit
+        override fun onBytesTransferred(source: androidx.media3.datasource.DataSource, dataSpec: androidx.media3.datasource.DataSpec, isNetwork: Boolean, bytes: Int) { readBytes.addAndGet(bytes.toLong()) }
+        override fun onTransferEnd(source: androidx.media3.datasource.DataSource, dataSpec: androidx.media3.datasource.DataSpec, isNetwork: Boolean) = Unit
+    }
+    private val readSamples = ArrayDeque<Pair<Long, Long>>() // (elapsed ms, bytes read), one per stats() call
+    private fun measuredRate(): Long? {
+        val now = android.os.SystemClock.elapsedRealtime()
+        readSamples.addLast(now to readBytes.get())
+        while (readSamples.size > 2 && now - readSamples.first().first > 10_000) readSamples.removeFirst()
+        val (t0, b0) = readSamples.first()
+        return if (now - t0 < 3_000) null else (readSamples.last().second - b0) * 8_000 / (now - t0)
+    }
+
+    /** #198: one of the playing stream's audio or subtitle tracks, for the live player menu. */
+    class TrackChoice(val label: String, val selected: Boolean, val pick: () -> Unit)
+    fun trackChoices(type: Int): List<TrackChoice> = player.currentTracks.groups.filter { it.type == type }.flatMap { g ->
+        (0 until g.length).filter { g.isTrackSupported(it) }.map { i ->
+            val f = g.getTrackFormat(i)
+            val lang = f.language?.takeIf { it != "und" }?.let { java.util.Locale.forLanguageTag(it).displayLanguage.takeIf(String::isNotBlank) ?: it }
+            val ch = f.channelCount.takeIf { type == C.TRACK_TYPE_AUDIO && it > 0 }?.let { n -> when (n) { 1 -> "mono"; 2 -> "stereo"; 6 -> "5.1"; 8 -> "7.1"; else -> "$n ch" } }
+            TrackChoice(listOfNotNull(f.label, lang, ch).distinct().joinToString(" · ").ifEmpty { "${i + 1}" }, g.isTrackSelected(i)) {
+                player.trackSelectionParameters = player.trackSelectionParameters.buildUpon().setTrackTypeDisabled(type, false)
+                    .setOverrideForType(androidx.media3.common.TrackSelectionOverride(g.mediaTrackGroup, i)).build()
+            }
+        }
     }
 
     // #100: live .ts rarely states its frame rate; the median gap between the first frames' timestamps gives it.
@@ -479,8 +510,8 @@ class PlayerManager(private val context: Context) {
             else -> http
         }
         // #50: a live .ts whose PMT declares no captions (IPTV restreams drop it) got no caption track; HLS already gets CC1.
-        val factory = if (vod) DefaultMediaSourceFactory(DefaultDataSource.Factory(context, upstream))
-            else DefaultMediaSourceFactory(DefaultDataSource.Factory(context, upstream),
+        val factory = if (vod) DefaultMediaSourceFactory(DefaultDataSource.Factory(context, upstream).setTransferListener(readCounter))
+            else DefaultMediaSourceFactory(DefaultDataSource.Factory(context, upstream).setTransferListener(readCounter),
                 androidx.media3.extractor.DefaultExtractorsFactory().setTsSubtitleFormats(LIVE_CAPTIONS))
         spec?.let { factory.setDrmSessionManagerProvider(drmSessions(it, http)) }
         // A stream format with no module in the app (e.g. Smooth Streaming) throws here: report it, don't crash.

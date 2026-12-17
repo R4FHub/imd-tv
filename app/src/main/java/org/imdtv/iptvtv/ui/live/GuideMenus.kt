@@ -58,6 +58,8 @@ internal sealed interface GuideMenu {
     data class Player(val ch: ChannelEntity) : GuideMenu
     /** Player menu › Audio sync: this channel's own, or Settings' (user, 26 Nov). */
     data class AudioSync(val ch: ChannelEntity) : GuideMenu
+    /** #198 Player menu › Audio / Subtitle track: [type] is a Media3 track type. */
+    data class Tracks(val ch: ChannelEntity, val type: Int) : GuideMenu
     /** #212 Player menu › Source: which of a merged channel's sources plays. */
     data class Source(val ch: ChannelEntity) : GuideMenu
     /** #221 Player menu › Sleep timer. */
@@ -144,6 +146,11 @@ fun GuideMenus(vm: LiveViewModel, state: GuideState) {
                 val stats = vm.player.showStats.collectAsState().value
                 add(stringResource(if (stats) R.string.live_menu_stats_on else R.string.live_menu_stats_off) to { vm.player.showStats.value = !stats }) // #139
                 add((if (subtitles) stringResource(R.string.live_menu_subtitles_on) else stringResource(R.string.live_menu_subtitles_off)) to { vm.setLiveSubtitles(!subtitles) })
+                // #198: only when the stream has a choice.
+                vm.player.trackChoices(androidx.media3.common.C.TRACK_TYPE_AUDIO).takeIf { it.size > 1 }?.let { l ->
+                    add(stringResource(R.string.live_menu_audio_track, l.firstOrNull { it.selected }?.label.orEmpty()) to { state.menu = GuideMenu.Tracks(m.ch, androidx.media3.common.C.TRACK_TYPE_AUDIO) }) }
+                if (subtitles) vm.player.trackChoices(androidx.media3.common.C.TRACK_TYPE_TEXT).takeIf { it.size > 1 }?.let { l ->
+                    add(stringResource(R.string.live_menu_subtitle_track, l.firstOrNull { it.selected }?.label.orEmpty()) to { state.menu = GuideMenu.Tracks(m.ch, androidx.media3.common.C.TRACK_TYPE_TEXT) }) }
                 // Steps Auto → 16:9 → 4:3 → Fill; global and remembered.
                 val aspect = vm.settings.collectAsState().value.videoAspect
                 add(stringResource(R.string.live_menu_aspect, stringResource(aspect.labelRes)) to { vm.setVideoAspect(org.imdtv.iptvtv.data.settings.VideoAspect.entries.let { it[(aspect.ordinal + 1) % it.size] }) })
@@ -211,6 +218,11 @@ fun GuideMenus(vm: LiveViewModel, state: GuideState) {
             val items = offsets.take(mid) + (stringResource(R.string.live_menu_use_guide_offset) to { vm.setEpgOffset(m.ch, null); state.menu = null }) + offsets.drop(mid)
             ContextMenu(stringResource(R.string.live_menu_epg_offset_title, m.ch.displayName(strip)), items,
                 m.ch.epgOffsetMinutes?.let { steps.indexOf(it).let { i -> if (i < mid) i else i + 1 } } ?: mid) { state.menu = null } // on the current value, else Use guide offset: OK on 0:00 pinned the channel to 0, so the guide's offset no longer reached it
+        }
+        is GuideMenu.Tracks -> {
+            val l = androidx.compose.runtime.remember(m) { vm.player.trackChoices(m.type) }
+            ContextMenu(stringResource(if (m.type == androidx.media3.common.C.TRACK_TYPE_AUDIO) R.string.live_menu_audio_title else R.string.live_menu_subtitle_title),
+                l.map { t -> (if (t.selected) "✓  " else "     ") + t.label to { t.pick(); state.menu = null } }, l.indexOfFirst { it.selected }.coerceAtLeast(0)) { state.menu = GuideMenu.Player(m.ch) }
         }
         is GuideMenu.Source -> {
             val sources by androidx.compose.runtime.produceState<List<ChannelEntity>?>(null, m.ch.id) { value = vm.mergedSources(m.ch) }

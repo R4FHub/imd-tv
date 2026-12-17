@@ -188,4 +188,8 @@
     <string name="live_menu_source">Πηγή</string>
     <string name="multi_frame_picture">Πλαίσιο: γύρω από την εικόνα</string>
     <string name="multi_frame_tile">Πλαίσιο: γύρω από το πλακίδιο</string>
+    <string name="live_menu_audio_track">Ήχος: %1$s</string>
+    <string name="live_menu_subtitle_track">Κομμάτι υποτίτλων: %1$s</string>
+    <string name="live_menu_audio_title">Ήχος</string>
+    <string name="live_menu_subtitle_title">Κομμάτι υποτίτλων</string>
 </resources>
