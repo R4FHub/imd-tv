@@ -222,6 +222,8 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
     var retroGuideOpen by androidx.compose.runtime.mutableStateOf(false)
     /** Celestial Q: Home shows instead of the guide (kept here so full screen and back returns to it). */
     var qHome by androidx.compose.runtime.mutableStateOf(false)
+    /** Celestial Q: the category list showing in the guide's column (see QGuide). */
+    var qCatsShown by androidx.compose.runtime.mutableStateOf(false)
     /** Celestial Q Home: the card opened last ("c<channel id>" / "v<title id>"), focused again on coming back. */
     var qHomeKey: String? = null
     /** Celestial Q: Movies/Series picked in the menu; the page opens its category list (user, 15 Dec). */
@@ -356,6 +358,10 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
             if (!opened) { player.toForeground(); android.widget.Toast.makeText(c.appContext, R.string.vod_external_none, android.widget.Toast.LENGTH_LONG).show() }
         }
     }
+
+    /** [ch]'s programmes over the guide window, for a hero showing a channel outside the listed category (#186). */
+    suspend fun windowProgrammes(ch: ChannelEntity): List<org.imdtv.iptvtv.data.repo.GuideProgramme> =
+        guide.programmes(ch.providerId, listOf(ch), minOf(windowStart.value, System.currentTimeMillis()), windowStart.value + WINDOW)[ch.id].orEmpty()
 
     // --- Catch-up (Xtream) ---
 

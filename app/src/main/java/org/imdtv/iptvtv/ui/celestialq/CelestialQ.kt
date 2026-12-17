@@ -1,5 +1,6 @@
 package org.imdtv.iptvtv.ui.celestialq
 
+import org.imdtv.iptvtv.ui.live.heroProgrammes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -245,7 +246,8 @@ private fun QGuide(vm: LiveViewModel, nav: QNav, onFullScreen: (ChannelEntity) -
     LaunchedEffect(vm.openRail) { if (vm.openRail) { vm.openRail = false; state.railOpen = true } }
     // heldFocus: the guide's refocus once the list closes goes to the menu (still composed under it), not the row.
     // catsShown: the list stays in the column while focus is in the guide (user, 15 Dec: Right shouldn't fold it away); only the heading, Back or Left fold it.
-    var catsShown by remember { mutableStateOf(false) }
+    // #206: kept in the view model, so the list is still there on Back from full screen.
+    var catsShown by vm::qCatsShown
     LaunchedEffect(state.railOpen) { if (state.railOpen) catsShown = true }
     val toMenu = { state.heldFocus = nav.menuFocus; catsShown = false; state.railOpen = false }
     // Back in the guide with the list showing: back into the list (its Back then folds it into the menu).
@@ -303,7 +305,7 @@ private fun QHero(vm: LiveViewModel, modifier: Modifier) {
     val cursor by vm.cursor.collectAsState()
     val hero = channels.find { it.id == focused?.id } ?: focused
     Box(modifier) {
-        Hero(hero, hero?.displayName(strip).orEmpty(), programmes[focused?.id].orEmpty(), now, logoSource, heroBadges(focused?.id, previewingId, formats), Modifier,
+        Hero(hero, hero?.displayName(strip).orEmpty(), heroProgrammes(vm, focused, programmes, channels), now, logoSource, heroBadges(focused?.id, previewingId, formats), Modifier,
             HeaderSize.LARGE, at = Timeline.cursorAt(cursor, now, vm.inPast.collectAsState().value), sky = true, descLines = 2)
     }
 }

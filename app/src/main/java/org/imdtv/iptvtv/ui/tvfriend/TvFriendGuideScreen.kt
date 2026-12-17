@@ -1,5 +1,6 @@
 package org.imdtv.iptvtv.ui.tvfriend
 
+import org.imdtv.iptvtv.ui.live.heroProgrammes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -144,7 +145,7 @@ private fun FriendHero(vm: LiveViewModel, modifier: Modifier) {
     val hero = channels.find { it.id == focused?.id } ?: focused
     Box(modifier) {
         // Medium: the logo beside the title, so times and two lines of description fit beside the preview.
-        Hero(hero, hero?.displayName(strip).orEmpty(), programmes[focused?.id].orEmpty(), now, logoSource, heroBadges(focused?.id, previewingId, formats), Modifier,
+        Hero(hero, hero?.displayName(strip).orEmpty(), heroProgrammes(vm, focused, programmes, channels), now, logoSource, heroBadges(focused?.id, previewingId, formats), Modifier,
             HeaderSize.MEDIUM, at = Timeline.cursorAt(cursor, now, vm.inPast.collectAsState().value), sky = true, descLines = 5)
     }
 }

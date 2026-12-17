@@ -225,3 +225,13 @@ fun Hero(ch: ChannelEntity?, name: String, progs: List<GuideProgramme>, now: Lon
         }
     }
 }
+
+/** The hero's programmes: from the listed category's map, or (#186) loaded on their own for a focused channel from another category. */
+@Composable
+fun heroProgrammes(vm: LiveViewModel, ch: ChannelEntity?, programmes: Map<Long, List<GuideProgramme>>, listed: List<ChannelEntity>): List<GuideProgramme> {
+    val outside = ch != null && listed.none { it.id == ch.id }
+    val own = androidx.compose.runtime.produceState(emptyList<GuideProgramme>(), ch?.id, outside) {
+        value = if (outside && ch != null) vm.windowProgrammes(ch) else emptyList()
+    }.value
+    return if (outside) own else programmes[ch?.id].orEmpty()
+}

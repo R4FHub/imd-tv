@@ -81,6 +81,8 @@ internal fun Rail(
     activeTitle: String? = null, activeOpen: Boolean = true, activeTrailing: String = "", onActiveHeader: () -> Unit = {},
     /** #146: called when a category row gains focus (Open categories as you move); null = only OK picks. */
     onFocusPick: ((RailEntry) -> Unit)? = null,
+    /** #172: Up from the top row (docked under the top menu); null = Up stays in the rail. */
+    onUpOut: (() -> Unit)? = null,
 ) {
     val head = if (activeTitle != null) 1 else 0 // LazyColumn index of items[0]
     val shownItems = if (activeOpen || move != null) items else emptyList()
@@ -113,7 +115,7 @@ internal fun Rail(
     val sides = org.imdtv.iptvtv.ui.LocalRailHoldSides.current || both
     val leftArmed = remember { booleanArrayOf(false) }
     Column(
-        Modifier.fillMaxHeight().width(if (inColumn) org.imdtv.iptvtv.ui.celestialq.QCOL - 22.dp else 260.dp).railFocusTrap(enterable, trapUp = !inColumn)
+        Modifier.fillMaxHeight().width(if (inColumn) org.imdtv.iptvtv.ui.celestialq.QCOL - 22.dp else 260.dp).railFocusTrap(enterable, trapUp = !inColumn, onUpOut = onUpOut)
             // Docked beside the grid it takes the grid's look (#101): Liquid's plain glass panel, or Glass's cell colour.
             // Celestial Glass and TV Friend: a little darker than the guide, so it reads as the category list.
             .then(if (inColumn) Modifier else if (docked) { if (LocalTheme.current.id == org.imdtv.iptvtv.data.settings.ThemeId.TV_FRIEND) Modifier.background(RAIL_SHADE, RoundedCornerShape(4.dp)).border(1.dp, Color.White.copy(alpha = .16f), RoundedCornerShape(4.dp)) // the light edge the guide's cells have (user, 15 Dec)
@@ -201,8 +203,12 @@ private const val ACTIVE_HEADER_KEY = "pactive"
 
 /** Up/Down past the rail's ends stay in it: Up from the top row went to the nav bar and left the rail open (26 Nov). */
 @OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
-internal fun Modifier.railFocusTrap(enterable: Boolean = true, /** Celestial Q: Up from the top reaches the column's heading. */ trapUp: Boolean = true) = focusProperties {
-    exit = { if (it == androidx.compose.ui.focus.FocusDirection.Up && trapUp || it == androidx.compose.ui.focus.FocusDirection.Down) FocusRequester.Cancel else FocusRequester.Default }
+internal fun Modifier.railFocusTrap(enterable: Boolean = true, /** Celestial Q: Up from the top reaches the column's heading. */ trapUp: Boolean = true,
+                                    /** Up from the top row calls this instead of staying put. */ onUpOut: (() -> Unit)? = null) = focusProperties {
+    exit = {
+        if (it == androidx.compose.ui.focus.FocusDirection.Up && onUpOut != null) { onUpOut(); FocusRequester.Cancel }
+        else if (it == androidx.compose.ui.focus.FocusDirection.Up && trapUp || it == androidx.compose.ui.focus.FocusDirection.Down) FocusRequester.Cancel else FocusRequester.Default
+    }
     // A docked rail is entered only through railOpen (Left at the grid's start), never by a focus search from the nav bar.
     if (!enterable) enter = { FocusRequester.Cancel }
 }.focusGroup()
@@ -261,13 +267,15 @@ fun CategoryRail(vm: LiveViewModel, state: GuideState, menu: androidx.compose.ui
             activeTitle = activeName.takeIf { others.isNotEmpty() }, activeOpen = !showOthers || !collapsed,
             activeTrailing = if (!showOthers) "›" else if (collapsed) "⌄" else "⌃",
             onActiveHeader = { if (showOthers) vm.activeCollapsed.value = !collapsed else picking = true },
-            onFocusPick = if (vm.settings.collectAsState().value.railOpenOnFocus) { { e -> if (e.key != entry?.key) vm.select(e) } } else null)
+            onFocusPick = if (vm.settings.collectAsState().value.railOpenOnFocus) { { e -> if (e.key != entry?.key) vm.select(e) } } else null,
+            // #172: docked under the top menu (not TV Friend's side menu), Up from the top goes to it, as Back does.
+            onUpOut = if (docked && onLeft == null) { { state.heldFocus = menu; state.railOpen = false } } else null)
     }
 }
 
-/** Back in TV guide › Go to the categories (#31), which applies, as the other choices do, while a channel is playing. */
+/** Back in TV guide › Go to the categories (#31); also with nothing playing (#181). */
 @Composable
-private fun backOpensRail(vm: LiveViewModel) = vm.settings.collectAsState().value.backToCategories && vm.previewingId.collectAsState().value != null
+private fun backOpensRail(vm: LiveViewModel) = vm.settings.collectAsState().value.backToCategories
 
 /**
  * For the guide grid of a layout with a [CategoryRail]: Back there opens the rail when the setting says so (Back in the
