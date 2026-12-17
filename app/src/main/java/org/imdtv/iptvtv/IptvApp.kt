@@ -5,7 +5,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.flow.first
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import org.imdtv.iptvtv.data.db.login
 
@@ -28,23 +27,8 @@ class IptvApp : Application(), coil.ImageLoaderFactory {
             // A fresh process runs no recording: alarms are set again (boot and updates clear them) and cut-off rows closed.
             runCatching { container.recordingScheduler.rearm { container.recordings.running.value.keys } }
                 .onFailure { android.util.Log.e("IptvApp", "Setting recording alarms failed", it) }
-            safetyBackup()
         }
     }
-
-    /**
-     * #195: a backup in Downloads (or the backup folder) on the first launch of each version, so a later update that
-     * wipes the app's data (reinstall after a signing clash, cleared data) leaves something to restore. Logins stay out, as in every backup.
-     */
-    private suspend fun safetyBackup() = runCatching {
-        val prefs = getSharedPreferences("safety", MODE_PRIVATE)
-        val version = BuildConfig.VERSION_CODE
-        if (prefs.getInt("backupVersion", -1) == version) return@runCatching null
-        prefs.edit().putInt("backupVersion", version).apply() // once per version even if it fails: a refused write would retry every launch
-        if (container.db.providerDao().all().isEmpty()) return@runCatching null // a wiped or new install: nothing to save, and no empty backup to confuse a restore
-        val json = org.imdtv.iptvtv.data.backup.encodeBackup(container.backup.create())
-        org.imdtv.iptvtv.data.backup.writeBackup(this, json, container.settings.settings.first().backupFolder)
-    }.onSuccess { if (it != null) android.util.Log.i("IptvApp", "Safety backup: $it") }.onFailure { android.util.Log.w("IptvApp", "Safety backup failed", it) } // never crash the launch
 
     /** Coil's loader with one change: Plex image links get their server's token back (saved with PASS_TOKEN, see PlexSource). */
     override fun newImageLoader(): coil.ImageLoader = coil.ImageLoader.Builder(this).okHttpClient {
