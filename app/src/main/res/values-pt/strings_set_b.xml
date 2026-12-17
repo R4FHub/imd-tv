@@ -483,4 +483,6 @@
     <string name="set_b_phone_key_done">Enviado. A chave está agora guardada na TV.</string>
     <string name="set_b_hold_back_playing">Manter Voltar para o que está a dar</string>
     <string name="set_b_hold_back_playing_expl">Manter Voltar noutro sítio da app (Filmes, Pesquisa, Definições…) abre em ecrã inteiro o canal a dar</string>
+    <string name="set_b_vod_recent">Categoria Adicionados recentemente</string>
+    <string name="set_b_vod_recent_expl">Uma categoria com os filmes e séries mais recentes (pela data da lista) depois de Continuar a ver</string>
 </resources>

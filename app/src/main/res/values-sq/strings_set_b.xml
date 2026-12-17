@@ -483,4 +483,6 @@
     <string name="set_b_phone_key_done">U dërgua. Çelësi tani është ruajtur në TV.</string>
     <string name="set_b_hold_back_playing">Mbaj Pas për atë që po luan</string>
     <string name="set_b_hold_back_playing_expl">Mbajtja e Pas kudo tjetër në aplikacion (Filma, Kërko, Cilësimet…) hap kanalin që po luan në ekran të plotë</string>
+    <string name="set_b_vod_recent">Kategoria Shtuar së fundi</string>
+    <string name="set_b_vod_recent_expl">Një kategori me filmat dhe serialet më të reja (sipas datës së listës) pas Vazhdo shikimin</string>
 </resources>

@@ -483,4 +483,6 @@
     <string name="set_b_phone_key_done">Trimis. Cheia este acum salvată pe TV.</string>
     <string name="set_b_hold_back_playing">Ține apăsat Înapoi pentru ce rulează</string>
     <string name="set_b_hold_back_playing_expl">Ținând apăsat Înapoi oriunde altundeva în aplicație (Filme, Căutare, Setări…) deschide canalul care rulează pe tot ecranul</string>
+    <string name="set_b_vod_recent">Categoria Adăugate recent</string>
+    <string name="set_b_vod_recent_expl">O categorie cu cele mai noi filme și seriale (după data din listă) după Continuă vizionarea</string>
 </resources>

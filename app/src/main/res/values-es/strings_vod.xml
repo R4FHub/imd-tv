@@ -224,4 +224,5 @@
     <string name="vod_external_none">Ninguna app de este dispositivo puede reproducirlo</string>
     <string name="vod_skip_intro">Saltar intro</string>
     <string name="vod_next_episode">Siguiente episodio</string>
+    <string name="vod_recently_added">Añadido recientemente</string>
 </resources>

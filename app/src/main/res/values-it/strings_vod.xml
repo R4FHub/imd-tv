@@ -213,4 +213,5 @@
     <string name="vod_external_none">Nessuna app su questo dispositivo può riprodurlo</string>
     <string name="vod_skip_intro">Salta intro</string>
     <string name="vod_next_episode">Episodio successivo</string>
+    <string name="vod_recently_added">Aggiunti di recente</string>
 </resources>

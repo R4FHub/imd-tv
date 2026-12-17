@@ -483,4 +483,6 @@
     <string name="set_b_phone_key_done">Envoyé. La clé est maintenant enregistrée sur la TV.</string>
     <string name="set_b_hold_back_playing">Maintenir Retour pour la chaîne en cours</string>
     <string name="set_b_hold_back_playing_expl">Maintenir Retour ailleurs dans l’app (Films, Recherche, Réglages…) ouvre la chaîne en cours en plein écran</string>
+    <string name="set_b_vod_recent">Catégorie Ajouts récents</string>
+    <string name="set_b_vod_recent_expl">Une catégorie des films et séries les plus récents (selon la date de la playlist) après Reprendre</string>
 </resources>

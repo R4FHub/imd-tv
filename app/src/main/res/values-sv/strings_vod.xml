@@ -213,4 +213,5 @@
     <string name="vod_external_none">Ingen app på enheten kan spela detta</string>
     <string name="vod_skip_intro">Hoppa över intro</string>
     <string name="vod_next_episode">Nästa avsnitt</string>
+    <string name="vod_recently_added">Nyligen tillagt</string>
 </resources>

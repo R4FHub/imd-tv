@@ -213,4 +213,5 @@
     <string name="vod_external_none">Nenhuma aplicação neste dispositivo consegue reproduzir isto</string>
     <string name="vod_skip_intro">Saltar introdução</string>
     <string name="vod_next_episode">Próximo episódio</string>
+    <string name="vod_recently_added">Adicionados recentemente</string>
 </resources>

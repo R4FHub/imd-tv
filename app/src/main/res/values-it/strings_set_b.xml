@@ -483,4 +483,6 @@
     <string name="set_b_phone_key_done">Inviato. La chiave è ora salvata sulla TV.</string>
     <string name="set_b_hold_back_playing">Tieni premuto Indietro per ciò che è in onda</string>
     <string name="set_b_hold_back_playing_expl">Tenere premuto Indietro in qualsiasi altro punto dell’app (Film, Cerca, Impostazioni…) apre a schermo intero il canale in riproduzione</string>
+    <string name="set_b_vod_recent">Categoria Aggiunti di recente</string>
+    <string name="set_b_vod_recent_expl">Una categoria con i film e le serie più recenti (secondo la data della playlist) dopo Continua a guardare</string>
 </resources>

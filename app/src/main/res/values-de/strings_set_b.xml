@@ -483,4 +483,6 @@
     <string name="set_b_phone_key_done">Gesendet. Der Schlüssel ist jetzt auf dem Fernseher gespeichert.</string>
     <string name="set_b_hold_back_playing">Zurück halten für laufenden Sender</string>
     <string name="set_b_hold_back_playing_expl">Zurück gedrückt halten öffnet überall sonst in der App (Filme, Suche, Einstellungen…) den laufenden Sender im Vollbild</string>
+    <string name="set_b_vod_recent">Kategorie „Neu hinzugefügt“</string>
+    <string name="set_b_vod_recent_expl">Eine Kategorie mit den neuesten Filmen und Serien (nach dem Datum der Playlist) nach „Weiterschauen“</string>
 </resources>

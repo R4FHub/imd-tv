@@ -213,4 +213,5 @@
     <string name="vod_external_none">Bu cihazdaki hiçbir uygulama bunu oynatamıyor</string>
     <string name="vod_skip_intro">Girişi atla</string>
     <string name="vod_next_episode">Sonraki bölüm</string>
+    <string name="vod_recently_added">Son eklenenler</string>
 </resources>

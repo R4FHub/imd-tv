@@ -483,4 +483,6 @@
     <string name="set_b_phone_key_done">Gönderildi. Anahtar artık TV\'de kayıtlı.</string>
     <string name="set_b_hold_back_playing">Oynayan için Geri\'yi basılı tut</string>
     <string name="set_b_hold_back_playing_expl">Uygulamanın başka bir yerinde (Filmler, Ara, Ayarlar…) Geri\'yi basılı tutmak oynayan kanalı tam ekran açar</string>
+    <string name="set_b_vod_recent">Son eklenenler kategorisi</string>
+    <string name="set_b_vod_recent_expl">İzlemeye devam et\'ten sonra en yeni film ve dizilerin (listenin tarihine göre) bulunduğu bir kategori</string>
 </resources>

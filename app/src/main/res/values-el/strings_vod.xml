@@ -203,4 +203,5 @@
     <string name="vod_external_none">Καμία εφαρμογή στη συσκευή δεν μπορεί να το αναπαράγει</string>
     <string name="vod_skip_intro">Παράλειψη εισαγωγής</string>
     <string name="vod_next_episode">Επόμενο επεισόδιο</string>
+    <string name="vod_recently_added">Προστέθηκαν πρόσφατα</string>
 </resources>

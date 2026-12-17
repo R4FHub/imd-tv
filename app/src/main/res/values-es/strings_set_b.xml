@@ -483,4 +483,6 @@
     <string name="set_b_phone_key_done">Enviado. La clave ya está guardada en la TV.</string>
     <string name="set_b_hold_back_playing">Mantener Atrás para lo que se ve</string>
     <string name="set_b_hold_back_playing_expl">Mantener Atrás en cualquier otro lugar de la app (Películas, Buscar, Ajustes…) abre a pantalla completa el canal que se está viendo</string>
+    <string name="set_b_vod_recent">Categoría Añadido recientemente</string>
+    <string name="set_b_vod_recent_expl">Una categoría con las películas y series más nuevas (según la fecha de la lista) tras Seguir viendo</string>
 </resources>

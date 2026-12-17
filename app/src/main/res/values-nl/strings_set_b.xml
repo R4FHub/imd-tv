@@ -483,4 +483,6 @@
     <string name="set_b_phone_key_done">Verzonden. De sleutel is nu op de tv opgeslagen.</string>
     <string name="set_b_hold_back_playing">Terug vasthouden voor wat er speelt</string>
     <string name="set_b_hold_back_playing_expl">Terug vasthouden ergens anders in de app (Films, Zoeken, Instellingen…) opent de spelende zender schermvullend</string>
+    <string name="set_b_vod_recent">Categorie Recent toegevoegd</string>
+    <string name="set_b_vod_recent_expl">Een categorie met de nieuwste films en series (op de datum van de playlist) na Verder kijken</string>
 </resources>

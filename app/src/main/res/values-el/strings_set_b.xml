@@ -483,4 +483,6 @@
     <string name="set_b_phone_key_done">Στάλθηκε. Το κλειδί αποθηκεύτηκε στην τηλεόραση.</string>
     <string name="set_b_hold_back_playing">Κράτημα Πίσω για ό,τι παίζει</string>
     <string name="set_b_hold_back_playing_expl">Κρατώντας το Πίσω οπουδήποτε αλλού στην εφαρμογή (Ταινίες, Αναζήτηση, Ρυθμίσεις…) ανοίγει το κανάλι που παίζει σε πλήρη οθόνη</string>
+    <string name="set_b_vod_recent">Κατηγορία «Προστέθηκαν πρόσφατα»</string>
+    <string name="set_b_vod_recent_expl">Μια κατηγορία με τις νεότερες ταινίες και σειρές (κατά την ημερομηνία της λίστας) μετά τη Συνέχεια παρακολούθησης</string>
 </resources>

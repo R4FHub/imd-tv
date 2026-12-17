@@ -483,4 +483,6 @@
     <string name="set_b_phone_key_done">Skickat. Nyckeln är nu sparad på tv:n.</string>
     <string name="set_b_hold_back_playing">Håll Bakåt för det som spelas</string>
     <string name="set_b_hold_back_playing_expl">Att hålla Bakåt någon annanstans i appen (Filmer, Sök, Inställningar…) öppnar kanalen som spelas i helskärm</string>
+    <string name="set_b_vod_recent">Kategorin Nyligen tillagt</string>
+    <string name="set_b_vod_recent_expl">En kategori med de nyaste filmerna och serierna (efter spellistans datum) efter Fortsätt titta</string>
 </resources>

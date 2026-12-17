@@ -224,4 +224,5 @@
     <string name="vod_external_none">Asnjë aplikacion në këtë pajisje nuk mund ta luajë këtë</string>
     <string name="vod_skip_intro">Kapërce hyrjen</string>
     <string name="vod_next_episode">Episodi tjetër</string>
+    <string name="vod_recently_added">Shtuar së fundi</string>
 </resources>

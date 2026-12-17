@@ -483,4 +483,6 @@
     <string name="set_b_phone_key_done">Wysłano. Klucz jest już zapisany na telewizorze.</string>
     <string name="set_b_hold_back_playing">Przytrzymaj Wstecz, by wrócić do oglądanego</string>
     <string name="set_b_hold_back_playing_expl">Przytrzymanie Wstecz w innym miejscu aplikacji (Filmy, Szukaj, Ustawienia…) otwiera odtwarzany kanał na pełnym ekranie</string>
+    <string name="set_b_vod_recent">Kategoria Ostatnio dodane</string>
+    <string name="set_b_vod_recent_expl">Kategoria najnowszych filmów i seriali (według daty z playlisty) po Kontynuuj oglądanie</string>
 </resources>

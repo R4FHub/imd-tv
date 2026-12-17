@@ -203,4 +203,5 @@
     <string name="vod_external_none">Geen app op dit apparaat kan dit afspelen</string>
     <string name="vod_skip_intro">Intro overslaan</string>
     <string name="vod_next_episode">Volgende aflevering</string>
+    <string name="vod_recently_added">Recent toegevoegd</string>
 </resources>
