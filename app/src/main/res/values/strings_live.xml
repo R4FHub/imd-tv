@@ -183,4 +183,6 @@
     <string name="live_sleep_minutes">%1$d minutes</string>
     <string name="live_sleep_warning">Sleep timer: live TV stops in 1 minute</string>
     <string name="live_menu_source">Source</string>
+    <string name="multi_frame_picture">Frame: around the picture</string>
+    <string name="multi_frame_tile">Frame: around the tile</string>
 </resources>

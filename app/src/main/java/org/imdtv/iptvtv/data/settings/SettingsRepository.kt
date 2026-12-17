@@ -126,6 +126,7 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
     private val categoriesAz = booleanPreferencesKey("categories_az")
     private val wideGuideNames = booleanPreferencesKey("wide_guide_names")
     private val multiPip = booleanPreferencesKey("multi_pip")
+    private val multiFrame = booleanPreferencesKey("multi_frame")
     private val timeshiftMinutes = intPreferencesKey("timeshift_minutes")
     private val markPlaying = booleanPreferencesKey("mark_playing")
     private val playlistInPlayer = booleanPreferencesKey("playlist_in_player")
@@ -252,6 +253,7 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
             categoriesAz = this[categoriesAz] ?: d.categoriesAz,
             wideGuideNames = this[wideGuideNames] ?: d.wideGuideNames,
             multiPip = this[multiPip] ?: d.multiPip,
+            multiFrame = this[multiFrame] ?: d.multiFrame,
             timeshiftMinutes = this[timeshiftMinutes] ?: d.timeshiftMinutes,
             markPlaying = this[markPlaying] ?: d.markPlaying,
             playlistInPlayer = this[playlistInPlayer] ?: d.playlistInPlayer, playlistInGuide = this[playlistInGuide] ?: d.playlistInGuide, railDocked = this[railDocked] ?: d.railDocked, autoHideMenu = this[autoHideMenu] ?: d.autoHideMenu, railOpenOnFocus = this[railOpenOnFocus] ?: d.railOpenOnFocus,
@@ -366,6 +368,7 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
         this[playlistInPlayer] = s.playlistInPlayer; this[playlistInGuide] = s.playlistInGuide; this[railDocked] = s.railDocked; this[autoHideMenu] = s.autoHideMenu; this[railOpenOnFocus] = s.railOpenOnFocus
         this[timeshiftMinutes] = s.timeshiftMinutes
         this[multiPip] = s.multiPip
+        this[multiFrame] = s.multiFrame
         this[autoplayNext] = s.autoplayNext; this[externalPlayer] = s.externalPlayer
         this[subtitlesOn] = s.subtitlesOn
         this[guideRows] = s.guideRows

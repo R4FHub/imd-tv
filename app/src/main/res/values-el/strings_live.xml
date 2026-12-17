@@ -186,4 +186,6 @@
     <string name="live_sleep_minutes">%1$d λεπτά</string>
     <string name="live_sleep_warning">Χρονοδιακόπτης ύπνου: η ζωντανή TV σταματά σε 1 λεπτό</string>
     <string name="live_menu_source">Πηγή</string>
+    <string name="multi_frame_picture">Πλαίσιο: γύρω από την εικόνα</string>
+    <string name="multi_frame_tile">Πλαίσιο: γύρω από το πλακίδιο</string>
 </resources>

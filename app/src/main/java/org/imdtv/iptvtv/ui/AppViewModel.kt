@@ -216,6 +216,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** #81: [ch] takes the main picture. */
     fun makeMultiMain(ch: org.imdtv.iptvtv.data.db.ChannelEntity) { multi.value = listOf(ch) + multi.value.filter { it.id != ch.id } }
 
+    fun setMultiFrame(on: Boolean) { viewModelScope.launch { c.settings.update { it.copy(multiFrame = on) } } }
     fun setMultiPip(on: Boolean) { viewModelScope.launch { c.settings.update { it.copy(multiPip = on) } } }
 
     /** #65 "Add channel" on a tile: the guide opens, and the next channel picked for full screen joins Multi-Watch instead. */

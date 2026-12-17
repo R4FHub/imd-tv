@@ -186,4 +186,6 @@
     <string name="live_sleep_minutes">%1$d minuter</string>
     <string name="live_sleep_warning">Insomningstimer: live-tv stoppas om 1 minut</string>
     <string name="live_menu_source">Källa</string>
+    <string name="multi_frame_picture">Ram: runt bilden</string>
+    <string name="multi_frame_tile">Ram: runt rutan</string>
 </resources>

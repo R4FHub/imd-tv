@@ -186,4 +186,6 @@
     <string name="live_sleep_minutes">%1$d dakika</string>
     <string name="live_sleep_warning">Uyku zamanlayıcı: canlı TV 1 dakika içinde duracak</string>
     <string name="live_menu_source">Kaynak</string>
+    <string name="multi_frame_picture">Çerçeve: görüntünün çevresinde</string>
+    <string name="multi_frame_tile">Çerçeve: kutucuğun çevresinde</string>
 </resources>

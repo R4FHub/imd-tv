@@ -186,4 +186,6 @@
     <string name="live_sleep_minutes">%1$d minute</string>
     <string name="live_sleep_warning">Temporizator: TV-ul live se oprește în 1 minut</string>
     <string name="live_menu_source">Sursă</string>
+    <string name="multi_frame_picture">Cadru: în jurul imaginii</string>
+    <string name="multi_frame_tile">Cadru: în jurul plăcii</string>
 </resources>

@@ -186,4 +186,6 @@
     <string name="live_sleep_minutes">%1$d minuti</string>
     <string name="live_sleep_warning">Timer di spegnimento: la TV in diretta si ferma tra 1 minuto</string>
     <string name="live_menu_source">Sorgente</string>
+    <string name="multi_frame_picture">Cornice: intorno all’immagine</string>
+    <string name="multi_frame_tile">Cornice: intorno al riquadro</string>
 </resources>

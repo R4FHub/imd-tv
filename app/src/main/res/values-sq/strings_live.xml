@@ -186,4 +186,6 @@
     <string name="live_sleep_minutes">%1$d minuta</string>
     <string name="live_sleep_warning">Kohëmatësi i gjumit: TV live ndalon pas 1 minute</string>
     <string name="live_menu_source">Burimi</string>
+    <string name="multi_frame_picture">Korniza: rreth figurës</string>
+    <string name="multi_frame_tile">Korniza: rreth pllakës</string>
 </resources>

@@ -186,4 +186,6 @@
     <string name="live_sleep_minutes">%1$d minutos</string>
     <string name="live_sleep_warning">Temporizador: a TV em direto para dentro de 1 minuto</string>
     <string name="live_menu_source">Fonte</string>
+    <string name="multi_frame_picture">Moldura: à volta da imagem</string>
+    <string name="multi_frame_tile">Moldura: à volta do mosaico</string>
 </resources>

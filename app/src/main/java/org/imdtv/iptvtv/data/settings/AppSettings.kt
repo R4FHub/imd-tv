@@ -244,6 +244,8 @@ data class AppSettings(
     val shiftTo: org.imdtv.iptvtv.recording.RecStorage = org.imdtv.iptvtv.recording.RecStorage.INTERNAL,
     /** Multi-Watch as picture in picture (#81); off = tiles. */
     val multiPip: Boolean = false,
+    /** #210: Multi-Watch tiles framed thinly around the picture; off = the bold frame round the whole tile. */
+    val multiFrame: Boolean = false,
     /** Movies and series open in another video player app (#77). */
     val externalPlayer: Boolean = false,
     /** Movies and series start with subtitles in [subtitleLanguage] when the file has that language. */

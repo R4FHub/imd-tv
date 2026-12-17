@@ -3,6 +3,7 @@ package org.imdtv.iptvtv.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -43,6 +44,7 @@ import org.imdtv.iptvtv.ui.live.LiveViewModel
  */
 @Composable
 fun MultiWatchScreen(channels: List<ChannelEntity>, live: LiveViewModel, /** #81: the first channel fills the screen, the others sit small in its corner. */ pip: Boolean, onPip: (Boolean) -> Unit,
+                     /** #210: thin frame round the picture. */ frame: Boolean, onFrame: (Boolean) -> Unit,
                      onMain: (ChannelEntity) -> Unit, onFull: (ChannelEntity) -> Unit, onRemove: (ChannelEntity) -> Unit, onAdd: () -> Unit,
                      /** #138: a channel's tile player, kept by the app while the guide is open to add one. */ tilePlayer: (Long) -> org.imdtv.iptvtv.player.PlayerManager) {
     val strip by live.strip.collectAsState()
@@ -60,7 +62,7 @@ fun MultiWatchScreen(channels: List<ChannelEntity>, live: LiveViewModel, /** #81
                     val r = multiRect(i, channels.size, pip, maxWidth.value, maxHeight.value)
                     Tile(ch, tilePlayer(ch.id), ch.displayName(strip), live, onScreen, sound = focusedId == ch.id,
                         Modifier.offset(r.x.dp, r.y.dp).size(r.w.dp, r.h.dp).focusRequester(of(ch)).then(if (i == 0) Modifier.focusRequester(first) else Modifier).then(if (pip) cornerKeys(i, channels, of) else Modifier),
-                        onFocused = { focusedId = ch.id }, over = pip && i > 0, bare = pip && i == 0) { menuFor = ch }
+                        onFocused = { focusedId = ch.id }, over = pip && i > 0, bare = pip && i == 0, frame = frame && !pip) { menuFor = ch }
                 }
             }
         }
@@ -76,6 +78,7 @@ fun MultiWatchScreen(channels: List<ChannelEntity>, live: LiveViewModel, /** #81
         ContextMenu(ch.displayName(strip), listOf(stringResource(R.string.sports_watch_full) to { menuFor = null; onFull(ch) }) +
             (if (pip && ch.id != channels.firstOrNull()?.id) listOf(stringResource(R.string.multi_make_main) to { menuFor = null; onMain(ch) }) else emptyList()) + listOf(
             stringResource(if (pip) R.string.multi_layout_grid else R.string.multi_layout_pip) to { menuFor = null; onPip(!pip) },
+        ) + (if (!pip) listOf(stringResource(if (frame) R.string.multi_frame_tile else R.string.multi_frame_picture) to { menuFor = null; onFrame(!frame) }) else emptyList()) + listOf(
             stringResource(R.string.multi_remove) to { menuFor = null; onRemove(ch) },
         ) + (if (channels.size < org.imdtv.iptvtv.ui.MULTI_MAX) listOf(stringResource(R.string.multi_add_channel) to { menuFor = null; onAdd() }) else emptyList())) { menuFor = null }
     }
@@ -106,7 +109,7 @@ internal fun multiRect(i: Int, n: Int, pip: Boolean, w: Float, h: Float): MultiR
 }
 
 @Composable
-private fun Tile(ch: ChannelEntity, pm: org.imdtv.iptvtv.player.PlayerManager, name: String, live: LiveViewModel, onScreen: Boolean, sound: Boolean, modifier: Modifier, onFocused: () -> Unit, over: Boolean, bare: Boolean, onClick: () -> Unit) {
+private fun Tile(ch: ChannelEntity, pm: org.imdtv.iptvtv.player.PlayerManager, name: String, live: LiveViewModel, onScreen: Boolean, sound: Boolean, modifier: Modifier, onFocused: () -> Unit, over: Boolean, bare: Boolean, frame: Boolean, onClick: () -> Unit) {
     // The app releases the player (#138); away from the screen (picking a channel to add) it only goes quiet.
     DisposableEffect(pm) { onDispose { runCatching { pm.player.volume = 0f } } }
     var problem by remember { mutableStateOf<String?>(null) }
@@ -121,7 +124,9 @@ private fun Tile(ch: ChannelEntity, pm: org.imdtv.iptvtv.player.PlayerManager, n
     LaunchedEffect(sound) { pm.player.volume = if (sound) 1f else 0f }
     val buffering by pm.buffering.collectAsState()
     FocusBox(onClick, modifier, onFocused) { f ->
-        Box(Modifier.fillMaxSize().clip(RoundedCornerShape(if (bare) 0.dp else 10.dp)).background(Color(0xFF111111))) {
+        // #210: the tile shrinks to the picture's 16:9 so the frame hugs the picture instead of the letterboxed half.
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        Box((if (frame) Modifier.aspectRatio(16f / 9) else Modifier.fillMaxSize()).clip(RoundedCornerShape(if (bare) 0.dp else 10.dp)).background(Color(0xFF111111))) {
             // A video surface is put above another before it is first shown: a tile that moves into or out of the corner gets a new view.
             key(over) { AndroidView(factory = { ctx -> PlayerView(ctx).also {
                     if (over) (it.videoSurfaceView as? android.view.SurfaceView)?.setZOrderMediaOverlay(true)
@@ -135,7 +140,8 @@ private fun Tile(ch: ChannelEntity, pm: org.imdtv.iptvtv.player.PlayerManager, n
             if (!bare) Text((if (sound) "🔊 " else "") + name, fontSize = 12.sp, color = Color.White, maxLines = 1,
                 modifier = Modifier.align(Alignment.BottomStart).padding(8.dp).clip(RoundedCornerShape(8.dp)).background(Color(0x99000000))
                     .padding(horizontal = 8.dp, vertical = 3.dp))
-            if (f && !bare) Box(Modifier.fillMaxSize().border(3.dp, Color.White, RoundedCornerShape(10.dp)))
+            if (f && !bare) Box(Modifier.fillMaxSize().border(if (frame) 1.5.dp else 3.dp, if (frame) Color.White.copy(alpha = .7f) else Color.White, RoundedCornerShape(10.dp)))
+        }
         }
     }
 }

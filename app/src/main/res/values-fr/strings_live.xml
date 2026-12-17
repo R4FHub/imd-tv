@@ -186,4 +186,6 @@
     <string name="live_sleep_minutes">%1$d minutes</string>
     <string name="live_sleep_warning">Minuterie de veille : le direct s’arrête dans 1 minute</string>
     <string name="live_menu_source">Source</string>
+    <string name="multi_frame_picture">Cadre : autour de l’image</string>
+    <string name="multi_frame_tile">Cadre : autour de la vignette</string>
 </resources>

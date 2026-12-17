@@ -186,4 +186,6 @@
     <string name="live_sleep_minutes">%1$d minuten</string>
     <string name="live_sleep_warning">Slaaptimer: live-tv stopt over 1 minuut</string>
     <string name="live_menu_source">Bron</string>
+    <string name="multi_frame_picture">Kader: rond het beeld</string>
+    <string name="multi_frame_tile">Kader: rond de tegel</string>
 </resources>
