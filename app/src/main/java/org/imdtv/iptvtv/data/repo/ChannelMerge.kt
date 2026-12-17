@@ -148,12 +148,23 @@ object ChannelMerge {
     private val cache = java.util.concurrent.ConcurrentHashMap<Long, Pair<Long, Long>>()
     private const val CACHE_MS = 30 * 60_000L
 
+    // #189: a source that failed to play is passed over for a while, so the channel moves on instead of retrying it forever.
+    internal val failed = java.util.concurrent.ConcurrentHashMap<Long, Long>() // source id → failed at
+    private val picked = java.util.concurrent.ConcurrentHashMap<Long, List<Long>>() // head id → its sources at the last pick
+    private fun failedLately(id: Long) = failed[id]?.let { System.currentTimeMillis() - it < CACHE_MS } == true
+
+    /** [source] of merged channel [headId] couldn't be played; true when another of its sources is left to try. */
+    fun markFailed(headId: Long, source: Long): Boolean {
+        failed[source] = System.currentTimeMillis()
+        return picked[headId].orEmpty().any { !failedLately(it) }
+    }
+
     /** The source to play for [ch]: itself unless other channels are merged into it. */
     suspend fun pick(db: AppDatabase, http: OkHttpClient, ch: ChannelEntity, by: MergeBy, userAgent: String?, login: Login?,
                      /** Called once before the first probe: stops the stream playing, so a one-connection playlist isn't refused. */
                      beforeProbe: () -> Unit = {}): ChannelEntity {
-        val all = sources(db.channelDao(), ch)
-        if (all.size == 1) return ch
+        val all = sources(db.channelDao(), ch).also { s -> picked[ch.id] = s.map { it.id } }.let { s -> s.filterNot { failedLately(it.id) }.ifEmpty { s } }
+        if (all.size == 1) return all[0]
         val best = all.maxBy { qualityRank(it.name) } // first of the best: the head on a tie
         if (by == MergeBy.RESOLUTION) {
             // #147: the stream's own resolution, measured once per source; the name's tags only when that fails.

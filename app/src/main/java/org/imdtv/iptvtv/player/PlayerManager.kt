@@ -260,8 +260,11 @@ class PlayerManager(private val context: Context) {
     internal fun streamError(error: PlaybackException) {
         Log.w(TAG, "error ${error.errorCodeName} ${tail(url)} (retry ${minOf(retries + 1, MAX_RETRIES)}/$MAX_RETRIES)", error)
         fallback?.let { f -> fallback = null; Log.i(TAG, "trying the other link form"); return play(f, userAgent, login, vod, drm, guarded = false) }
-        if (!scheduleRetry()) _errors.tryEmit(error)
+        if (!scheduleRetry() && giveUp?.invoke() != true) _errors.tryEmit(error)
     }
+
+    /** Asked when the retries are used up; true = handled (another source plays), so no error is shown. */
+    var giveUp: (() -> Boolean)? = null
 
     /** Queues the next retry (1s, 2s, 4s); false once they are used up. */
     private fun scheduleRetry(): Boolean {
@@ -858,12 +861,12 @@ private class StreamAspectVideoRenderer(
             androidx.media3.exoplayer.DecoderReuseEvaluation(codecInfo.name, oldFormat, newFormat, androidx.media3.exoplayer.DecoderReuseEvaluation.REUSE_RESULT_NO,
                 androidx.media3.exoplayer.DecoderReuseEvaluation.DISCARD_REASON_WORKAROUND)
         else super.canReuseCodec(codecInfo, oldFormat, newFormat)
-    private fun decoderSarIsSquare(m: android.media.MediaFormat) =
-        m.containsKey(SAR_W) && m.containsKey(SAR_H) && m.getInteger(SAR_W) == m.getInteger(SAR_H)
-    private companion object { const val SAR_W = "sar-width"; const val SAR_H = "sar-height" }
     // Amlogic (#169): each new surface (preview <-> full screen) left the decoder a few picture buffers short, until the
     // picture stopped with the sound still playing. A new surface gets a fresh decoder there instead.
     override fun codecNeedsSetOutputSurfaceWorkaround(name: String) = name.contains("amlogic", ignoreCase = true) || super.codecNeedsSetOutputSurfaceWorkaround(name)
+    private fun decoderSarIsSquare(m: android.media.MediaFormat) =
+        m.containsKey(SAR_W) && m.containsKey(SAR_H) && m.getInteger(SAR_W) == m.getInteger(SAR_H)
+    private companion object { const val SAR_W = "sar-width"; const val SAR_H = "sar-height" }
 }
 
 /** Live pause (#79): half the [free] space (250 MB always left: an 8 GB Chromecast has 500–640 MB), 0 when that is too little to be worth it. */

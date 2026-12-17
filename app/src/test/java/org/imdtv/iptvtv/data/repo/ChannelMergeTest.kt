@@ -57,6 +57,10 @@ class ChannelMergeTest {
         assertEquals(null, byRemote.getValue("4").mergedInto) // other category: left alone
         // Resolution picks the 4K source; no network involved.
         assertEquals("3", ChannelMerge.pick(db, OkHttpClient(), head, MergeBy.RESOLUTION, null, null).remoteId)
+        // #189: a source that failed to play is passed over while others are left.
+        assertTrue(ChannelMerge.markFailed(head.id, head.id))
+        assertEquals("2", ChannelMerge.pick(db, OkHttpClient(), head, MergeBy.RESOLUTION, null, null).remoteId)
+        ChannelMerge.failed.clear()
 
         // Across categories: the 4K copy in the other category joins too.
         ChannelMerge.applyAuto(db, p, on.copy(across = true))

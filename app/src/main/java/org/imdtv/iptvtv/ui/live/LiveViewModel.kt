@@ -209,6 +209,15 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
     private val previewed = MutableStateFlow<ChannelEntity?>(null)
     /** The link [previewed] plays: its own, or one of the channels merged into it. */
     private val previewedUrl = MutableStateFlow<String?>(null)
+    private var playingSource = 0L
+    init {
+        // #189: a merged channel whose source can't be played moves on to its next source.
+        player.giveUp = {
+            val ch = previewed.value
+            ch != null && ch.mergeHead && player.currentUrl == previewedUrl.value &&
+                org.imdtv.iptvtv.data.repo.ChannelMerge.markFailed(ch.id, playingSource).also { if (it) preview(ch, ask = false) }
+        }
+    }
 
     /** The channel the player is showing; cleared when the player stops or plays something else (a movie). */
     val previewingId: StateFlow<Long?> = combine(previewed, previewedUrl, player.playingUrl) { ch, u, url -> ch?.id?.takeIf { u == url } }
@@ -460,7 +469,7 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
             // Merged channels play their best source (Settings › Channels › Merge by); others play themselves at once.
             val src = if (ch.mergeHead) org.imdtv.iptvtv.data.repo.ChannelMerge.pick(c.db, c.http, ch,
                 settings.value.mergeBy, p.userAgent, p.login(), beforeProbe = player::stop) else ch
-            if (previewed.value?.id == ch.id) { previewedUrl.value = src.streamUrl; player.play(src.streamUrl, p.userAgent, p.login(), drm = src.drm(), channelAudioDelayMs = channelAudioDelay(ch)) }
+            if (previewed.value?.id == ch.id) { previewedUrl.value = src.streamUrl; playingSource = src.id; player.play(src.streamUrl, p.userAgent, p.login(), drm = src.drm(), channelAudioDelayMs = channelAudioDelay(ch)) }
             saveLast(ch, key)
         }
     }
