@@ -392,4 +392,6 @@
     <string name="set_a_move_playlist_expl">Number %1$d of %2$d in the playlists list, the categories list and search</string>
     <string name="set_a_fav_per_playlist">Favourites per Playlist</string>
     <string name="set_a_fav_per_playlist_expl">Favourites show only the favourites of the playlist in use, not those of every playlist</string>
+    <string name="set_a_overlay_recents">Recent Channels in Info Bar</string>
+    <string name="set_a_overlay_recents_expl">The recently watched channel cards in the info bar over full-screen live TV</string>
 </resources>

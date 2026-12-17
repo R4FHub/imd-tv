@@ -197,6 +197,8 @@ data class AppSettings(
     val showPing: Boolean = false,
     /** #164: the LIVE tag over the guide preview. */
     val showLiveBadge: Boolean = true,
+    /** #204: the recent-channel cards (and the line before them) in the full-screen info bar. */
+    val showOverlayRecents: Boolean = true,
     /** The "Recently watched" category in the TV guide. */
     val showRecent: Boolean = true,
     /** Holding Up/Down in a category rail jumps to the top/bottom or the next playlist (#35); off = it scrolls row by row. */

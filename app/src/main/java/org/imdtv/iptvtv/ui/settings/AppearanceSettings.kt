@@ -144,6 +144,7 @@ fun DateTimeRows(vm: SettingsViewModel, first: FocusRequester) {
     ChoiceRow(stringResource(R.string.set_a_player_clock), stringResource(R.string.set_a_player_clock_expl), PlayerClock.entries, s.playerClock, { stringResource(it.labelRes) }, default = AppSettings().playerClock) { c ->
         vm.update { it.copy(playerClock = c) }
     }
+    SwitchRow(stringResource(R.string.set_a_overlay_recents), stringResource(R.string.set_a_overlay_recents_expl), s.showOverlayRecents) { on -> vm.update { it.copy(showOverlayRecents = on) } }
 }
 
 /** A picture of [t]'s guide beside the theme list. */

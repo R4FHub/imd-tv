@@ -388,4 +388,6 @@
     <string name="set_a_move_playlist_expl">Θέση %1$d από %2$d στις λίστες, στις κατηγορίες και στην αναζήτηση</string>
     <string name="set_a_fav_per_playlist">Αγαπημένα ανά λίστα</string>
     <string name="set_a_fav_per_playlist_expl">Τα Αγαπημένα δείχνουν μόνο της λίστας σε χρήση, όχι όλων των λιστών</string>
+    <string name="set_a_overlay_recents">Πρόσφατα κανάλια στη γραμμή πληροφοριών</string>
+    <string name="set_a_overlay_recents_expl">Οι κάρτες των καναλιών που είδατε πρόσφατα στη γραμμή πληροφοριών πάνω από τη ζωντανή τηλεόραση πλήρους οθόνης</string>
 </resources>

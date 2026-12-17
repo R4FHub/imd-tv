@@ -388,4 +388,6 @@
     <string name="set_a_move_playlist_expl">Nummer %1$d van %2$d in de playlistlijst, de categorielijst en zoeken</string>
     <string name="set_a_fav_per_playlist">Favorieten per playlist</string>
     <string name="set_a_fav_per_playlist_expl">Favorieten tonen alleen die van de gebruikte playlist, niet van alle playlists</string>
+    <string name="set_a_overlay_recents">Recente zenders in de infobalk</string>
+    <string name="set_a_overlay_recents_expl">De kaarten met recent bekeken zenders in de infobalk over live-tv op volledig scherm</string>
 </resources>

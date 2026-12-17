@@ -388,4 +388,6 @@
     <string name="set_a_move_playlist_expl">Numéro %1$d sur %2$d dans la liste des playlists, des catégories et la recherche</string>
     <string name="set_a_fav_per_playlist">Favoris par playlist</string>
     <string name="set_a_fav_per_playlist_expl">Les Favoris ne montrent que ceux de la playlist utilisée, pas ceux de toutes les playlists</string>
+    <string name="set_a_overlay_recents">Chaînes récentes dans la barre d\'infos</string>
+    <string name="set_a_overlay_recents_expl">Les cartes des chaînes regardées récemment dans la barre d\'infos sur la TV en direct en plein écran</string>
 </resources>

@@ -389,4 +389,6 @@
     <string name="set_a_move_playlist_expl">Numri %1$d nga %2$d në listën e listave, të kategorive dhe në kërkim</string>
     <string name="set_a_fav_per_playlist">Të preferuarat për çdo listë</string>
     <string name="set_a_fav_per_playlist_expl">Të preferuarat shfaqin vetëm ato të listës në përdorim, jo të të gjitha listave</string>
+    <string name="set_a_overlay_recents">Kanalet e fundit në shiritin e informacionit</string>
+    <string name="set_a_overlay_recents_expl">Kartat e kanaleve të parë së fundmi në shiritin e informacionit mbi TV live në ekran të plotë</string>
 </resources>

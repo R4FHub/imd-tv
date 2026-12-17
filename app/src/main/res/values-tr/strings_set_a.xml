@@ -388,4 +388,6 @@
     <string name="set_a_move_playlist_expl">Listelerde, kategori listesinde ve aramada %2$d içinde %1$d. sıra</string>
     <string name="set_a_fav_per_playlist">Listeye göre favoriler</string>
     <string name="set_a_fav_per_playlist_expl">Favoriler yalnızca kullanılan listenin favorilerini gösterir, tüm listelerinkini değil</string>
+    <string name="set_a_overlay_recents">Bilgi Çubuğunda Son Kanallar</string>
+    <string name="set_a_overlay_recents_expl">Tam ekran canlı TV üzerindeki bilgi çubuğunda son izlenen kanalların kartları</string>
 </resources>

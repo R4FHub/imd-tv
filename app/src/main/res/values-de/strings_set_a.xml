@@ -388,4 +388,6 @@
     <string name="set_a_move_playlist_expl">Nummer %1$d von %2$d in der Playlist-Liste, der Kategorienliste und der Suche</string>
     <string name="set_a_fav_per_playlist">Favoriten pro Playlist</string>
     <string name="set_a_fav_per_playlist_expl">Favoriten zeigen nur die der aktiven Playlist, nicht die aller Playlists</string>
+    <string name="set_a_overlay_recents">Zuletzt gesehene Sender in der Infoleiste</string>
+    <string name="set_a_overlay_recents_expl">Die Karten der zuletzt gesehenen Sender in der Infoleiste über dem Live-TV im Vollbild</string>
 </resources>
