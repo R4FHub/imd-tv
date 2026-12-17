@@ -101,7 +101,8 @@ fun SyncPage(vm: SettingsViewModel, modifier: Modifier, first: FocusRequester, o
             if (state.followers.isEmpty()) Text(stringResource(R.string.set_b_no_followers), fontSize = 14.sp, color = muted)
         }
         if (state.role == SyncRole.FOLLOWER) {
-            SettingRow(stringResource(R.string.set_b_master), problem ?: m?.lastSynced?.let { stringResource(R.string.set_b_last_synced, whenText(it)) } ?: if (m != null) stringResource(R.string.set_b_not_synced) else stringResource(R.string.set_b_not_paired),
+            // #166: the last good sync stays shown under a problem.
+            SettingRow(stringResource(R.string.set_b_master), listOfNotNull(problem, m?.lastSynced?.let { stringResource(R.string.set_b_last_synced, whenText(it)) }).joinToString("\n").ifEmpty { if (m != null) stringResource(R.string.set_b_not_synced) else stringResource(R.string.set_b_not_paired) },
                 (m?.name ?: stringResource(R.string.set_b_choose_box)) + (if (listing) " ▾" else " ›"), Modifier.focusRequester(masterRow)) {
                 if (listing) { chosen = null }
                 listing = !listing
