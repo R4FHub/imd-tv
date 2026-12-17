@@ -481,4 +481,6 @@
     <string name="set_b_media_keys_skip">Μεταπήδηση με γρήγορη κίνηση</string>
     <string name="set_b_media_keys_skip_expl">Με την παύση ζωντανού, τα κουμπιά γρήγορης κίνησης και επιστροφής πηδούν κατά τα παραπάνω αντί για σάρωση 2x, 3x, 4x.</string>
     <string name="set_b_phone_key_done">Στάλθηκε. Το κλειδί αποθηκεύτηκε στην τηλεόραση.</string>
+    <string name="set_b_hold_back_playing">Κράτημα Πίσω για ό,τι παίζει</string>
+    <string name="set_b_hold_back_playing_expl">Κρατώντας το Πίσω οπουδήποτε αλλού στην εφαρμογή (Ταινίες, Αναζήτηση, Ρυθμίσεις…) ανοίγει το κανάλι που παίζει σε πλήρη οθόνη</string>
 </resources>

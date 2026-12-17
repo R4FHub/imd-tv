@@ -279,6 +279,8 @@ data class AppSettings(
     val backToCategories: Boolean = false,
     /** Holding Back in the live TV guide does what a tap doesn't (full screen or the menu). */
     val holdBackOther: Boolean = true,
+    /** #180: holding Back anywhere outside the guide and full screen opens the playing channel full screen. */
+    val holdBackToPlaying: Boolean = false,
     /** Minutes without a key press in the live TV guide before the playing channel goes full screen; 0 = never. */
     val guideTimeoutMin: Int = 0,
     /** Seconds a long programme description waits at each end before it scrolls. */

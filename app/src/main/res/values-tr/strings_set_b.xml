@@ -481,4 +481,6 @@
     <string name="set_b_media_keys_skip">İleri ve geri sarmada atla</string>
     <string name="set_b_media_keys_skip_expl">Canlı duraklatmada kumandanın ileri ve geri sarma tuşları 2x, 3x, 4x sarmak yerine bu kadar atlar.</string>
     <string name="set_b_phone_key_done">Gönderildi. Anahtar artık TV\'de kayıtlı.</string>
+    <string name="set_b_hold_back_playing">Oynayan için Geri\'yi basılı tut</string>
+    <string name="set_b_hold_back_playing_expl">Uygulamanın başka bir yerinde (Filmler, Ara, Ayarlar…) Geri\'yi basılı tutmak oynayan kanalı tam ekran açar</string>
 </resources>

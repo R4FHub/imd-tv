@@ -481,4 +481,6 @@
     <string name="set_b_media_keys_skip">Shpejtim dhe kthim me kapërcime</string>
     <string name="set_b_media_keys_skip_expl">Me pauzën live, butonat e shpejtimit dhe kthimit në telekomandë kapërcejnë me këto vlera në vend që të lëvizin me 2x, 3x, 4x.</string>
     <string name="set_b_phone_key_done">U dërgua. Çelësi tani është ruajtur në TV.</string>
+    <string name="set_b_hold_back_playing">Mbaj Pas për atë që po luan</string>
+    <string name="set_b_hold_back_playing_expl">Mbajtja e Pas kudo tjetër në aplikacion (Filma, Kërko, Cilësimet…) hap kanalin që po luan në ekran të plotë</string>
 </resources>

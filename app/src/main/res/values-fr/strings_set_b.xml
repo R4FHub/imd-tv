@@ -481,4 +481,6 @@
     <string name="set_b_media_keys_skip">Avance et retour rapides par sauts</string>
     <string name="set_b_media_keys_skip_expl">Avec la pause du direct, les touches avance et retour rapides de la télécommande sautent de ces durées au lieu de défiler en 2x, 3x, 4x.</string>
     <string name="set_b_phone_key_done">Envoyé. La clé est maintenant enregistrée sur la TV.</string>
+    <string name="set_b_hold_back_playing">Maintenir Retour pour la chaîne en cours</string>
+    <string name="set_b_hold_back_playing_expl">Maintenir Retour ailleurs dans l’app (Films, Recherche, Réglages…) ouvre la chaîne en cours en plein écran</string>
 </resources>

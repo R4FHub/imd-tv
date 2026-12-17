@@ -481,4 +481,6 @@
     <string name="set_b_media_keys_skip">Spola i hopp</string>
     <string name="set_b_media_keys_skip_expl">Med live-paus hoppar fjärrkontrollens spolknappar så här långt i stället för att spola i 2x, 3x, 4x.</string>
     <string name="set_b_phone_key_done">Skickat. Nyckeln är nu sparad på tv:n.</string>
+    <string name="set_b_hold_back_playing">Håll Bakåt för det som spelas</string>
+    <string name="set_b_hold_back_playing_expl">Att hålla Bakåt någon annanstans i appen (Filmer, Sök, Inställningar…) öppnar kanalen som spelas i helskärm</string>
 </resources>

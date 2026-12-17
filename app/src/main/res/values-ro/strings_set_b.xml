@@ -481,4 +481,6 @@
     <string name="set_b_media_keys_skip">Derulare în salturi</string>
     <string name="set_b_media_keys_skip_expl">Cu pauza live, butoanele de derulare ale telecomenzii sar cu aceste valori în loc să deruleze la 2x, 3x, 4x.</string>
     <string name="set_b_phone_key_done">Trimis. Cheia este acum salvată pe TV.</string>
+    <string name="set_b_hold_back_playing">Ține apăsat Înapoi pentru ce rulează</string>
+    <string name="set_b_hold_back_playing_expl">Ținând apăsat Înapoi oriunde altundeva în aplicație (Filme, Căutare, Setări…) deschide canalul care rulează pe tot ecranul</string>
 </resources>

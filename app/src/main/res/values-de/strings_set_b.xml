@@ -481,4 +481,6 @@
     <string name="set_b_media_keys_skip">Vor- und Zurückspulen springt</string>
     <string name="set_b_media_keys_skip_expl">Bei Live-Pause springen die Spultasten der Fernbedienung um diese Schritte, statt mit 2x, 3x, 4x zu spulen.</string>
     <string name="set_b_phone_key_done">Gesendet. Der Schlüssel ist jetzt auf dem Fernseher gespeichert.</string>
+    <string name="set_b_hold_back_playing">Zurück halten für laufenden Sender</string>
+    <string name="set_b_hold_back_playing_expl">Zurück gedrückt halten öffnet überall sonst in der App (Filme, Suche, Einstellungen…) den laufenden Sender im Vollbild</string>
 </resources>

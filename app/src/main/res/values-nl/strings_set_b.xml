@@ -481,4 +481,6 @@
     <string name="set_b_media_keys_skip">Spoelen in sprongen</string>
     <string name="set_b_media_keys_skip_expl">Met live pauze springen de spoelknoppen van de afstandsbediening met deze stappen in plaats van 2x, 3x, 4x te spoelen.</string>
     <string name="set_b_phone_key_done">Verzonden. De sleutel is nu op de tv opgeslagen.</string>
+    <string name="set_b_hold_back_playing">Terug vasthouden voor wat er speelt</string>
+    <string name="set_b_hold_back_playing_expl">Terug vasthouden ergens anders in de app (Films, Zoeken, Instellingen…) opent de spelende zender schermvullend</string>
 </resources>

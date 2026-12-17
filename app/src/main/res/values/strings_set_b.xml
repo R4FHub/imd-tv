@@ -482,4 +482,6 @@
     <string name="set_b_media_keys_skip">Fast Forward and Rewind Skip</string>
     <string name="set_b_media_keys_skip_expl">With live pause, the remote’s fast forward and rewind buttons jump by the skip amounts instead of scanning at 2x, 3x, 4x.</string>
     <string name="set_b_phone_key_done">Sent. The key is now saved on the TV.</string>
+    <string name="set_b_hold_back_playing">Hold Back for What’s Playing</string>
+    <string name="set_b_hold_back_playing_expl">Holding Back anywhere else in the app (Movies, Search, Settings…) opens the playing channel full screen</string>
 </resources>

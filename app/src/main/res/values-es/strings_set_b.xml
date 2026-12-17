@@ -481,4 +481,6 @@
     <string name="set_b_media_keys_skip">Avance y retroceso por saltos</string>
     <string name="set_b_media_keys_skip_expl">Con la pausa en directo, los botones de avance y retroceso del mando saltan esas cantidades en lugar de avanzar a 2x, 3x, 4x.</string>
     <string name="set_b_phone_key_done">Enviado. La clave ya está guardada en la TV.</string>
+    <string name="set_b_hold_back_playing">Mantener Atrás para lo que se ve</string>
+    <string name="set_b_hold_back_playing_expl">Mantener Atrás en cualquier otro lugar de la app (Películas, Buscar, Ajustes…) abre a pantalla completa el canal que se está viendo</string>
 </resources>

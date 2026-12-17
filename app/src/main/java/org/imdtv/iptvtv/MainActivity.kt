@@ -329,6 +329,8 @@ class MainActivity : ComponentActivity() {
                             if (backHold[0] == 1 && settings.holdBackOther && inGuide && !menuFocused) {
                                 backHold[0] = 2
                                 if (settings.backToFullScreen) guideToMenu() else guideToFull()
+                            } else if (backHold[0] == 1 && settings.holdBackToPlaying && !inGuide && top !is Screen.Player && live.previewing != null) {
+                                backHold[0] = 2; guideToFull() // #180
                             }
                             backHold[0] == 2
                         }

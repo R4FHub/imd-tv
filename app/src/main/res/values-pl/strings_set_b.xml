@@ -481,4 +481,6 @@
     <string name="set_b_media_keys_skip">Przewijanie skokami</string>
     <string name="set_b_media_keys_skip_expl">Przy pauzie na żywo przyciski przewijania na pilocie skaczą o te wartości zamiast przewijać 2x, 3x, 4x.</string>
     <string name="set_b_phone_key_done">Wysłano. Klucz jest już zapisany na telewizorze.</string>
+    <string name="set_b_hold_back_playing">Przytrzymaj Wstecz, by wrócić do oglądanego</string>
+    <string name="set_b_hold_back_playing_expl">Przytrzymanie Wstecz w innym miejscu aplikacji (Filmy, Szukaj, Ustawienia…) otwiera odtwarzany kanał na pełnym ekranie</string>
 </resources>

@@ -81,6 +81,7 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
     private val lockSettings = booleanPreferencesKey("lock_settings")
     private val catchUpOn = booleanPreferencesKey("catch_up_on")
     private val holdBackOther = booleanPreferencesKey("hold_back_other")
+    private val holdBackToPlaying = booleanPreferencesKey("hold_back_to_playing")
     private val guideTimeoutMin = intPreferencesKey("guide_timeout_min")
     private val descScrollSec = intPreferencesKey("desc_scroll_sec")
     private val favouritesSortBy = stringPreferencesKey("favourites_sort_by")
@@ -212,6 +213,7 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
             lockUnrated = this[lockUnrated] ?: d.lockUnrated, lockSettings = this[lockSettings] ?: d.lockSettings,
             catchUpOn = this[catchUpOn] ?: d.catchUpOn,
             holdBackOther = this[holdBackOther] ?: d.holdBackOther,
+            holdBackToPlaying = this[holdBackToPlaying] ?: d.holdBackToPlaying,
             guideTimeoutMin = this[guideTimeoutMin] ?: d.guideTimeoutMin,
             descScrollSec = this[descScrollSec] ?: d.descScrollSec,
             favouritesSortBy = this[favouritesSortBy]?.let { n -> org.imdtv.iptvtv.data.db.SortBy.entries.find { it.name == n } },
@@ -328,6 +330,7 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
         this[lockSettings] = s.lockSettings
         this[catchUpOn] = s.catchUpOn
         this[holdBackOther] = s.holdBackOther
+        this[holdBackToPlaying] = s.holdBackToPlaying
         this[guideTimeoutMin] = s.guideTimeoutMin
         this[descScrollSec] = s.descScrollSec
         s.favouritesSortBy?.let { this[favouritesSortBy] = it.name } ?: remove(favouritesSortBy)

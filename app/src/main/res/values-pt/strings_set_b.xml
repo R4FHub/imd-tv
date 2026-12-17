@@ -481,4 +481,6 @@
     <string name="set_b_media_keys_skip">Avançar e recuar por saltos</string>
     <string name="set_b_media_keys_skip_expl">Com a pausa em direto, os botões de avanço e retrocesso do comando saltam estes valores em vez de avançar a 2x, 3x, 4x.</string>
     <string name="set_b_phone_key_done">Enviado. A chave está agora guardada na TV.</string>
+    <string name="set_b_hold_back_playing">Manter Voltar para o que está a dar</string>
+    <string name="set_b_hold_back_playing_expl">Manter Voltar noutro sítio da app (Filmes, Pesquisa, Definições…) abre em ecrã inteiro o canal a dar</string>
 </resources>
