@@ -261,6 +261,8 @@
     <string name="set_b_saved_usb">Sparade %1$s på USB-minnet</string>
     <string name="set_b_saved_downloads">Sparade %1$s i Nedladdningar</string>
     <string name="set_b_downloading">Laddar ner…</string>
+    <string name="set_b_backing_up">Sparar en säkerhetskopia av spellistor och inställningar…</string>
+    <string name="set_b_backup_failed_updating">Säkerhetskopian kunde inte sparas, uppdaterar ändå</string>
     <string name="set_b_downloading_pct">Laddar ner… %1$d%%</string>
     <string name="set_b_installing">Installerar…</string>
     <string name="set_b_update_failed_retry">Uppdateringen misslyckades: %1$s. Kontrollera anslutningen och försök igen.</string>

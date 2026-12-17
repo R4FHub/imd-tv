@@ -261,6 +261,8 @@
     <string name="set_b_saved_usb">Αποθηκεύτηκε το %1$s στο USB</string>
     <string name="set_b_saved_downloads">Αποθηκεύτηκε το %1$s στις Λήψεις</string>
     <string name="set_b_downloading">Λήψη…</string>
+    <string name="set_b_backing_up">Αποθήκευση αντιγράφου ασφαλείας λιστών και ρυθμίσεων…</string>
+    <string name="set_b_backup_failed_updating">Το αντίγραφο ασφαλείας απέτυχε, η ενημέρωση συνεχίζεται</string>
     <string name="set_b_downloading_pct">Λήψη… %1$d%%</string>
     <string name="set_b_installing">Εγκατάσταση…</string>
     <string name="set_b_update_failed_retry">Η ενημέρωση απέτυχε: %1$s. Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά.</string>

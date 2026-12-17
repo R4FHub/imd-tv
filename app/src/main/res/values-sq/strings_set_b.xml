@@ -261,6 +261,8 @@
     <string name="set_b_saved_usb">U ruajt %1$s në USB</string>
     <string name="set_b_saved_downloads">U ruajt %1$s te Shkarkimet</string>
     <string name="set_b_downloading">Po shkarkohet…</string>
+    <string name="set_b_backing_up">Po ruhet një kopje e listave dhe cilësimeve…</string>
+    <string name="set_b_backup_failed_updating">Kopja nuk u ruajt, po përditësohet gjithsesi</string>
     <string name="set_b_downloading_pct">Po shkarkohet… %1$d%%</string>
     <string name="set_b_installing">Po instalohet…</string>
     <string name="set_b_update_failed_retry">Përditësimi dështoi: %1$s. Kontrolloni lidhjen dhe provoni përsëri.</string>

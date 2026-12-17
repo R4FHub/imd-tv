@@ -261,6 +261,8 @@
     <string name="set_b_saved_usb">%1$s USB belleğe kaydedildi</string>
     <string name="set_b_saved_downloads">%1$s İndirilenler\'e kaydedildi</string>
     <string name="set_b_downloading">İndiriliyor…</string>
+    <string name="set_b_backing_up">Listelerin ve ayarların yedeği kaydediliyor…</string>
+    <string name="set_b_backup_failed_updating">Yedek kaydedilemedi, yine de güncelleniyor</string>
     <string name="set_b_downloading_pct">İndiriliyor… %%%1$d</string>
     <string name="set_b_installing">Yükleniyor…</string>
     <string name="set_b_update_failed_retry">Güncelleme başarısız: %1$s. Bağlantınızı kontrol edip yeniden deneyin.</string>

@@ -301,6 +301,8 @@
     <string name="set_b_saved_usb">Saved %1$s to the USB stick</string>
     <string name="set_b_saved_downloads">Saved %1$s to Downloads</string>
     <string name="set_b_downloading">Downloading…</string>
+    <string name="set_b_backing_up">Saving a backup of your playlists and settings…</string>
+    <string name="set_b_backup_failed_updating">Backup couldn\'t be saved, updating anyway</string>
     <string name="set_b_downloading_pct">Downloading… %1$d%%</string>
     <string name="set_b_installing">Installing…</string>
     <string name="set_b_update_failed_retry">Update failed: %1$s. Check your connection and try again.</string>

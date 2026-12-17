@@ -261,6 +261,8 @@
     <string name="set_b_saved_usb">%1$s salvat pe stickul USB</string>
     <string name="set_b_saved_downloads">%1$s salvat în Descărcări</string>
     <string name="set_b_downloading">Se descarcă…</string>
+    <string name="set_b_backing_up">Se salvează o copie a listelor și setărilor…</string>
+    <string name="set_b_backup_failed_updating">Copia nu a putut fi salvată, se actualizează oricum</string>
     <string name="set_b_downloading_pct">Se descarcă… %1$d%%</string>
     <string name="set_b_installing">Se instalează…</string>
     <string name="set_b_update_failed_retry">Actualizare eșuată: %1$s. Verifică conexiunea și încearcă din nou.</string>

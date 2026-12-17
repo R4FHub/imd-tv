@@ -261,6 +261,8 @@
     <string name="set_b_saved_usb">%1$s auf dem USB-Stick gespeichert</string>
     <string name="set_b_saved_downloads">%1$s in Downloads gespeichert</string>
     <string name="set_b_downloading">Lade herunter…</string>
+    <string name="set_b_backing_up">Sicherung deiner Playlists und Einstellungen wird gespeichert…</string>
+    <string name="set_b_backup_failed_updating">Sicherung fehlgeschlagen, Update wird trotzdem installiert</string>
     <string name="set_b_downloading_pct">Lade herunter… %1$d%%</string>
     <string name="set_b_installing">Installiere…</string>
     <string name="set_b_update_failed_retry">Aktualisierung fehlgeschlagen: %1$s. Prüfe deine Verbindung und versuche es erneut.</string>

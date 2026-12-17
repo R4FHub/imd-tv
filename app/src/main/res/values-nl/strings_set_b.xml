@@ -261,6 +261,8 @@
     <string name="set_b_saved_usb">%1$s opgeslagen op de USB-stick</string>
     <string name="set_b_saved_downloads">%1$s opgeslagen in Downloads</string>
     <string name="set_b_downloading">Downloaden…</string>
+    <string name="set_b_backing_up">Back-up van je playlists en instellingen opslaan…</string>
+    <string name="set_b_backup_failed_updating">Back-up mislukt, toch bijwerken</string>
     <string name="set_b_downloading_pct">Downloaden… %1$d%%</string>
     <string name="set_b_installing">Installeren…</string>
     <string name="set_b_update_failed_retry">Bijwerken mislukt: %1$s. Controleer je verbinding en probeer het opnieuw.</string>

@@ -132,7 +132,12 @@ class AppContainer(context: Context) {
         }, background)
     }
 
-    val updater: org.imdtv.iptvtv.data.update.Updater by lazy { org.imdtv.iptvtv.data.update.Updater(appContext, http, json, prefs) }
+    val updater: org.imdtv.iptvtv.data.update.Updater by lazy { org.imdtv.iptvtv.data.update.Updater(appContext, http, json, prefs) {
+        // #195: a backup before each in-app update; null with no playlists (nothing to save).
+        if (db.providerDao().all().isEmpty()) null
+        else org.imdtv.iptvtv.data.backup.writeBackup(appContext, kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            org.imdtv.iptvtv.data.backup.encodeBackup(backup.create()) }, settings.settings.first().backupFolder)
+    } }
 
     val search: org.imdtv.iptvtv.data.search.SearchRepository by lazy { org.imdtv.iptvtv.data.search.SearchRepository(db) }
 

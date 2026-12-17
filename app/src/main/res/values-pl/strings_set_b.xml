@@ -261,6 +261,8 @@
     <string name="set_b_saved_usb">Zapisano %1$s na pamięci USB</string>
     <string name="set_b_saved_downloads">Zapisano %1$s w Pobranych</string>
     <string name="set_b_downloading">Pobieranie…</string>
+    <string name="set_b_backing_up">Zapisywanie kopii list i ustawień…</string>
+    <string name="set_b_backup_failed_updating">Nie udało się zapisać kopii, aktualizacja mimo to</string>
     <string name="set_b_downloading_pct">Pobieranie… %1$d%%</string>
     <string name="set_b_installing">Instalowanie…</string>
     <string name="set_b_update_failed_retry">Aktualizacja nie powiodła się: %1$s. Sprawdź połączenie i spróbuj ponownie.</string>

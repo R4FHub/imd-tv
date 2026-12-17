@@ -261,6 +261,8 @@
     <string name="set_b_saved_usb">%1$s guardado na pen USB</string>
     <string name="set_b_saved_downloads">%1$s guardado em Transferências</string>
     <string name="set_b_downloading">A transferir…</string>
+    <string name="set_b_backing_up">A guardar uma cópia das listas e definições…</string>
+    <string name="set_b_backup_failed_updating">Não foi possível guardar a cópia, a atualizar na mesma</string>
     <string name="set_b_downloading_pct">A transferir… %1$d%%</string>
     <string name="set_b_installing">A instalar…</string>
     <string name="set_b_update_failed_retry">Falha na atualização: %1$s. Verifique a ligação e tente novamente.</string>

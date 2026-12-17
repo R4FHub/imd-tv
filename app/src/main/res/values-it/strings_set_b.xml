@@ -261,6 +261,8 @@
     <string name="set_b_saved_usb">Salvato %1$s sulla chiavetta USB</string>
     <string name="set_b_saved_downloads">Salvato %1$s in Download</string>
     <string name="set_b_downloading">Download in corso…</string>
+    <string name="set_b_backing_up">Salvataggio di un backup di playlist e impostazioni…</string>
+    <string name="set_b_backup_failed_updating">Backup non riuscito, aggiornamento comunque</string>
     <string name="set_b_downloading_pct">Download in corso… %1$d%%</string>
     <string name="set_b_installing">Installazione…</string>
     <string name="set_b_update_failed_retry">Aggiornamento non riuscito: %1$s. Controlla la connessione e riprova.</string>

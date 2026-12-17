@@ -261,6 +261,8 @@
     <string name="set_b_saved_usb">%1$s enregistré sur la clé USB</string>
     <string name="set_b_saved_downloads">%1$s enregistré dans Téléchargements</string>
     <string name="set_b_downloading">Téléchargement…</string>
+    <string name="set_b_backing_up">Sauvegarde de vos listes et réglages…</string>
+    <string name="set_b_backup_failed_updating">Échec de la sauvegarde, mise à jour quand même</string>
     <string name="set_b_downloading_pct">Téléchargement… %1$d%%</string>
     <string name="set_b_installing">Installation…</string>
     <string name="set_b_update_failed_retry">Échec de la mise à jour : %1$s. Vérifiez votre connexion et réessayez.</string>

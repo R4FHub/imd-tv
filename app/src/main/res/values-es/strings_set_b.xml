@@ -261,6 +261,8 @@
     <string name="set_b_saved_usb">%1$s guardado en la memoria USB</string>
     <string name="set_b_saved_downloads">%1$s guardado en Descargas</string>
     <string name="set_b_downloading">Descargando…</string>
+    <string name="set_b_backing_up">Guardando una copia de tus listas y ajustes…</string>
+    <string name="set_b_backup_failed_updating">No se pudo guardar la copia, actualizando igualmente</string>
     <string name="set_b_downloading_pct">Descargando… %1$d%%</string>
     <string name="set_b_installing">Instalando…</string>
     <string name="set_b_update_failed_retry">Error al actualizar: %1$s. Comprueba tu conexión e inténtalo de nuevo.</string>
