@@ -62,6 +62,10 @@ data class FoundBox(val name: String, val host: String, val port: Int)
 private const val TAG = "IptvSync"
 /** Android 14's advertiser wants names unique across service types, and a TV's own services already use its name. */
 private const val SERVICE_SUFFIX = " (IMD TV)"
+/** The box name in an advertised service name. Android numbers a name it sees taken ("Box (IMD TV) (5)", from an earlier
+ *  registration still cached on the network), and a follower then never found its master by name again (#167). */
+internal fun advertisedBox(serviceName: String) = serviceName.replace(Regex(" \\(\\d+\\)$"), "").removeSuffix(SERVICE_SUFFIX)
+
 private val stateJson = Json { ignoreUnknownKeys = true; encodeDefaults = true }
 
 /**
@@ -209,7 +213,7 @@ class SyncManager(
         }
         val listener = object : NsdManager.DiscoveryListener {
             override fun onServiceFound(info: NsdServiceInfo) { queue.trySend(info) }
-            override fun onServiceLost(info: NsdServiceInfo) = synchronized(found) { if (found.remove(info.serviceName.removeSuffix(SERVICE_SUFFIX)) != null) trySend(found.values.toList()) }.let { }
+            override fun onServiceLost(info: NsdServiceInfo) = synchronized(found) { if (found.remove(advertisedBox(info.serviceName)) != null) trySend(found.values.toList()) }.let { }
             override fun onDiscoveryStarted(type: String) = Unit
             override fun onDiscoveryStopped(type: String) = Unit
             override fun onStartDiscoveryFailed(type: String, code: Int) { Log.w(TAG, "NSD discovery failed $code"); close() }
@@ -227,7 +231,7 @@ class SyncManager(
                 override fun onResolveFailed(i: NsdServiceInfo, code: Int) { if (k.isActive) k.resume(null) }
                 override fun onServiceResolved(i: NsdServiceInfo) {
                     val host = i.host?.hostAddress
-                    if (k.isActive) k.resume(host?.let { FoundBox(i.serviceName.removeSuffix(SERVICE_SUFFIX), it, i.port) })
+                    if (k.isActive) k.resume(host?.let { FoundBox(advertisedBox(i.serviceName), it, i.port) })
                 }
             })
         }
@@ -272,7 +276,8 @@ class SyncManager(
             val res = runCatching { request(m.host, m.port, SyncPath.SNAPSHOT, headers) }.getOrNull()
                 ?: run {
                     // The master's address or port changed (DHCP, app restart): find it again by name.
-                    val f = withTimeoutOrNull(8000) { browse().first { l -> l.any { it.name == m.name } }.first { it.name == m.name } }
+                    val name = advertisedBox(m.name) // paired before #167, the stored name may carry the number
+                    val f = withTimeoutOrNull(8000) { browse().first { l -> l.any { it.name == name } }.first { it.name == name } }
                         ?: return@withLock run { problem.value = context.getString(R.string.set_b_unreachable, m.name) }
                     at = m.copy(host = f.host, port = f.port)
                     runCatching { request(f.host, f.port, SyncPath.SNAPSHOT, headers) }.getOrNull()

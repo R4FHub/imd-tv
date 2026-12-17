@@ -53,4 +53,10 @@ class SyncProtocolTest {
         assertEquals("LoungeTV", cleanName(" Lounge\r\nTV "))
         assertEquals(40, cleanName("x".repeat(100)).length)
     }
+
+    @Test fun advertisedNameDropsAndroidsNumber() { // #167
+        assertEquals("GamesRoom270", advertisedBox("GamesRoom270 (IMD TV) (5)"))
+        assertEquals("GamesRoom270", advertisedBox("GamesRoom270 (IMD TV)"))
+        assertEquals("Lounge (2)", advertisedBox("Lounge (2) (IMD TV)"))
+    }
 }
