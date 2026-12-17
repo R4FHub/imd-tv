@@ -434,6 +434,13 @@ fun SubtitleRows(vm: SettingsViewModel, first: FocusRequester) {
             if (s.onlineSubsKey.isEmpty()) stringResource(R.string.set_b_not_set) else "••••••", s.onlineSubsKey, secret = true) { k ->
             vm.update { it.copy(onlineSubsKey = k.trim()) }
         }
+        // #199: the key is long to type with a remote; the same phone form as Add playlist sends it.
+        var phone by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+        SettingRow(stringResource(R.string.set_b_use_phone), stringResource(R.string.set_b_online_subs_key_expl), null) { phone = !phone }
+        if (phone) PhoneFormQr("subtitlekey", stringResource(R.string.set_b_online_subs_key), emptyList(), "",
+            listOf(org.imdtv.iptvtv.data.support.PhoneField("key", stringResource(R.string.set_b_online_subs_key), secret = true)),
+            onSubmit = { form -> form["key"]?.trim()?.takeIf { it.isNotEmpty() }?.let { k -> vm.update { it.copy(onlineSubsKey = k) } } },
+            Modifier.fillMaxWidth().padding(top = 6.dp), done = stringResource(R.string.set_b_phone_key_done))
     }
 }
 

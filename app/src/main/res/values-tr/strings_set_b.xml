@@ -480,4 +480,5 @@
     <string name="set_b_skip_back_expl">Canlı duraklatma çubuğunda Sol ile ve film ve dizilerde geri sarmada ne kadar geri gidileceği. Varsayılan: canlıda 30 sn, film ve dizilerde 5 sn.</string>
     <string name="set_b_media_keys_skip">İleri ve geri sarmada atla</string>
     <string name="set_b_media_keys_skip_expl">Canlı duraklatmada kumandanın ileri ve geri sarma tuşları 2x, 3x, 4x sarmak yerine bu kadar atlar.</string>
+    <string name="set_b_phone_key_done">Gönderildi. Anahtar artık TV\'de kayıtlı.</string>
 </resources>

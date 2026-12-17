@@ -480,4 +480,5 @@
     <string name="set_b_skip_back_expl">Cât sare înapoi Stânga pe bara de pauză live și derularea înapoi la filme și seriale. Implicit: 30 s live, 5 s la filme și seriale.</string>
     <string name="set_b_media_keys_skip">Derulare în salturi</string>
     <string name="set_b_media_keys_skip_expl">Cu pauza live, butoanele de derulare ale telecomenzii sar cu aceste valori în loc să deruleze la 2x, 3x, 4x.</string>
+    <string name="set_b_phone_key_done">Trimis. Cheia este acum salvată pe TV.</string>
 </resources>

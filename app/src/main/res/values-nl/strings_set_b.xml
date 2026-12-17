@@ -480,4 +480,5 @@
     <string name="set_b_skip_back_expl">Hoe ver Links terugspringt op de live-pauzebalk, en terugspoelen bij films en series. Standaard: 30 s live, 5 s bij films en series.</string>
     <string name="set_b_media_keys_skip">Spoelen in sprongen</string>
     <string name="set_b_media_keys_skip_expl">Met live pauze springen de spoelknoppen van de afstandsbediening met deze stappen in plaats van 2x, 3x, 4x te spoelen.</string>
+    <string name="set_b_phone_key_done">Verzonden. De sleutel is nu op de tv opgeslagen.</string>
 </resources>

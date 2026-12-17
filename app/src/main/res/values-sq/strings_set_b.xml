@@ -480,4 +480,5 @@
     <string name="set_b_skip_back_expl">Sa kthehet Majtas në shiritin e pauzës live dhe kthimi në filma e seriale. Parazgjedhje: 30 s live, 5 s në filma e seriale.</string>
     <string name="set_b_media_keys_skip">Shpejtim dhe kthim me kapërcime</string>
     <string name="set_b_media_keys_skip_expl">Me pauzën live, butonat e shpejtimit dhe kthimit në telekomandë kapërcejnë me këto vlera në vend që të lëvizin me 2x, 3x, 4x.</string>
+    <string name="set_b_phone_key_done">U dërgua. Çelësi tani është ruajtur në TV.</string>
 </resources>

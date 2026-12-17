@@ -480,4 +480,5 @@
     <string name="set_b_skip_back_expl">De combien Gauche recule sur la barre de pause du direct, et le retour rapide dans les films et séries. Par défaut : 30 s en direct, 5 s dans les films et séries.</string>
     <string name="set_b_media_keys_skip">Avance et retour rapides par sauts</string>
     <string name="set_b_media_keys_skip_expl">Avec la pause du direct, les touches avance et retour rapides de la télécommande sautent de ces durées au lieu de défiler en 2x, 3x, 4x.</string>
+    <string name="set_b_phone_key_done">Envoyé. La clé est maintenant enregistrée sur la TV.</string>
 </resources>

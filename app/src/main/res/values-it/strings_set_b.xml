@@ -480,4 +480,5 @@
     <string name="set_b_skip_back_expl">Di quanto salta indietro Sinistra sulla barra della pausa in diretta e il riavvolgimento in film e serie. Predefinito: 30 s in diretta, 5 s in film e serie.</string>
     <string name="set_b_media_keys_skip">Avanti e indietro a salti</string>
     <string name="set_b_media_keys_skip_expl">Con la pausa in diretta, i tasti avanti e indietro veloce del telecomando saltano di questi valori invece di scorrere a 2x, 3x, 4x.</string>
+    <string name="set_b_phone_key_done">Inviato. La chiave è ora salvata sulla TV.</string>
 </resources>

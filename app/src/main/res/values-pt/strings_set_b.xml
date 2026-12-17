@@ -480,4 +480,5 @@
     <string name="set_b_skip_back_expl">Quanto Esquerda recua na barra de pausa em direto e o retrocesso em filmes e séries. Predefinição: 30 s em direto, 5 s em filmes e séries.</string>
     <string name="set_b_media_keys_skip">Avançar e recuar por saltos</string>
     <string name="set_b_media_keys_skip_expl">Com a pausa em direto, os botões de avanço e retrocesso do comando saltam estes valores em vez de avançar a 2x, 3x, 4x.</string>
+    <string name="set_b_phone_key_done">Enviado. A chave está agora guardada na TV.</string>
 </resources>

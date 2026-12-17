@@ -481,4 +481,5 @@
     <string name="set_b_skip_back_expl">How far Left jumps back on the live pause bar, and rewind in movies and series. Default: 30 s on live, 5 s in movies and series.</string>
     <string name="set_b_media_keys_skip">Fast Forward and Rewind Skip</string>
     <string name="set_b_media_keys_skip_expl">With live pause, the remote’s fast forward and rewind buttons jump by the skip amounts instead of scanning at 2x, 3x, 4x.</string>
+    <string name="set_b_phone_key_done">Sent. The key is now saved on the TV.</string>
 </resources>
