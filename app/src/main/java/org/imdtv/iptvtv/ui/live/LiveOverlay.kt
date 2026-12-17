@@ -201,7 +201,7 @@ private fun ShiftSeekBar(player: org.imdtv.iptvtv.player.PlayerManager, modifier
     val at = shiftBarFraction(behind, most)
     FocusBox(onClick = {}, modifier = modifier.fillMaxWidth().height(22.dp).onPreviewKeyEvent { e ->
         val dir = when (e.key) { androidx.compose.ui.input.key.Key.DirectionLeft -> -1; androidx.compose.ui.input.key.Key.DirectionRight -> 1; else -> return@onPreviewKeyEvent false }
-        if (e.type == androidx.compose.ui.input.key.KeyEventType.KeyDown) player.shiftBy(dir * SEEK_STEP_MS)
+        if (e.type == androidx.compose.ui.input.key.KeyEventType.KeyDown) player.shiftBy(dir * player.skipMs(dir, SEEK_STEP_MS))
         true
     }) { f ->
         Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {

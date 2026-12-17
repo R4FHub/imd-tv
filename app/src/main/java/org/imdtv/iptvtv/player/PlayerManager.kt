@@ -562,6 +562,12 @@ class PlayerManager(private val context: Context) {
     }
 
     /** Moves the picture by [ms] (- = back), within what is kept; forward at most to live. */
+    /** #202 Settings › Playback skip steps, ms (0 = the place's own default), and FF/RW stepping in live pause. */
+    var skipForwardMs = 0L
+    var skipBackMs = 0L
+    var mediaKeysSkip = false
+    fun skipMs(dir: Int, default: Long) = (if (dir > 0) skipForwardMs else skipBackMs).takeIf { it > 0 } ?: default
+
     fun shiftBy(ms: Long) {
         stopScan()
         moveBy(ms)

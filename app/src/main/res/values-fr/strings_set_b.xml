@@ -474,4 +474,10 @@
     <string name="set_h_updates">Mises à jour</string>
     <string name="set_h_whats_locked">Ce qui est verrouillé</string>
     <string name="set_h_your_playlists">Vos playlists</string>
+    <string name="set_b_skip_forward">Saut avant</string>
+    <string name="set_b_skip_forward_expl">De combien Droite avance sur la barre de pause du direct, et l’avance rapide dans les films et séries. Par défaut : 30 s en direct, 15 s dans les films et séries.</string>
+    <string name="set_b_skip_back">Saut arrière</string>
+    <string name="set_b_skip_back_expl">De combien Gauche recule sur la barre de pause du direct, et le retour rapide dans les films et séries. Par défaut : 30 s en direct, 5 s dans les films et séries.</string>
+    <string name="set_b_media_keys_skip">Avance et retour rapides par sauts</string>
+    <string name="set_b_media_keys_skip_expl">Avec la pause du direct, les touches avance et retour rapides de la télécommande sautent de ces durées au lieu de défiler en 2x, 3x, 4x.</string>
 </resources>

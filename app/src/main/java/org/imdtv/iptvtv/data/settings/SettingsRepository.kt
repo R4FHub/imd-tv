@@ -22,6 +22,9 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
     private val audioDelay = intPreferencesKey("audio_delay_ms")
     private val channelAudioDelays = stringPreferencesKey("channel_audio_delays")
     private val bufferSeconds = intPreferencesKey("buffer_seconds")
+    private val skipForwardS = intPreferencesKey("skip_forward_s")
+    private val skipBackS = intPreferencesKey("skip_back_s")
+    private val mediaKeysSkip = booleanPreferencesKey("media_keys_skip")
     private val lastChannelOnStart = booleanPreferencesKey("last_channel_on_start")
     private val confirmExit = booleanPreferencesKey("confirm_exit")
     private val zapLeftRight = booleanPreferencesKey("zap_left_right")
@@ -166,6 +169,9 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
             audioDelayMs = this[audioDelay] ?: d.audioDelayMs,
             channelAudioDelays = this[channelAudioDelays] ?: d.channelAudioDelays,
             bufferSeconds = this[bufferSeconds] ?: d.bufferSeconds,
+            skipForwardS = this[skipForwardS] ?: d.skipForwardS,
+            skipBackS = this[skipBackS] ?: d.skipBackS,
+            mediaKeysSkip = this[mediaKeysSkip] ?: d.mediaKeysSkip,
             lastChannelOnStart = this[lastChannelOnStart] ?: d.lastChannelOnStart,
             confirmExit = this[confirmExit] ?: d.confirmExit,
             zapLeftRight = this[zapLeftRight] ?: d.zapLeftRight,
@@ -278,6 +284,9 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
         this[audioDelay] = s.audioDelayMs
         this[channelAudioDelays] = s.channelAudioDelays
         this[bufferSeconds] = s.bufferSeconds
+        this[skipForwardS] = s.skipForwardS
+        this[skipBackS] = s.skipBackS
+        this[mediaKeysSkip] = s.mediaKeysSkip
         this[lastChannelOnStart] = s.lastChannelOnStart
         this[confirmExit] = s.confirmExit
         this[zapLeftRight] = s.zapLeftRight

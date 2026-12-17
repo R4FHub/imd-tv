@@ -360,6 +360,11 @@ data class AppSettings(
     val channelAudioDelays: String = "",
     /** #53 Buffer before playing, seconds; 0 = default. */
     val bufferSeconds: Int = 0,
+    /** #202: Right/Left (live pause bar) and FF/RW (movies, series) step, seconds; 0 = that place's own default. */
+    val skipForwardS: Int = 0,
+    val skipBackS: Int = 0,
+    /** #202: FF/RW in live pause step by those amounts instead of scanning. */
+    val mediaKeysSkip: Boolean = false,
     /** The custom category or Favourites [lastLiveChannelId] was played from (#63); null = its own category. */
     val lastLiveEntryKey: String? = null,
 ) {

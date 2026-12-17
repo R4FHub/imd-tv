@@ -474,4 +474,10 @@
     <string name="set_h_updates">Actualizări</string>
     <string name="set_h_whats_locked">Ce este blocat</string>
     <string name="set_h_your_playlists">Playlisturile tale</string>
+    <string name="set_b_skip_forward">Salt înainte</string>
+    <string name="set_b_skip_forward_expl">Cât sare Dreapta pe bara de pauză live și derularea rapidă la filme și seriale. Implicit: 30 s live, 15 s la filme și seriale.</string>
+    <string name="set_b_skip_back">Salt înapoi</string>
+    <string name="set_b_skip_back_expl">Cât sare înapoi Stânga pe bara de pauză live și derularea înapoi la filme și seriale. Implicit: 30 s live, 5 s la filme și seriale.</string>
+    <string name="set_b_media_keys_skip">Derulare în salturi</string>
+    <string name="set_b_media_keys_skip_expl">Cu pauza live, butoanele de derulare ale telecomenzii sar cu aceste valori în loc să deruleze la 2x, 3x, 4x.</string>
 </resources>

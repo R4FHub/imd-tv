@@ -475,4 +475,10 @@
     <string name="set_h_updates">Updates</string>
     <string name="set_h_whats_locked">What\'s Locked</string>
     <string name="set_h_your_playlists">Your Playlists</string>
+    <string name="set_b_skip_forward">Skip Forward</string>
+    <string name="set_b_skip_forward_expl">How far Right jumps on the live pause bar, and fast forward in movies and series. Default: 30 s on live, 15 s in movies and series.</string>
+    <string name="set_b_skip_back">Skip Back</string>
+    <string name="set_b_skip_back_expl">How far Left jumps back on the live pause bar, and rewind in movies and series. Default: 30 s on live, 5 s in movies and series.</string>
+    <string name="set_b_media_keys_skip">Fast Forward and Rewind Skip</string>
+    <string name="set_b_media_keys_skip_expl">With live pause, the remote’s fast forward and rewind buttons jump by the skip amounts instead of scanning at 2x, 3x, 4x.</string>
 </resources>

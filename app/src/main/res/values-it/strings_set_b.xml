@@ -474,4 +474,10 @@
     <string name="set_h_updates">Aggiornamenti</string>
     <string name="set_h_whats_locked">Cosa è bloccato</string>
     <string name="set_h_your_playlists">Le tue playlist</string>
+    <string name="set_b_skip_forward">Salta avanti</string>
+    <string name="set_b_skip_forward_expl">Di quanto salta Destra sulla barra della pausa in diretta e l’avanti veloce in film e serie. Predefinito: 30 s in diretta, 15 s in film e serie.</string>
+    <string name="set_b_skip_back">Salta indietro</string>
+    <string name="set_b_skip_back_expl">Di quanto salta indietro Sinistra sulla barra della pausa in diretta e il riavvolgimento in film e serie. Predefinito: 30 s in diretta, 5 s in film e serie.</string>
+    <string name="set_b_media_keys_skip">Avanti e indietro a salti</string>
+    <string name="set_b_media_keys_skip_expl">Con la pausa in diretta, i tasti avanti e indietro veloce del telecomando saltano di questi valori invece di scorrere a 2x, 3x, 4x.</string>
 </resources>

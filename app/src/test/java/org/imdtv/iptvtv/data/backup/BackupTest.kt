@@ -250,6 +250,12 @@ class BackupTest {
         assertEquals(7, back.guideRows); assertTrue(back.multiLineGuide); assertEquals(setOf("spain"), back.logoCountries)
     }
 
+    @Test fun skipStepsSurviveBackup() { // #202
+        val s = org.imdtv.iptvtv.data.settings.AppSettings(skipForwardS = 10, skipBackS = 5, mediaKeysSkip = true)
+        val back = decodeBackup(encodeBackup(Backup(playlists = emptyList(), settings = BSettings.of(s)))).settings.toAppSettings(null)
+        assertEquals(Triple(10, 5, true), Triple(back.skipForwardS, back.skipBackS, back.mediaKeysSkip))
+    }
+
     @Test fun liveBadgeSwitchSurvivesBackup() {
         val s = org.imdtv.iptvtv.data.settings.AppSettings(showLiveBadge = false)
         assertFalse(decodeBackup(encodeBackup(Backup(playlists = emptyList(), settings = BSettings.of(s)))).settings.toAppSettings(null).showLiveBadge)

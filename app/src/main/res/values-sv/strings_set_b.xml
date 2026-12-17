@@ -474,4 +474,10 @@
     <string name="set_h_updates">Uppdateringar</string>
     <string name="set_h_whats_locked">Vad som är låst</string>
     <string name="set_h_your_playlists">Dina playlistor</string>
+    <string name="set_b_skip_forward">Hoppa framåt</string>
+    <string name="set_b_skip_forward_expl">Hur långt Höger hoppar på live-pausfältet, och snabbspolning i filmer och serier. Standard: 30 s live, 15 s i filmer och serier.</string>
+    <string name="set_b_skip_back">Hoppa bakåt</string>
+    <string name="set_b_skip_back_expl">Hur långt Vänster hoppar bakåt på live-pausfältet, och bakåtspolning i filmer och serier. Standard: 30 s live, 5 s i filmer och serier.</string>
+    <string name="set_b_media_keys_skip">Spola i hopp</string>
+    <string name="set_b_media_keys_skip_expl">Med live-paus hoppar fjärrkontrollens spolknappar så här långt i stället för att spola i 2x, 3x, 4x.</string>
 </resources>

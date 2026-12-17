@@ -474,4 +474,10 @@
     <string name="set_h_updates">Updates</string>
     <string name="set_h_whats_locked">Wat is vergrendeld</string>
     <string name="set_h_your_playlists">Je playlists</string>
+    <string name="set_b_skip_forward">Vooruit springen</string>
+    <string name="set_b_skip_forward_expl">Hoe ver Rechts springt op de live-pauzebalk, en vooruitspoelen bij films en series. Standaard: 30 s live, 15 s bij films en series.</string>
+    <string name="set_b_skip_back">Terug springen</string>
+    <string name="set_b_skip_back_expl">Hoe ver Links terugspringt op de live-pauzebalk, en terugspoelen bij films en series. Standaard: 30 s live, 5 s bij films en series.</string>
+    <string name="set_b_media_keys_skip">Spoelen in sprongen</string>
+    <string name="set_b_media_keys_skip_expl">Met live pauze springen de spoelknoppen van de afstandsbediening met deze stappen in plaats van 2x, 3x, 4x te spoelen.</string>
 </resources>

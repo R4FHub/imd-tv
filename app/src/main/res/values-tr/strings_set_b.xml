@@ -474,4 +474,10 @@
     <string name="set_h_updates">Güncellemeler</string>
     <string name="set_h_whats_locked">Kilitli olanlar</string>
     <string name="set_h_your_playlists">Playlistleriniz</string>
+    <string name="set_b_skip_forward">İleri atla</string>
+    <string name="set_b_skip_forward_expl">Canlı duraklatma çubuğunda Sağ ile ve film ve dizilerde ileri sarmada ne kadar atlanacağı. Varsayılan: canlıda 30 sn, film ve dizilerde 15 sn.</string>
+    <string name="set_b_skip_back">Geri atla</string>
+    <string name="set_b_skip_back_expl">Canlı duraklatma çubuğunda Sol ile ve film ve dizilerde geri sarmada ne kadar geri gidileceği. Varsayılan: canlıda 30 sn, film ve dizilerde 5 sn.</string>
+    <string name="set_b_media_keys_skip">İleri ve geri sarmada atla</string>
+    <string name="set_b_media_keys_skip_expl">Canlı duraklatmada kumandanın ileri ve geri sarma tuşları 2x, 3x, 4x sarmak yerine bu kadar atlar.</string>
 </resources>

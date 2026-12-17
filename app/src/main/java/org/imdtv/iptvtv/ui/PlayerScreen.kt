@@ -113,7 +113,12 @@ fun PlayerScreen(player: PlayerManager, title: String, liveVm: LiveViewModel? = 
     val shifting = player.shifting.collectAsState().value && live
     val held = remember { ScanHold() }
     fun mediaKey(e: androidx.compose.ui.input.key.KeyEvent): Boolean {
-        if (e.key == Key.MediaRewind || e.key == Key.MediaFastForward) return held.key(e, if (e.key == Key.MediaRewind) -1 else 1, player)
+        if (e.key == Key.MediaRewind || e.key == Key.MediaFastForward) {
+            val dir = if (e.key == Key.MediaRewind) -1 else 1
+            if (!(shifting && player.mediaKeysSkip)) return held.key(e, dir, player)
+            if (e.type == KeyEventType.KeyDown) player.shiftBy(dir * player.skipMs(dir, org.imdtv.iptvtv.ui.live.SEEK_STEP_MS))
+            return true
+        }
         val act: () -> Unit = when (e.key) {
             Key.MediaPlayPause -> ({ player.shiftPause(player.player.playWhenReady) })
             Key.MediaPause -> ({ player.shiftPause(true) })
@@ -123,12 +128,19 @@ fun PlayerScreen(player: PlayerManager, title: String, liveVm: LiveViewModel? = 
         if (e.type == KeyEventType.KeyDown) act()
         return true
     }
+    // #202: FF/RW in movies and series step by Settings' amounts once set (else Media3's own 15 s / 5 s).
+    fun vodSkip(e: androidx.compose.ui.input.key.KeyEvent): Boolean {
+        val dir = when (e.key) { Key.MediaFastForward -> 1; Key.MediaRewind -> -1; else -> return false }
+        if (player.skipMs(dir, 0) == 0L) return false
+        if (e.type == KeyEventType.KeyDown) player.player.run { seekTo((currentPosition + dir * player.skipMs(dir, 0)).coerceIn(0, duration.takeIf { it > 0 } ?: Long.MAX_VALUE)) }
+        return true
+    }
     // Leaving full screen: the channel plays on (behind live) in the guide's preview.
     androidx.compose.runtime.DisposableEffect(live) { onDispose { if (live) player.shiftPause(false) } }
 
     Box(
         Modifier.fillMaxSize().background(Color.Black)
-            .onPreviewKeyEvent { lastKey = System.nanoTime(); (shifting || live && it.key == Key.MediaRewind) && mediaKey(it) || liveVm?.numberKey(it, true) == true },
+            .onPreviewKeyEvent { lastKey = System.nanoTime(); (shifting || live && it.key == Key.MediaRewind) && mediaKey(it) || !live && vodSkip(it) || liveVm?.numberKey(it, true) == true },
     ) {
         // 16:9 / 4:3: the view is boxed to that shape and the picture stretched to fill it; Fill zooms and crops.
         val box = when (aspect) { VideoAspect.WIDE -> 16f / 9; VideoAspect.STANDARD -> 4f / 3; else -> null }

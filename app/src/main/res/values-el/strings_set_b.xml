@@ -474,4 +474,10 @@
     <string name="set_h_updates">Ενημερώσεις</string>
     <string name="set_h_whats_locked">Τι είναι κλειδωμένο</string>
     <string name="set_h_your_playlists">Οι λίστες σας</string>
+    <string name="set_b_skip_forward">Μεταπήδηση εμπρός</string>
+    <string name="set_b_skip_forward_expl">Πόσο πηδά το Δεξί στη γραμμή παύσης ζωντανού και η γρήγορη κίνηση σε ταινίες και σειρές. Προεπιλογή: 30 δ. ζωντανά, 15 δ. σε ταινίες και σειρές.</string>
+    <string name="set_b_skip_back">Μεταπήδηση πίσω</string>
+    <string name="set_b_skip_back_expl">Πόσο πηδά πίσω το Αριστερό στη γραμμή παύσης ζωντανού και η επιστροφή σε ταινίες και σειρές. Προεπιλογή: 30 δ. ζωντανά, 5 δ. σε ταινίες και σειρές.</string>
+    <string name="set_b_media_keys_skip">Μεταπήδηση με γρήγορη κίνηση</string>
+    <string name="set_b_media_keys_skip_expl">Με την παύση ζωντανού, τα κουμπιά γρήγορης κίνησης και επιστροφής πηδούν κατά τα παραπάνω αντί για σάρωση 2x, 3x, 4x.</string>
 </resources>
