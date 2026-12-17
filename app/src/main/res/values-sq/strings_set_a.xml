@@ -382,4 +382,6 @@
     <string name="set_a_offset_minutes">Minuta</string>
     <string name="set_a_sources_yours">Burimet tuaja</string>
     <string name="set_a_sources_open">Burim i hapur</string>
+    <string name="set_a_capitalise">Emrat me shkronjë të madhe</string>
+    <string name="set_a_capitalise_expl">Emrat e kanaleve të shkruar të gjithë me shkronja të mëdha shfaqen si “Sky Movies Action”; inicialet si BBC, ITV dhe HD mbeten të mëdha</string>
 </resources>

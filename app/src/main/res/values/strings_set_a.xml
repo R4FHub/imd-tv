@@ -385,4 +385,6 @@
     <string name="set_a_offset_minutes">Minutes</string>
     <string name="set_a_sources_yours">Your sources</string>
     <string name="set_a_sources_open">Open-source</string>
+    <string name="set_a_capitalise">Capitalise Names</string>
+    <string name="set_a_capitalise_expl">Channel names written all in capitals show as “Sky Movies Action”; initials such as BBC, ITV and HD stay in capitals</string>
 </resources>

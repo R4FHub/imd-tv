@@ -129,7 +129,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             val start = startStack(hasProvider, s, last != null)
             if (start.last() is Screen.Player && last != null) {
                 startChannel.value = last
-                stack.value = listOf(Screen.Live, Screen.Player(last.displayName(org.imdtv.iptvtv.data.catalogue.channelStrip(c.db.providerDao().get(last.providerId)?.nameStrip, s.removeNameSymbols)), live = true))
+                stack.value = listOf(Screen.Live, Screen.Player(last.displayName(org.imdtv.iptvtv.data.catalogue.channelStrip(c.db.providerDao().get(last.providerId)?.nameStrip, s.removeNameSymbols, s.capitaliseNames)), live = true))
             } else {
                 stack.value = start
             }

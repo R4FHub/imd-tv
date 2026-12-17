@@ -108,6 +108,7 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
     private val borrowSibling = booleanPreferencesKey("borrow_sibling_guide")
     private val hideHeaders = booleanPreferencesKey("hide_header_channels")
     private val nameSymbols = booleanPreferencesKey("remove_name_symbols")
+    private val capitaliseNames = booleanPreferencesKey("capitalise_names")
     private val showDateTime = booleanPreferencesKey("show_date_time")
     private val showPing = booleanPreferencesKey("show_ping")
     private val showRecent = booleanPreferencesKey("show_recent")
@@ -234,6 +235,7 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
             borrowSiblingGuide = this[borrowSibling] ?: d.borrowSiblingGuide,
             hideHeaderChannels = this[hideHeaders] ?: d.hideHeaderChannels,
             removeNameSymbols = this[nameSymbols] ?: d.removeNameSymbols,
+            capitaliseNames = this[capitaliseNames] ?: d.capitaliseNames,
             showDateTime = this[showDateTime] ?: d.showDateTime,
             showPing = this[showPing] ?: d.showPing,
             showRecent = this[showRecent] ?: d.showRecent,
@@ -344,6 +346,7 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
         this[borrowSibling] = s.borrowSiblingGuide
         this[hideHeaders] = s.hideHeaderChannels
         this[nameSymbols] = s.removeNameSymbols
+        this[capitaliseNames] = s.capitaliseNames
         this[showDateTime] = s.showDateTime
         this[showPing] = s.showPing
         this[showRecent] = s.showRecent

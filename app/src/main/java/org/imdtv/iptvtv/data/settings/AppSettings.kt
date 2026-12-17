@@ -185,6 +185,8 @@ data class AppSettings(
     val hideHeaderChannels: Boolean = false,
     /** Channel names lose superscript / circled letters and symbols (ᴿᴬᵂ, ⓋⒾⓅ, ◉). */
     val removeNameSymbols: Boolean = false,
+    /** #216: channel names in all capitals shown capitalised ("Sky Movies Action"); initials stay. */
+    val capitaliseNames: Boolean = false,
     val themeColour: ThemeColour = ThemeColour.DEFAULT,
     /** Celestial Glass / Liquid Glass: near-black versions of the theme colour. */
     val themeDark: Boolean = false,

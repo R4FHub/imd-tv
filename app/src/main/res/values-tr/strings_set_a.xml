@@ -381,4 +381,6 @@
     <string name="set_a_offset_minutes">Dakika</string>
     <string name="set_a_sources_yours">Kaynaklarınız</string>
     <string name="set_a_sources_open">Açık kaynak</string>
+    <string name="set_a_capitalise">İsimleri büyük harfle başlat</string>
+    <string name="set_a_capitalise_expl">Tamamen büyük harfle yazılmış kanal adları “Sky Movies Action” olarak görünür; BBC, ITV ve HD gibi kısaltmalar büyük kalır</string>
 </resources>

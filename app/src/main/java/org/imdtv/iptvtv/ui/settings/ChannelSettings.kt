@@ -137,6 +137,9 @@ private fun ChannelsPageRows(vm: SettingsViewModel, first: FocusRequester, opene
         SwitchRow(stringResource(R.string.set_a_remove_symbols), stringResource(R.string.set_a_remove_symbols_expl), s.removeNameSymbols) { on ->
             vm.update { it.copy(removeNameSymbols = on) }
         }
+        SwitchRow(stringResource(R.string.set_a_capitalise), stringResource(R.string.set_a_capitalise_expl), s.capitaliseNames) { on ->
+            vm.update { it.copy(capitaliseNames = on) }
+        }
         SwitchRow(stringResource(R.string.set_a_hide_header), stringResource(R.string.set_a_hide_header_expl), s.hideHeaderChannels) { on ->
             vm.update { it.copy(hideHeaderChannels = on) }
         }
@@ -338,7 +341,7 @@ private fun ManageChannelsPage(vm: SettingsViewModel, first: FocusRequester, onC
     val channels = by?.let { vm.sorted(stored, it) } ?: stored
     var sortOpen by remember(cat.id) { mutableStateOf(false) }
     var toManual by remember(cat.id) { mutableStateOf<org.imdtv.iptvtv.data.db.ChannelEntity?>(null) }
-    val strip = org.imdtv.iptvtv.data.catalogue.channelStrip(vm.nameStrip.collectAsState().value, vm.settings.collectAsState().value.removeNameSymbols)
+    val strip = org.imdtv.iptvtv.data.catalogue.channelStrip(vm.nameStrip.collectAsState().value, vm.settings.collectAsState().value.removeNameSymbols, vm.settings.collectAsState().value.capitaliseNames)
     // Default: OK shows/hides one channel, hold OK moves it. "Select channels" switches to ticking many, then Save changes.
     var selecting by remember(cat.id) { mutableStateOf(false) }
     val selected = remember(cat.id) { androidx.compose.runtime.mutableStateListOf<Long>() }

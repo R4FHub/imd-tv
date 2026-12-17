@@ -381,4 +381,6 @@
     <string name="set_a_offset_minutes">Λεπτά</string>
     <string name="set_a_sources_yours">Οι πηγές σας</string>
     <string name="set_a_sources_open">Ανοιχτού κώδικα</string>
+    <string name="set_a_capitalise">Κεφαλαίο πρώτο γράμμα</string>
+    <string name="set_a_capitalise_expl">Ονόματα καναλιών γραμμένα όλα με κεφαλαία εμφανίζονται ως «Sky Movies Action»· αρκτικόλεξα όπως BBC, ITV και HD μένουν κεφαλαία</string>
 </resources>

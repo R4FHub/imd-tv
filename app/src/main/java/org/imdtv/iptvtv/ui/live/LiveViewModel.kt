@@ -78,7 +78,7 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
     private val c = (app as IptvApp).container
     private val guide = GuideRepository(c.db) { ch ->
         val s = c.settings.settings.first() // not the properties below: this can run while the view model is still being built
-        val name = ch.displayName(org.imdtv.iptvtv.data.catalogue.channelStrip(c.db.providerDao().get(ch.providerId)?.nameStrip, s.removeNameSymbols))
+        val name = ch.displayName(org.imdtv.iptvtv.data.catalogue.channelStrip(c.db.providerDao().get(ch.providerId)?.nameStrip, s.removeNameSymbols, s.capitaliseNames))
         if (nameGuideKey(ch) in s.nameGuideChannels) nameGuideTitle(name) else if (s.nameGuideAuto) eventTitle(name) else null
     }
     private val railRepo = RailRepository(c.db)
@@ -89,8 +89,8 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     /** Name clean-up list of the active playlist; edits in Settings show up in the guide at once. */
-    val strip: StateFlow<List<String>> = combine(provider, c.settings.settings.map { it.removeNameSymbols }.distinctUntilChanged()) { p, sym ->
-        org.imdtv.iptvtv.data.catalogue.channelStrip(p?.nameStrip, sym) }.distinctUntilChanged()
+    val strip: StateFlow<List<String>> = combine(provider, c.settings.settings.map { it.removeNameSymbols to it.capitaliseNames }.distinctUntilChanged()) { p, (sym, caps) ->
+        org.imdtv.iptvtv.data.catalogue.channelStrip(p?.nameStrip, sym, caps) }.distinctUntilChanged()
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     /** Playlist names by id: the player (#105) names the playing channel's, which needn't be the active one. */

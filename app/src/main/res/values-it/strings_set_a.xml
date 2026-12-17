@@ -381,4 +381,6 @@
     <string name="set_a_offset_minutes">Minuti</string>
     <string name="set_a_sources_yours">Le tue fonti</string>
     <string name="set_a_sources_open">Open source</string>
+    <string name="set_a_capitalise">Nomi con iniziale maiuscola</string>
+    <string name="set_a_capitalise_expl">I nomi dei canali scritti tutti in maiuscolo appaiono come «Sky Movies Action»; sigle come BBC, ITV e HD restano maiuscole</string>
 </resources>

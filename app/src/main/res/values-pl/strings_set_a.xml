@@ -403,4 +403,6 @@
     <string name="set_a_offset_minutes">Minuty</string>
     <string name="set_a_sources_yours">Twoje źródła</string>
     <string name="set_a_sources_open">Open source</string>
+    <string name="set_a_capitalise">Nazwy z wielkiej litery</string>
+    <string name="set_a_capitalise_expl">Nazwy kanałów pisane wielkimi literami pokazują się jako „Sky Movies Action”; skróty jak BBC, ITV i HD zostają wielkimi literami</string>
 </resources>

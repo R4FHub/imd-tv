@@ -381,4 +381,6 @@
     <string name="set_a_offset_minutes">Minuter</string>
     <string name="set_a_sources_yours">Dina källor</string>
     <string name="set_a_sources_open">Öppen källkod</string>
+    <string name="set_a_capitalise">Namn med stor begynnelsebokstav</string>
+    <string name="set_a_capitalise_expl">Kanalnamn skrivna helt i versaler visas som ”Sky Movies Action”; förkortningar som BBC, ITV och HD förblir versaler</string>
 </resources>

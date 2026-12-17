@@ -61,14 +61,14 @@ class SearchViewModel(app: Application) : AndroidViewModel(app) {
     /** null = nothing searched. */
     val results: StateFlow<SearchResults?> = searchFlow(query, c.search.version) { q ->
         val p = c.providerRepository.activeProviderId.first() ?: return@searchFlow SearchResults.EMPTY
-        val strip = org.imdtv.iptvtv.data.catalogue.channelStrip(c.db.providerDao().get(p)?.nameStrip, c.settings.settings.first().removeNameSymbols)
+        val strip = org.imdtv.iptvtv.data.catalogue.channelStrip(c.db.providerDao().get(p)?.nameStrip, c.settings.settings.first().removeNameSymbols, c.settings.settings.first().capitaliseNames)
         c.search.universal(p, strip, q) { k -> c.providerRepository.inUse(p, k) } // movies and series: every playlist in use
     }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     /** Guide (EPG) matches, split at midnight: airing or starting today, and later. Its own flow, so the slower guide never holds up the rest. */
     val guide: StateFlow<GuideResults?> = searchFlow(query, c.search.version) { q ->
         val p = c.providerRepository.activeProviderId.first() ?: return@searchFlow GuideResults.EMPTY
-        val strip = org.imdtv.iptvtv.data.catalogue.channelStrip(c.db.providerDao().get(p)?.nameStrip, c.settings.settings.first().removeNameSymbols)
+        val strip = org.imdtv.iptvtv.data.catalogue.channelStrip(c.db.providerDao().get(p)?.nameStrip, c.settings.settings.first().removeNameSymbols, c.settings.settings.first().capitaliseNames)
         val now = System.currentTimeMillis()
         guideResults(c.search.guide(p, strip, q, now), now)
     }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
@@ -78,7 +78,7 @@ class SearchViewModel(app: Application) : AndroidViewModel(app) {
         val p = c.providerRepository.activeProviderId.first()
         val s = c.settings.settings.first()
         if (p == null || !s.catchUpOn) return@searchFlow Section(emptyList(), 0)
-        val strip = org.imdtv.iptvtv.data.catalogue.channelStrip(c.db.providerDao().get(p)?.nameStrip, s.removeNameSymbols)
+        val strip = org.imdtv.iptvtv.data.catalogue.channelStrip(c.db.providerDao().get(p)?.nameStrip, s.removeNameSymbols, s.capitaliseNames)
         c.search.past(p, strip, q, System.currentTimeMillis()).let { Section(it.take(50), it.size) }
     }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
@@ -88,14 +88,14 @@ class SearchViewModel(app: Application) : AndroidViewModel(app) {
     // Observed, so tiles follow an edit of Channel name clean-up while this (activity-long) VM lives.
     val strip: StateFlow<List<String>> = c.providerRepository.activeProviderId
         .flatMapLatest { p -> p?.let { c.db.providerDao().observe(it) } ?: kotlinx.coroutines.flow.flowOf(null) }
-        .combine(c.settings.settings.map { it.removeNameSymbols }.distinctUntilChanged()) { p, sym -> org.imdtv.iptvtv.data.catalogue.channelStrip(p?.nameStrip, sym) }.distinctUntilChanged()
+        .combine(c.settings.settings.map { it.removeNameSymbols to it.capitaliseNames }.distinctUntilChanged()) { p, (sym, caps) -> org.imdtv.iptvtv.data.catalogue.channelStrip(p?.nameStrip, sym, caps) }.distinctUntilChanged()
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     /** Builds the name indexes while the user starts typing (the first build takes seconds on a Chromecast). */
     fun warm() {
         viewModelScope.launch {
             val p = c.providerRepository.activeProviderId.first() ?: return@launch
-            val strip = org.imdtv.iptvtv.data.catalogue.channelStrip(c.db.providerDao().get(p)?.nameStrip, c.settings.settings.first().removeNameSymbols)
+            val strip = org.imdtv.iptvtv.data.catalogue.channelStrip(c.db.providerDao().get(p)?.nameStrip, c.settings.settings.first().removeNameSymbols, c.settings.settings.first().capitaliseNames)
             c.search.warm(p, strip)
             listOf(Kind.MOVIE, Kind.SERIES).forEach { k -> c.providerRepository.inUse(p, k).drop(1).forEach { c.search.warm(it, strip, listOf(k)) } }
         }

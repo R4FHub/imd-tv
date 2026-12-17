@@ -52,7 +52,7 @@ class WatchNext(private val context: Context, private val db: AppDatabase, priva
         val out = ArrayList<Card>()
         if (s.homeLive) s.lastLiveChannelId?.let { db.channelDao().get(it) }?.let { ch ->
             if (ch.id != liveId) { liveId = ch.id; liveAt = System.currentTimeMillis() }
-            val name = ch.displayName(channelStrip(db.providerDao().get(ch.providerId)?.nameStrip, s.removeNameSymbols))
+            val name = ch.displayName(channelStrip(db.providerDao().get(ch.providerId)?.nameStrip, s.removeNameSymbols, s.capitaliseNames))
             val logo = shownLogo(ch, s.logoOrder)
             out += Card(LIVE, W.TYPE_CHANNEL, W.WATCH_NEXT_TYPE_NEXT, name, squareLogo(ch.id, logo) ?: logo.web(), W.ASPECT_RATIO_1_1, liveAt, live = true)
         }
