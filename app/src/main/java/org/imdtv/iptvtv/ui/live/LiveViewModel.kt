@@ -210,6 +210,21 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
     /** The link [previewed] plays: its own, or one of the channels merged into it. */
     private val previewedUrl = MutableStateFlow<String?>(null)
     private var playingSource = 0L
+
+    /** #221: when the sleep timer runs out live TV stops, so the box's own screensaver and standby take over. */
+    val sleepAt = MutableStateFlow<Long?>(null)
+    private var sleepJob: kotlinx.coroutines.Job? = null
+    fun setSleep(minutes: Int?) {
+        sleepJob?.cancel()
+        sleepAt.value = minutes?.let { System.currentTimeMillis() + it * 60_000L }
+        if (minutes != null) sleepJob = viewModelScope.launch {
+            delay(minutes * 60_000L - 60_000L)
+            android.widget.Toast.makeText(getApplication(), R.string.live_sleep_warning, android.widget.Toast.LENGTH_LONG).show()
+            delay(60_000L)
+            sleepAt.value = null
+            player.stop()
+        }
+    }
     init {
         // #189: a merged channel whose source can't be played moves on to its next source.
         player.giveUp = {

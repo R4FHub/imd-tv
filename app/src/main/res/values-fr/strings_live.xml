@@ -179,4 +179,10 @@
     <string name="tt_fastext_watch">OK Regarder</string>
     <string name="tt_fastext_options">Maintenir OK Options</string>
     <string name="tt_fastext_menu">Retour Menu</string>
+    <string name="live_menu_sleep">Minuterie de veille : %1$s</string>
+    <string name="live_sleep_title">Minuterie de veille</string>
+    <string name="live_sleep_off">Désactivée</string>
+    <string name="live_sleep_left">%1$d min restantes</string>
+    <string name="live_sleep_minutes">%1$d minutes</string>
+    <string name="live_sleep_warning">Minuterie de veille : le direct s’arrête dans 1 minute</string>
 </resources>

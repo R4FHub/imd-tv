@@ -176,4 +176,10 @@
     <string name="tt_fastext_watch">OK Watch</string>
     <string name="tt_fastext_options">Hold OK Options</string>
     <string name="tt_fastext_menu">Back Menu</string>
+    <string name="live_menu_sleep">Sleep timer: %1$s</string>
+    <string name="live_sleep_title">Sleep timer</string>
+    <string name="live_sleep_off">Off</string>
+    <string name="live_sleep_left">%1$d min left</string>
+    <string name="live_sleep_minutes">%1$d minutes</string>
+    <string name="live_sleep_warning">Sleep timer: live TV stops in 1 minute</string>
 </resources>

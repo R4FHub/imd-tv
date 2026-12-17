@@ -179,4 +179,10 @@
     <string name="tt_fastext_watch">OK Vezi</string>
     <string name="tt_fastext_options">Ține OK Opțiuni</string>
     <string name="tt_fastext_menu">Înapoi Meniu</string>
+    <string name="live_menu_sleep">Temporizator: %1$s</string>
+    <string name="live_sleep_title">Temporizator de oprire</string>
+    <string name="live_sleep_off">Oprit</string>
+    <string name="live_sleep_left">au rămas %1$d min</string>
+    <string name="live_sleep_minutes">%1$d minute</string>
+    <string name="live_sleep_warning">Temporizator: TV-ul live se oprește în 1 minut</string>
 </resources>

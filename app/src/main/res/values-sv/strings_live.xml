@@ -179,4 +179,10 @@
     <string name="tt_fastext_watch">OK Titta</string>
     <string name="tt_fastext_options">Håll OK Alternativ</string>
     <string name="tt_fastext_menu">Tillbaka Meny</string>
+    <string name="live_menu_sleep">Insomningstimer: %1$s</string>
+    <string name="live_sleep_title">Insomningstimer</string>
+    <string name="live_sleep_off">Av</string>
+    <string name="live_sleep_left">%1$d min kvar</string>
+    <string name="live_sleep_minutes">%1$d minuter</string>
+    <string name="live_sleep_warning">Insomningstimer: live-tv stoppas om 1 minut</string>
 </resources>

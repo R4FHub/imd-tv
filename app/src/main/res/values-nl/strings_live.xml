@@ -179,4 +179,10 @@
     <string name="tt_fastext_watch">OK Kijken</string>
     <string name="tt_fastext_options">OK lang Opties</string>
     <string name="tt_fastext_menu">Terug Menu</string>
+    <string name="live_menu_sleep">Slaaptimer: %1$s</string>
+    <string name="live_sleep_title">Slaaptimer</string>
+    <string name="live_sleep_off">Uit</string>
+    <string name="live_sleep_left">nog %1$d min</string>
+    <string name="live_sleep_minutes">%1$d minuten</string>
+    <string name="live_sleep_warning">Slaaptimer: live-tv stopt over 1 minuut</string>
 </resources>

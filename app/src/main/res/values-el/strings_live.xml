@@ -179,4 +179,10 @@
     <string name="tt_fastext_watch">OK Προβολή</string>
     <string name="tt_fastext_options">Κρατήστε OK Επιλογές</string>
     <string name="tt_fastext_menu">Πίσω Μενού</string>
+    <string name="live_menu_sleep">Χρονοδιακόπτης ύπνου: %1$s</string>
+    <string name="live_sleep_title">Χρονοδιακόπτης ύπνου</string>
+    <string name="live_sleep_off">Ανενεργός</string>
+    <string name="live_sleep_left">απομένουν %1$d λεπ.</string>
+    <string name="live_sleep_minutes">%1$d λεπτά</string>
+    <string name="live_sleep_warning">Χρονοδιακόπτης ύπνου: η ζωντανή TV σταματά σε 1 λεπτό</string>
 </resources>

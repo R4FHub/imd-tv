@@ -179,4 +179,10 @@
     <string name="tt_fastext_watch">OK Shiko</string>
     <string name="tt_fastext_options">Mbaj OK Opsione</string>
     <string name="tt_fastext_menu">Mbrapa Menu</string>
+    <string name="live_menu_sleep">Kohëmatësi i gjumit: %1$s</string>
+    <string name="live_sleep_title">Kohëmatësi i gjumit</string>
+    <string name="live_sleep_off">Joaktiv</string>
+    <string name="live_sleep_left">kanë mbetur %1$d min</string>
+    <string name="live_sleep_minutes">%1$d minuta</string>
+    <string name="live_sleep_warning">Kohëmatësi i gjumit: TV live ndalon pas 1 minute</string>
 </resources>

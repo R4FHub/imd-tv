@@ -179,4 +179,10 @@
     <string name="tt_fastext_watch">OK Ver</string>
     <string name="tt_fastext_options">Mantén OK Opciones</string>
     <string name="tt_fastext_menu">Atrás Menú</string>
+    <string name="live_menu_sleep">Temporizador: %1$s</string>
+    <string name="live_sleep_title">Temporizador de apagado</string>
+    <string name="live_sleep_off">Desactivado</string>
+    <string name="live_sleep_left">quedan %1$d min</string>
+    <string name="live_sleep_minutes">%1$d minutos</string>
+    <string name="live_sleep_warning">Temporizador: la TV en directo se detiene en 1 minuto</string>
 </resources>

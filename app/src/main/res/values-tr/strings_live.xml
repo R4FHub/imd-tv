@@ -179,4 +179,10 @@
     <string name="tt_fastext_watch">OK İzle</string>
     <string name="tt_fastext_options">OK basılı tut Seçenekler</string>
     <string name="tt_fastext_menu">Geri Menü</string>
+    <string name="live_menu_sleep">Uyku zamanlayıcı: %1$s</string>
+    <string name="live_sleep_title">Uyku zamanlayıcı</string>
+    <string name="live_sleep_off">Kapalı</string>
+    <string name="live_sleep_left">%1$d dk kaldı</string>
+    <string name="live_sleep_minutes">%1$d dakika</string>
+    <string name="live_sleep_warning">Uyku zamanlayıcı: canlı TV 1 dakika içinde duracak</string>
 </resources>

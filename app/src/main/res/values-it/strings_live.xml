@@ -179,4 +179,10 @@
     <string name="tt_fastext_watch">OK Guarda</string>
     <string name="tt_fastext_options">OK lungo Opzioni</string>
     <string name="tt_fastext_menu">Indietro Menu</string>
+    <string name="live_menu_sleep">Timer di spegnimento: %1$s</string>
+    <string name="live_sleep_title">Timer di spegnimento</string>
+    <string name="live_sleep_off">Off</string>
+    <string name="live_sleep_left">%1$d min rimasti</string>
+    <string name="live_sleep_minutes">%1$d minuti</string>
+    <string name="live_sleep_warning">Timer di spegnimento: la TV in diretta si ferma tra 1 minuto</string>
 </resources>

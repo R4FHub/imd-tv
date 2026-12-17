@@ -179,4 +179,10 @@
     <string name="tt_fastext_watch">OK Oglądaj</string>
     <string name="tt_fastext_options">Przytrzymaj OK Opcje</string>
     <string name="tt_fastext_menu">Wstecz Menu</string>
+    <string name="live_menu_sleep">Wyłącznik czasowy: %1$s</string>
+    <string name="live_sleep_title">Wyłącznik czasowy</string>
+    <string name="live_sleep_off">Wył.</string>
+    <string name="live_sleep_left">zostało %1$d min</string>
+    <string name="live_sleep_minutes">%1$d minut</string>
+    <string name="live_sleep_warning">Wyłącznik czasowy: telewizja na żywo zatrzyma się za 1 minutę</string>
 </resources>
