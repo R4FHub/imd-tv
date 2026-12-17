@@ -861,6 +861,9 @@ private class StreamAspectVideoRenderer(
     private fun decoderSarIsSquare(m: android.media.MediaFormat) =
         m.containsKey(SAR_W) && m.containsKey(SAR_H) && m.getInteger(SAR_W) == m.getInteger(SAR_H)
     private companion object { const val SAR_W = "sar-width"; const val SAR_H = "sar-height" }
+    // Amlogic (#169): each new surface (preview <-> full screen) left the decoder a few picture buffers short, until the
+    // picture stopped with the sound still playing. A new surface gets a fresh decoder there instead.
+    override fun codecNeedsSetOutputSurfaceWorkaround(name: String) = name.contains("amlogic", ignoreCase = true) || super.codecNeedsSetOutputSurfaceWorkaround(name)
 }
 
 /** Live pause (#79): half the [free] space (250 MB always left: an 8 GB Chromecast has 500–640 MB), 0 when that is too little to be worth it. */
