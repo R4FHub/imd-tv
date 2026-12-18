@@ -348,6 +348,8 @@ data class AppSettings(
     val vodTabs: Boolean = true,
     /** #134: Movies and Series' All is one poster grid of every shown category, in [vodSort] order, instead of a row per category. */
     val vodAllOneList: Boolean = false,
+    /** #176: playlist ids in the user's order (Move up/down), comma-separated; the rest follow by name. Per box: not backed up (ids differ). */
+    val playlistOrder: String = "",
     /** #201: a Recently added category (newest first, by the playlist's added date) after Continue watching. */
     val vodRecentlyAdded: Boolean = false,
     /** Sport keys (data.sports.Sport.key) Change sport cycles through. */

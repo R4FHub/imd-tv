@@ -405,4 +405,7 @@
     <string name="set_a_sources_open">Open source</string>
     <string name="set_a_capitalise">Nazwy z wielkiej litery</string>
     <string name="set_a_capitalise_expl">Nazwy kanałów pisane wielkimi literami pokazują się jako „Sky Movies Action”; skróty jak BBC, ITV i HD zostają wielkimi literami</string>
+    <string name="set_a_move_up">Przenieś w górę</string>
+    <string name="set_a_move_down">Przenieś w dół</string>
+    <string name="set_a_move_playlist_expl">Pozycja %1$d z %2$d na liście playlist, kategorii i w wyszukiwaniu</string>
 </resources>

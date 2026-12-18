@@ -383,4 +383,7 @@
     <string name="set_a_sources_open">Código aberto</string>
     <string name="set_a_capitalise">Nomes com maiúscula inicial</string>
     <string name="set_a_capitalise_expl">Nomes de canais escritos todos em maiúsculas aparecem como “Sky Movies Action”; siglas como BBC, ITV e HD ficam em maiúsculas</string>
+    <string name="set_a_move_up">Mover para cima</string>
+    <string name="set_a_move_down">Mover para baixo</string>
+    <string name="set_a_move_playlist_expl">Número %1$d de %2$d na lista de listas, de categorias e na pesquisa</string>
 </resources>

@@ -1,5 +1,6 @@
 package org.imdtv.iptvtv.ui.settings
 
+import org.imdtv.iptvtv.data.repo.inPlaylistOrder
 import org.imdtv.iptvtv.R
 import android.util.Log
 import androidx.room.withTransaction
@@ -114,7 +115,7 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
 
     // --- Playlists and TV guide ---
 
-    val providers: StateFlow<List<ProviderEntity>> = c.db.providerDao().observeAll().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+    val providers: StateFlow<List<ProviderEntity>> = kotlinx.coroutines.flow.combine(c.db.providerDao().observeAll(), c.settings.settings.map { it.playlistOrder }) { l, o -> l.inPlaylistOrder(o) }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     fun sources(providerId: Long): Flow<List<EpgSourceEntity>> = c.db.epgDao().observeSources(providerId)
 
@@ -173,6 +174,14 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /** #176: [id] one place up ([by] -1) or down among the playlists (media servers are listed apart, so left out). */
+    fun movePlaylist(id: Long, by: Int) {
+        val ids = providers.value.filter { !it.type.mediaServer }.map { it.id }.toMutableList()
+        val i = ids.indexOf(id); val j = i + by
+        if (i < 0 || j !in ids.indices) return
+        java.util.Collections.swap(ids, i, j)
+        update { it.copy(playlistOrder = ids.joinToString(",")) }
+    }
     fun setEnabled(id: Long, on: Boolean) { viewModelScope.launch { c.db.providerDao().setEnabled(id, on) } }
 
     fun updatePlaylist(id: Long) {

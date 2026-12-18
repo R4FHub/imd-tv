@@ -394,4 +394,7 @@
     <string name="set_a_sources_open">Open-source</string>
     <string name="set_a_capitalise">Nume cu inițială mare</string>
     <string name="set_a_capitalise_expl">Numele canalelor scrise numai cu majuscule apar ca „Sky Movies Action”; inițialele precum BBC, ITV și HD rămân cu majuscule</string>
+    <string name="set_a_move_up">Mută sus</string>
+    <string name="set_a_move_down">Mută jos</string>
+    <string name="set_a_move_playlist_expl">Numărul %1$d din %2$d în lista de playlisturi, de categorii și în căutare</string>
 </resources>

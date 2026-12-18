@@ -118,6 +118,13 @@ fun PlaylistPage(
             else providers.filter { it.id != id && it.enabled }.minByOrNull { it.type.mediaServer }?.let { vm.setEnabled(id, false); onUse(it.id) }
         }
         if (p.type == org.imdtv.iptvtv.data.db.ProviderType.XTREAM) AccountRow(vm, p)
+        // #176: the playlists' order in Settings, the categories list and All/Search.
+        val order = providers.filter { !it.type.mediaServer }.map { it.id }
+        if (!plex && order.size > 1) {
+            val at = order.indexOf(id)
+            SettingRow(stringResource(R.string.set_a_move_up), stringResource(R.string.set_a_move_playlist_expl, at + 1, order.size), null, enabled = at > 0) { vm.movePlaylist(id, -1) }
+            SettingRow(stringResource(R.string.set_a_move_down), stringResource(R.string.set_a_move_playlist_expl, at + 1, order.size), null, enabled = at < order.size - 1) { vm.movePlaylist(id, 1) }
+        }
         SettingRow(stringResource(if (plex) R.string.set_a_update_server else R.string.set_a_update_playlist), update[id] ?: updatedLabel(p.lastSync), null) { vm.updatePlaylist(id) }
         listOf(org.imdtv.iptvtv.data.model.Kind.LIVE to R.string.set_a_kind_live, org.imdtv.iptvtv.data.model.Kind.MOVIE to R.string.set_a_kind_movies, org.imdtv.iptvtv.data.model.Kind.SERIES to R.string.set_a_kind_series).filter { !plex || it.first != org.imdtv.iptvtv.data.model.Kind.LIVE }.forEach { (kind, labelRes) ->
             val on = p.loads(kind)

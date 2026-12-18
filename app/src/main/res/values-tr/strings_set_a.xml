@@ -383,4 +383,7 @@
     <string name="set_a_sources_open">Açık kaynak</string>
     <string name="set_a_capitalise">İsimleri büyük harfle başlat</string>
     <string name="set_a_capitalise_expl">Tamamen büyük harfle yazılmış kanal adları “Sky Movies Action” olarak görünür; BBC, ITV ve HD gibi kısaltmalar büyük kalır</string>
+    <string name="set_a_move_up">Yukarı taşı</string>
+    <string name="set_a_move_down">Aşağı taşı</string>
+    <string name="set_a_move_playlist_expl">Listelerde, kategori listesinde ve aramada %2$d içinde %1$d. sıra</string>
 </resources>

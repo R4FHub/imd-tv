@@ -22,12 +22,12 @@ data class OtherPlaylist(val provider: ProviderEntity, val categories: List<Pair
  * switches) or with nothing to show is left out; hidden categories stay hidden.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
-fun otherPlaylists(db: AppDatabase, activeId: Flow<Long?>, kind: Flow<Kind>): Flow<List<OtherPlaylist>> =
+fun otherPlaylists(db: AppDatabase, activeId: Flow<Long?>, kind: Flow<Kind>, order: Flow<String> = kotlinx.coroutines.flow.flowOf("")): Flow<List<OtherPlaylist>> =
     combine(
         activeId, kind,
         // Only what the sections show: the provider row also changes on every sync (lastSync).
-        db.providerDao().observeAll().distinctUntilChanged { a, b -> a.map(::sectionKey) == b.map(::sectionKey) },
-    ) { active, k, providers -> k to providers.filter { it.id != active && it.enabled && it.loads(k) } }
+        db.providerDao().observeAll().distinctUntilChanged { a, b -> a.map(::sectionKey) == b.map(::sectionKey) }, order,
+    ) { active, k, providers, o -> k to providers.inPlaylistOrder(o).filter { it.id != active && it.enabled && it.loads(k) } }
         .flatMapLatest { (k, list) ->
             if (list.isEmpty()) flowOf(emptyList())
             else combine(list.map { p -> section(db, p, k) }) { s -> s.filter { it.categories.isNotEmpty() } }
@@ -45,4 +45,11 @@ private fun section(db: AppDatabase, p: ProviderEntity, k: Kind): Flow<OtherPlay
     return combine(db.categoryDao().observeVisible(p.id, k), counts.map { n -> n.associate { it.categoryId to it.n } }) { cats, n ->
         OtherPlaylist(p, cats.map { it.cleaned(strip) to (n[it.id] ?: 0) }.filter { it.second > 0 })
     }
+}
+
+/** #176: [order] (Settings › Playlists › Move up/down: ids, comma-separated) first; the rest keep their order (by name). */
+fun List<ProviderEntity>.inPlaylistOrder(order: String): List<ProviderEntity> {
+    if (order.isEmpty()) return this
+    val ids = order.split(',').mapNotNull { it.toLongOrNull() }
+    return sortedBy { p -> ids.indexOf(p.id).let { if (it < 0) Int.MAX_VALUE else it } }
 }

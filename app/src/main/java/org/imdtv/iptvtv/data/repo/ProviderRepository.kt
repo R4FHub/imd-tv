@@ -42,6 +42,8 @@ class ProviderRepository(
     private val afterSync: suspend (Long) -> Unit = {},
 ) {
     private val activeKey = longPreferencesKey("active_provider_id")
+    /** #176: the same DataStore as Settings, so its playlist order is read here directly. */
+    private suspend fun playlistOrder() = prefs.data.first()[androidx.datastore.preferences.core.stringPreferencesKey("playlist_order")].orEmpty()
 
     /**
      * A stored id whose playlist is gone (a crash between delete and the switch) reads as the first playlist left.
@@ -55,7 +57,7 @@ class ProviderRepository(
 
     /** [active], then the other playlists switched on with [k] loaded, by name: what All and Search cover. */
     suspend fun inUse(active: Long, k: Kind): List<Long> =
-        listOf(active) + db.providerDao().all().filter { it.id != active && it.enabled && it.loads(k) }.sortedBy { it.name }.map { it.id }
+        listOf(active) + db.providerDao().all().inPlaylistOrder(playlistOrder()).filter { it.id != active && it.enabled && it.loads(k) }.map { it.id }
 
     private val resumeChecked = java.util.concurrent.ConcurrentHashMap<Long, Long>()
 

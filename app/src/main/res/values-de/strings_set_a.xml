@@ -383,4 +383,7 @@
     <string name="set_a_sources_open">Open Source</string>
     <string name="set_a_capitalise">Namen in Groß-/Kleinschreibung</string>
     <string name="set_a_capitalise_expl">Senderamen ganz in Großbuchstaben erscheinen als „Sky Movies Action“; Abkürzungen wie BBC, ITV und HD bleiben groß</string>
+    <string name="set_a_move_up">Nach oben</string>
+    <string name="set_a_move_down">Nach unten</string>
+    <string name="set_a_move_playlist_expl">Nummer %1$d von %2$d in der Playlist-Liste, der Kategorienliste und der Suche</string>
 </resources>

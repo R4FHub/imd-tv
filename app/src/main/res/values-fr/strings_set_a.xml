@@ -383,4 +383,7 @@
     <string name="set_a_sources_open">Open source</string>
     <string name="set_a_capitalise">Noms en minuscules</string>
     <string name="set_a_capitalise_expl">Les noms de chaîne tout en majuscules s’affichent comme « Sky Movies Action » ; les sigles comme BBC, ITV et HD restent en majuscules</string>
+    <string name="set_a_move_up">Monter</string>
+    <string name="set_a_move_down">Descendre</string>
+    <string name="set_a_move_playlist_expl">Numéro %1$d sur %2$d dans la liste des playlists, des catégories et la recherche</string>
 </resources>

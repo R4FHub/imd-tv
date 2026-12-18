@@ -383,4 +383,7 @@
     <string name="set_a_sources_open">Öppen källkod</string>
     <string name="set_a_capitalise">Namn med stor begynnelsebokstav</string>
     <string name="set_a_capitalise_expl">Kanalnamn skrivna helt i versaler visas som ”Sky Movies Action”; förkortningar som BBC, ITV och HD förblir versaler</string>
+    <string name="set_a_move_up">Flytta upp</string>
+    <string name="set_a_move_down">Flytta ner</string>
+    <string name="set_a_move_playlist_expl">Nummer %1$d av %2$d i spellistorna, kategorilistan och sökningen</string>
 </resources>

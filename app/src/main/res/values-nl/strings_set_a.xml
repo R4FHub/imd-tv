@@ -383,4 +383,7 @@
     <string name="set_a_sources_open">Open source</string>
     <string name="set_a_capitalise">Namen met hoofdletter</string>
     <string name="set_a_capitalise_expl">Zendernamen helemaal in hoofdletters worden “Sky Movies Action”; afkortingen zoals BBC, ITV en HD blijven in hoofdletters</string>
+    <string name="set_a_move_up">Omhoog</string>
+    <string name="set_a_move_down">Omlaag</string>
+    <string name="set_a_move_playlist_expl">Nummer %1$d van %2$d in de playlistlijst, de categorielijst en zoeken</string>
 </resources>
