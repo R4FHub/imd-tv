@@ -447,12 +447,19 @@ class MainActivity : ComponentActivity() {
                             menuFocus, org.imdtv.iptvtv.ui.visibleTabs(settings.recordingOn, settings.sportsTab))
                     } else screens(null)
                     // keyed: live → catch-up (Restart) swaps one Player for another here, and PlayerScreen's live-only state calls must not be reused
-                    (top as? Screen.Player ?: leaving)?.let { p -> androidx.compose.runtime.key(p) { PlayerScreen(app.player, p.title, live.takeIf { p.live }, onGuide = { app.back() }, matchFrameRate = settings.matchFrameRate, showClock = settings.playerClock == org.imdtv.iptvtv.data.settings.PlayerClock.ALL ||
+                    (top as? Screen.Player ?: leaving)?.let { p -> androidx.compose.runtime.key(p) {
+                        // Read every time, never inside a ?.let: a state read only once a film's url is known shifted Compose's slots (crash on a film's start).
+                        val playingUrl = app.player.playingUrl.collectAsState().value
+                        val intro = vod.intro.collectAsState().value
+                        val autoNext = vod.autoplayNext.collectAsState().value
+                        val after = remember(playingUrl, p.live) { if (p.live) null else playingUrl?.let(vod::nextAfter) }
+                        val stackNow = app.stack.collectAsState().value
+                        val detailsNow = vod.details.collectAsState().value
+                        PlayerScreen(app.player, p.title, live.takeIf { p.live }, onGuide = { app.back() }, matchFrameRate = settings.matchFrameRate, showClock = settings.playerClock == org.imdtv.iptvtv.data.settings.PlayerClock.ALL ||
                             settings.playerClock == org.imdtv.iptvtv.data.settings.PlayerClock.LIVE && p.live, aspect = settings.videoAspect,
-                            intro = vod.intro.collectAsState().value?.takeIf { !p.live && it.first == app.player.playingUrl.collectAsState().value }?.second,
-                            next = app.player.playingUrl.collectAsState().value?.takeIf { !p.live }?.let { url ->
-                                val auto = vod.autoplayNext.collectAsState().value
-                                val after = remember(url) { vod.nextAfter(url) }
+                            intro = intro?.takeIf { !p.live && it.first == playingUrl }?.second,
+                            next = playingUrl?.takeIf { !p.live }?.let { url ->
+                                val auto = autoNext
                                 if (after == null) null else org.imdtv.iptvtv.ui.NextUp(url, auto, onStay = { vod.stayOn(url) }, onPlay = {
                                     vod.playNext(url, pressed = true)?.let { (item, ep) -> app.retitlePlayer(getString(org.imdtv.iptvtv.R.string.vod_episode_title, item.name, ep.season, ep.number)) }
                                 })
@@ -462,9 +469,9 @@ class MainActivity : ComponentActivity() {
                                 if (themeId == ThemeId.CELESTIAL_Q) live.qHome = false; app.back() },
                             onSettings = { app.openSettings(org.imdtv.iptvtv.ui.settings.SettingsGroup.PLAYLISTS) },
                             // 1.3 glass themes: the title's year, genre and rating over the controls (from the details page it was played from).
-                            glassInfo = if (p.live || !glassBar) null else app.stack.collectAsState().value.lastOrNull { it is Screen.Detail }.let { d ->
+                            glassInfo = if (p.live || !glassBar) null else stackNow.lastOrNull { it is Screen.Detail }.let { d ->
                                 val item = (d as? Screen.Detail)?.item
-                                val genre = item?.let { vod.details.collectAsState().value[it.kind to it.id]?.genre }
+                                val genre = item?.let { detailsNow[it.kind to it.id]?.genre }
                                 listOfNotNull(item?.year?.toString(), genre, item?.rating?.takeIf { it > 0 }?.let { "★ %.1f".format(it) }).joinToString(" · ")
                             }) } }
                     // Connection questions and recording notices, over every screen.
