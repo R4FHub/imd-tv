@@ -308,7 +308,7 @@ class PlayerManager(private val context: Context) {
         fun mbit(bps: Long) = "%.1f Mbit/s".format(java.util.Locale.ROOT, bps / 1_000_000.0)
         return listOfNotNull(
             v?.let { "Video ${it.width}x${it.height} ${mime(it)}" + (it.frameRate.takeIf { r -> r > 0 } ?: measuredFps)?.let { r -> " %.2f fps".format(java.util.Locale.ROOT, r) }.orEmpty() },
-            v?.bitrate?.takeIf { it > 0 }?.let { "Video bitrate ${mbit(it.toLong())}" } ?: v?.let { measuredRate()?.let { "Stream bitrate ${mbit(it)} (measured)" } },
+            v?.bitrate?.takeIf { it > 0 }?.let { "Video bitrate ${mbit(it.toLong())}" } ?: v?.let { measuredRate()?.takeIf { it > 0 }?.let { "Stream bitrate ${mbit(it)} (measured)" } },
             videoDecoderName?.takeIf { v != null }?.let { "Video decoder $it" },
             p.videoDecoderCounters?.takeIf { v != null }?.let { "Frames shown ${it.renderedOutputBufferCount}, dropped ${it.droppedBufferCount}" },
             a?.let { "Audio ${mime(it)} ${it.channelCount} ch ${it.sampleRate} Hz" },
@@ -496,7 +496,9 @@ class PlayerManager(private val context: Context) {
                 androidx.media3.datasource.DataSource.Factory { hls.source() }
             }
             keepBytes > 0 -> {
-                val ts = Timeshift(newShiftFiles(), LiveTsDataSource(http.createDataSource(), retries = 8),
+                // #198: the player reads live pause's file, so Stats measures the recording instead.
+                // shortcut: HLS live pause isn't counted (Stats leaves the line out), count HlsShift's reads if asked.
+                val ts = Timeshift(newShiftFiles(), LiveTsDataSource(http.createDataSource().apply { addTransferListener(readCounter) }, retries = 8),
                     androidx.media3.datasource.DataSpec(android.net.Uri.parse(req.url)), timeshiftMinutes * 60_000L, keepBytes).start()
                 shift = ts
                 shiftBase = null
