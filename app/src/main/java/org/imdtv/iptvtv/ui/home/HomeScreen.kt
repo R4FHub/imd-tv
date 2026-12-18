@@ -228,8 +228,15 @@ private fun ChannelCard(ch: ChannelEntity, p: GuideProgramme?, now: Long, name: 
     FocusBox(onClick = onClick, onFocused = onFocused, modifier = modifier) { f ->
         Column(Modifier.width(196.dp)) {
             Box(Modifier.fillMaxWidth().height(110.dp).clip(RoundedCornerShape(10.dp)).glass(RoundedCornerShape(10.dp)).background(Color(0x26FFFFFF))
-                .border(if (f) 3.dp else 1.dp, if (f) Color.White else Color(0x40FFFFFF), RoundedCornerShape(10.dp)).padding(18.dp)) {
-                ChannelLogo(ch, logoSource, Modifier.fillMaxSize())
+                .border(if (f) 3.dp else 1.dp, if (f) Color.White else Color(0x40FFFFFF), RoundedCornerShape(10.dp))) {
+                // The programme's own picture when the guide has one (the logo small in its corner), else the logo.
+                val pic = p?.icon
+                if (pic != null) {
+                    coil.compose.AsyncImage(pic, null, contentScale = androidx.compose.ui.layout.ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                    Box(Modifier.padding(6.dp).size(width = 44.dp, height = 26.dp).clip(RoundedCornerShape(4.dp)).background(Color(0x99000000)).padding(3.dp)) {
+                        ChannelLogo(ch, logoSource, Modifier.fillMaxSize())
+                    }
+                } else ChannelLogo(ch, logoSource, Modifier.fillMaxSize().padding(18.dp))
             }
             Text(p?.title ?: name, fontSize = 13.sp, fontWeight = FontWeight.Medium, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
             Text(name, fontSize = 11.sp, color = LocalTheme.current.colors.muted, maxLines = 1, overflow = TextOverflow.Ellipsis)

@@ -8,7 +8,8 @@ import org.imdtv.iptvtv.data.epg.effectiveOffsetMinutes
 
 /** A programme on a channel's own clock (EPG offset already applied). */
 data class GuideProgramme(val title: String, val desc: String?, val episodeNum: String?, val start: Long, val stop: Long, val ageRating: Int? = null,
-                          /** Made from the channel's name (name as guide): no real times or description to show. */ val fromName: Boolean = false)
+                          /** Made from the channel's name (name as guide): no real times or description to show. */ val fromName: Boolean = false,
+                          /** The guide's picture for it (XMLTV <icon>), when the guide has one. */ val icon: String? = null)
 
 /**
  * Channel name as guide (flchamp89, 8 Dec): event channels (ESPN+, Big Ten+, …) carry the event in their name and have no guide.
@@ -44,7 +45,7 @@ class GuideRepository(private val db: AppDatabase,
             .groupBy { it.epgChannelKey }
         return withNames(channels, offsets.mapValues { (_, ko) ->
             val (key, off) = ko
-            byKey[key].orEmpty().map { GuideProgramme(it.title, it.desc, it.episodeNum, it.start + off, it.stop + off, it.ageRating) }
+            byKey[key].orEmpty().map { GuideProgramme(it.title, it.desc, it.episodeNum, it.start + off, it.stop + off, it.ageRating, icon = it.icon) }
                 .filter { it.stop > from && it.start < to }
                 .sortedBy { it.start }
         }, from, to)
