@@ -124,7 +124,7 @@ val HOME_ROWS = listOf("movies" to R.string.home_row_movies, "series" to R.strin
 
 /** Home's content rows top to bottom: the saved order ([AppSettings.homeOrder]), unknown keys dropped and any missing row added at the end. */
 fun homeRowOrder(saved: List<String>): List<String> {
-    val all = listOf("sport", "favourites", "movies", "series", "recent") // the default: SportsHub's games first, then favourites
+    val all = listOf("sport", "favourites", "recent", "movies", "series") // the default: sport first, then favourites and recently watched
     return saved.filter { it in all }.distinct() + all.filter { it !in saved }
 }
 
