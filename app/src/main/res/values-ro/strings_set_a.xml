@@ -429,4 +429,20 @@
     <string name="set_a_top_reset">Resetează meniul de sus</string>
     <string name="set_a_top_reset_expl">Ordinea, numele și aspectul obișnuite</string>
     <string name="set_a_top_move_expl">Numărul %1$d din %2$d în meniul de sus</string>
+    <!-- 1.3 Home and Multiview -->
+    <string name="home_row_movies">Continuă vizionarea · Filme</string>
+    <string name="home_row_series">Continuă vizionarea · Seriale</string>
+    <string name="home_row_favourites">Favorite acum</string>
+    <string name="home_row_sport">Sport acum</string>
+    <string name="home_row_recent">Vizionate recent</string>
+    <string name="home_row_multiview">Multi-Watch</string>
+    <string name="home_multiview_card">Creează propriul Multi-Watch</string>
+    <string name="set_a_page_home">Acasă</string>
+    <string name="set_a_page_home_expl">Ce rânduri afișează Acasă</string>
+    <string name="set_a_home_row_expl">Afișat în Acasă când are conținut</string>
+    <string name="multi_create_title">Creează propriul Multi-Watch</string>
+    <string name="multi_create_sub">Alege până la %1$d canale</string>
+    <string name="multi_watch_n">Vezi în Multi-Watch (%1$d)</string>
+    <string name="multi_selected">Selectat</string>
+    <string name="multi_add_tile">Adaugă un canal</string>
 </resources>

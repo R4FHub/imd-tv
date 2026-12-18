@@ -179,17 +179,17 @@ class BackupTest {
 
     @Test fun topMenuRoundTrips() {
         val s = AppSettings(topMenuOrder = listOf("SETTINGS", "LIVE"), topMenuNames = mapOf("LIVE" to "TV Guide = now"), topMenuHidden = setOf("SPORTS"),
-            topMenuStyle = TopMenuStyle.ICON, topMenuDim = TopMenuDim.STRONG, topMenuOpenOnHighlight = true)
+            topMenuStyle = TopMenuStyle.ICON, topMenuDim = TopMenuDim.STRONG, topMenuOpenOnHighlight = true, homeHidden = setOf("sport"))
         val back = decodeBackup(encodeBackup(Backup(playlists = emptyList(), settings = BSettings.of(s)))).settings.toAppSettings(null)
-        assertEquals(listOf(s.topMenuOrder, s.topMenuNames, s.topMenuHidden, s.topMenuStyle, s.topMenuDim, s.topMenuOpenOnHighlight),
-            listOf(back.topMenuOrder, back.topMenuNames, back.topMenuHidden, back.topMenuStyle, back.topMenuDim, back.topMenuOpenOnHighlight))
+        assertEquals(listOf(s.topMenuOrder, s.topMenuNames, s.topMenuHidden, s.topMenuStyle, s.topMenuDim, s.topMenuOpenOnHighlight, s.homeHidden),
+            listOf(back.topMenuOrder, back.topMenuNames, back.topMenuHidden, back.topMenuStyle, back.topMenuDim, back.topMenuOpenOnHighlight, back.homeHidden))
     }
 
     @Test fun oldBackupWithoutTopMenuStillDecodes() {
         val d = AppSettings()
         val back = decodeBackup("""{"version": 1, "playlists": [], "settings": {}}""").settings.toAppSettings(null)
-        assertEquals(listOf(d.topMenuOrder, d.topMenuNames, d.topMenuHidden, d.topMenuStyle, d.topMenuDim, d.topMenuOpenOnHighlight),
-            listOf(back.topMenuOrder, back.topMenuNames, back.topMenuHidden, back.topMenuStyle, back.topMenuDim, back.topMenuOpenOnHighlight))
+        assertEquals(listOf(d.topMenuOrder, d.topMenuNames, d.topMenuHidden, d.topMenuStyle, d.topMenuDim, d.topMenuOpenOnHighlight, d.homeHidden),
+            listOf(back.topMenuOrder, back.topMenuNames, back.topMenuHidden, back.topMenuStyle, back.topMenuDim, back.topMenuOpenOnHighlight, back.homeHidden))
     }
 
     @Test fun oldBackupWithoutChannelOrderStillDecodes() {

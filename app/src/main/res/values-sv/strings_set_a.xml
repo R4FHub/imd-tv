@@ -418,4 +418,20 @@
     <string name="set_a_top_reset">Återställ övre menyn</string>
     <string name="set_a_top_reset_expl">Vanlig ordning, vanliga namn och utseende</string>
     <string name="set_a_top_move_expl">Nummer %1$d av %2$d i toppmenyn</string>
+    <!-- 1.3 Home and Multiview -->
+    <string name="home_row_movies">Fortsätt titta · Filmer</string>
+    <string name="home_row_series">Fortsätt titta · Serier</string>
+    <string name="home_row_favourites">Favoriter just nu</string>
+    <string name="home_row_sport">Sport just nu</string>
+    <string name="home_row_recent">Senast sedda</string>
+    <string name="home_row_multiview">Multi-Watch</string>
+    <string name="home_multiview_card">Skapa din egen Multi-Watch</string>
+    <string name="set_a_page_home">Hem</string>
+    <string name="set_a_page_home_expl">Vilka rader Hem visar</string>
+    <string name="set_a_home_row_expl">Visas på Hem när den har innehåll</string>
+    <string name="multi_create_title">Skapa din egen Multi-Watch</string>
+    <string name="multi_create_sub">Välj upp till %1$d kanaler</string>
+    <string name="multi_watch_n">Titta i Multi-Watch (%1$d)</string>
+    <string name="multi_selected">Vald</string>
+    <string name="multi_add_tile">Lägg till en kanal</string>
 </resources>

@@ -422,4 +422,20 @@
     <string name="set_a_top_reset">Reset Top Menu</string>
     <string name="set_a_top_reset_expl">The usual order, names and look</string>
     <string name="set_a_top_move_expl">Number %1$d of %2$d in the top menu</string>
+    <!-- 1.3 Home and Multiview -->
+    <string name="home_row_movies">Continue Watching · Movies</string>
+    <string name="home_row_series">Continue Watching · Series</string>
+    <string name="home_row_favourites">Favourites On Now</string>
+    <string name="home_row_sport">Sport On Now</string>
+    <string name="home_row_recent">Recently Watched</string>
+    <string name="home_row_multiview">Multi-Watch</string>
+    <string name="home_multiview_card">Create your own Multi-Watch</string>
+    <string name="set_a_page_home">Home</string>
+    <string name="set_a_page_home_expl">Which rows the Home page shows</string>
+    <string name="set_a_home_row_expl">Shown on Home when it has something in it</string>
+    <string name="multi_create_title">Create your own Multi-Watch</string>
+    <string name="multi_create_sub">Choose up to %1$d channels</string>
+    <string name="multi_watch_n">Watch in Multi-Watch (%1$d)</string>
+    <string name="multi_selected">Selected</string>
+    <string name="multi_add_tile">Add a channel</string>
 </resources>

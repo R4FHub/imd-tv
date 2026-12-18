@@ -81,6 +81,8 @@ fun AppearanceAppRows(vm: SettingsViewModel, first: FocusRequester, openers: Map
     if (s.glass()) {
         val tm = ChannelPage.TOP_MENU
         SettingRow(stringResource(tm.titleRes), stringResource(tm.explanationRes), "›", Modifier.focusRequester(openers.getValue(tm))) { onOpen(tm) }
+        val hm = ChannelPage.HOME
+        SettingRow(stringResource(hm.titleRes), stringResource(hm.explanationRes), "›", Modifier.focusRequester(openers.getValue(hm))) { onOpen(hm) }
     }
     SwitchRow(stringResource(R.string.set_b_show_ping), stringResource(R.string.set_b_show_ping_expl), s.showPing) { on -> vm.update { it.copy(showPing = on) } }
     SettingsHeading(R.string.set_h_general)
@@ -178,6 +180,17 @@ fun TopMenuRows(vm: SettingsViewModel, first: FocusRequester) {
         open = null
         vm.update { it.copy(topMenuOrder = d.topMenuOrder, topMenuNames = d.topMenuNames, topMenuHidden = d.topMenuHidden, topMenuStyle = d.topMenuStyle, topMenuDim = d.topMenuDim, topMenuOpenOnHighlight = d.topMenuOpenOnHighlight) }
     }
+    }
+}
+
+/** Appearance › App › Home (glass themes): a switch per row. */
+@Composable
+fun HomeRows(vm: SettingsViewModel, first: FocusRequester) {
+    val s by vm.settings.collectAsState()
+    org.imdtv.iptvtv.data.settings.HOME_ROWS.forEachIndexed { i, (key, title) ->
+        SwitchRow(stringResource(title), stringResource(R.string.set_a_home_row_expl), key !in s.homeHidden, if (i == 0) Modifier.focusRequester(first) else Modifier) { on ->
+            vm.update { it.copy(homeHidden = if (on) it.homeHidden - key else it.homeHidden + key) }
+        }
     }
 }
 

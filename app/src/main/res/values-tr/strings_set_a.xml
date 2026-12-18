@@ -418,4 +418,20 @@
     <string name="set_a_top_reset">Üst menüyü sıfırla</string>
     <string name="set_a_top_reset_expl">Olağan sıra, adlar ve görünüm</string>
     <string name="set_a_top_move_expl">Üst menüde %2$d içinde %1$d. sırada</string>
+    <!-- 1.3 Home and Multiview -->
+    <string name="home_row_movies">İzlemeye devam et · Filmler</string>
+    <string name="home_row_series">İzlemeye devam et · Diziler</string>
+    <string name="home_row_favourites">Favoriler şimdi</string>
+    <string name="home_row_sport">Spor şimdi</string>
+    <string name="home_row_recent">Son izlenenler</string>
+    <string name="home_row_multiview">Multi-Watch</string>
+    <string name="home_multiview_card">Kendi Multi-Watch\'ını oluştur</string>
+    <string name="set_a_page_home">Ana Sayfa</string>
+    <string name="set_a_page_home_expl">Ana Sayfa\'nın gösterdiği satırlar</string>
+    <string name="set_a_home_row_expl">İçinde bir şey olduğunda Ana Sayfa\'da gösterilir</string>
+    <string name="multi_create_title">Kendi Multi-Watch\'ını oluştur</string>
+    <string name="multi_create_sub">En fazla %1$d kanal seç</string>
+    <string name="multi_watch_n">Multi-Watch\'ta izle (%1$d)</string>
+    <string name="multi_selected">Seçildi</string>
+    <string name="multi_add_tile">Kanal ekle</string>
 </resources>

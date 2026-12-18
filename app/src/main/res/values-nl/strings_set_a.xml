@@ -418,4 +418,20 @@
     <string name="set_a_top_reset">Bovenmenu resetten</string>
     <string name="set_a_top_reset_expl">De gebruikelijke volgorde, namen en look</string>
     <string name="set_a_top_move_expl">Nummer %1$d van %2$d in het bovenmenu</string>
+    <!-- 1.3 Home and Multiview -->
+    <string name="home_row_movies">Verder kijken · Films</string>
+    <string name="home_row_series">Verder kijken · Series</string>
+    <string name="home_row_favourites">Favorieten nu live</string>
+    <string name="home_row_sport">Sport nu live</string>
+    <string name="home_row_recent">Onlangs bekeken</string>
+    <string name="home_row_multiview">Multi-Watch</string>
+    <string name="home_multiview_card">Maak je eigen Multi-Watch</string>
+    <string name="set_a_page_home">Start</string>
+    <string name="set_a_page_home_expl">Welke rijen Start toont</string>
+    <string name="set_a_home_row_expl">Wordt op Start getoond als er iets in staat</string>
+    <string name="multi_create_title">Maak je eigen Multi-Watch</string>
+    <string name="multi_create_sub">Kies maximaal %1$d zenders</string>
+    <string name="multi_watch_n">Kijken in Multi-Watch (%1$d)</string>
+    <string name="multi_selected">Geselecteerd</string>
+    <string name="multi_add_tile">Zender toevoegen</string>
 </resources>

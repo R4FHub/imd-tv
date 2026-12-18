@@ -418,4 +418,20 @@
     <string name="set_a_top_reset">Redefinir menu superior</string>
     <string name="set_a_top_reset_expl">A ordem, os nomes e o aspeto habituais</string>
     <string name="set_a_top_move_expl">Número %1$d de %2$d no menu superior</string>
+    <!-- 1.3 Home and Multiview -->
+    <string name="home_row_movies">Continuar a ver · Filmes</string>
+    <string name="home_row_series">Continuar a ver · Séries</string>
+    <string name="home_row_favourites">Favoritos agora</string>
+    <string name="home_row_sport">Desporto agora</string>
+    <string name="home_row_recent">Vistos recentemente</string>
+    <string name="home_row_multiview">Multi-Watch</string>
+    <string name="home_multiview_card">Crie o seu próprio Multi-Watch</string>
+    <string name="set_a_page_home">Início</string>
+    <string name="set_a_page_home_expl">As filas que o Início mostra</string>
+    <string name="set_a_home_row_expl">Mostrada no Início quando tem conteúdo</string>
+    <string name="multi_create_title">Crie o seu próprio Multi-Watch</string>
+    <string name="multi_create_sub">Escolha até %1$d canais</string>
+    <string name="multi_watch_n">Ver em Multi-Watch (%1$d)</string>
+    <string name="multi_selected">Selecionado</string>
+    <string name="multi_add_tile">Adicionar um canal</string>
 </resources>

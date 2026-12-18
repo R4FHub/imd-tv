@@ -419,4 +419,20 @@
     <string name="set_a_top_reset">Rivendos menunë lart</string>
     <string name="set_a_top_reset_expl">Renditja, emrat dhe pamja e zakonshme</string>
     <string name="set_a_top_move_expl">Numri %1$d nga %2$d në menunë e sipërme</string>
+    <!-- 1.3 Home and Multiview -->
+    <string name="home_row_movies">Vazhdo shikimin · Filma</string>
+    <string name="home_row_series">Vazhdo shikimin · Seriale</string>
+    <string name="home_row_favourites">Të preferuarat tani</string>
+    <string name="home_row_sport">Sporti tani</string>
+    <string name="home_row_recent">Shikuar së fundmi</string>
+    <string name="home_row_multiview">Multi-Watch</string>
+    <string name="home_multiview_card">Krijo Multi-Watch tënd</string>
+    <string name="set_a_page_home">Kreu</string>
+    <string name="set_a_page_home_expl">Cilat rreshta shfaq Kreu</string>
+    <string name="set_a_home_row_expl">Shfaqet në Kreu kur ka përmbajtje</string>
+    <string name="multi_create_title">Krijo Multi-Watch tënd</string>
+    <string name="multi_create_sub">Zgjidh deri në %1$d kanale</string>
+    <string name="multi_watch_n">Shiko në Multi-Watch (%1$d)</string>
+    <string name="multi_selected">Zgjedhur</string>
+    <string name="multi_add_tile">Shto një kanal</string>
 </resources>

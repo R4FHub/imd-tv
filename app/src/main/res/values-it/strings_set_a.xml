@@ -418,4 +418,20 @@
     <string name="set_a_top_reset">Ripristina menu superiore</string>
     <string name="set_a_top_reset_expl">L\'ordine, i nomi e l\'aspetto abituali</string>
     <string name="set_a_top_move_expl">Numero %1$d di %2$d nel menu in alto</string>
+    <!-- 1.3 Home and Multiview -->
+    <string name="home_row_movies">Continua a guardare · Film</string>
+    <string name="home_row_series">Continua a guardare · Serie</string>
+    <string name="home_row_favourites">Preferiti in onda ora</string>
+    <string name="home_row_sport">Sport in onda ora</string>
+    <string name="home_row_recent">Guardati di recente</string>
+    <string name="home_row_multiview">Multi-Watch</string>
+    <string name="home_multiview_card">Crea il tuo Multi-Watch</string>
+    <string name="set_a_page_home">Home</string>
+    <string name="set_a_page_home_expl">Quali righe mostra la Home</string>
+    <string name="set_a_home_row_expl">Mostrata nella Home quando contiene qualcosa</string>
+    <string name="multi_create_title">Crea il tuo Multi-Watch</string>
+    <string name="multi_create_sub">Scegli fino a %1$d canali</string>
+    <string name="multi_watch_n">Guarda in Multi-Watch (%1$d)</string>
+    <string name="multi_selected">Selezionato</string>
+    <string name="multi_add_tile">Aggiungi un canale</string>
 </resources>
