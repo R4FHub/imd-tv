@@ -269,6 +269,9 @@ data class EpgLinkEntity(
     val sourceId: Long,
     val xmltvId: String,
     val manual: Boolean,
+    /** The open-source guide's match, when it's enabled but not the guide used: fills missing pictures and gaps (user, 18 Dec). */
+    val fillSourceId: Long? = null,
+    val fillXmltvId: String? = null,
 ) {
     /** #54 Remove guide: a manual link to nothing, so the matcher and sibling borrowing leave the channel without a guide. */
     val isNoGuide get() = xmltvId.isEmpty()

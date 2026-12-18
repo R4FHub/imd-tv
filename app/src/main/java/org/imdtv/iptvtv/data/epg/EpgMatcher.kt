@@ -46,7 +46,9 @@ class EpgMatcher(
         val clock = System.currentTimeMillis(); val phases = StringBuilder()
         fun phase(name: String) { phases.append(" $name=${System.currentTimeMillis() - clock}") }
         val normaliser = NameNormaliser(db.ruleDao().nameRules(providerId))
-        val sources = selectSources(epg.sources(providerId), mode, ownUrls(providerId), off)
+        val own = ownUrls(providerId)
+        val sources = selectSources(epg.sources(providerId), mode, own, off)
+        val openSource = sources.indices.filter { guideKindOf(sources[it], own) == GuideKind.OPEN_SOURCE }.toSet()
 
         // Per source, in priority order: xmltv ids, exact (lightly normalised) names, and rule-normalised names.
         val ids = ArrayList<Pair<Long, Set<String>>>(sources.size)
@@ -86,7 +88,11 @@ class EpgMatcher(
                 if (first == null) first = l
                 if (ProgrammeEntity.key(l.sourceId, l.xmltvId) in live) { first = l; break }
             }
-            java.util.Optional.ofNullable(first)
+            // Not the open-source guide but it's enabled: its match too, to fill missing pictures and gaps.
+            val chosen = first
+            val fill = if (chosen == null || sources.indexOfFirst { it.id == chosen.sourceId } in openSource) null
+                else openSource.sorted().firstNotNullOfOrNull { i -> byIdIn(c, ids[i]) ?: byName(c, keys, names[i]) }
+            java.util.Optional.ofNullable(if (fill == null) chosen else chosen!!.copy(fillSourceId = fill.sourceId, fillXmltvId = fill.xmltvId))
         }.filter { it.isPresent }.map { it.get() }.collect(java.util.stream.Collectors.toList()))
         phase("match")
         val borrowed = if (!borrow) emptyList() else {

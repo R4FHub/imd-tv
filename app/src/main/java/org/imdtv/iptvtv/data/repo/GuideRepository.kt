@@ -26,6 +26,20 @@ private val EVENT_HINT = Regex("""\b\d{1,2}[:.]\d{2}\b|\b\d{1,2}\s?(am|pm)\b|\b\
 /** The programme title for a channel without a guide whose name looks like an event ("ESPN+ 07: Duke vs UNC", "DAZN PPV 1"), or null. */
 fun eventTitle(name: String): String? = nameGuideTitle(name).takeIf { EVENT_HINT.containsMatchIn(name) }
 
+/**
+ * [main] (the guide used) with [fill]'s help (the open-source guide): a programme without a picture takes the picture of
+ * the fill programme covering at least half of it, and fill programmes in [main]'s gaps (overlapping none of it) are added.
+ */
+fun fillIn(main: List<GuideProgramme>, fill: List<GuideProgramme>): List<GuideProgramme> {
+    if (fill.isEmpty()) return main.sortedBy { it.start }
+    fun overlap(a: GuideProgramme, b: GuideProgramme) = minOf(a.stop, b.stop) - maxOf(a.start, b.start)
+    val pictured = main.map { p ->
+        if (p.icon != null) p
+        else fill.filter { it.icon != null }.maxByOrNull { overlap(p, it) }?.takeIf { overlap(p, it) * 2 >= p.stop - p.start }?.let { p.copy(icon = it.icon) } ?: p
+    }
+    return (pictured + fill.filter { f -> main.none { overlap(it, f) > 0 } }).sortedBy { it.start }
+}
+
 class GuideRepository(private val db: AppDatabase,
                       /** A channel without guide data shown with its name as the programme, or null for none. */
                       private val nameGuide: suspend (ChannelEntity) -> String? = { null }) {
@@ -38,17 +52,22 @@ class GuideRepository(private val db: AppDatabase,
             val s = sources[l.sourceId] ?: return@mapNotNull null
             c.id to (ProgrammeEntity.key(l.sourceId, l.xmltvId) to effectiveOffsetMinutes(c, s) * MIN)
         }.toMap()
+        // The open-source guide's match, where it isn't the guide used: fills missing pictures and gaps.
+        val fills = channels.mapNotNull { c ->
+            val l = links[c.id] ?: return@mapNotNull null
+            val s = sources[l.fillSourceId ?: return@mapNotNull null] ?: return@mapNotNull null
+            c.id to (ProgrammeEntity.key(s.id, l.fillXmltvId ?: return@mapNotNull null) to effectiveOffsetMinutes(c, s) * MIN)
+        }.toMap()
         if (offsets.isEmpty()) return withNames(channels, emptyMap(), from, to)
-        val slack = offsets.values.maxOf { kotlin.math.abs(it.second) }
-        val byKey = offsets.values.map { it.first }.distinct().chunked(SQL_CHUNK)
+        val slack = (offsets.values + fills.values).maxOf { kotlin.math.abs(it.second) }
+        val byKey = (offsets.values + fills.values).map { it.first }.distinct().chunked(SQL_CHUNK)
             .flatMap { db.programmeDao().window(it, from - slack, to + slack) }
             .groupBy { it.epgChannelKey }
-        return withNames(channels, offsets.mapValues { (_, ko) ->
-            val (key, off) = ko
+        fun of(ko: Pair<String, Long>?) = ko?.let { (key, off) ->
             byKey[key].orEmpty().map { GuideProgramme(it.title, it.desc, it.episodeNum, it.start + off, it.stop + off, it.ageRating, icon = it.icon) }
                 .filter { it.stop > from && it.start < to }
-                .sortedBy { it.start }
-        }, from, to)
+        }.orEmpty()
+        return withNames(channels, offsets.mapValues { (id, ko) -> fillIn(of(ko), of(fills[id])) }, from, to)
     }
 
     /** Channels with nothing in the window that use their name as guide: one programme per day, so the header has a title. */
