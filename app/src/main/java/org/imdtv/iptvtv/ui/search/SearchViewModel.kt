@@ -58,6 +58,10 @@ class SearchViewModel(app: Application) : AndroidViewModel(app) {
     /** #222: playlist names, for the line under a movie or series when the results come from more than one playlist. */
     val playlistNames: StateFlow<Map<Long, String>> = c.db.providerDao().observeAll().map { l -> l.associate { it.id to it.name } }
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
+    /** #222: more than one playlist in use for movies or series, so each result says which it's from (user, 18 Dec: always, not only when results mix). */
+    val manyVod: StateFlow<Boolean> = c.providerRepository.activeProviderId.combine(c.db.providerDao().observeAll()) { p, _ -> p }
+        .mapLatest { p -> p != null && listOf(Kind.MOVIE, Kind.SERIES).flatMap { k -> c.providerRepository.inUse(p, k) }.distinct().size > 1 }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
     val query = MutableStateFlow("")
 
