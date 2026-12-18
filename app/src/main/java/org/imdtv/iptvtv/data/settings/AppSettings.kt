@@ -197,6 +197,8 @@ data class AppSettings(
     val showPing: Boolean = false,
     /** #164: the LIVE tag over the guide preview. */
     val showLiveBadge: Boolean = true,
+    /** #178: the Catch-up entry in the live category list (catch-up from the guide still works). */
+    val showCatchUpCategory: Boolean = true,
     /** #188: the hold-key hint texts in the guides and category lists. */
     val showNavHints: Boolean = true,
     /** #203: the channel count beside each category name. */

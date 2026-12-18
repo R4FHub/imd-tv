@@ -485,4 +485,6 @@
     <string name="set_b_hold_back_playing_expl">Zurück gedrückt halten öffnet überall sonst in der App (Filme, Suche, Einstellungen…) den laufenden Sender im Vollbild</string>
     <string name="set_b_vod_recent">Kategorie „Neu hinzugefügt“</string>
     <string name="set_b_vod_recent_expl">Eine Kategorie mit den neuesten Filmen und Serien (nach dem Datum der Playlist) nach „Weiterschauen“</string>
+    <string name="set_b_catch_up_category">Catch-up-Kategorie</string>
+    <string name="set_b_catch_up_category_expl">Catch-up in der Kategorienliste für Live-TV (Catch-up aus dem TV-Programm funktioniert weiterhin)</string>
 </resources>

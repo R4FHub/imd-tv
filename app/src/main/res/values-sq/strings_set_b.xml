@@ -485,4 +485,6 @@
     <string name="set_b_hold_back_playing_expl">Mbajtja e Pas kudo tjetër në aplikacion (Filma, Kërko, Cilësimet…) hap kanalin që po luan në ekran të plotë</string>
     <string name="set_b_vod_recent">Kategoria Shtuar së fundi</string>
     <string name="set_b_vod_recent_expl">Një kategori me filmat dhe serialet më të reja (sipas datës së listës) pas Vazhdo shikimin</string>
+    <string name="set_b_catch_up_category">Kategoria Catch-up</string>
+    <string name="set_b_catch_up_category_expl">Catch-up në listën e kategorive të TV live (catch-up nga udhëzuesi vazhdon të funksionojë)</string>
 </resources>

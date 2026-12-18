@@ -485,4 +485,6 @@
     <string name="set_b_hold_back_playing_expl">Κρατώντας το Πίσω οπουδήποτε αλλού στην εφαρμογή (Ταινίες, Αναζήτηση, Ρυθμίσεις…) ανοίγει το κανάλι που παίζει σε πλήρη οθόνη</string>
     <string name="set_b_vod_recent">Κατηγορία «Προστέθηκαν πρόσφατα»</string>
     <string name="set_b_vod_recent_expl">Μια κατηγορία με τις νεότερες ταινίες και σειρές (κατά την ημερομηνία της λίστας) μετά τη Συνέχεια παρακολούθησης</string>
+    <string name="set_b_catch_up_category">Κατηγορία Catch-up</string>
+    <string name="set_b_catch_up_category_expl">Το Catch-up στη λίστα κατηγοριών της ζωντανής τηλεόρασης (το catch-up από τον οδηγό εξακολουθεί να λειτουργεί)</string>
 </resources>

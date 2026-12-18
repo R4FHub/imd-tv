@@ -485,4 +485,6 @@
     <string name="set_b_hold_back_playing_expl">Uygulamanın başka bir yerinde (Filmler, Ara, Ayarlar…) Geri\'yi basılı tutmak oynayan kanalı tam ekran açar</string>
     <string name="set_b_vod_recent">Son eklenenler kategorisi</string>
     <string name="set_b_vod_recent_expl">İzlemeye devam et\'ten sonra en yeni film ve dizilerin (listenin tarihine göre) bulunduğu bir kategori</string>
+    <string name="set_b_catch_up_category">Catch-up Kategorisi</string>
+    <string name="set_b_catch_up_category_expl">Canlı TV kategori listesinde Catch-up (rehberden catch-up çalışmaya devam eder)</string>
 </resources>

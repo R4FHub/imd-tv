@@ -107,8 +107,9 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
 
     // Counts are observed too: a background re-sync can add categories while the guide is open.
     /** Null until first loaded, so the guide can tell "everything hidden" from "not loaded yet". */
-    val rail: StateFlow<List<RailItem>?> = combine(globalGroupsOf(providerId).flatMapLatest { (p, g) -> railRepo.rail(p, g) }, c.settings.settings.map { listOf(it.showRecent, it.catchUpOn, it.categoriesAz, it.genreGroups) }.distinctUntilChanged()) { r, (recent, catchUp, az, genres) ->
-        r.filter { (recent || it.entry != RailEntry.Recent) && (catchUp || it.entry != RailEntry.CatchUp) }
+    // #178: the Catch-up category can be switched off; Celestial Q keeps it, as its Catch-Up TV page is that entry.
+    val rail: StateFlow<List<RailItem>?> = combine(globalGroupsOf(providerId).flatMapLatest { (p, g) -> railRepo.rail(p, g) }, c.settings.settings.map { listOf(it.showRecent, it.catchUpOn, it.categoriesAz, it.genreGroups, it.showCatchUpCategory || it.theme == org.imdtv.iptvtv.data.settings.ThemeId.CELESTIAL_Q) }.distinctUntilChanged()) { r, (recent, catchUp, az, genres, catchUpEntry) ->
+        r.filter { (recent || it.entry != RailEntry.Recent) && (catchUp && catchUpEntry || it.entry != RailEntry.CatchUp) }
             .let { if (az) org.imdtv.iptvtv.data.repo.providerCategoriesAz(it) else it }
             .let { if (genres) org.imdtv.iptvtv.data.repo.withGenres(it) else it }
     }

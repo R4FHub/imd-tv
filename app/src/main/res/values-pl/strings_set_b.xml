@@ -485,4 +485,6 @@
     <string name="set_b_hold_back_playing_expl">Przytrzymanie Wstecz w innym miejscu aplikacji (Filmy, Szukaj, Ustawienia…) otwiera odtwarzany kanał na pełnym ekranie</string>
     <string name="set_b_vod_recent">Kategoria Ostatnio dodane</string>
     <string name="set_b_vod_recent_expl">Kategoria najnowszych filmów i seriali (według daty z playlisty) po Kontynuuj oglądanie</string>
+    <string name="set_b_catch_up_category">Kategoria Catch-up</string>
+    <string name="set_b_catch_up_category_expl">Catch-up na liście kategorii telewizji na żywo (catch-up z przewodnika nadal działa)</string>
 </resources>

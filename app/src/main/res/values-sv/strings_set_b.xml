@@ -485,4 +485,6 @@
     <string name="set_b_hold_back_playing_expl">Att hålla Bakåt någon annanstans i appen (Filmer, Sök, Inställningar…) öppnar kanalen som spelas i helskärm</string>
     <string name="set_b_vod_recent">Kategorin Nyligen tillagt</string>
     <string name="set_b_vod_recent_expl">En kategori med de nyaste filmerna och serierna (efter spellistans datum) efter Fortsätt titta</string>
+    <string name="set_b_catch_up_category">Catch-up-kategori</string>
+    <string name="set_b_catch_up_category_expl">Catch-up i kategorilistan för live-TV (catch-up från tv-guiden fungerar fortfarande)</string>
 </resources>

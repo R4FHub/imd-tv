@@ -486,4 +486,6 @@
     <string name="set_b_hold_back_playing_expl">Holding Back anywhere else in the app (Movies, Search, Settings…) opens the playing channel full screen</string>
     <string name="set_b_vod_recent">Recently Added Category</string>
     <string name="set_b_vod_recent_expl">A category of the newest movies and series (by the date the playlist gives) after Continue watching</string>
+    <string name="set_b_catch_up_category">Catch-up Category</string>
+    <string name="set_b_catch_up_category_expl">Catch-up in the live category list (catch-up from the guide still works)</string>
 </resources>
