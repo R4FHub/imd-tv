@@ -34,6 +34,7 @@ import java.util.concurrent.TimeUnit
 /** Manual dependency wiring. */
 class AppContainer(context: Context) {
     val appContext: Context = context.applicationContext
+    init { org.imdtv.iptvtv.data.repo.ChannelMerge.store = appContext.getSharedPreferences("merge_probe", Context.MODE_PRIVATE) }
     val db: AppDatabase by lazy { AppDatabase.create(appContext) }
     val http: OkHttpClient by lazy {
         OkHttpClient.Builder()

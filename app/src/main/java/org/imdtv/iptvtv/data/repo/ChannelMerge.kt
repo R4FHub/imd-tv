@@ -169,9 +169,15 @@ object ChannelMerge {
         if (by == MergeBy.RESOLUTION) {
             // #147: the stream's own resolution, measured once per source; the name's tags only when that fails.
             // A source that couldn't be read is tried again after 30 min, not on every zap (each probe stops the stream).
+            all.forEach { s -> if (measured[s.id] == null) stored(s.streamUrl)?.let { measured[s.id] = 0L to it } }
             val unknown = all.filter { s -> measured[s.id].let { it == null || it.second == null && System.currentTimeMillis() - it.first > CACHE_MS } }
             if (unknown.isNotEmpty()) beforeProbe() // callers are on Main
-            unknown.forEach { s -> currentCoroutineContext().ensureActive(); measured[s.id] = System.currentTimeMillis() to probe(withLogin(s.streamUrl, login), userAgent) }
+            unknown.forEach { s ->
+                currentCoroutineContext().ensureActive()
+                val q = probe(withLogin(s.streamUrl, login), userAgent)
+                measured[s.id] = System.currentTimeMillis() to q
+                if (q != null) store?.edit()?.putString(s.streamUrl, "${q.height},${q.bitrate}")?.apply()
+            }
             return bestByQuality(all, measured.mapNotNull { (id, m) -> m.second?.let { id to it } }.toMap())
         }
         val now = System.currentTimeMillis()
@@ -185,7 +191,12 @@ object ChannelMerge {
         return fastest
     }
 
-    // shortcut: in memory only, so each merged channel probes again once after the app restarts; persist it if zaps feel slow.
+    /** Measured resolutions kept between runs, by stream link (saved links hold no login), so a restart or update doesn't
+     *  probe every merged channel again (user, 18 Dec: zaps 3–5 s slower). Set at app start; null = memory only. */
+    // shortcut: never pruned (a few bytes per merged source; cleared with the app's data), prune on playlist refresh if it grows.
+    var store: android.content.SharedPreferences? = null
+    private fun stored(url: String): Quality? = store?.getString(url, null)?.split(',')
+        ?.let { l -> l.getOrNull(0)?.toIntOrNull()?.let { h -> Quality(h, l.getOrNull(1)?.toIntOrNull() ?: 0) } }
     private val measured = java.util.concurrent.ConcurrentHashMap<Long, Pair<Long, Quality?>>() // id → (probed at, result; null = failed)
 
     /** The video's height and bitrate (0 when the stream doesn't say, as TS rarely does), or null if it can't be read in 5 s. */
