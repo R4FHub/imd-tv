@@ -423,6 +423,7 @@ class PlayerManager(private val context: Context) {
             if (vod && sideSubs.isNotEmpty()) " + ${sideSubs.size} subtitle files ${sideSubs.joinToString { "${it.language}/${it.mime}" }}" else "")
         start()
         stall.reset()
+        frames.reset()
         handler.removeCallbacks(watchdog)
         if (!vod) handler.postDelayed(watchdog, WATCH_MS)
     }
@@ -436,14 +437,26 @@ class PlayerManager(private val context: Context) {
             // Paused for as long as is kept: goes on from there, before the picture's place is dropped.
             if (shift != null && !player.playWhenReady) shiftState()?.let { (behind, most) -> if (behind >= most - 5_000 && most > 60_000) { if (shift is Timeshift) shiftTo(0); player.playWhenReady = true } }
             // IDLE = a retry is pending; not playing = paused on purpose.
-            if (player.playbackState == Player.STATE_IDLE || !player.playWhenReady) return stall.reset()
+            if (player.playbackState == Player.STATE_IDLE || !player.playWhenReady) { frames.reset(); return stall.reset() }
             if (stall.update(player.currentPosition, android.os.SystemClock.elapsedRealtime())) {
                 Log.w(TAG, "stalled in ${arrayOf("?", "IDLE", "BUFFERING", "READY", "ENDED")[player.playbackState]}, reloading ${tail(url)}")
                 stall.reset() // the reconnect gets the start limit, or a slow provider would be reloaded in a loop
                 start()
+                return
+            }
+            // A decoder can stop giving pictures while the sound (and so the position) goes on: black or still for good (MediaTek
+            // Google TV Streamer, 18 Dec). Only while it plays video onto a live surface; the start limit covers a slow first frame.
+            val shown = player.videoDecoderCounters?.renderedOutputBufferCount
+            val surface = (view?.videoSurfaceView as? android.view.SurfaceView)?.holder?.surface?.isValid == true
+            if (shown == null || player.videoFormat == null || !surface || player.playbackState != Player.STATE_READY) return frames.reset()
+            if (frames.update(shown.toLong(), android.os.SystemClock.elapsedRealtime())) {
+                Log.w(TAG, "no new picture for ${STALL_MS / 1000} s with sound playing, reloading ${tail(url)}")
+                frames.reset(); stall.reset()
+                start()
             }
         }
     }
+    private val frames = StallClock(START_STALL_MS, STALL_MS)
 
     /** Loads the current [url]; a portal link is resolved first, and dropped if another stream was asked for meanwhile. */
     private fun start() {
@@ -661,7 +674,7 @@ class PlayerManager(private val context: Context) {
         // Not the very oldest segment: it may be dropped before it is read.
         val oldest = (shift as HlsShift).targetMs
         if (to >= w.defaultPositionMs) player.seekToDefaultPosition() else player.seekTo(to.coerceAtLeast(minOf(oldest, w.defaultPositionMs)))
-        stall.reset()
+        stall.reset(); frames.reset()
         Log.i(TAG, "live pause: ${(shiftState()?.first ?: 0) / 1000} s behind ${tail(url)}")
     }
 
@@ -673,7 +686,7 @@ class PlayerManager(private val context: Context) {
         Log.i(TAG, "live pause: ${(System.currentTimeMillis() - at) / 1000} s behind ${tail(url)}")
         player.setMediaSource((shiftSource ?: return)())
         player.prepare()
-        stall.reset()
+        stall.reset(); frames.reset()
     }
 
     /** Ends the start of the current stream with [message] shown to the user (see [StreamProblem]). */
