@@ -68,7 +68,7 @@ fun GlassTopBar(
             onDrawBehind { drawRect(brush, Offset(-side, -up), Size(size.width + 2 * side, size.height + up + down)) }
         },
     ) {
-        Image(painterResource(R.drawable.logo), contentDescription = stringResource(R.string.app_name), modifier = Modifier.align(Alignment.CenterStart).height(28.dp))
+        Image(painterResource(R.drawable.logo), contentDescription = stringResource(R.string.app_name), modifier = Modifier.align(Alignment.CenterStart).padding(start = 12.dp).height(42.dp))
 
         val liquid = LocalGlassBackdrop.current != null
         var focusedTab by remember { mutableStateOf<Tab?>(null) }
