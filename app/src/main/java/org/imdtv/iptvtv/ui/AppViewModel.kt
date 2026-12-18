@@ -1,5 +1,7 @@
 package org.imdtv.iptvtv.ui
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import org.imdtv.iptvtv.data.source.uiText
 import org.imdtv.iptvtv.R
 import android.app.Application
@@ -42,6 +44,8 @@ sealed interface Screen {
     data class Setup(val editId: Long? = null) : Screen
     data class Settings(val group: org.imdtv.iptvtv.ui.settings.SettingsGroup = org.imdtv.iptvtv.ui.settings.SettingsGroup.PLAYLISTS) : Screen
     data object Live : Screen
+    /** 1.3: the glass themes' Home tab. */
+    data object Home : Screen
     data object Vod : Screen
     data object Search : Screen
     data class Detail(val item: VodItem) : Screen
@@ -61,7 +65,7 @@ enum class RootBack { FOCUS_MENU, SHOW_HINT, EXIT }
  * With [confirmExit] off, Back at a root exits at once.
  */
 fun rootBack(top: Screen, menuFocused: Boolean, hintShowing: Boolean, confirmExit: Boolean) = when {
-    !confirmExit || (top != Screen.Live && top != Screen.Vod && top != Screen.Search && top != Screen.Recordings && top != Screen.Sports) -> RootBack.EXIT
+    !confirmExit || (top != Screen.Live && top != Screen.Home && top != Screen.Vod && top != Screen.Search && top != Screen.Recordings && top != Screen.Sports) -> RootBack.EXIT
     !menuFocused -> RootBack.FOCUS_MENU
     !hintShowing -> RootBack.SHOW_HINT
     else -> RootBack.EXIT
@@ -71,6 +75,7 @@ fun rootBack(top: Screen, menuFocused: Boolean, hintShowing: Boolean, confirmExi
 fun startStack(hasProvider: Boolean, s: AppSettings, lastChannelExists: Boolean): List<Screen> = when {
     !hasProvider -> listOf(Screen.Setup())
     s.lastChannelOnStart && s.lastLiveChannelId != null && lastChannelExists -> listOf(Screen.Live, Screen.Player("", live = true))
+    s.theme == org.imdtv.iptvtv.data.settings.ThemeId.CELESTIAL_GLASS || s.theme == org.imdtv.iptvtv.data.settings.ThemeId.LIQUID_GLASS -> listOf(Screen.Home)
     else -> listOf(Screen.Live)
 }
 
@@ -131,6 +136,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 startChannel.value = last
                 stack.value = listOf(Screen.Live, Screen.Player(last.displayName(org.imdtv.iptvtv.data.catalogue.channelStrip(c.db.providerDao().get(last.providerId)?.nameStrip, s.removeNameSymbols, s.capitaliseNames)), live = true))
             } else {
+                if (start == listOf(Screen.Home)) tab.value = Tab.HOME
                 stack.value = start
             }
             val (kind, id) = org.imdtv.iptvtv.home.WatchNext.vodTarget(link) ?: return@launch
@@ -154,10 +160,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun selectTab(t: Tab) {
         if (pickingMulti && t != Tab.LIVE) { pickingMulti = false; dropTiles() } // gave up adding: the hidden tiles stop
         if (t == Tab.SETTINGS) { push(Screen.Settings()); return }
-        // The live preview shouldn't keep playing behind Movies/Series; Celestial Q shows it in its left column on every page (Sky Q).
-        if (t != Tab.LIVE && settings.value.theme != org.imdtv.iptvtv.data.settings.ThemeId.CELESTIAL_Q) player.stop()
+        // The live preview shouldn't keep playing behind Movies/Series (Home shows it too); Celestial Q shows it in its left column on every page (Sky Q).
+        if (t != Tab.LIVE && t != Tab.HOME && settings.value.theme != org.imdtv.iptvtv.data.settings.ThemeId.CELESTIAL_Q) player.stop()
         tab.value = t
-        stack.value = listOf(when (t) { Tab.LIVE -> Screen.Live; Tab.SEARCH -> Screen.Search; Tab.RECORDINGS -> Screen.Recordings; Tab.SPORTS -> Screen.Sports; else -> Screen.Vod })
+        stack.value = listOf(when (t) { Tab.HOME -> Screen.Home; Tab.LIVE -> Screen.Live; Tab.SEARCH -> Screen.Search; Tab.RECORDINGS -> Screen.Recordings; Tab.SPORTS -> Screen.Sports; else -> Screen.Vod })
     }
 
     fun addPlaylist() { resetForm(); push(Screen.Setup()) }
@@ -210,7 +216,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun removeFromMulti(ch: org.imdtv.iptvtv.data.db.ChannelEntity) {
         multi.value = multi.value.filter { it.id != ch.id }
         dropTiles(multi.value.mapTo(HashSet()) { it.id })
-        if (multi.value.isEmpty() && stack.value.last() == Screen.MultiWatch) back()
+        if (multi.value.isEmpty() && stack.value.last() == Screen.MultiWatch && !multiPickerOpen) back() // the panel open: still choosing
     }
 
     /** #81: [ch] takes the main picture. */
@@ -218,6 +224,15 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     fun setMultiFrame(on: Boolean) { viewModelScope.launch { c.settings.update { it.copy(multiFrame = on) } } }
     fun setMultiPip(on: Boolean) { viewModelScope.launch { c.settings.update { it.copy(multiPip = on) } } }
+
+    /** 1.3: Multi-Watch's channel panel is open (Home's card, the "+ Add a channel" tile, a tile's Add channel). */
+    var multiPickerOpen by androidx.compose.runtime.mutableStateOf(false)
+
+    /** Home's Multi-Watch card: Multi-Watch with its channel panel open, even with no channel in it yet. */
+    fun openMultiWatch() {
+        multiPickerOpen = true
+        if (stack.value.last() != Screen.MultiWatch) { player.toBackground(); push(Screen.MultiWatch) }
+    }
 
     /** #65 "Add channel" on a tile: the guide opens, and the next channel picked for full screen joins Multi-Watch instead. */
     var pickingMulti = false
@@ -250,6 +265,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** Leaves Multi-Watch without playing the stream it paused (a tile's channel goes full screen next). */
     fun leaveMulti() {
         if (stack.value.last() != Screen.MultiWatch) return
+        multiPickerOpen = false
         player.forgetResume()
         dropTiles()
         stack.value = leftMulti(stack.value)
@@ -269,7 +285,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val keepCatchUp = top is Screen.Player && !top.live && top.recordingId == null && stack.value.getOrNull(stack.value.size - 2) == Screen.Live
         if (top is Screen.Player && !top.live && !keepCatchUp) player.stop()
         stack.value = stack.value.dropLast(1)
-        if (top == Screen.MultiWatch) { dropTiles(); player.toForeground() } // the stream it paused
+        if (top == Screen.MultiWatch) { multiPickerOpen = false; dropTiles(); player.toForeground() } // the stream it paused
         // A channel played from search: there is no preview to return to.
         if (top is Screen.Player && stack.value.last() == Screen.Search) player.stop()
         // Catch-up opened from live full screen: back to the live stream.
@@ -481,8 +497,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             if (wasActive) {
                 importRun++
                 form.value = FormState() // first-run setup must not show the last add/edit result
-                tab.value = Tab.LIVE
                 stack.value = startStack(hasProvider, settings.value, lastChannelExists = false)
+                tab.value = if (stack.value == listOf(Screen.Home)) Tab.HOME else Tab.LIVE
             }
         }
     }

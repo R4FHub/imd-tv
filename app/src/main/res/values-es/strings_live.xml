@@ -192,4 +192,5 @@
     <string name="live_menu_subtitle_track">Pista de subtítulos: %1$s</string>
     <string name="live_menu_audio_title">Audio</string>
     <string name="live_menu_subtitle_title">Pista de subtítulos</string>
+    <string name="live_tab_home">Inicio</string>
 </resources>

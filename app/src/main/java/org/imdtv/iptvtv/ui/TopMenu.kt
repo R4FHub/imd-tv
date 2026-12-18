@@ -1,10 +1,10 @@
 package org.imdtv.iptvtv.ui
 
 /** The glass themes' top menu: its default order, and the user's order, hidden tabs and names applied to it. */
-val DEFAULT_TOP_ORDER: List<Tab> = listOf(Tab.LIVE, Tab.MOVIES, Tab.SERIES, Tab.RECORDINGS, Tab.SPORTS, Tab.SEARCH, Tab.SETTINGS)
+val DEFAULT_TOP_ORDER: List<Tab> = listOf(Tab.HOME, Tab.LIVE, Tab.MOVIES, Tab.SERIES, Tab.RECORDINGS, Tab.SPORTS, Tab.SEARCH, Tab.SETTINGS)
 
-/** Never hidden, so the menu can't lock anyone out. */
-val UNHIDEABLE_TABS: Set<Tab> = setOf(Tab.LIVE, Tab.SETTINGS)
+/** Never hidden, so the menu can't lock anyone out (Live can be: Home and full screen still reach the guide). */
+val UNHIDEABLE_TABS: Set<Tab> = setOf(Tab.HOME, Tab.SETTINGS)
 
 /** Every tab in the user's order: unknown keys are dropped, a tab missing from [saved] goes right after its default predecessor. */
 fun topMenuOrder(saved: List<String>): List<Tab> {

@@ -1,0 +1,241 @@
+package org.imdtv.iptvtv.ui.home
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.tv.material3.Icon
+import androidx.tv.material3.Text
+import kotlinx.coroutines.delay
+import org.imdtv.iptvtv.R
+import org.imdtv.iptvtv.data.catalogue.displayName
+import org.imdtv.iptvtv.data.db.ChannelEntity
+import org.imdtv.iptvtv.data.model.Kind
+import org.imdtv.iptvtv.data.repo.GuideProgramme
+import org.imdtv.iptvtv.data.sports.GameState
+import org.imdtv.iptvtv.ui.ChannelLogo
+import org.imdtv.iptvtv.ui.FocusBox
+import org.imdtv.iptvtv.ui.live.LiveViewModel
+import org.imdtv.iptvtv.ui.live.Preview
+import org.imdtv.iptvtv.ui.live.PreviewEdge
+import org.imdtv.iptvtv.ui.live.backgroundBitmap
+import org.imdtv.iptvtv.ui.sports.OnTv
+import org.imdtv.iptvtv.ui.sports.SportsViewModel
+import org.imdtv.iptvtv.ui.theme.LocalGlassBackdrop
+import org.imdtv.iptvtv.ui.theme.LocalTheme
+import org.imdtv.iptvtv.ui.theme.glass
+import org.imdtv.iptvtv.ui.vod.Poster
+import org.imdtv.iptvtv.ui.vod.VodItem
+import org.imdtv.iptvtv.ui.vod.detailKey
+import org.imdtv.iptvtv.ui.vod.VodViewModel
+import org.imdtv.iptvtv.ui.vod.progressFraction
+
+/** The programme on [ch] at [now], from now-and-next [progs]. */
+internal fun onNow(progs: Map<Long, List<GuideProgramme>>, ch: ChannelEntity, now: Long) = progs[ch.id]?.firstOrNull { it.start <= now && now < it.stop }
+
+/** How far through [p] [now] is, 0..1. */
+internal fun progressOf(p: GuideProgramme, now: Long): Float = if (p.stop <= p.start) 0f else ((now - p.start).toFloat() / (p.stop - p.start)).coerceIn(0f, 1f)
+
+/** A Home row: its settings key, title and cards (channels, games on a channel, or posters). */
+private class HomeRow(val key: String, val title: Int, val channels: List<Pair<ChannelEntity, GuideProgramme?>> = emptyList(), val posters: List<VodItem> = emptyList())
+
+/**
+ * 1.3 Home (Celestial Glass, Liquid Glass): the guide's own preview top right with the highlighted channel's programme beside it,
+ * then rows of what to watch: Continue Watching, favourites and sport on now, recent channels, Multi-Watch.
+ */
+@Composable
+fun HomeScreen(live: LiveViewModel, vod: VodViewModel, sports: SportsViewModel, nav: @Composable () -> Unit,
+               onFullScreen: (ChannelEntity) -> Unit, onOpen: (VodItem) -> Unit, onMultiWatch: () -> Unit) {
+    val settings by live.settings.collectAsState()
+    val hidden = settings.homeHidden
+    val movies by remember { vod.continueWatchingOf(Kind.MOVIE) }.collectAsState(null)
+    val series by remember { vod.continueWatchingOf(Kind.SERIES) }.collectAsState(null)
+    val progress by vod.progress.collectAsState()
+    val favourites by live.favouriteChannels.collectAsState()
+    val recents by live.recents.collectAsState()
+    val progs by live.homeProgrammes.collectAsState()
+    val now by live.now.collectAsState()
+    val strip by live.strip.collectAsState()
+    val logoSource by live.logoSource.collectAsState()
+    val previewingId by live.previewingId.collectAsState()
+
+    // Sport On Now: SportsHub's games, asked for while Home is open (as SportsHub does), each with the channel showing it.
+    var sport by remember { mutableStateOf<List<OnTv>>(emptyList()) }
+    val sportOn = settings.sportsTab && "sport" !in hidden
+    if (sportOn) {
+        LaunchedEffect(Unit) { sports.poll(sports.gameSports(), 0, strip) }
+        val games by sports.games.collectAsState()
+        LaunchedEffect(games) {
+            // shortcut: the first 10 games playing now are looked up, enough for one row; widen if people ask
+            sport = games?.value.orEmpty().filter { it.state == GameState.IN }.take(10).mapNotNull { sports.onTv(it, strip) }.distinctBy { it.ch.id }
+            live.extraHomeChannels.value = sport.map { it.ch }
+        }
+    }
+
+    val rows = listOfNotNull(
+        movies?.takeIf { it.isNotEmpty() && "movies" !in hidden }?.let { HomeRow("movies", R.string.home_row_movies, posters = it) },
+        series?.takeIf { it.isNotEmpty() && "series" !in hidden }?.let { HomeRow("series", R.string.home_row_series, posters = it) },
+        favourites.takeIf { it.isNotEmpty() && "favourites" !in hidden }?.let { l -> HomeRow("favourites", R.string.home_row_favourites, l.map { it to onNow(progs, it, now) }) },
+        sport.takeIf { it.isNotEmpty() && sportOn }?.let { l -> HomeRow("sport", R.string.home_row_sport, l.map { it.ch to it.p }) },
+        recents.takeIf { it.isNotEmpty() && "recent" !in hidden }?.let { l -> HomeRow("recent", R.string.home_row_recent, l.map { it to onNow(progs, it, now) }) },
+    )
+    val multi = "multiview" !in hidden
+
+    // What the top shows: the card highlighted, else the channel in the preview.
+    var hero by remember { mutableStateOf<Any?>(null) }
+    val heroCh = (hero as? ChannelEntity) ?: (recents + favourites).find { it.id == previewingId }
+    (hero as? VodItem)?.let { item -> LaunchedEffect(item.detailKey) { delay(500); vod.loadDetail(item) } }
+    // Resting on a channel plays it in the preview, as the guide does with Autoplay on Scroll.
+    (hero as? ChannelEntity)?.let { ch -> if (settings.autoplayOnScroll) LaunchedEffect(ch.id) { delay(1_000); if (previewingId != ch.id) live.preview(ch) } }
+
+    // Back from a details page or full screen lands on the card opened; a fresh Home on the first card.
+    val keyOf = { r: HomeRow, i: Int -> r.key + ":" + (r.channels.getOrNull(i)?.first?.id ?: r.posters.getOrNull(i)?.id) }
+    val back = remember { live.homeKey }
+    val first = remember { FocusRequester() }
+    val target = back?.takeIf { k -> rows.any { r -> (0 until maxOf(r.channels.size, r.posters.size)).any { keyOf(r, it) == k } } || (k == "multiview" && multi) }
+        ?: rows.firstOrNull()?.let { keyOf(it, 0) } ?: "multiview".takeIf { multi }
+    val loaded = movies != null && series != null
+    LaunchedEffect(loaded) { if (loaded) { androidx.compose.runtime.withFrameNanos { }; runCatching { first.requestFocus() } } }
+
+    val backdrop = LocalGlassBackdrop.current
+    val colors = LocalTheme.current.colors
+    var screen by remember { mutableStateOf(Size.Zero) }
+    Box(Modifier.fillMaxSize().onSizeChanged { screen = Size(it.width.toFloat(), it.height.toFloat()) }.drawWithCache {
+        val img = backdrop?.sharp ?: backgroundBitmap(colors, this, size, Offset.Zero, size)
+        onDrawBehind { drawImage(img) }
+    }) {
+        // The guide's preview: faded into the page in Celestial Glass, framed in Liquid Glass.
+        Preview(live, visible = previewingId != null, screen = screen, edge = if (backdrop != null) PreviewEdge.RIM else PreviewEdge.FADE,
+            modifier = Modifier.align(Alignment.TopEnd).then(if (backdrop != null) Modifier.padding(top = 80.dp, end = 30.dp).size(352.dp, 198.dp) else Modifier.size(530.dp, 300.dp)))
+        Box(Modifier.padding(start = 24.dp, top = 22.dp)) { nav() }
+        HomeHero(hero, heroCh, progs, now, strip, vod, Modifier.padding(start = 24.dp, top = 84.dp).width(520.dp))
+
+        val col = rememberLazyListState()
+        LazyColumn(Modifier.padding(top = 260.dp).fillMaxSize(), col, contentPadding = PaddingValues(bottom = 120.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            if (loaded && rows.isEmpty()) item("empty") {
+                Text(stringResource(R.string.q_home_empty), fontSize = 14.sp, color = Color.White, modifier = Modifier.padding(start = 24.dp, top = 8.dp, end = 40.dp))
+            }
+            rows.forEach { r ->
+                item(r.key) {
+                    RowTitle(stringResource(r.title))
+                    val size = maxOf(r.channels.size, r.posters.size)
+                    val start = (0 until size).firstOrNull { keyOf(r, it) == target } ?: 0
+                    LazyRow(state = rememberLazyListState(start), horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        contentPadding = PaddingValues(start = 24.dp, end = 48.dp, top = 6.dp, bottom = 6.dp)) {
+                        if (r.posters.isNotEmpty()) items(r.posters.size, key = { r.posters[it].id }) { i ->
+                            val item = r.posters[i]
+                            Poster(item, if (keyOf(r, i) == target) Modifier.focusRequester(first) else Modifier, progress = progressFraction(item, progress), height = 150.dp,
+                                onFocused = { hero = item }, onClick = { live.homeKey = keyOf(r, i); onOpen(item) })
+                        } else items(r.channels.size, key = { r.channels[it].first.id }) { i ->
+                            val (ch, p) = r.channels[i]
+                            ChannelCard(ch, p, now, ch.displayName(strip), logoSource, if (keyOf(r, i) == target) Modifier.focusRequester(first) else Modifier,
+                                onFocused = { hero = ch }) { live.homeKey = keyOf(r, i); onFullScreen(ch) }
+                        }
+                    }
+                }
+            }
+            if (multi) item("multiview") {
+                RowTitle(stringResource(R.string.home_row_multiview))
+                FocusBox(onClick = { live.homeKey = "multiview"; onMultiWatch() }, onFocused = { hero = null },
+                    modifier = Modifier.padding(start = 24.dp, top = 6.dp, bottom = 6.dp).then(if (target == "multiview") Modifier.focusRequester(first) else Modifier)) { f ->
+                    Row2(f) {
+                        Icon(painterResource(R.drawable.ic_multiwatch), contentDescription = null, tint = if (f) Color.Black else Color.White, modifier = Modifier.size(22.dp))
+                        Text("  " + stringResource(R.string.home_multiview_card), fontSize = 14.sp, fontWeight = FontWeight.Medium, color = if (f) Color.Black else Color.White)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Row2(focused: Boolean, content: @Composable () -> Unit) =
+    androidx.compose.foundation.layout.Row(
+        Modifier.size(260.dp, 72.dp).clip(RoundedCornerShape(12.dp)).then(if (focused) Modifier.background(Color.White) else Modifier.glass(RoundedCornerShape(12.dp)).background(Color(0x1AFFFFFF)))
+            .padding(horizontal = 18.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) { content() }
+
+@Composable
+private fun RowTitle(text: String) =
+    Text(text, fontSize = 15.sp, fontWeight = FontWeight.Medium, color = Color.White, maxLines = 1, modifier = Modifier.padding(start = 24.dp, top = 10.dp))
+
+/** The top left: channel, programme, time left and two lines of description; or a movie or series' name and plot. */
+@Composable
+private fun HomeHero(hero: Any?, ch: ChannelEntity?, progs: Map<Long, List<GuideProgramme>>, now: Long, strip: List<String>, vod: VodViewModel, modifier: Modifier) {
+    val details by vod.details.collectAsState()
+    Column(modifier) {
+        when {
+            hero is VodItem -> {
+                Text(hero.name, fontSize = 26.sp, fontWeight = FontWeight.Medium, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                details[hero.detailKey]?.plot?.let { Text(it, fontSize = 13.sp, lineHeight = 18.sp, color = Color.White.copy(alpha = .85f), maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 10.dp)) }
+            }
+            ch != null -> {
+                val p = onNow(progs, ch, now)
+                Text(ch.displayName(strip), fontSize = 14.sp, color = LocalTheme.current.colors.muted, maxLines = 1)
+                Text(p?.title ?: ch.displayName(strip), fontSize = 26.sp, fontWeight = FontWeight.Medium, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                p?.let { Text(stringResource(R.string.live_overlay_min_left, ((it.stop - now) / 60_000).toInt().coerceAtLeast(0)), fontSize = 13.sp, color = Color.White.copy(alpha = .8f), modifier = Modifier.padding(top = 4.dp)) }
+                p?.desc?.let { Text(it, fontSize = 13.sp, lineHeight = 18.sp, color = Color.White.copy(alpha = .85f), maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 8.dp)) }
+            }
+        }
+    }
+}
+
+/** A channel on Home: its logo on a glass tile, then its name, the programme on now and how far through it is. */
+@Composable
+private fun ChannelCard(ch: ChannelEntity, p: GuideProgramme?, now: Long, name: String, logoSource: List<org.imdtv.iptvtv.data.settings.LogoKind>, modifier: Modifier,
+                        onFocused: () -> Unit, onClick: () -> Unit) {
+    FocusBox(onClick = onClick, onFocused = onFocused, modifier = modifier) { f ->
+        Column(Modifier.width(196.dp)) {
+            Box(Modifier.fillMaxWidth().height(110.dp).clip(RoundedCornerShape(10.dp)).glass(RoundedCornerShape(10.dp)).background(Color(0x26FFFFFF))
+                .border(if (f) 3.dp else 1.dp, if (f) Color.White else Color(0x40FFFFFF), RoundedCornerShape(10.dp)).padding(18.dp)) {
+                ChannelLogo(ch, logoSource, Modifier.fillMaxSize())
+            }
+            Text(p?.title ?: name, fontSize = 13.sp, fontWeight = FontWeight.Medium, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
+            Text(name, fontSize = 11.sp, color = LocalTheme.current.colors.muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            p?.let {
+                Box(Modifier.padding(top = 4.dp).fillMaxWidth().height(3.dp).clip(RoundedCornerShape(2.dp)).background(Color(0x33FFFFFF))) {
+                    Box(Modifier.fillMaxWidth(progressOf(it, now)).fillMaxHeight().background(Color.White))
+                }
+            }
+        }
+    }
+}

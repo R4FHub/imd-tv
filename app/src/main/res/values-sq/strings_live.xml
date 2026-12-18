@@ -192,4 +192,5 @@
     <string name="live_menu_subtitle_track">Pista e titrave: %1$s</string>
     <string name="live_menu_audio_title">Audio</string>
     <string name="live_menu_subtitle_title">Pista e titrave</string>
+    <string name="live_tab_home">Kreu</string>
 </resources>

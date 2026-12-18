@@ -552,6 +552,29 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
             .mapLatest { (r, n) -> provider.value?.let { guide.programmes(it.id, r, n, n + 12 * 3_600_000L) }.orEmpty() } // now and next
             .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
 
+    /** Home: the favourite live channels of the active playlist. */
+    val favouriteChannels: StateFlow<List<ChannelEntity>> = providerId.flatMapLatest { railRepo.channels(it, org.imdtv.iptvtv.data.repo.RailEntry.Favourites) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /** Home: now and next for its favourite and recent channels, and any [extraHomeChannels] (SportsHub's), refreshed with the guide. */
+    val extraHomeChannels = MutableStateFlow<List<ChannelEntity>>(emptyList())
+    val homeProgrammes: StateFlow<Map<Long, List<GuideProgramme>>> =
+        combine(recents, favouriteChannels, extraHomeChannels, now, c.db.epgDao().observeGuideVersion()) { r, f, x, n, _ -> (f + r + x).distinctBy { it.id } to n }
+            .mapLatest { (list, n) -> provider.value?.let { guide.programmes(it.id, list, n, n + 12 * 3_600_000L) }.orEmpty() }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
+
+    /** Multi-Watch's channel panel: any rail entry's channels, without touching the guide's own selection. */
+    fun railChannels(e: org.imdtv.iptvtv.data.repo.RailEntry): kotlinx.coroutines.flow.Flow<List<ChannelEntity>> = providerId.flatMapLatest { railRepo.channels(it, e) }
+
+    /** Now and next for [list] (Multi-Watch's tiles and panel). */
+    suspend fun programmesNow(list: List<ChannelEntity>): Map<Long, List<GuideProgramme>> {
+        val n = System.currentTimeMillis()
+        return provider.value?.let { guide.programmes(it.id, list, n, n + 12 * 3_600_000L) }.orEmpty()
+    }
+
+    /** Home: the card opened last, so Back lands on it (as Celestial Q's [qHomeKey]). */
+    var homeKey: String? = null
+
     /** Full screen Up/Down (spec §4.2): the next/previous channel of the selected category, wrapping. */
     fun zapBy(delta: Int) {
         if (listing.value.first != entry.value?.key) return // a just-switched category's list hasn't loaded: don't zap in the old one

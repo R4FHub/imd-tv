@@ -192,4 +192,5 @@
     <string name="live_menu_subtitle_track">Faixa de legendas: %1$s</string>
     <string name="live_menu_audio_title">Áudio</string>
     <string name="live_menu_subtitle_title">Faixa de legendas</string>
+    <string name="live_tab_home">Início</string>
 </resources>

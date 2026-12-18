@@ -34,4 +34,14 @@ class MultiWatchTest {
         assertEquals(listOf(Screen.Live), leftMulti(listOf(Screen.Live, Screen.MultiWatch)))
         assertEquals(listOf(Screen.Player("A", live = true)), leftMulti(listOf(Screen.Player("A", live = true), Screen.MultiWatch))) // never empty
     }
+
+    @Test fun categoryArrowsWrap() {
+        assertEquals(1, cycle(0, 1, 3)); assertEquals(0, cycle(2, 1, 3)); assertEquals(2, cycle(0, -1, 3)); assertEquals(0, cycle(0, 1, 0))
+    }
+
+    @Test fun addTileTakesTheNextGridSpace() {
+        assertEquals(listOf(1), addTileSlots(1, pip = false)); assertEquals(listOf(3), addTileSlots(3, pip = false))
+        assertEquals(emptyList<Int>(), addTileSlots(4, pip = false)); assertEquals(emptyList<Int>(), addTileSlots(2, pip = true))
+        assertEquals(emptyList<Int>(), addTileSlots(0, pip = false)) // nothing chosen yet: the panel is open instead
+    }
 }

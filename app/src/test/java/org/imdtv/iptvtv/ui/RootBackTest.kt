@@ -25,4 +25,7 @@ class RootBackTest {
 
     @Test fun recordingsIsARoot() =
         assertEquals(RootBack.FOCUS_MENU, rootBack(Screen.Recordings, menuFocused = false, hintShowing = false, confirmExit = true))
+
+    @Test fun homeIsARoot() =
+        assertEquals(RootBack.FOCUS_MENU, rootBack(Screen.Home, menuFocused = false, hintShowing = false, confirmExit = true))
 }

@@ -12,23 +12,25 @@ class TopMenuTest {
     @Test fun emptyMeansDefault() = assertEquals(DEFAULT_TOP_ORDER, topMenuOrder(emptyList()))
 
     @Test fun resolvesOldAndNewKeys() =
-        assertEquals(listOf(SETTINGS, LIVE, MOVIES, SERIES, RECORDINGS, SPORTS, SEARCH), topMenuOrder(listOf("SETTINGS", "GONE", "LIVE")))
+        assertEquals(listOf(HOME, SETTINGS, LIVE, MOVIES, SERIES, RECORDINGS, SPORTS, SEARCH), topMenuOrder(listOf("SETTINGS", "GONE", "LIVE")))
 
-    @Test fun missingFirstTabGoesFirst() =
-        assertEquals(listOf(LIVE, SETTINGS, MOVIES, SERIES, RECORDINGS, SPORTS, SEARCH), topMenuOrder(listOf("SETTINGS", "MOVIES", "SERIES", "RECORDINGS", "SPORTS", "SEARCH")))
+    @Test fun homeJoinsASavedOrderFirst() =
+        assertEquals(listOf(HOME, SETTINGS, LIVE, MOVIES, SERIES, RECORDINGS, SPORTS, SEARCH), topMenuOrder(listOf("SETTINGS", "LIVE", "MOVIES", "SERIES", "RECORDINGS", "SPORTS", "SEARCH")))
 
-    @Test fun liveAndSettingsNeverHide() =
-        assertEquals(listOf(LIVE, SETTINGS), topMenuTabs(emptyList(), Tab.entries.map { it.name }.toSet(), Tab.entries))
+    @Test fun homeAndSettingsNeverHideLiveCan() =
+        assertEquals(listOf(HOME, SETTINGS), topMenuTabs(emptyList(), Tab.entries.map { it.name }.toSet(), Tab.entries))
+
+    @Test fun otherThemesNeverShowHome() = assertFalse(HOME in visibleTabs(recordingOn = true, sportsOn = true))
 
     @Test fun featureOffHidesWithoutLosingOrder() {
-        val saved = listOf("RECORDINGS", "LIVE", "MOVIES", "SERIES", "SPORTS", "SEARCH", "SETTINGS")
+        val saved = listOf("RECORDINGS", "HOME", "LIVE", "MOVIES", "SERIES", "SPORTS", "SEARCH", "SETTINGS")
         assertFalse(RECORDINGS in topMenuTabs(saved, emptySet(), Tab.entries - RECORDINGS))
         assertEquals(RECORDINGS, topMenuOrder(saved).first())
     }
 
     @Test fun moveTabSwapsAndStopsAtEnds() {
-        assertEquals(listOf("MOVIES", "LIVE"), moveTab(emptyList(), MOVIES, -1).take(2))
-        assertEquals(defaultKeys, moveTab(emptyList(), LIVE, -1))
+        assertEquals(listOf("HOME", "MOVIES", "LIVE"), moveTab(emptyList(), MOVIES, -1).take(3))
+        assertEquals(defaultKeys, moveTab(emptyList(), HOME, -1))
         assertEquals(defaultKeys, moveTab(emptyList(), SETTINGS, 1))
     }
 
