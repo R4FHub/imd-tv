@@ -23,6 +23,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -119,11 +120,10 @@ fun HomeScreen(live: LiveViewModel, vod: VodViewModel, sports: org.imdtv.iptvtv.
     val sportOn = "sport" !in hidden
     val sportChannels by live.homeSportChannels.collectAsState()
     val sportNow by live.homeSportNow.collectAsState()
-    // SportsHub's games in progress help tell events apart; asked for while Home is open, never waited for.
-    if (sportOn && settings.sportsTab) LaunchedEffect(Unit) { sports.poll(sports.gameSports(), 0, strip) }
-    val games by sports.games.collectAsState()
+    // shortcut: saved games only (SportsHub's full poll made the app crawl); a game shows here once SportsHub has fetched it.
+    val games by produceState(emptyList<org.imdtv.iptvtv.data.sports.Game>(), sportOn, settings.sportsTab) { if (sportOn && settings.sportsTab) value = sports.savedToday() }
     val sport = remember(sportOn, sportChannels, sportNow, games, now) {
-        val playing = games?.value.orEmpty().filter { it.state == org.imdtv.iptvtv.data.sports.GameState.IN }
+        val playing = games.filter { it.state != org.imdtv.iptvtv.data.sports.GameState.POST && it.start <= now && now - it.start < 4 * 3_600_000L } // saved states go stale: started, not finished, within 4 h
         if (!sportOn) emptyList() else sportChannels.mapNotNull { ch -> sportNow?.let { onNow(it, ch, now) }?.takeIf { isSportEvent(it, playing) }?.let { ch to it } }.take(20)
     }
 

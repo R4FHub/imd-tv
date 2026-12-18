@@ -83,6 +83,9 @@ class SportsViewModel(app: Application) : AndroidViewModel(app) {
     /** The sports Games shows: the one picked, or all of them. */
     fun gameSports(s: AppSettings = settings.value): List<Sport> = if (s.sportsSport == ALL_SPORTS) Sport.entries.filter { it.key in s.sports } else listOf(sport(s))
 
+    /** Today's games from SportsHub's last saved fetch: no network, no channel lookups (Home's event check). */
+    suspend fun savedToday(): List<Game> = espn.day(dayLeagues(gameSports()), LocalDate.now(), cacheOnly = true)?.value.orEmpty()
+
     fun leagues(s: Sport) = LEAGUES.filter { it.sport == s }
 
     /** The leagues whose games a day shows: opt-in ones only when followed. */
