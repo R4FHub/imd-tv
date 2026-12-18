@@ -133,7 +133,10 @@ fun HomeScreen(live: LiveViewModel, vod: VodViewModel, sports: SportsViewModel, 
     val target = back?.takeIf { k -> rows.any { r -> (0 until maxOf(r.channels.size, r.posters.size)).any { keyOf(r, it) == k } } || (k == "multiview" && multi) }
         ?: rows.firstOrNull()?.let { keyOf(it, 0) } ?: "multiview".takeIf { multi }
     val loaded = movies != null && series != null
-    LaunchedEffect(loaded) { if (loaded) { androidx.compose.runtime.withFrameNanos { }; runCatching { first.requestFocus() } } }
+    val col = rememberLazyListState()
+    // The card's row is scrolled to first: a row off screen isn't composed, so its card can't take focus.
+    val targetRow = rows.indexOfFirst { r -> target?.startsWith(r.key + ":") == true }.takeIf { it >= 0 } ?: if (target == "multiview") rows.size else 0
+    LaunchedEffect(loaded) { if (loaded) { col.scrollToItem(targetRow); androidx.compose.runtime.withFrameNanos { }; runCatching { first.requestFocus() } } }
 
     val backdrop = LocalGlassBackdrop.current
     val colors = LocalTheme.current.colors
@@ -148,7 +151,6 @@ fun HomeScreen(live: LiveViewModel, vod: VodViewModel, sports: SportsViewModel, 
         Box(Modifier.padding(start = 24.dp, top = 22.dp)) { nav() }
         HomeHero(hero, heroCh, progs, now, strip, vod, Modifier.padding(start = 24.dp, top = 84.dp).width(520.dp))
 
-        val col = rememberLazyListState()
         LazyColumn(Modifier.padding(top = 260.dp).fillMaxSize(), col, contentPadding = PaddingValues(bottom = 120.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             if (loaded && rows.isEmpty()) item("empty") {
                 Text(stringResource(R.string.q_home_empty), fontSize = 14.sp, color = Color.White, modifier = Modifier.padding(start = 24.dp, top = 8.dp, end = 40.dp))
@@ -189,7 +191,7 @@ fun HomeScreen(live: LiveViewModel, vod: VodViewModel, sports: SportsViewModel, 
 @Composable
 private fun Row2(focused: Boolean, content: @Composable () -> Unit) =
     androidx.compose.foundation.layout.Row(
-        Modifier.size(260.dp, 72.dp).clip(RoundedCornerShape(12.dp)).then(if (focused) Modifier.background(Color.White) else Modifier.glass(RoundedCornerShape(12.dp)).background(Color(0x1AFFFFFF)))
+        Modifier.size(340.dp, 72.dp).clip(RoundedCornerShape(12.dp)).then(if (focused) Modifier.background(Color.White) else Modifier.glass(RoundedCornerShape(12.dp)).background(Color(0x1AFFFFFF)))
             .padding(horizontal = 18.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) { content() }

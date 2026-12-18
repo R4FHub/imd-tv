@@ -95,7 +95,7 @@ fun MultiWatchScreen(channels: List<ChannelEntity>, live: LiveViewModel, /** #81
         // Shown for a few seconds when Multi-Watch opens or a tile is added or removed, then out of the way.
         var hint by remember { mutableStateOf(true) }
         LaunchedEffect(channels.size) { hint = true; kotlinx.coroutines.delay(6_000); hint = false }
-        if (hint && channels.size < org.imdtv.iptvtv.ui.MULTI_MAX) Text(stringResource(R.string.multi_hint), fontSize = 11.sp, color = Color.White,
+        if (hint && !pickerOpen && channels.isNotEmpty() && channels.size < org.imdtv.iptvtv.ui.MULTI_MAX) Text(stringResource(R.string.multi_hint), fontSize = 11.sp, color = Color.White,
             modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 14.dp).clip(RoundedCornerShape(10.dp)).background(Color(0x99000000))
                 .padding(horizontal = 12.dp, vertical = 5.dp))
     }
