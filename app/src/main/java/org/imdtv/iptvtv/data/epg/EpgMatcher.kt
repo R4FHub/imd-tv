@@ -23,6 +23,12 @@ fun effectiveOffsetMinutes(channel: ChannelEntity, source: EpgSourceEntity): Int
  * per source by priority: exact tvg-id, then normalised name equality → near names across sources.
  * Auto links are rewritten on every run.
  */
+// epgshare shortens Sky Sports to "SkySp" ("SkySp Action", "SkySp+HD"); playlists say "Sky Sport(s)". One spelling for both sides
+// (user, 18 Dec: no sport channel matched the open-source guide). shortcut: Sky Sports only; add other networks as they turn up.
+private val SKY_SPORT = Regex("""\bsky\s?sports?\b""", RegexOption.IGNORE_CASE)
+private val SKY_SP = Regex("""\bSkySp(?=\b|[A-Z+])""")
+internal fun aliased(name: String) = SKY_SP.replace(SKY_SPORT.replace(name, "Sky Sports"), "Sky Sports ").replace(Regex(" {2,}"), " ").trim()
+
 class EpgMatcher(
     private val db: AppDatabase,
     /** Guide source and borrowing settings; read on each rematch so every caller follows them. */
@@ -56,14 +62,7 @@ class EpgMatcher(
         for (s in sources) {
             val rows = epg.channels(s.id)
             ids += s.id to rows.mapTo(HashSet()) { it.xmltvId }
-            val index = NameIndex(s.id)
-            for (r in rows) {
-                index.exact.putIfAbsent(EpgImporter.simpleNormalise(r.displayName), r.xmltvId)
-                index.ruled.getOrPut(normaliser.normalise(r.displayName)) { ArrayList() } +=
-                    Candidate(r.xmltvId, PLUS_ONE.containsMatchIn(r.displayName))
-                compactKey(r.displayName, dropCountry = false)?.let { index.compact.putIfAbsent(it, r.xmltvId) }
-            }
-            names += index
+            names += indexOf(s.id, rows.map { it.xmltvId to it.displayName }, normaliser)
         }
 
         phase("index")
@@ -77,7 +76,7 @@ class EpgMatcher(
         val links = ArrayList(channels.filter { it.id !in manual }.stream().map { c ->
             // Source by source in priority order, its ids then its names (user, 18 Dec: with the open-source guide first, a
             // tvg-id in the playlist's own guide still beat it, so its pictures never showed). The first one still on air wins.
-            val keys = NameKeys(c.name, normaliser)  // once per channel, not once per source
+            val keys = NameKeys(aliased(c.name), normaliser)  // once per channel, not once per source
             val candidates = sequence {
                 for (i in ids.indices) { byIdIn(c, ids[i])?.let { yield(it) }; byName(c, keys, names[i])?.let { yield(it) } }
                 // Last: a one-letter spelling difference ("Sky Cinema Premier" / "Premiere", #19), only after every exact key.
@@ -113,6 +112,35 @@ class EpgMatcher(
         MatchResult(matched = matched, unmatched = channels.size - matched, borrowed = borrowed.size)
     }
 
+    private fun indexOf(sourceId: Long, rows: List<Pair<String, String>>, normaliser: NameNormaliser) = NameIndex(sourceId).also { index ->
+        for ((xmltvId, displayName) in rows) {
+            val name = aliased(displayName)
+            index.exact.putIfAbsent(EpgImporter.simpleNormalise(name), xmltvId)
+            index.ruled.getOrPut(normaliser.normalise(name)) { ArrayList() } += Candidate(xmltvId, PLUS_ONE.containsMatchIn(name))
+            compactKey(name, dropCountry = false)?.let { index.compact.putIfAbsent(it, xmltvId) }
+        }
+    }
+
+    /**
+     * For importing one of [providerId]'s guides: given its channels (xmltv id → display name), the ids a shown channel of the
+     * playlist could be matched to (tvg-id, name, near name, or a manual link). Other channels' programmes aren't stored
+     * (user, 18 Dec: a 64 MB guide took 3 min to import, for channels never shown).
+     * shortcut: a channel shown again later (category unhidden) gets its guide at the next update or Update now.
+     */
+    suspend fun wanted(providerId: Long): (List<Pair<String, String>>) -> Set<String> {
+        val normaliser = NameNormaliser(db.ruleDao().nameRules(providerId))
+        val shown = db.channelDao().shownForGuide(providerId)
+        if (shown.isEmpty()) return { rows -> rows.mapTo(HashSet()) { it.first } } // channels not loaded yet: keep everything
+        val keys = shown.map { NameKeys(aliased(it.name), normaliser) }
+        val direct = shown.mapNotNullTo(HashSet()) { it.tvgId?.takeIf(String::isNotBlank) } + db.epgDao().links(providerId).filter { it.manual }.map { it.xmltvId }
+        return { rows ->
+            val index = indexOf(0, rows, normaliser)
+            rows.mapTo(HashSet()) { it.first }.filterTo(HashSet()) { it in direct }.also { out ->
+                for (k in keys) (nameId(k, index) ?: k.compact?.let { index.near.find(it) })?.let(out::add)
+            }
+        }
+    }
+
     private class Candidate(val xmltvId: String, val plusOne: Boolean)
     private class NameIndex(val sourceId: Long) {
         val exact = HashMap<String, String>()
@@ -138,12 +166,14 @@ class EpgMatcher(
         val compact = compactKey(name)
     }
 
-    private fun byName(c: ChannelEntity, k: NameKeys, n: NameIndex): EpgLinkEntity? {
+    private fun byName(c: ChannelEntity, k: NameKeys, n: NameIndex): EpgLinkEntity? =
+        nameId(k, n)?.let { EpgLinkEntity(c.id, n.sourceId, it, manual = false) }
+
+    private fun nameId(k: NameKeys, n: NameIndex): String? {
         val ruled = k.ruled ?: return null
-        val id = n.exact[k.exact]
+        return n.exact[k.exact]
             ?: n.ruled[ruled]?.let { cands -> (cands.firstOrNull { it.plusOne == k.plusOne } ?: cands.first()).xmltvId }
             ?: k.compact?.let { n.compact[it] }
-        return id?.let { EpgLinkEntity(c.id, n.sourceId, it, manual = false) }
     }
 
     private companion object {

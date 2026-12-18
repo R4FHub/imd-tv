@@ -145,6 +145,8 @@ fun EpgGroupRows(vm: SettingsViewModel, first: Modifier, sourcesOpener: Modifier
     ChoiceRow(stringResource(R.string.set_a_update_every), stringResource(R.string.set_a_update_every_expl), EPG_INTERVALS, s.epgUpdateIntervalHours, { pluralStringResource(R.plurals.set_a_hours, it, it) }, default = AppSettings().epgUpdateIntervalHours) { h ->
         vm.update { it.copy(epgUpdateIntervalHours = h) }
     }
+    ChoiceRow(stringResource(R.string.set_a_update_speed), stringResource(R.string.set_a_update_speed_expl), org.imdtv.iptvtv.data.settings.UpdateSpeed.entries, s.updateSpeed,
+        { stringResource(it.labelRes) }, default = AppSettings().updateSpeed) { v -> vm.update { it.copy(updateSpeed = v) } }
     SwitchRow(stringResource(R.string.set_a_update_on_start), stringResource(R.string.set_a_update_on_start_expl), s.epgUpdateOnStart) { on ->
         vm.update { it.copy(epgUpdateOnStart = on) }
     }

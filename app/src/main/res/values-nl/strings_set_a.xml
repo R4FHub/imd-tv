@@ -437,4 +437,8 @@
     <string name="multi_watch_n">Kijken in Multi-Watch (%1$d)</string>
     <string name="multi_selected">Geselecteerd</string>
     <string name="multi_add_tile">Zender toevoegen</string>
+    <string name="set_a_update_speed">Achtergrondupdates</string>
+    <string name="set_a_update_speed_expl">Hoeveel van het kastje gidsupdates mogen gebruiken. Hoog is sneller klaar, maar het afspelen kan haperen tijdens een update.</string>
+    <string name="set_a_update_speed_low">Laag</string>
+    <string name="set_a_update_speed_high">Hoog</string>
 </resources>

@@ -99,13 +99,14 @@ class AppContainer(context: Context) {
     }
     /** App-lifetime work that must not hold up the caller (logo matching after a sync). */
     val background = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Default)
+        .also { b -> b.launch { settings.settings.collect { org.imdtv.iptvtv.data.epg.guideWorkHigh = it.updateSpeed == org.imdtv.iptvtv.data.settings.UpdateSpeed.HIGH } } }
     /** tv-logos list, packs in `<providerId>/` and hand-picked logos in `custom/` share this folder. */
     private val logoDir by lazy { java.io.File(appContext.filesDir, "logos") }
     val logos: LogoRepository by lazy { LogoRepository(db, http, logoDir, tvCountry = { org.imdtv.iptvtv.data.catalogue.tvCountry() }, chosen = { settings.settings.first().logoCountries }) }
     val logoPack: LogoPackRepository by lazy { LogoPackRepository(db, logoDir) }
     val settings: SettingsRepository by lazy { SettingsRepository(prefs) }
     val parental by lazy { org.imdtv.iptvtv.data.parental.ParentalGate(settings) }
-    val epgImporter: EpgImporter by lazy { EpgImporter(db, http, XmltvParser()) }
+    val epgImporter: EpgImporter by lazy { EpgImporter(db, http, XmltvParser(), wanted = { epgMatcher.wanted(it) }) }
     val epgMatcher: EpgMatcher by lazy { EpgMatcher(db, settings = { settings.settings.first() }, ownUrls = { providerRepository.playlistGuideUrls(it) }) }
     val epgShare: EpgShareSources by lazy {
         // The TV language's countries (user, 2026-11-11): English → UK, US, CA, AU, IE, NZ (~22 MB), not every shown country (~32 MB).

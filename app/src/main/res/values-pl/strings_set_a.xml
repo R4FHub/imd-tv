@@ -459,4 +459,8 @@
     <string name="multi_watch_n">Oglądaj w Multi-Watch (%1$d)</string>
     <string name="multi_selected">Wybrano</string>
     <string name="multi_add_tile">Dodaj kanał</string>
+    <string name="set_a_update_speed">Aktualizacje w tle</string>
+    <string name="set_a_update_speed_expl">Ile mocy urządzenia mogą zużywać aktualizacje przewodnika. Wysoki kończy szybciej, ale odtwarzanie może się przycinać podczas aktualizacji.</string>
+    <string name="set_a_update_speed_low">Niski</string>
+    <string name="set_a_update_speed_high">Wysoki</string>
 </resources>

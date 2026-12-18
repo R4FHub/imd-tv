@@ -92,6 +92,9 @@ enum class VideoAspect(val label: String, @StringRes val labelRes: Int) {
 }
 
 /** How a merged channel picks which of its sources to play. */
+/** How hard background updates (guide downloads and matching) may work: Low leaves the box to playback. */
+enum class UpdateSpeed(@StringRes val labelRes: Int) { LOW(R.string.set_a_update_speed_low), HIGH(R.string.set_a_update_speed_high) }
+
 enum class MergeBy(@StringRes val labelRes: Int) { RESOLUTION(R.string.set_a_merge_by_resolution), LATENCY(R.string.set_a_merge_by_latency) }
 
 enum class HeaderSize(val label: String, @StringRes val labelRes: Int) {
@@ -421,6 +424,8 @@ data class AppSettings(
     val mediaKeysSkip: Boolean = false,
     /** The custom category or Favourites [lastLiveChannelId] was played from (#63); null = its own category. */
     val lastLiveEntryKey: String? = null,
+    /** Background updates' share of the box (user, 18 Dec): Low as before; High finishes sooner but playback may stutter. */
+    val updateSpeed: UpdateSpeed = UpdateSpeed.LOW,
 ) {
     /** The per-theme appearance: colour, mode, guide rows, header size, preview fade. */
     fun look() = listOf(themeColour.name, themeDark, guideRows, headerSize.name, previewFade).joinToString(";")

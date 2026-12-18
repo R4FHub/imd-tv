@@ -448,4 +448,8 @@
     <string name="multi_watch_n">Vezi în Multi-Watch (%1$d)</string>
     <string name="multi_selected">Selectat</string>
     <string name="multi_add_tile">Adaugă un canal</string>
+    <string name="set_a_update_speed">Actualizări în fundal</string>
+    <string name="set_a_update_speed_expl">Cât din puterea dispozitivului pot folosi actualizările ghidului. Ridicat termină mai repede, dar redarea se poate sacada în timpul actualizării.</string>
+    <string name="set_a_update_speed_low">Scăzut</string>
+    <string name="set_a_update_speed_high">Ridicat</string>
 </resources>

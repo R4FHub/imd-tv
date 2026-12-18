@@ -142,6 +142,11 @@ data class PopularRow(val id: Long, val name: String, val country: String?)
 
 @Dao
 abstract class ChannelDao {
+    /** Channels shown (not hidden, nor in a hidden category): the guide import stores programmes for these only. */
+    @Query("""SELECT ch.* FROM channel ch LEFT JOIN category c ON c.id = ch.categoryId
+              WHERE ch.providerId = :providerId AND ch.hidden = 0 AND (c.id IS NULL OR c.hidden = 0)""")
+    abstract suspend fun shownForGuide(providerId: Long): List<ChannelEntity>
+
     /** Home › Sport On Now: channels of [providerId]'s visible, unlocked live categories named like "Sport" (from the naijaping fork). */
     @Query("""SELECT ch.* FROM channel ch JOIN category c ON c.id = ch.categoryId
               WHERE ch.providerId = :providerId AND c.kind = 'LIVE' AND c.hidden = 0 AND c.parentalLock = 0 AND lower(c.name) LIKE '%sport%'

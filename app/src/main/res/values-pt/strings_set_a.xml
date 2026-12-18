@@ -437,4 +437,8 @@
     <string name="multi_watch_n">Ver em Multi-Watch (%1$d)</string>
     <string name="multi_selected">Selecionado</string>
     <string name="multi_add_tile">Adicionar um canal</string>
+    <string name="set_a_update_speed">Atualizações em segundo plano</string>
+    <string name="set_a_update_speed_expl">Quanto do aparelho as atualizações do guia podem usar. Alto termina mais cedo, mas a reprodução pode engasgar durante a atualização.</string>
+    <string name="set_a_update_speed_low">Baixo</string>
+    <string name="set_a_update_speed_high">Alto</string>
 </resources>

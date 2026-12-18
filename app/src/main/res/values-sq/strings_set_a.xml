@@ -438,4 +438,8 @@
     <string name="multi_watch_n">Shiko në Multi-Watch (%1$d)</string>
     <string name="multi_selected">Zgjedhur</string>
     <string name="multi_add_tile">Shto një kanal</string>
+    <string name="set_a_update_speed">Përditësimet në sfond</string>
+    <string name="set_a_update_speed_expl">Sa nga pajisja mund të përdorin përditësimet e udhëzuesit. E lartë mbaron më shpejt, por luajtja mund të ngecë gjatë përditësimit.</string>
+    <string name="set_a_update_speed_low">E ulët</string>
+    <string name="set_a_update_speed_high">E lartë</string>
 </resources>

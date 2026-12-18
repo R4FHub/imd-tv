@@ -437,4 +437,8 @@
     <string name="multi_watch_n">In Multi-Watch ansehen (%1$d)</string>
     <string name="multi_selected">Ausgewählt</string>
     <string name="multi_add_tile">Sender hinzufügen</string>
+    <string name="set_a_update_speed">Hintergrund-Updates</string>
+    <string name="set_a_update_speed_expl">Wie viel Leistung Guide-Updates nutzen dürfen. Hoch ist schneller fertig, aber die Wiedergabe kann während eines Updates ruckeln.</string>
+    <string name="set_a_update_speed_low">Niedrig</string>
+    <string name="set_a_update_speed_high">Hoch</string>
 </resources>

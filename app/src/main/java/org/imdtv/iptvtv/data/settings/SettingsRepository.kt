@@ -102,6 +102,7 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
     private val playlistHours = intPreferencesKey("playlist_update_hours")
     private val serverHours = intPreferencesKey("server_update_hours")
     private val epgOnStart = booleanPreferencesKey("epg_update_on_start")
+    private val updateSpeed = stringPreferencesKey("update_speed")
     private val epgOnPlaylist = booleanPreferencesKey("epg_update_on_playlist_change")
     private val daysToKeep = intPreferencesKey("epg_days_to_keep")
     private val pastDays = intPreferencesKey("epg_past_days")
@@ -249,6 +250,7 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
             playlistUpdateHours = this[playlistHours] ?: d.playlistUpdateHours,
             serverUpdateHours = this[serverHours] ?: this[playlistHours] ?: d.serverUpdateHours,
             epgUpdateOnStart = this[epgOnStart] ?: d.epgUpdateOnStart,
+            updateSpeed = UpdateSpeed.entries.find { it.name == this[updateSpeed] } ?: d.updateSpeed,
             epgUpdateOnPlaylistChange = this[epgOnPlaylist] ?: d.epgUpdateOnPlaylistChange,
             epgDaysToKeep = this[daysToKeep] ?: d.epgDaysToKeep,
             epgPastDays = this[pastDays] ?: d.epgPastDays,
@@ -379,6 +381,7 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
         this[playlistHours] = s.playlistUpdateHours
         this[serverHours] = s.serverUpdateHours
         this[epgOnStart] = s.epgUpdateOnStart
+        this[updateSpeed] = s.updateSpeed.name
         this[epgOnPlaylist] = s.epgUpdateOnPlaylistChange
         this[daysToKeep] = s.epgDaysToKeep
         this[pastDays] = s.epgPastDays

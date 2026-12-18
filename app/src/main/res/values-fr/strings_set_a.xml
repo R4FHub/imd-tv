@@ -437,4 +437,8 @@
     <string name="multi_watch_n">Regarder en Multi-Watch (%1$d)</string>
     <string name="multi_selected">Sélectionné</string>
     <string name="multi_add_tile">Ajouter une chaîne</string>
+    <string name="set_a_update_speed">Mises à jour en arrière-plan</string>
+    <string name="set_a_update_speed_expl">Quelle part de l\'appareil les mises à jour du guide peuvent utiliser. Élevé finit plus vite, mais la lecture peut saccader pendant la mise à jour.</string>
+    <string name="set_a_update_speed_low">Faible</string>
+    <string name="set_a_update_speed_high">Élevé</string>
 </resources>

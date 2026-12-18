@@ -437,4 +437,8 @@
     <string name="multi_watch_n">Titta i Multi-Watch (%1$d)</string>
     <string name="multi_selected">Vald</string>
     <string name="multi_add_tile">Lägg till en kanal</string>
+    <string name="set_a_update_speed">Bakgrundsuppdateringar</string>
+    <string name="set_a_update_speed_expl">Hur mycket av boxen guideuppdateringar får använda. Hög blir klar snabbare, men uppspelningen kan hacka under en uppdatering.</string>
+    <string name="set_a_update_speed_low">Låg</string>
+    <string name="set_a_update_speed_high">Hög</string>
 </resources>

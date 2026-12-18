@@ -437,4 +437,8 @@
     <string name="multi_watch_n">Προβολή σε Multi-Watch (%1$d)</string>
     <string name="multi_selected">Επιλεγμένο</string>
     <string name="multi_add_tile">Προσθήκη καναλιού</string>
+    <string name="set_a_update_speed">Ενημερώσεις στο παρασκήνιο</string>
+    <string name="set_a_update_speed_expl">Πόση ισχύ της συσκευής μπορούν να χρησιμοποιούν οι ενημερώσεις οδηγού. Το Υψηλό τελειώνει νωρίτερα, αλλά η αναπαραγωγή μπορεί να κολλάει όσο τρέχει.</string>
+    <string name="set_a_update_speed_low">Χαμηλό</string>
+    <string name="set_a_update_speed_high">Υψηλό</string>
 </resources>

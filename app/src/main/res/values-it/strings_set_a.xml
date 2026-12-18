@@ -437,4 +437,8 @@
     <string name="multi_watch_n">Guarda in Multi-Watch (%1$d)</string>
     <string name="multi_selected">Selezionato</string>
     <string name="multi_add_tile">Aggiungi un canale</string>
+    <string name="set_a_update_speed">Aggiornamenti in background</string>
+    <string name="set_a_update_speed_expl">Quanta potenza possono usare gli aggiornamenti della guida. Alto finisce prima, ma la riproduzione può scattare durante l\'aggiornamento.</string>
+    <string name="set_a_update_speed_low">Basso</string>
+    <string name="set_a_update_speed_high">Alto</string>
 </resources>

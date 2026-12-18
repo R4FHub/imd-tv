@@ -286,4 +286,14 @@ class EpgMatcherTest {
         assertEquals(null, link(uk)) // unmatched beats another country's schedule
         assertEquals("dunya.uk", link(dunya)?.xmltvId) // the channel's own country word still falls away
     }
+
+    @Test
+    fun wantedKeepsOnlyChannelsAShownChannelCanUse() = runTest {
+        channel("1", "UK: SKY SPORT ACTION")
+        channel("2", "BBC One", tvgId = "bbc1.uk")
+        val hidden = channel("3", "Comedy Central")
+        db.channelDao().upsert(listOf(db.channelDao().byProvider(p).single { it.id == hidden }.copy(hidden = true)))
+        val keep = EpgMatcher(db).wanted(p)(listOf("SkySp.Action.uk" to "SkySp Action", "bbc1.uk" to "BBC 1", "cc.uk" to "Comedy Central", "rai1.it" to "Rai 1"))
+        assertEquals(setOf("SkySp.Action.uk", "bbc1.uk"), keep) // by alias, by tvg-id; not the hidden channel's, not one nobody has
+    }
 }

@@ -441,4 +441,8 @@
     <string name="multi_watch_n">Watch in Multi-Watch (%1$d)</string>
     <string name="multi_selected">Selected</string>
     <string name="multi_add_tile">Add a channel</string>
+    <string name="set_a_update_speed">Background updates</string>
+    <string name="set_a_update_speed_expl">How much of the box guide updates may use. High finishes sooner, but playback may stutter while an update runs.</string>
+    <string name="set_a_update_speed_low">Low</string>
+    <string name="set_a_update_speed_high">High</string>
 </resources>

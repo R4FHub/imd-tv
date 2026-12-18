@@ -437,4 +437,8 @@
     <string name="multi_watch_n">Multi-Watch\'ta izle (%1$d)</string>
     <string name="multi_selected">Seçildi</string>
     <string name="multi_add_tile">Kanal ekle</string>
+    <string name="set_a_update_speed">Arka plan güncellemeleri</string>
+    <string name="set_a_update_speed_expl">Rehber güncellemelerinin cihazın ne kadarını kullanabileceği. Yüksek daha çabuk biter ama güncelleme sırasında oynatma takılabilir.</string>
+    <string name="set_a_update_speed_low">Düşük</string>
+    <string name="set_a_update_speed_high">Yüksek</string>
 </resources>
