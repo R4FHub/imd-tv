@@ -63,12 +63,12 @@ class SearchRepository(private val db: AppDatabase) {
     suspend fun warm(providerId: Long, strip: List<String>, kinds: List<Kind> = Kind.entries) =
         withContext(Dispatchers.Default) { kinds.forEach { index(providerId, it, strip) } }
 
-    /** Channels from [providerId]; movies and series from every playlist [vod] gives (that one's matches first). */
+    /** Channels, movies and series from every playlist [vod] gives per kind (that one's matches first; channels: [providerId] only by default). */
     suspend fun universal(providerId: Long, strip: List<String>, query: String, cap: Int = 50,
-                          vod: suspend (Kind) -> List<Long> = { listOf(providerId) }): SearchResults = withContext(Dispatchers.Default) {
+                          vod: suspend (Kind) -> List<Long> = { listOf(providerId) }, live: Boolean = false): SearchResults = withContext(Dispatchers.Default) {
         val words = queryWords(query)
         if (words.isEmpty()) return@withContext SearchResults.EMPTY
-        val ch = find(providerId, Kind.LIVE, strip, words, null)
+        val ch = (if (live) vod(Kind.LIVE) else listOf(providerId)).flatMap { find(it, Kind.LIVE, strip, words, null) }
         val mv = vod(Kind.MOVIE).flatMap { find(it, Kind.MOVIE, strip, words, null) }
         val se = vod(Kind.SERIES).flatMap { find(it, Kind.SERIES, strip, words, null) }
         SearchResults(

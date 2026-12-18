@@ -182,8 +182,10 @@ fun SearchScreen(
         val resultsGroup = Modifier.focusProperties { exit = { if (it == FocusDirection.Up) field else FocusRequester.Default } }.focusGroup()
         val g = guide ?: GuideResults.EMPTY
         val past = pastHits?.takeIf { live != null } ?: Section(emptyList(), 0)
-        // #222: with more than one playlist in use for movies or series, each says which it's from.
+        // #222: with more than one playlist in use, each result says which it's from.
         val from: (VodItem) -> String? = if (manyVod) { v -> playlistNames[v.providerId] } else { _ -> null }
+        val chFrom: (ChannelEntity) -> String? = if (manyVod) { ch -> playlistNames[ch.providerId] } else { _ -> null }
+        val chName = { ch: ChannelEntity -> ch.displayName(strip).let { n -> chFrom(ch)?.let { "$n  ·  $it" } ?: n } }
         val firstSection = listOf(r.channels.items, r.movies.items, r.series.items, g.today.items, g.later.items, past.items).indexOfFirst { it.isNotEmpty() }
         if (lists) Row(resultsGroup.padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             val strip2 = strip
@@ -191,7 +193,7 @@ fun SearchScreen(
                 Column(Modifier.weight(1f)) {
                     @Suppress("UNCHECKED_CAST")
                     ResultList(title, s as Section<Any>, n, returnTo, back, firstResult.takeIf { firstSection == n }, textColor) { i, item, m ->
-                        val name = if (item is ChannelEntity) item.displayName(strip2) else (item as VodItem).let { v -> from(v)?.let { "${v.name}  ·  $it" } ?: v.name }
+                        val name = if (item is ChannelEntity) chName(item) else (item as VodItem).let { v -> from(v)?.let { "${v.name}  ·  $it" } ?: v.name }
                         ListBar(name, if (item is ChannelEntity) m.channelMenu(item) else m, vod = item !is ChannelEntity) { vm.returnTo = n to i; if (item is ChannelEntity) onChannel(item) else onOpen(item as VodItem) }
                     }
                 }
@@ -200,25 +202,25 @@ fun SearchScreen(
             Column(Modifier.weight(1f)) {
                 val all = Section(g.today.items + g.later.items + past.items, g.today.total + g.later.total + past.total)
                 ResultList(R.string.set_b_group_epg, all, 3, returnTo, back, firstResult.takeIf { firstSection >= 3 }, textColor) { i, h, m ->
-                    ListBar("${hitTime(h)}  ${h.p.title}", m.channelMenu(h.ch), vod = false) { vm.returnTo = 3 to i; openHit(h) }
+                    ListBar("${hitTime(h)}  ${h.p.title}" + (chFrom(h.ch)?.let { "  ·  $it" } ?: ""), m.channelMenu(h.ch), vod = false) { vm.returnTo = 3 to i; openHit(h) }
                 }
             }
         } else Column(resultsGroup.verticalScroll(rememberScrollState()).padding(top = 14.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             ResultRow(R.string.vod_search_channels, R.string.vod_search_no_channels, r.channels, 0, returnTo, back, firstResult.takeIf { firstSection == 0 }) { i, ch, m ->
-                ChannelTile(ch, ch.displayName(strip), logos, m.channelMenu(ch)) { vm.returnTo = 0 to i; onChannel(ch) }
+                ChannelTile(ch, ch.displayName(strip), logos, m.channelMenu(ch), source = chFrom(ch)) { vm.returnTo = 0 to i; onChannel(ch) }
             }
             ResultRow(R.string.vod_search_movies, R.string.vod_search_no_movies, r.movies, 1, returnTo, back, firstResult.takeIf { firstSection == 1 }) { i, item, m -> Poster(item, m, caption = true, source = from(item), onFocused = {}) { vm.returnTo = 1 to i; onOpen(item) } }
             ResultRow(R.string.vod_search_series, R.string.vod_search_no_series, r.series, 2, returnTo, back, firstResult.takeIf { firstSection == 2 }) { i, item, m -> Poster(item, m, caption = true, source = from(item), onFocused = {}) { vm.returnTo = 2 to i; onOpen(item) } }
             // TV guide: what airs today on one row, later days on the next.
             Text(stringResource(R.string.set_b_group_epg), fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = Color.White, modifier = Modifier.padding(top = 6.dp))
             ResultRow(R.string.live_today, R.string.vod_search_no_programmes, g.today, 3, returnTo, back, firstResult.takeIf { firstSection == 3 }) { i, h, m ->
-                ProgrammeTile(h, h.ch.displayName(strip), m.channelMenu(h.ch)) { vm.returnTo = 3 to i; openHit(h) }
+                ProgrammeTile(h, chName(h.ch), m.channelMenu(h.ch)) { vm.returnTo = 3 to i; openHit(h) }
             }
             ResultRow(R.string.vod_search_later, R.string.vod_search_no_programmes, g.later, 4, returnTo, back, firstResult.takeIf { firstSection == 4 }) { i, h, m ->
-                ProgrammeTile(h, h.ch.displayName(strip), m.channelMenu(h.ch)) { vm.returnTo = 4 to i; openHit(h) }
+                ProgrammeTile(h, chName(h.ch), m.channelMenu(h.ch)) { vm.returnTo = 4 to i; openHit(h) }
             }
             if (past.items.isNotEmpty()) ResultRow(R.string.live_menu_catchup, R.string.vod_search_no_programmes, past, 5, returnTo, back, firstResult.takeIf { firstSection == 5 }) { i, h, m ->
-                ProgrammeTile(h, h.ch.displayName(strip), m.channelMenu(h.ch)) { vm.returnTo = 5 to i; openHit(h) }
+                ProgrammeTile(h, chName(h.ch), m.channelMenu(h.ch)) { vm.returnTo = 5 to i; openHit(h) }
             }
         }
     }
@@ -244,7 +246,7 @@ private fun <T> ResultRow(
 }
 
 @Composable
-private fun ChannelTile(ch: ChannelEntity, name: String, logos: List<org.imdtv.iptvtv.data.settings.LogoKind>, modifier: Modifier, onClick: () -> Unit) {
+private fun ChannelTile(ch: ChannelEntity, name: String, logos: List<org.imdtv.iptvtv.data.settings.LogoKind>, modifier: Modifier, source: String? = null, onClick: () -> Unit) {
     FocusBox(onClick = onClick, modifier = modifier) { f ->
         Column(
             Modifier.width(168.dp).clip(RoundedCornerShape(10.dp)).background(if (f) Color.White else Color(0x1FFFFFFF))
@@ -255,7 +257,8 @@ private fun ChannelTile(ch: ChannelEntity, name: String, logos: List<org.imdtv.i
             }
             Text(name, fontSize = 13.sp * org.imdtv.iptvtv.ui.LocalTitleScale.current, fontWeight = FontWeight.Medium, color = if (f) Color.Black else Color.White, maxLines = 1,
                 overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
-            Text((ch.customNumber ?: ch.number)?.toString()?.takeIf { org.imdtv.iptvtv.ui.LocalShowNumbers.current } ?: " ", fontSize = 11.sp, color = if (f) Color(0xFF555555) else LocalTheme.current.colors.muted)
+            // #222: its playlist after the number, when more than one is in use.
+            Text(listOfNotNull((ch.customNumber ?: ch.number)?.toString()?.takeIf { org.imdtv.iptvtv.ui.LocalShowNumbers.current }, source).joinToString("  ·  ").ifEmpty { " " }, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, color = if (f) Color(0xFF555555) else LocalTheme.current.colors.muted)
         }
     }
 }

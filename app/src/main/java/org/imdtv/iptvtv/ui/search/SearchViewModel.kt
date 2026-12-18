@@ -58,9 +58,9 @@ class SearchViewModel(app: Application) : AndroidViewModel(app) {
     /** #222: playlist names, for the line under a movie or series when the results come from more than one playlist. */
     val playlistNames: StateFlow<Map<Long, String>> = c.db.providerDao().observeAll().map { l -> l.associate { it.id to it.name } }
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
-    /** #222: more than one playlist in use for movies or series, so each result says which it's from (user, 18 Dec: always, not only when results mix). */
+    /** #222: more than one playlist in use, so each result says which it's from (user, 18 Dec: always, not only when results mix). */
     val manyVod: StateFlow<Boolean> = c.providerRepository.activeProviderId.combine(c.db.providerDao().observeAll()) { p, _ -> p }
-        .mapLatest { p -> p != null && listOf(Kind.MOVIE, Kind.SERIES).flatMap { k -> c.providerRepository.inUse(p, k) }.distinct().size > 1 }
+        .mapLatest { p -> p != null && Kind.entries.flatMap { k -> c.providerRepository.inUse(p, k) }.distinct().size > 1 }
         .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
     val query = MutableStateFlow("")
@@ -69,7 +69,9 @@ class SearchViewModel(app: Application) : AndroidViewModel(app) {
     val results: StateFlow<SearchResults?> = searchFlow(query, c.search.version) { q ->
         val p = c.providerRepository.activeProviderId.first() ?: return@searchFlow SearchResults.EMPTY
         val strip = org.imdtv.iptvtv.data.catalogue.channelStrip(c.db.providerDao().get(p)?.nameStrip, c.settings.settings.first().removeNameSymbols, c.settings.settings.first().capitaliseNames)
-        c.search.universal(p, strip, q) { k -> c.providerRepository.inUse(p, k) } // movies and series: every playlist in use
+        // Every playlist in use (user, 18 Dec), each result with its playlist's name. shortcut: the active playlist's name
+        // clean-up applies to all of them; use each one's own if another playlist's names look wrong.
+        c.search.universal(p, strip, q, vod = { k -> c.providerRepository.inUse(p, k) }, live = true)
     }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     /** Guide (EPG) matches, split at midnight: airing or starting today, and later. Its own flow, so the slower guide never holds up the rest. */
@@ -77,7 +79,7 @@ class SearchViewModel(app: Application) : AndroidViewModel(app) {
         val p = c.providerRepository.activeProviderId.first() ?: return@searchFlow GuideResults.EMPTY
         val strip = org.imdtv.iptvtv.data.catalogue.channelStrip(c.db.providerDao().get(p)?.nameStrip, c.settings.settings.first().removeNameSymbols, c.settings.settings.first().capitaliseNames)
         val now = System.currentTimeMillis()
-        guideResults(c.search.guide(p, strip, q, now), now)
+        guideResults(c.providerRepository.inUse(p, Kind.LIVE).flatMap { c.search.guide(it, strip, q, now) }.sortedBy { it.p.start }, now)
     }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     /** Catch-up matches (#75), newest first; empty with catch-up off. */
