@@ -188,7 +188,7 @@ internal fun Rail(
                             fontWeight = if (docked && rc.entry.key == selectedKey) FontWeight.SemiBold else null,
                             overflow = if (f) TextOverflow.Clip else TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f).then(if (f) Modifier.marquee(RAIL_MARQUEE_TIMES) else Modifier))
-                        Text(rc.count.toString(), fontSize = 11.sp, color = if (f || isMoving) fg else LocalTheme.current.colors.muted)
+                        if (org.imdtv.iptvtv.ui.LocalShowCategoryCounts.current) Text(rc.count.toString(), fontSize = 11.sp, color = if (f || isMoving) fg else LocalTheme.current.colors.muted)
                     }
                 }
             }

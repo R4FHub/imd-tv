@@ -390,4 +390,6 @@
     <string name="set_a_fav_per_playlist_expl">Favoriler yalnızca kullanılan listenin favorilerini gösterir, tüm listelerinkini değil</string>
     <string name="set_a_overlay_recents">Bilgi Çubuğunda Son Kanallar</string>
     <string name="set_a_overlay_recents_expl">Tam ekran canlı TV üzerindeki bilgi çubuğunda son izlenen kanalların kartları</string>
+    <string name="set_a_category_counts">Kategorilerde Kanal Sayısı</string>
+    <string name="set_a_category_counts_expl">Her kategori adının yanındaki kanal veya başlık sayısı</string>
 </resources>

@@ -390,4 +390,6 @@
     <string name="set_a_fav_per_playlist_expl">Favorieten tonen alleen die van de gebruikte playlist, niet van alle playlists</string>
     <string name="set_a_overlay_recents">Recente zenders in de infobalk</string>
     <string name="set_a_overlay_recents_expl">De kaarten met recent bekeken zenders in de infobalk over live-tv op volledig scherm</string>
+    <string name="set_a_category_counts">Aantal zenders in categorieën</string>
+    <string name="set_a_category_counts_expl">Het aantal zenders of titels naast elke categorienaam</string>
 </resources>

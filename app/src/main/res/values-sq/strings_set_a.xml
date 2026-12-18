@@ -391,4 +391,6 @@
     <string name="set_a_fav_per_playlist_expl">Të preferuarat shfaqin vetëm ato të listës në përdorim, jo të të gjitha listave</string>
     <string name="set_a_overlay_recents">Kanalet e fundit në shiritin e informacionit</string>
     <string name="set_a_overlay_recents_expl">Kartat e kanaleve të parë së fundmi në shiritin e informacionit mbi TV live në ekran të plotë</string>
+    <string name="set_a_category_counts">Numri i kanaleve në kategori</string>
+    <string name="set_a_category_counts_expl">Numri i kanaleve ose titujve pranë emrit të çdo kategorie</string>
 </resources>

@@ -390,4 +390,6 @@
     <string name="set_a_fav_per_playlist_expl">I Preferiti mostrano solo quelli della playlist in uso, non di tutte le playlist</string>
     <string name="set_a_overlay_recents">Canali recenti nella barra info</string>
     <string name="set_a_overlay_recents_expl">Le schede dei canali guardati di recente nella barra info sulla TV in diretta a schermo intero</string>
+    <string name="set_a_category_counts">Numero di canali nelle categorie</string>
+    <string name="set_a_category_counts_expl">Il numero di canali o titoli accanto al nome di ogni categoria</string>
 </resources>

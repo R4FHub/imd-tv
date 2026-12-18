@@ -401,4 +401,6 @@
     <string name="set_a_fav_per_playlist_expl">Favoritele arată doar favoritele playlistului folosit, nu ale tuturor</string>
     <string name="set_a_overlay_recents">Canale recente în bara de informații</string>
     <string name="set_a_overlay_recents_expl">Cardurile canalelor vizionate recent din bara de informații peste televiziunea live pe ecran complet</string>
+    <string name="set_a_category_counts">Numărul de canale în categorii</string>
+    <string name="set_a_category_counts_expl">Numărul de canale sau titluri lângă numele fiecărei categorii</string>
 </resources>

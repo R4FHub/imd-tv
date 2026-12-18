@@ -197,6 +197,8 @@ data class AppSettings(
     val showPing: Boolean = false,
     /** #164: the LIVE tag over the guide preview. */
     val showLiveBadge: Boolean = true,
+    /** #203: the channel count beside each category name. */
+    val showCategoryCounts: Boolean = true,
     /** #204: the recent-channel cards (and the line before them) in the full-screen info bar. */
     val showOverlayRecents: Boolean = true,
     /** The "Recently watched" category in the TV guide. */

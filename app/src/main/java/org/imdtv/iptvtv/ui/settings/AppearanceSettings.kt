@@ -72,6 +72,8 @@ fun AppearanceAppRows(vm: SettingsViewModel, first: FocusRequester, openers: Map
     val dt = ChannelPage.DATE_TIME
     SettingRow(stringResource(dt.titleRes), stringResource(dt.explanationRes), "›", Modifier.focusRequester(openers.getValue(dt))) { onOpen(dt) }
     SwitchRow(stringResource(R.string.set_b_show_ping), stringResource(R.string.set_b_show_ping_expl), s.showPing) { on -> vm.update { it.copy(showPing = on) } }
+    SettingsHeading(R.string.set_h_category_list)
+    SwitchRow(stringResource(R.string.set_a_category_counts), stringResource(R.string.set_a_category_counts_expl), s.showCategoryCounts) { on -> vm.update { it.copy(showCategoryCounts = on) } }
     var confirmReset by remember { mutableStateOf(false) }
     val resetNotice = stringResource(R.string.set_b_appearance_reset)
     SettingsHeading(R.string.set_h_reset)

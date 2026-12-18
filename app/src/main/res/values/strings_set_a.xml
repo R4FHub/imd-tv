@@ -394,4 +394,6 @@
     <string name="set_a_fav_per_playlist_expl">Favourites show only the favourites of the playlist in use, not those of every playlist</string>
     <string name="set_a_overlay_recents">Recent Channels in Info Bar</string>
     <string name="set_a_overlay_recents_expl">The recently watched channel cards in the info bar over full-screen live TV</string>
+    <string name="set_a_category_counts">Channel Count in Categories</string>
+    <string name="set_a_category_counts_expl">The number of channels or titles beside each category name</string>
 </resources>

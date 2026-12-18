@@ -33,7 +33,7 @@ fun LazyListScope.otherPlaylistItems(
     val open = o.provider.id in expanded
     item(key = "p${o.provider.id}") { Box(wrap("p${o.provider.id}")) { row(o.provider.railTitle(), if (open) "⌃" else "⌄", true, false) { onToggle(o.provider.id) } } }
     if (open) items(o.categories, key = { "o${it.first.id}" }) { (cat, n) ->
-        Box(wrap("o${cat.id}")) { row(cat.name.ifEmpty { stringResource(R.string.live_uncategorised) }, n.toString(), false, true) { onPick(cat) } }
+        Box(wrap("o${cat.id}")) { row(cat.name.ifEmpty { stringResource(R.string.live_uncategorised) }, if (org.imdtv.iptvtv.ui.LocalShowCategoryCounts.current) n.toString() else "", false, true) { onPick(cat) } }
     }
 }
 

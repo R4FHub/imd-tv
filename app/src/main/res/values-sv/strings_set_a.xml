@@ -390,4 +390,6 @@
     <string name="set_a_fav_per_playlist_expl">Favoriter visar bara den använda spellistans favoriter, inte alla spellistors</string>
     <string name="set_a_overlay_recents">Senaste kanaler i infofältet</string>
     <string name="set_a_overlay_recents_expl">Korten med nyligen sedda kanaler i infofältet över live-TV i helskärm</string>
+    <string name="set_a_category_counts">Antal kanaler i kategorier</string>
+    <string name="set_a_category_counts_expl">Antalet kanaler eller titlar bredvid varje kategorinamn</string>
 </resources>
