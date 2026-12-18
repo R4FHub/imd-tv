@@ -196,7 +196,7 @@ fun ChannelPageView(
             ChannelPage.PARENTAL -> { BackHandler(onBack = onClose); Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) { ParentalRows(vm, first) } } // #141/#142 rows: its own scroll, as #122
             ChannelPage.DATE_TIME -> { BackHandler(onBack = onClose); DateTimeRows(vm, first) }
             ChannelPage.TOP_MENU -> { BackHandler(onBack = onClose); TopMenuRows(vm, first) }
-            ChannelPage.HOME -> { BackHandler(onBack = onClose); HomeRows(vm, first) }
+            ChannelPage.HOME -> { BackHandler(onBack = onClose); Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) { HomeRows(vm, first) } } // its own scroll, as #122
             ChannelPage.WATCHING -> { BackHandler(onBack = onClose); WatchingRows(vm, first) }
             ChannelPage.APPEARANCE_APP -> { BackHandler(onBack = onClose); AppearanceAppRows(vm, first, openers, onOpen) }
             ChannelPage.APPEARANCE_LIVE -> { BackHandler(onBack = onClose); AppearanceLiveRows(vm, first) }
