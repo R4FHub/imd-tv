@@ -398,4 +398,27 @@
     <string name="set_a_category_counts_expl">The number of channels or titles beside each category name</string>
     <string name="set_a_nav_hints">Navigation Hints</string>
     <string name="set_a_nav_hints_expl">The hold-key hints in the TV guide and category lists</string>
+    <!-- 1.3 glass top bar -->
+    <string name="set_a_top_style_icon_name">Icon &amp; Name</string>
+    <string name="set_a_top_style_name">Name Only</string>
+    <string name="set_a_top_style_icon">Icon Only</string>
+    <string name="set_a_top_dim_light">Light</string>
+    <string name="set_a_top_dim_strong">Strong</string>
+    <string name="set_a_page_top_menu">Top Menu</string>
+    <string name="set_a_page_top_menu_expl">Tabs, their order and names, and how the menu looks</string>
+    <string name="set_a_top_style">Style</string>
+    <string name="set_a_top_style_expl">How each tab is drawn in the top menu</string>
+    <string name="set_a_top_dim">Dim Behind</string>
+    <string name="set_a_top_dim_expl">How much the picture behind the top menu is darkened</string>
+    <string name="set_a_top_open_highlight">Open Tabs on Highlight</string>
+    <string name="set_a_top_open_highlight_expl">Resting on a tab opens it, without pressing OK. Search and Settings still need OK</string>
+    <string name="set_h_top_tabs">Tabs</string>
+    <string name="set_a_top_rename">Rename</string>
+    <string name="set_a_top_rename_expl">Leave empty for the usual name</string>
+    <string name="set_a_top_show">Show in Top Menu</string>
+    <string name="set_a_top_always">Always shown, so the menu can\'t lock you out</string>
+    <string name="set_a_top_shown">Shown</string>
+    <string name="set_a_top_hidden">Hidden</string>
+    <string name="set_a_top_reset">Reset Top Menu</string>
+    <string name="set_a_top_reset_expl">The usual order, names and look</string>
 </resources>

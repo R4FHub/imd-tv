@@ -394,4 +394,27 @@
     <string name="set_a_category_counts_expl">Il numero di canali o titoli accanto al nome di ogni categoria</string>
     <string name="set_a_nav_hints">Suggerimenti di navigazione</string>
     <string name="set_a_nav_hints_expl">I suggerimenti sulla pressione prolungata dei tasti nella guida TV e negli elenchi delle categorie</string>
+    <!-- 1.3 glass top bar -->
+    <string name="set_a_top_style_icon_name">Icona e nome</string>
+    <string name="set_a_top_style_name">Solo nome</string>
+    <string name="set_a_top_style_icon">Solo icona</string>
+    <string name="set_a_top_dim_light">Leggero</string>
+    <string name="set_a_top_dim_strong">Forte</string>
+    <string name="set_a_page_top_menu">Menu superiore</string>
+    <string name="set_a_page_top_menu_expl">Schede, il loro ordine e nomi, e l\'aspetto del menu</string>
+    <string name="set_a_top_style">Stile</string>
+    <string name="set_a_top_style_expl">Come viene mostrata ogni scheda nel menu superiore</string>
+    <string name="set_a_top_dim">Oscura sfondo</string>
+    <string name="set_a_top_dim_expl">Quanto viene oscurata l\'immagine dietro il menu superiore</string>
+    <string name="set_a_top_open_highlight">Apri schede all\'evidenziazione</string>
+    <string name="set_a_top_open_highlight_expl">Fermarsi su una scheda la apre, senza premere OK. Cerca e Impostazioni richiedono sempre OK</string>
+    <string name="set_h_top_tabs">Schede</string>
+    <string name="set_a_top_rename">Rinomina</string>
+    <string name="set_a_top_rename_expl">Lascia vuoto per il nome abituale</string>
+    <string name="set_a_top_show">Mostra nel menu superiore</string>
+    <string name="set_a_top_always">Sempre visibile, così il menu non può bloccarti</string>
+    <string name="set_a_top_shown">Visibile</string>
+    <string name="set_a_top_hidden">Nascosto</string>
+    <string name="set_a_top_reset">Ripristina menu superiore</string>
+    <string name="set_a_top_reset_expl">L\'ordine, i nomi e l\'aspetto abituali</string>
 </resources>

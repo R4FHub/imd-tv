@@ -395,4 +395,27 @@
     <string name="set_a_category_counts_expl">Numri i kanaleve ose titujve pranë emrit të çdo kategorie</string>
     <string name="set_a_nav_hints">Këshilla navigimi</string>
     <string name="set_a_nav_hints_expl">Këshillat për mbajtjen e tasteve në udhëzuesin TV dhe në listat e kategorive</string>
+    <!-- 1.3 glass top bar -->
+    <string name="set_a_top_style_icon_name">Ikona &amp; emri</string>
+    <string name="set_a_top_style_name">Vetëm emri</string>
+    <string name="set_a_top_style_icon">Vetëm ikona</string>
+    <string name="set_a_top_dim_light">I lehtë</string>
+    <string name="set_a_top_dim_strong">I fortë</string>
+    <string name="set_a_page_top_menu">Menuja lart</string>
+    <string name="set_a_page_top_menu_expl">Skedat, renditja dhe emrat e tyre, dhe pamja e menusë</string>
+    <string name="set_a_top_style">Stili</string>
+    <string name="set_a_top_style_expl">Si shfaqet çdo skedë në menunë lart</string>
+    <string name="set_a_top_dim">Errësimi i sfondit</string>
+    <string name="set_a_top_dim_expl">Sa errësohet pamja pas menusë lart</string>
+    <string name="set_a_top_open_highlight">Hap skedat kur theksohen</string>
+    <string name="set_a_top_open_highlight_expl">Ndalimi te një skedë e hap atë, pa shtypur OK. Kërko dhe Cilësimet kanë ende nevojë për OK</string>
+    <string name="set_h_top_tabs">Skedat</string>
+    <string name="set_a_top_rename">Riemërto</string>
+    <string name="set_a_top_rename_expl">Lëre bosh për emrin e zakonshëm</string>
+    <string name="set_a_top_show">Shfaq në menunë lart</string>
+    <string name="set_a_top_always">Gjithmonë e shfaqur, që menuja të mos të të mbyllë jashtë</string>
+    <string name="set_a_top_shown">Të shfaqura</string>
+    <string name="set_a_top_hidden">Të fshehura</string>
+    <string name="set_a_top_reset">Rivendos menunë lart</string>
+    <string name="set_a_top_reset_expl">Renditja, emrat dhe pamja e zakonshme</string>
 </resources>

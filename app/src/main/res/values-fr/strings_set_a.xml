@@ -394,4 +394,27 @@
     <string name="set_a_category_counts_expl">Le nombre de chaînes ou de titres à côté du nom de chaque catégorie</string>
     <string name="set_a_nav_hints">Aides à la navigation</string>
     <string name="set_a_nav_hints_expl">Les aides d\'appui long dans le guide TV et les listes de catégories</string>
+    <!-- 1.3 glass top bar -->
+    <string name="set_a_top_style_icon_name">Icône et nom</string>
+    <string name="set_a_top_style_name">Nom seul</string>
+    <string name="set_a_top_style_icon">Icône seule</string>
+    <string name="set_a_top_dim_light">Léger</string>
+    <string name="set_a_top_dim_strong">Fort</string>
+    <string name="set_a_page_top_menu">Menu du haut</string>
+    <string name="set_a_page_top_menu_expl">Onglets, leur ordre et leurs noms, et l\'aspect du menu</string>
+    <string name="set_a_top_style">Style</string>
+    <string name="set_a_top_style_expl">Comment chaque onglet est affiché dans le menu du haut</string>
+    <string name="set_a_top_dim">Assombrir l\'arrière-plan</string>
+    <string name="set_a_top_dim_expl">Degré d\'assombrissement de l\'image derrière le menu du haut</string>
+    <string name="set_a_top_open_highlight">Ouvrir les onglets au survol</string>
+    <string name="set_a_top_open_highlight_expl">Se placer sur un onglet l\'ouvre, sans appuyer sur OK. Recherche et Réglages demandent toujours OK</string>
+    <string name="set_h_top_tabs">Onglets</string>
+    <string name="set_a_top_rename">Renommer</string>
+    <string name="set_a_top_rename_expl">Laisser vide pour le nom habituel</string>
+    <string name="set_a_top_show">Afficher dans le menu du haut</string>
+    <string name="set_a_top_always">Toujours affiché, pour que le menu ne vous bloque pas</string>
+    <string name="set_a_top_shown">Affichée</string>
+    <string name="set_a_top_hidden">Masquée</string>
+    <string name="set_a_top_reset">Réinitialiser le menu du haut</string>
+    <string name="set_a_top_reset_expl">L\'ordre, les noms et l\'aspect habituels</string>
 </resources>

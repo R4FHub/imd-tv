@@ -111,6 +111,10 @@ enum class EpgTextSize(@StringRes val labelRes: Int, val scale: Float) {
 /** Channel logo in the guide header and the info overlay (Appearance › Live TV, #80). */
 enum class LogoSize(@StringRes val labelRes: Int, val scale: Float) { MEDIUM(R.string.set_a_size_medium, 1f), LARGE(R.string.set_a_size_large, 1.35f), XLARGE(R.string.set_a_size_xlarge, 1.8f) }
 
+/** Glass themes' top menu (1.3): how each tab is drawn, and how much the picture behind the bar is dimmed. */
+enum class TopMenuStyle(@StringRes val labelRes: Int) { ICON_NAME(R.string.set_a_top_style_icon_name), NAME(R.string.set_a_top_style_name), ICON(R.string.set_a_top_style_icon) }
+enum class TopMenuDim(@StringRes val labelRes: Int) { LIGHT(R.string.set_a_top_dim_light), STRONG(R.string.set_a_top_dim_strong) }
+
 /** Settings › Channels › Channel display: what the TV guide's channel column shows. */
 enum class GuideChannelDisplay(@StringRes val labelRes: Int) { NAME(R.string.set_a_guide_display_name), LOGO(R.string.set_a_guide_display_logo), BOTH(R.string.set_a_guide_display_both) }
 
@@ -332,6 +336,13 @@ data class AppSettings(
     val themeLooks: Map<String, String> = emptyMap(),
     /** Open-source guide files (URLs) turned off in EPG sources: kept in the list, never imported or matched. */
     val guidesOff: Set<String> = emptySet(),
+    /** Glass themes' top menu: tab order and hidden tabs by [org.imdtv.iptvtv.ui.Tab] name, custom names by tab name (empty = defaults). */
+    val topMenuOrder: List<String> = emptyList(),
+    val topMenuNames: Map<String, String> = emptyMap(),
+    val topMenuHidden: Set<String> = emptySet(),
+    val topMenuStyle: TopMenuStyle = TopMenuStyle.ICON_NAME,
+    val topMenuDim: TopMenuDim = TopMenuDim.LIGHT,
+    val topMenuOpenOnHighlight: Boolean = false,
     /** New themes ([ThemeId.isNew]) highlighted once in the theme list: their NEW! badge is gone. By name. */
     val seenThemes: Set<String> = emptySet(),
     /** Settings › Playlists & servers › Update playlists every: each playlist is synced again once this old. */
@@ -418,7 +429,8 @@ data class AppSettings(
     fun resetAppearance() = AppSettings().let { d ->
         copy(theme = d.theme, themeColour = d.themeColour, themeDark = d.themeDark, guideRows = d.guideRows, headerSize = d.headerSize,
             previewFade = d.previewFade, themeLooks = emptyMap(), multiLineGuide = d.multiLineGuide, wideGuideNames = d.wideGuideNames, markPlaying = d.markPlaying, playlistInPlayer = d.playlistInPlayer, playlistInGuide = d.playlistInGuide, railDocked = d.railDocked, autoHideMenu = d.autoHideMenu, showDateTime = d.showDateTime,
-            showDate = d.showDate, clock24h = d.clock24h, playerClock = d.playerClock, epgTextSize = d.epgTextSize, logoSize = d.logoSize, customColours = d.customColours, clock12Colon = d.clock12Colon, dateFormat = d.dateFormat)
+            showDate = d.showDate, clock24h = d.clock24h, playerClock = d.playerClock, epgTextSize = d.epgTextSize, logoSize = d.logoSize, customColours = d.customColours, clock12Colon = d.clock12Colon, dateFormat = d.dateFormat,
+            topMenuOrder = d.topMenuOrder, topMenuNames = d.topMenuNames, topMenuHidden = d.topMenuHidden, topMenuStyle = d.topMenuStyle, topMenuDim = d.topMenuDim, topMenuOpenOnHighlight = d.topMenuOpenOnHighlight)
     }
 
     fun clamped() = copy(

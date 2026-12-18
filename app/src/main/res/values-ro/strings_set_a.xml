@@ -405,4 +405,27 @@
     <string name="set_a_category_counts_expl">Numărul de canale sau titluri lângă numele fiecărei categorii</string>
     <string name="set_a_nav_hints">Indicii de navigare</string>
     <string name="set_a_nav_hints_expl">Indiciile de apăsare lungă a tastelor din ghidul TV și din listele de categorii</string>
+    <!-- 1.3 glass top bar -->
+    <string name="set_a_top_style_icon_name">Pictogramă și nume</string>
+    <string name="set_a_top_style_name">Doar nume</string>
+    <string name="set_a_top_style_icon">Doar pictogramă</string>
+    <string name="set_a_top_dim_light">Ușor</string>
+    <string name="set_a_top_dim_strong">Puternic</string>
+    <string name="set_a_page_top_menu">Meniu de sus</string>
+    <string name="set_a_page_top_menu_expl">File, ordinea și numele lor, și aspectul meniului</string>
+    <string name="set_a_top_style">Stil</string>
+    <string name="set_a_top_style_expl">Cum este afișată fiecare filă în meniul de sus</string>
+    <string name="set_a_top_dim">Întunecare fundal</string>
+    <string name="set_a_top_dim_expl">Cât de mult este întunecată imaginea din spatele meniului de sus</string>
+    <string name="set_a_top_open_highlight">Deschide filele la evidențiere</string>
+    <string name="set_a_top_open_highlight_expl">Oprirea pe o filă o deschide, fără a apăsa OK. Căutare și Setări necesită în continuare OK</string>
+    <string name="set_h_top_tabs">File</string>
+    <string name="set_a_top_rename">Redenumește</string>
+    <string name="set_a_top_rename_expl">Lasă gol pentru numele obișnuit</string>
+    <string name="set_a_top_show">Afișează în meniul de sus</string>
+    <string name="set_a_top_always">Mereu afișat, ca meniul să nu te blocheze</string>
+    <string name="set_a_top_shown">Afișat</string>
+    <string name="set_a_top_hidden">Ascuns</string>
+    <string name="set_a_top_reset">Resetează meniul de sus</string>
+    <string name="set_a_top_reset_expl">Ordinea, numele și aspectul obișnuite</string>
 </resources>

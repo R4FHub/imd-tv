@@ -32,6 +32,9 @@ import org.imdtv.iptvtv.data.settings.HeaderSize
 import org.imdtv.iptvtv.data.settings.PlayerClock
 import org.imdtv.iptvtv.data.settings.SettingsRepository
 import org.imdtv.iptvtv.data.settings.ThemeId
+import org.imdtv.iptvtv.data.settings.AppSettings
+import org.imdtv.iptvtv.data.settings.TopMenuStyle
+import org.imdtv.iptvtv.data.settings.TopMenuDim
 
 @RunWith(RobolectricTestRunner::class)
 class BackupTest {
@@ -172,6 +175,21 @@ class BackupTest {
         assertEquals(listOf(0, 1), b.db.channelDao().allByCategory(cat.id).map { it.sortOrder })
         val sport = b.db.categoryDao().all(q, Kind.LIVE).first { it.remoteId == "6" }
         assertEquals(listOf<Int?>(null), b.db.channelDao().allByCategory(sport.id).map { it.sortOrder })
+    }
+
+    @Test fun topMenuRoundTrips() {
+        val s = AppSettings(topMenuOrder = listOf("SETTINGS", "LIVE"), topMenuNames = mapOf("LIVE" to "TV Guide = now"), topMenuHidden = setOf("SPORTS"),
+            topMenuStyle = TopMenuStyle.ICON, topMenuDim = TopMenuDim.STRONG, topMenuOpenOnHighlight = true)
+        val back = decodeBackup(encodeBackup(Backup(playlists = emptyList(), settings = BSettings.of(s)))).settings.toAppSettings(null)
+        assertEquals(listOf(s.topMenuOrder, s.topMenuNames, s.topMenuHidden, s.topMenuStyle, s.topMenuDim, s.topMenuOpenOnHighlight),
+            listOf(back.topMenuOrder, back.topMenuNames, back.topMenuHidden, back.topMenuStyle, back.topMenuDim, back.topMenuOpenOnHighlight))
+    }
+
+    @Test fun oldBackupWithoutTopMenuStillDecodes() {
+        val d = AppSettings()
+        val back = decodeBackup("""{"version": 1, "playlists": [], "settings": {}}""").settings.toAppSettings(null)
+        assertEquals(listOf(d.topMenuOrder, d.topMenuNames, d.topMenuHidden, d.topMenuStyle, d.topMenuDim, d.topMenuOpenOnHighlight),
+            listOf(back.topMenuOrder, back.topMenuNames, back.topMenuHidden, back.topMenuStyle, back.topMenuDim, back.topMenuOpenOnHighlight))
     }
 
     @Test fun oldBackupWithoutChannelOrderStillDecodes() {

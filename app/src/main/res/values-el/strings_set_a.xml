@@ -394,4 +394,27 @@
     <string name="set_a_category_counts_expl">Ο αριθμός καναλιών ή τίτλων δίπλα στο όνομα κάθε κατηγορίας</string>
     <string name="set_a_nav_hints">Υποδείξεις πλοήγησης</string>
     <string name="set_a_nav_hints_expl">Οι υποδείξεις παρατεταμένου πατήματος πλήκτρων στον τηλεοπτικό οδηγό και στις λίστες κατηγοριών</string>
+    <!-- 1.3 glass top bar -->
+    <string name="set_a_top_style_icon_name">Εικονίδιο &amp; όνομα</string>
+    <string name="set_a_top_style_name">Μόνο όνομα</string>
+    <string name="set_a_top_style_icon">Μόνο εικονίδιο</string>
+    <string name="set_a_top_dim_light">Ελαφρύ</string>
+    <string name="set_a_top_dim_strong">Έντονο</string>
+    <string name="set_a_page_top_menu">Επάνω μενού</string>
+    <string name="set_a_page_top_menu_expl">Καρτέλες, σειρά και ονόματά τους, και η εμφάνιση του μενού</string>
+    <string name="set_a_top_style">Στυλ</string>
+    <string name="set_a_top_style_expl">Πώς εμφανίζεται κάθε καρτέλα στο επάνω μενού</string>
+    <string name="set_a_top_dim">Σκίαση φόντου</string>
+    <string name="set_a_top_dim_expl">Πόσο σκουραίνει η εικόνα πίσω από το επάνω μενού</string>
+    <string name="set_a_top_open_highlight">Άνοιγμα καρτελών με επισήμανση</string>
+    <string name="set_a_top_open_highlight_expl">Η επισήμανση μιας καρτέλας την ανοίγει, χωρίς πάτημα OK. Η Αναζήτηση και οι Ρυθμίσεις θέλουν πάντα OK</string>
+    <string name="set_h_top_tabs">Καρτέλες</string>
+    <string name="set_a_top_rename">Μετονομασία</string>
+    <string name="set_a_top_rename_expl">Αφήστε κενό για το συνηθισμένο όνομα</string>
+    <string name="set_a_top_show">Εμφάνιση στο επάνω μενού</string>
+    <string name="set_a_top_always">Πάντα ορατό, ώστε το μενού να μη σας κλειδώσει απ\' έξω</string>
+    <string name="set_a_top_shown">Ορατό</string>
+    <string name="set_a_top_hidden">Κρυφό</string>
+    <string name="set_a_top_reset">Επαναφορά επάνω μενού</string>
+    <string name="set_a_top_reset_expl">Η συνηθισμένη σειρά, ονόματα και εμφάνιση</string>
 </resources>

@@ -394,4 +394,27 @@
     <string name="set_a_category_counts_expl">Die Anzahl der Sender oder Titel neben jedem Kategorienamen</string>
     <string name="set_a_nav_hints">Navigationshinweise</string>
     <string name="set_a_nav_hints_expl">Die Hinweise zum Gedrückthalten von Tasten im TV-Programm und in den Kategorielisten</string>
+    <!-- 1.3 glass top bar -->
+    <string name="set_a_top_style_icon_name">Symbol &amp; Name</string>
+    <string name="set_a_top_style_name">Nur Name</string>
+    <string name="set_a_top_style_icon">Nur Symbol</string>
+    <string name="set_a_top_dim_light">Leicht</string>
+    <string name="set_a_top_dim_strong">Stark</string>
+    <string name="set_a_page_top_menu">Obere Leiste</string>
+    <string name="set_a_page_top_menu_expl">Tabs, ihre Reihenfolge und Namen sowie das Aussehen der Leiste</string>
+    <string name="set_a_top_style">Stil</string>
+    <string name="set_a_top_style_expl">Wie jeder Tab in der oberen Leiste dargestellt wird</string>
+    <string name="set_a_top_dim">Abdunkeln dahinter</string>
+    <string name="set_a_top_dim_expl">Wie stark das Bild hinter der oberen Leiste abgedunkelt wird</string>
+    <string name="set_a_top_open_highlight">Tabs beim Markieren öffnen</string>
+    <string name="set_a_top_open_highlight_expl">Ein Tab öffnet sich beim Markieren, ohne OK zu drücken. Suche und Einstellungen brauchen weiterhin OK</string>
+    <string name="set_h_top_tabs">Tabs</string>
+    <string name="set_a_top_rename">Umbenennen</string>
+    <string name="set_a_top_rename_expl">Leer lassen für den üblichen Namen</string>
+    <string name="set_a_top_show">In der oberen Leiste anzeigen</string>
+    <string name="set_a_top_always">Immer sichtbar, damit die Leiste Sie nicht aussperren kann</string>
+    <string name="set_a_top_shown">Sichtbar</string>
+    <string name="set_a_top_hidden">Ausgeblendet</string>
+    <string name="set_a_top_reset">Obere Leiste zurücksetzen</string>
+    <string name="set_a_top_reset_expl">Übliche Reihenfolge, Namen und Aussehen</string>
 </resources>

@@ -394,4 +394,27 @@
     <string name="set_a_category_counts_expl">Her kategori adının yanındaki kanal veya başlık sayısı</string>
     <string name="set_a_nav_hints">Gezinme İpuçları</string>
     <string name="set_a_nav_hints_expl">TV rehberi ve kategori listelerindeki tuşa basılı tutma ipuçları</string>
+    <!-- 1.3 glass top bar -->
+    <string name="set_a_top_style_icon_name">Simge ve ad</string>
+    <string name="set_a_top_style_name">Yalnızca ad</string>
+    <string name="set_a_top_style_icon">Yalnızca simge</string>
+    <string name="set_a_top_dim_light">Hafif</string>
+    <string name="set_a_top_dim_strong">Güçlü</string>
+    <string name="set_a_page_top_menu">Üst menü</string>
+    <string name="set_a_page_top_menu_expl">Sekmeler, sıraları ve adları, menünün görünümü</string>
+    <string name="set_a_top_style">Stil</string>
+    <string name="set_a_top_style_expl">Her sekmenin üst menüde nasıl gösterileceği</string>
+    <string name="set_a_top_dim">Arka planı karart</string>
+    <string name="set_a_top_dim_expl">Üst menünün arkasındaki görüntünün ne kadar karartılacağı</string>
+    <string name="set_a_top_open_highlight">Vurgulayınca sekmeyi aç</string>
+    <string name="set_a_top_open_highlight_expl">Bir sekmede durmak OK basmadan onu açar. Ara ve Ayarlar yine OK gerektirir</string>
+    <string name="set_h_top_tabs">Sekmeler</string>
+    <string name="set_a_top_rename">Yeniden adlandır</string>
+    <string name="set_a_top_rename_expl">Olağan ad için boş bırakın</string>
+    <string name="set_a_top_show">Üst menüde göster</string>
+    <string name="set_a_top_always">Her zaman gösterilir, menü sizi dışarıda bırakmasın</string>
+    <string name="set_a_top_shown">Gösteriliyor</string>
+    <string name="set_a_top_hidden">Gizli</string>
+    <string name="set_a_top_reset">Üst menüyü sıfırla</string>
+    <string name="set_a_top_reset_expl">Olağan sıra, adlar ve görünüm</string>
 </resources>

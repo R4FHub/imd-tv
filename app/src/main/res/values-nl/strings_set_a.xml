@@ -394,4 +394,27 @@
     <string name="set_a_category_counts_expl">Het aantal zenders of titels naast elke categorienaam</string>
     <string name="set_a_nav_hints">Navigatietips</string>
     <string name="set_a_nav_hints_expl">De tips voor lang indrukken van toetsen in de tv-gids en de categorielijsten</string>
+    <!-- 1.3 glass top bar -->
+    <string name="set_a_top_style_icon_name">Pictogram &amp; naam</string>
+    <string name="set_a_top_style_name">Alleen naam</string>
+    <string name="set_a_top_style_icon">Alleen pictogram</string>
+    <string name="set_a_top_dim_light">Licht</string>
+    <string name="set_a_top_dim_strong">Sterk</string>
+    <string name="set_a_page_top_menu">Bovenmenu</string>
+    <string name="set_a_page_top_menu_expl">Tabs, hun volgorde en namen, en hoe het menu eruitziet</string>
+    <string name="set_a_top_style">Stijl</string>
+    <string name="set_a_top_style_expl">Hoe elke tab in het bovenmenu wordt getoond</string>
+    <string name="set_a_top_dim">Achtergrond dimmen</string>
+    <string name="set_a_top_dim_expl">Hoe sterk het beeld achter het bovenmenu wordt verduisterd</string>
+    <string name="set_a_top_open_highlight">Tabs openen bij markeren</string>
+    <string name="set_a_top_open_highlight_expl">Op een tab blijven staan opent hem, zonder OK te drukken. Zoeken en Instellingen blijven OK nodig hebben</string>
+    <string name="set_h_top_tabs">Tabs</string>
+    <string name="set_a_top_rename">Hernoemen</string>
+    <string name="set_a_top_rename_expl">Laat leeg voor de gebruikelijke naam</string>
+    <string name="set_a_top_show">Tonen in bovenmenu</string>
+    <string name="set_a_top_always">Altijd getoond, zodat het menu je niet buitensluit</string>
+    <string name="set_a_top_shown">Getoond</string>
+    <string name="set_a_top_hidden">Verborgen</string>
+    <string name="set_a_top_reset">Bovenmenu resetten</string>
+    <string name="set_a_top_reset_expl">De gebruikelijke volgorde, namen en look</string>
 </resources>

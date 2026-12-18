@@ -39,6 +39,12 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
     private val showDate = booleanPreferencesKey("show_date")
     private val themeLooks = stringPreferencesKey("theme_looks")
     private val guidesOff = androidx.datastore.preferences.core.stringSetPreferencesKey("guides_off")
+    private val topMenuOrder = stringPreferencesKey("top_menu_order")
+    private val topMenuNames = stringPreferencesKey("top_menu_names")
+    private val topMenuHidden = stringPreferencesKey("top_menu_hidden")
+    private val topMenuStyle = stringPreferencesKey("top_menu_style")
+    private val topMenuDim = stringPreferencesKey("top_menu_dim")
+    private val topMenuOpenOnHighlight = androidx.datastore.preferences.core.booleanPreferencesKey("top_menu_open_on_highlight")
     private val seenThemes = androidx.datastore.preferences.core.stringSetPreferencesKey("seen_themes")
     private val sportsTab = booleanPreferencesKey("sports_tab")
     private val vodTabs = booleanPreferencesKey("vod_tabs")
@@ -195,6 +201,13 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
                 ?: this[oldPlayerClock]?.let { if (it) PlayerClock.ALL else PlayerClock.OFF } ?: d.playerClock,
             showDate = this[showDate] ?: d.showDate,
             guidesOff = this[guidesOff].orEmpty(),
+            topMenuOrder = this[topMenuOrder]?.split(',')?.filter { it.isNotEmpty() }.orEmpty(),
+            // One KEY=name per line, split at the first '=' (names may hold one; cleanTabName keeps newlines out).
+            topMenuNames = this[topMenuNames]?.lines()?.mapNotNull { e -> e.split('=', limit = 2).takeIf { it.size == 2 }?.let { it[0] to it[1] } }?.toMap().orEmpty(),
+            topMenuHidden = this[topMenuHidden]?.split(',')?.filter { it.isNotEmpty() }?.toSet().orEmpty(),
+            topMenuStyle = TopMenuStyle.entries.find { it.name == this[topMenuStyle] } ?: d.topMenuStyle,
+            topMenuDim = TopMenuDim.entries.find { it.name == this[topMenuDim] } ?: d.topMenuDim,
+            topMenuOpenOnHighlight = this[topMenuOpenOnHighlight] ?: d.topMenuOpenOnHighlight,
             seenThemes = this[seenThemes].orEmpty(),
             sportsTab = this[sportsTab] ?: d.sportsTab, vodTabs = this[vodTabs] ?: d.vodTabs, vodAllOneList = this[vodAllOneList] ?: d.vodAllOneList, playlistOrder = this[playlistOrder] ?: d.playlistOrder, vodRecentlyAdded = this[vodRecentlyAdded] ?: d.vodRecentlyAdded, spoilerFree = this[spoilerFree] ?: d.spoilerFree, sportsReminders = this[sportsReminders] ?: d.sportsReminders, matchFrameRate = this[matchFrameRate] ?: d.matchFrameRate, homeLive = this[homeLive] ?: d.homeLive, homeVod = this[homeVod] ?: d.homeVod, nameGuideAuto = this[nameGuideAuto] ?: d.nameGuideAuto, nameGuideChannels = this[nameGuideChannels] ?: d.nameGuideChannels, sports = this[sports]?.let { it + (d.sports - (this[sportsKnown] ?: SPORTS_0_7)) } ?: d.sports, sportsSport = this[sportsSport] ?: d.sportsSport,
             sportsLeagues = this[sportsLeagues] ?: d.sportsLeagues, sportsTeams = this[sportsTeams] ?: d.sportsTeams,
@@ -317,6 +330,12 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
         this[playerClock] = s.playerClock.name
         this[showDate] = s.showDate
         this[guidesOff] = s.guidesOff
+        this[topMenuOrder] = s.topMenuOrder.joinToString(",")
+        this[topMenuNames] = s.topMenuNames.entries.joinToString("\n") { "${it.key}=${it.value}" }
+        this[topMenuHidden] = s.topMenuHidden.joinToString(",")
+        this[topMenuStyle] = s.topMenuStyle.name
+        this[topMenuDim] = s.topMenuDim.name
+        this[topMenuOpenOnHighlight] = s.topMenuOpenOnHighlight
         this[seenThemes] = s.seenThemes
         this[sportsTab] = s.sportsTab; this[vodTabs] = s.vodTabs; this[vodAllOneList] = s.vodAllOneList; this[playlistOrder] = s.playlistOrder; this[vodRecentlyAdded] = s.vodRecentlyAdded; this[spoilerFree] = s.spoilerFree; this[sportsReminders] = s.sportsReminders; this[matchFrameRate] = s.matchFrameRate; this[homeLive] = s.homeLive; this[homeVod] = s.homeVod; this[nameGuideAuto] = s.nameGuideAuto; this[nameGuideChannels] = s.nameGuideChannels; this[sports] = s.sports; this[sportsKnown] = AppSettings().sports; this[sportsSport] = s.sportsSport
         this[sportsLeagues] = s.sportsLeagues; this[sportsTeams] = s.sportsTeams; this[sportsPreviewFade] = s.sportsPreviewFade; this[sportsTeamResults] = s.sportsTeamResults; this[sportsFocusPreview] = s.sportsFocusPreview

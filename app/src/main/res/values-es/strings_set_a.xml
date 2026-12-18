@@ -394,4 +394,27 @@
     <string name="set_a_category_counts_expl">El número de canales o títulos junto al nombre de cada categoría</string>
     <string name="set_a_nav_hints">Consejos de navegación</string>
     <string name="set_a_nav_hints_expl">Los consejos de tecla mantenida en la guía de TV y en las listas de categorías</string>
+    <!-- 1.3 glass top bar -->
+    <string name="set_a_top_style_icon_name">Icono y nombre</string>
+    <string name="set_a_top_style_name">Solo nombre</string>
+    <string name="set_a_top_style_icon">Solo icono</string>
+    <string name="set_a_top_dim_light">Ligero</string>
+    <string name="set_a_top_dim_strong">Fuerte</string>
+    <string name="set_a_page_top_menu">Menú superior</string>
+    <string name="set_a_page_top_menu_expl">Pestañas, su orden y nombres, y el aspecto del menú</string>
+    <string name="set_a_top_style">Estilo</string>
+    <string name="set_a_top_style_expl">Cómo se dibuja cada pestaña en el menú superior</string>
+    <string name="set_a_top_dim">Oscurecer fondo</string>
+    <string name="set_a_top_dim_expl">Cuánto se oscurece la imagen detrás del menú superior</string>
+    <string name="set_a_top_open_highlight">Abrir pestañas al resaltar</string>
+    <string name="set_a_top_open_highlight_expl">Detenerse en una pestaña la abre, sin pulsar OK. Buscar y Ajustes siguen necesitando OK</string>
+    <string name="set_h_top_tabs">Pestañas</string>
+    <string name="set_a_top_rename">Renombrar</string>
+    <string name="set_a_top_rename_expl">Déjalo vacío para el nombre habitual</string>
+    <string name="set_a_top_show">Mostrar en el menú superior</string>
+    <string name="set_a_top_always">Siempre visible, para que el menú no te deje fuera</string>
+    <string name="set_a_top_shown">Visible</string>
+    <string name="set_a_top_hidden">Oculto</string>
+    <string name="set_a_top_reset">Restablecer menú superior</string>
+    <string name="set_a_top_reset_expl">El orden, los nombres y el aspecto habituales</string>
 </resources>

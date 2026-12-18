@@ -394,4 +394,27 @@
     <string name="set_a_category_counts_expl">O número de canais ou títulos junto ao nome de cada categoria</string>
     <string name="set_a_nav_hints">Dicas de navegação</string>
     <string name="set_a_nav_hints_expl">As dicas de tecla premida no guia de TV e nas listas de categorias</string>
+    <!-- 1.3 glass top bar -->
+    <string name="set_a_top_style_icon_name">Ícone e nome</string>
+    <string name="set_a_top_style_name">Só nome</string>
+    <string name="set_a_top_style_icon">Só ícone</string>
+    <string name="set_a_top_dim_light">Leve</string>
+    <string name="set_a_top_dim_strong">Forte</string>
+    <string name="set_a_page_top_menu">Menu superior</string>
+    <string name="set_a_page_top_menu_expl">Separadores, a sua ordem e nomes, e o aspeto do menu</string>
+    <string name="set_a_top_style">Estilo</string>
+    <string name="set_a_top_style_expl">Como cada separador é apresentado no menu superior</string>
+    <string name="set_a_top_dim">Escurecer fundo</string>
+    <string name="set_a_top_dim_expl">Quanto a imagem por trás do menu superior é escurecida</string>
+    <string name="set_a_top_open_highlight">Abrir separadores ao destacar</string>
+    <string name="set_a_top_open_highlight_expl">Parar num separador abre-o, sem premir OK. Pesquisa e Definições continuam a precisar de OK</string>
+    <string name="set_h_top_tabs">Separadores</string>
+    <string name="set_a_top_rename">Mudar o nome</string>
+    <string name="set_a_top_rename_expl">Deixe vazio para o nome habitual</string>
+    <string name="set_a_top_show">Mostrar no menu superior</string>
+    <string name="set_a_top_always">Sempre visível, para o menu não o bloquear</string>
+    <string name="set_a_top_shown">Visível</string>
+    <string name="set_a_top_hidden">Oculto</string>
+    <string name="set_a_top_reset">Redefinir menu superior</string>
+    <string name="set_a_top_reset_expl">A ordem, os nomes e o aspeto habituais</string>
 </resources>
