@@ -200,6 +200,9 @@ class SportsViewModel(app: Application) : AndroidViewModel(app) {
      * language (from its name or category, e.g. "FR| Canal+ Sport"); then the earliest start.
      * Cached 5 min per game: auto-play asks for every favourite on each live poll.
      */
+    /** Home's Sport On Now as last worked out, shown at once on the next visit while it's worked out again. */
+    var homeSport: List<OnTv> = emptyList()
+
     suspend fun onTv(g: Game, strip: List<String>): OnTv? = whereToWatch(g, strip).firstOrNull()
 
     /** A failed search counts as no hits, but a cancelled one stops the lookup: caching it as "no channel" hid games for 5 min. */

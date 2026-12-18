@@ -27,6 +27,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.focus.FocusRequester
@@ -98,14 +100,24 @@ fun HomeScreen(live: LiveViewModel, vod: VodViewModel, sports: SportsViewModel, 
     val previewingId by live.previewingId.collectAsState()
 
     // Sport On Now: SportsHub's games, asked for while Home is open (as SportsHub does), each with the channel showing it.
-    var sport by remember { mutableStateOf<List<OnTv>>(emptyList()) }
+    // Starts from the last visit's games, so the row doesn't vanish and pop back each time Home opens.
+    var sport by remember { mutableStateOf(sports.homeSport) }
     val sportOn = settings.sportsTab && "sport" !in hidden
     if (sportOn) {
         LaunchedEffect(Unit) { sports.poll(sports.gameSports(), 0, strip) }
         val games by sports.games.collectAsState()
-        LaunchedEffect(games) {
-            // shortcut: the first 10 games playing now are looked up, enough for one row; widen if people ask
-            sport = games?.value.orEmpty().filter { it.state == GameState.IN }.take(10).mapNotNull { sports.onTv(it, strip) }.distinctBy { it.ch.id }
+        val playing = games?.value.orEmpty().filter { it.state == GameState.IN }
+        // Keyed by which games are playing, not each minute's score update: a lookup slower than a minute never finished,
+        // and only the first 10 were looked up, so a game SportsHub showed could be missing (user, 18 Dec). Every game playing
+        // is looked up (SportsHub's own lookups are cached), each card added as its channel is found.
+        LaunchedEffect(playing.map { it.id }) {
+            val found = ArrayList<OnTv>()
+            for (g in playing) {
+                val on = sports.onTv(g, strip) ?: continue
+                if (found.none { it.ch.id == on.ch.id }) { found += on; sport = found + sport.filter { o -> found.none { it.ch.id == o.ch.id } } } // last visit's cards stay until the lookup ends
+            }
+            sport = found.toList()
+            sports.homeSport = sport
             live.extraHomeChannels.value = sport.map { it.ch }
         }
     }
@@ -136,12 +148,15 @@ fun HomeScreen(live: LiveViewModel, vod: VodViewModel, sports: SportsViewModel, 
     val col = rememberLazyListState()
     // The card's row is scrolled to first: a row off screen isn't composed, so its card can't take focus.
     val targetRow = rows.indexOfFirst { r -> target?.startsWith(r.key + ":") == true }.takeIf { it >= 0 } ?: if (target == "multiview") rows.size else 0
-    LaunchedEffect(loaded) { if (loaded) { col.scrollToItem(targetRow); androidx.compose.runtime.withFrameNanos { }; runCatching { first.requestFocus() } } }
+    // Rows arrive at different times (Sport On Now last): until a key is pressed, focus follows the target as they do,
+    // so a fresh Home always starts on its top row (user, 18 Dec: it started on whichever row loaded first).
+    var touched by remember { mutableStateOf(false) }
+    LaunchedEffect(loaded, target) { if (loaded && !touched) { col.scrollToItem(targetRow); androidx.compose.runtime.withFrameNanos { }; runCatching { first.requestFocus() } } }
 
     val backdrop = LocalGlassBackdrop.current
     val colors = LocalTheme.current.colors
     var screen by remember { mutableStateOf(Size.Zero) }
-    Box(Modifier.fillMaxSize().onSizeChanged { screen = Size(it.width.toFloat(), it.height.toFloat()) }.drawWithCache {
+    Box(Modifier.fillMaxSize().onPreviewKeyEvent { if (it.type == androidx.compose.ui.input.key.KeyEventType.KeyDown) touched = true; false }.onSizeChanged { screen = Size(it.width.toFloat(), it.height.toFloat()) }.drawWithCache {
         val img = backdrop?.sharp ?: backgroundBitmap(colors, this, size, Offset.Zero, size)
         onDrawBehind { drawImage(img) }
     }) {
