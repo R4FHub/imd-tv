@@ -78,6 +78,9 @@ private val FIXTURE = Regex("""(?i)\S\s+(?:v|vs\.?|versus)\s+\S""")
 internal fun isSportEvent(p: GuideProgramme, playing: List<org.imdtv.iptvtv.data.sports.Game>): Boolean {
     if (NOT_EVENT.containsMatchIn(p.title)) return false
     if (LIVE_MARK.containsMatchIn(p.title) || FIXTURE.containsMatchIn(p.title)) return true
+    // Short titles ("MNF", "FNF") carry the fixture in the description instead.
+    val d = p.desc.orEmpty()
+    if (LIVE_MARK.containsMatchIn(d) || FIXTURE.containsMatchIn(d) && !NOT_EVENT.containsMatchIn(d)) return true
     val text = p.title + ". " + p.desc.orEmpty()
     return playing.any { g -> org.imdtv.iptvtv.data.sports.gameMatch(text, g.home, g.away) != null }
 }
