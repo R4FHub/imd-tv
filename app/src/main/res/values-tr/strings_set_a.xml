@@ -417,6 +417,7 @@
     <string name="set_a_top_hidden">Gizli</string>
     <string name="set_a_top_reset">Üst menüyü sıfırla</string>
     <string name="set_a_top_reset_expl">Olağan sıra, adlar ve görünüm</string>
+    <string name="set_a_top_position">Konum</string>
     <string name="set_a_top_move_expl">Üst menüde %2$d içinde %1$d. sırada</string>
     <!-- 1.3 Home and Multiview -->
     <string name="home_row_movies">İzlemeye devam et · Filmler</string>

@@ -417,6 +417,7 @@
     <string name="set_a_top_hidden">Verborgen</string>
     <string name="set_a_top_reset">Bovenmenu resetten</string>
     <string name="set_a_top_reset_expl">De gebruikelijke volgorde, namen en look</string>
+    <string name="set_a_top_position">Positie</string>
     <string name="set_a_top_move_expl">Nummer %1$d van %2$d in het bovenmenu</string>
     <!-- 1.3 Home and Multiview -->
     <string name="home_row_movies">Verder kijken · Films</string>

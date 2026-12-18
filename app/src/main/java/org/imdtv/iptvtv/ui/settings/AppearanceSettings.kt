@@ -166,8 +166,10 @@ fun TopMenuRows(vm: SettingsViewModel, first: FocusRequester) {
                     vm.update { it.copy(topMenuNames = if (n == null) it.topMenuNames - t.name else it.topMenuNames + (t.name to n)) }
                 }
                 val where = stringResource(R.string.set_a_top_move_expl, at + 1, order.size)
-                SettingRow(stringResource(R.string.set_a_move_up), where, null, sub, enabled = at > 0) { vm.update { it.copy(topMenuOrder = moveTab(it.topMenuOrder, t, -1)) } }
-                SettingRow(stringResource(R.string.set_a_move_down), where, null, sub, enabled = at < order.lastIndex) { vm.update { it.copy(topMenuOrder = moveTab(it.topMenuOrder, t, 1)) } }
+                val names = order.map { o -> s.topMenuNames[o.name] ?: stringResource(o.labelRes) }
+                ChoiceRow(stringResource(R.string.set_a_top_position), where, order.indices.toList(), at, { i -> "${i + 1}  ${names[i]}" }, sub) { to ->
+                    vm.update { it.copy(topMenuOrder = moveTab(it.topMenuOrder, t, to)) }
+                }
                 val locked = t in UNHIDEABLE_TABS
                 SwitchRow(stringResource(R.string.set_a_top_show), if (locked) stringResource(R.string.set_a_top_always) else "", shown, sub, enabled = !locked) { on ->
                     vm.update { it.copy(topMenuHidden = if (on) it.topMenuHidden - t.name else it.topMenuHidden + t.name) }

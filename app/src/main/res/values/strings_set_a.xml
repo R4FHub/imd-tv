@@ -421,6 +421,7 @@
     <string name="set_a_top_hidden">Hidden</string>
     <string name="set_a_top_reset">Reset Top Menu</string>
     <string name="set_a_top_reset_expl">The usual order, names and look</string>
+    <string name="set_a_top_position">Position</string>
     <string name="set_a_top_move_expl">Number %1$d of %2$d in the top menu</string>
     <!-- 1.3 Home and Multiview -->
     <string name="home_row_movies">Continue Watching · Movies</string>

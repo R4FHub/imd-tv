@@ -417,6 +417,7 @@
     <string name="set_a_top_hidden">Oculto</string>
     <string name="set_a_top_reset">Restablecer menú superior</string>
     <string name="set_a_top_reset_expl">El orden, los nombres y el aspecto habituales</string>
+    <string name="set_a_top_position">Posición</string>
     <string name="set_a_top_move_expl">Número %1$d de %2$d en el menú superior</string>
     <!-- 1.3 Home and Multiview -->
     <string name="home_row_movies">Seguir viendo · Películas</string>

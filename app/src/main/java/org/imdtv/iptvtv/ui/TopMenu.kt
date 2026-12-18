@@ -20,11 +20,10 @@ fun topMenuTabs(saved: List<String>, hidden: Set<String>, available: List<Tab>):
     topMenuOrder(saved).filter { it in available && (it in UNHIDEABLE_TABS || it.name !in hidden) }
 
 /** The full order as keys after moving [tab] one place ([dir] -1 or +1); unchanged at the ends. */
-fun moveTab(saved: List<String>, tab: Tab, dir: Int): List<String> {
+fun moveTab(saved: List<String>, tab: Tab, to: Int): List<String> {
     val order = topMenuOrder(saved).toMutableList()
     val i = order.indexOf(tab)
-    val j = i + dir
-    if (j in order.indices) { order[i] = order[j]; order[j] = tab }
+    if (to in order.indices) { order[i] = order[to]; order[to] = tab } // swaps with the tab that was there
     return order.map { it.name }
 }
 

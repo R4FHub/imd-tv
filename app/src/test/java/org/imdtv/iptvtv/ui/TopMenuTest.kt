@@ -28,10 +28,12 @@ class TopMenuTest {
         assertEquals(RECORDINGS, topMenuOrder(saved).first())
     }
 
-    @Test fun moveTabSwapsAndStopsAtEnds() {
-        assertEquals(listOf("HOME", "MOVIES", "LIVE"), moveTab(emptyList(), MOVIES, -1).take(3))
-        assertEquals(defaultKeys, moveTab(emptyList(), HOME, -1))
-        assertEquals(defaultKeys, moveTab(emptyList(), SETTINGS, 1))
+    @Test fun moveTabSwapsWithTheTabAtThatPosition() {
+        assertEquals(listOf("HOME", "MOVIES", "LIVE"), moveTab(emptyList(), MOVIES, 1).take(3))
+        val toFirst = moveTab(emptyList(), SETTINGS, 0)
+        assertEquals("SETTINGS", toFirst.first()); assertEquals("HOME", toFirst.last())
+        assertEquals(defaultKeys, moveTab(emptyList(), HOME, 0))
+        assertEquals(defaultKeys, moveTab(emptyList(), HOME, 99))
     }
 
     @Test fun cleanTabNameRules() {
