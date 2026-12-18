@@ -55,7 +55,7 @@ class EpgRefreshWorker(context: Context, params: WorkerParameters) : CoroutineWo
         if (runAttemptCount == 0) starts.edit().putLong(id.toString(), started).apply()
         Log.i(EpgImporter.TAG, "Guide refresh started (attempt ${runAttemptCount + 1}${if (overdueOnly) ", overdue guides" else ""})")
         // The active playlist first: it's the guide on screen.
-        for (p in c.db.providerDao().all().sortedBy { it.id != active }) {
+        for (p in c.db.providerDao().all().filter { it.enabled || it.id == active }.sortedBy { it.id != active }) { // #182: switched off, no update
             if (p.type.mediaServer) {
                 // No live channels. 0.7.0 could make Plex active, which gave it open-source guide files to import: drop them.
                 c.db.epgDao().sources(p.id).forEach { s ->

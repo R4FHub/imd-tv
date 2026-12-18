@@ -40,7 +40,8 @@ class CatalogueSyncWorker(context: Context, params: WorkerParameters) : Coroutin
         var synced = false
         // 30 min early still counts: the periodic run may start a little before the period is up.
         val s = c.settings.settings.first()
-        for (p in c.db.providerDao().all()) {
+        // #182: a switched-off playlist keeps its settings but isn't updated until it's switched back on.
+        for (p in c.db.providerDao().all().filter { it.enabled }) {
             val maxAge = (if (p.type.mediaServer) s.serverUpdateHours else s.playlistUpdateHours).hours - 30.minutes
             runCatching { c.providerRepository.syncIfStale(p.id, maxAge) }
                 .onSuccess { if (it != null) { c.epgMatcher.rematch(p.id); synced = true } }
