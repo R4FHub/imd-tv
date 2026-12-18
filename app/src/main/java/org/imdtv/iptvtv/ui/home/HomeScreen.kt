@@ -27,8 +27,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import kotlinx.coroutines.sync.withPermit
-import kotlinx.coroutines.launch
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.focus.FocusRequester
@@ -52,15 +50,12 @@ import org.imdtv.iptvtv.data.catalogue.displayName
 import org.imdtv.iptvtv.data.db.ChannelEntity
 import org.imdtv.iptvtv.data.model.Kind
 import org.imdtv.iptvtv.data.repo.GuideProgramme
-import org.imdtv.iptvtv.data.sports.GameState
 import org.imdtv.iptvtv.ui.ChannelLogo
 import org.imdtv.iptvtv.ui.FocusBox
 import org.imdtv.iptvtv.ui.live.LiveViewModel
 import org.imdtv.iptvtv.ui.live.Preview
 import org.imdtv.iptvtv.ui.live.PreviewEdge
 import org.imdtv.iptvtv.ui.live.backgroundBitmap
-import org.imdtv.iptvtv.ui.sports.OnTv
-import org.imdtv.iptvtv.ui.sports.SportsViewModel
 import org.imdtv.iptvtv.ui.theme.LocalGlassBackdrop
 import org.imdtv.iptvtv.ui.theme.LocalTheme
 import org.imdtv.iptvtv.ui.theme.glass
@@ -84,7 +79,7 @@ private class HomeRow(val key: String, val title: Int, val channels: List<Pair<C
  * then rows of what to watch: Continue Watching, favourites and sport on now, recent channels, Multi-Watch.
  */
 @Composable
-fun HomeScreen(live: LiveViewModel, vod: VodViewModel, sports: SportsViewModel, nav: @Composable () -> Unit,
+fun HomeScreen(live: LiveViewModel, vod: VodViewModel, nav: @Composable () -> Unit,
                onFullScreen: (ChannelEntity) -> Unit, onOpen: (VodItem) -> Unit, onMultiWatch: () -> Unit) {
     val settings by live.settings.collectAsState()
     val hidden = settings.homeHidden
@@ -99,40 +94,17 @@ fun HomeScreen(live: LiveViewModel, vod: VodViewModel, sports: SportsViewModel, 
     val logoSource by live.logoSource.collectAsState()
     val previewingId by live.previewingId.collectAsState()
 
-    // Sport On Now: SportsHub's games, asked for while Home is open (as SportsHub does), each with the channel showing it.
-    // Starts from the last visit's games, so the row doesn't vanish and pop back each time Home opens.
-    var sport by remember { mutableStateOf(sports.homeSport) }
-    var sportDone by remember { mutableStateOf(false) }
-    val sportOn = settings.sportsTab && "sport" !in hidden
-    if (sportOn) {
-        LaunchedEffect(Unit) { sports.poll(sports.gameSports(), 0, strip) }
-        val games by sports.games.collectAsState()
-        val playing = games?.value.orEmpty().filter { it.state == GameState.IN }
-        // Keyed by which games are playing, not each minute's score update: a lookup slower than a minute never finished,
-        // and only the first 10 were looked up, so a game SportsHub showed could be missing (user, 18 Dec). Every game playing
-        // is looked up (SportsHub's own lookups are cached), each card added as its channel is found.
-        LaunchedEffect(games == null, playing.map { it.id }) {
-            val found = ArrayList<OnTv>()
-            // Four at a time (about 1.5 s each, one after another, made the row "take ages", user 18 Dec); cards keep the games' order.
-            val slots = kotlinx.coroutines.sync.Semaphore(4)
-            val results = arrayOfNulls<OnTv>(playing.size)
-            kotlinx.coroutines.coroutineScope {
-                playing.forEachIndexed { i, g -> launch { slots.withPermit { results[i] = sports.onTv(g, strip) }
-                    results.filterNotNull().distinctBy { it.ch.id }.let { now -> found.clear(); found += now }
-                    sport = found + sport.filter { o -> found.none { it.ch.id == o.ch.id } } } } // last visit's cards stay until the lookup ends
-            }
-            sport = found.toList()
-            sports.homeSport = sport
-            if (games != null) sportDone = true
-            live.extraHomeChannels.value = sport.map { it.ch }
-        }
-    }
+    // Sport On Now (approach taken from the naijaping fork, user 18 Dec): what's on now on the channels of the visible live
+    // categories named like "Sport". One query and the guide, so it's there at once; SportsHub's game lookups took seconds each.
+    val sportOn = "sport" !in hidden
+    val sportChannels by live.homeSportChannels.collectAsState()
+    val sport = if (sportOn) sportChannels.mapNotNull { ch -> onNow(progs, ch, now)?.let { ch to it } }.take(20) else emptyList()
 
     val rows = listOfNotNull(
         movies?.takeIf { it.isNotEmpty() && "movies" !in hidden }?.let { HomeRow("movies", R.string.home_row_movies, posters = it) },
         series?.takeIf { it.isNotEmpty() && "series" !in hidden }?.let { HomeRow("series", R.string.home_row_series, posters = it) },
         favourites.takeIf { it.isNotEmpty() && "favourites" !in hidden }?.let { l -> HomeRow("favourites", R.string.home_row_favourites, l.map { it to onNow(progs, it, now) }) },
-        sport.takeIf { it.isNotEmpty() && sportOn }?.let { l -> HomeRow("sport", R.string.home_row_sport, l.map { it.ch to it.p }) },
+        sport.takeIf { it.isNotEmpty() }?.let { l -> HomeRow("sport", R.string.home_row_sport, l) },
         recents.takeIf { it.isNotEmpty() && "recent" !in hidden }?.let { l -> HomeRow("recent", R.string.home_row_recent, l.map { it to onNow(progs, it, now) }) },
     ).let { built -> val order = org.imdtv.iptvtv.data.settings.homeRowOrder(settings.homeOrder); built.sortedBy { order.indexOf(it.key) } }
     val multi = "multiview" !in hidden
@@ -156,11 +128,11 @@ fun HomeScreen(live: LiveViewModel, vod: VodViewModel, sports: SportsViewModel, 
     val targetRow = rows.indexOfFirst { r -> target?.startsWith(r.key + ":") == true }.takeIf { it >= 0 } ?: if (target == "multiview") rows.size else 0
     // Rows arrive at different times (Sport On Now last): until a key is pressed, focus follows the target as they do,
     // so a fresh Home always starts on its top row (user, 18 Dec: it started on whichever row loaded first).
-    // Rows arrive over seconds (Sport On Now last, after SportsHub's lookups): they show together once all are in, or after
-    // 4 s at most, and focus is placed once; a row arriving later slots in without moving it (user's recording, 18 Dec).
+    // Rows show together once the guide's now-and-next is in (1 s at most: longer felt sluggish, user 18 Dec), and focus is
+    // placed once; a row arriving later slots in without moving it (user's recording, 18 Dec: focus jumped as rows came in).
     var waited by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { delay(4_000); waited = true }
-    val settled = loaded && (sportDone || !sportOn || waited) || waited
+    LaunchedEffect(Unit) { delay(1_000); waited = true }
+    val settled = loaded && (progs.isNotEmpty() || !sportOn) || waited // progs: the guide's now-and-next has come in
     LaunchedEffect(settled) { if (settled) { col.scrollToItem(targetRow); androidx.compose.runtime.withFrameNanos { }; runCatching { first.requestFocus() } } }
 
     val backdrop = LocalGlassBackdrop.current

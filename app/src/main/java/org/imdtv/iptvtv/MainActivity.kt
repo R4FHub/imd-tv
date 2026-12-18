@@ -429,7 +429,7 @@ class MainActivity : ComponentActivity() {
                         Screen.MultiWatch -> MultiWatchHost()
                         is Screen.Player -> Unit // drawn over the screens, below
                         // Home is the glass themes' own; another theme picked while on it goes to Live.
-                        Screen.Home -> if (glassBar) org.imdtv.iptvtv.ui.home.HomeScreen(live, vod, sportsVm, nav, full, app::open, onMultiWatch = app::openMultiWatch)
+                        Screen.Home -> if (glassBar) org.imdtv.iptvtv.ui.home.HomeScreen(live, vod, nav, full, app::open, onMultiWatch = app::openMultiWatch)
                             else androidx.compose.runtime.LaunchedEffect(Unit) { selectTab(Tab.LIVE) }
                     } }
                     }

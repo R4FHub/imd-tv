@@ -556,10 +556,13 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
     val favouriteChannels: StateFlow<List<ChannelEntity>> = providerId.flatMapLatest { railRepo.channels(it, org.imdtv.iptvtv.data.repo.RailEntry.Favourites) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    /** Home: now and next for its favourite and recent channels, and any [extraHomeChannels] (SportsHub's), refreshed with the guide. */
-    val extraHomeChannels = MutableStateFlow<List<ChannelEntity>>(emptyList())
+    /** Home › Sport On Now: the channels of the active playlist's visible live categories named like "Sport" (as the naijaping fork). */
+    val homeSportChannels: StateFlow<List<ChannelEntity>> = providerId.mapLatest { p -> p?.let { c.db.channelDao().sportChannels(it, 300) }.orEmpty() }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /** Home: now and next for its favourite, recent and sport channels, refreshed with the guide. */
     val homeProgrammes: StateFlow<Map<Long, List<GuideProgramme>>> =
-        combine(recents, favouriteChannels, extraHomeChannels, now, c.db.epgDao().observeGuideVersion()) { r, f, x, n, _ -> (f + r + x).distinctBy { it.id } to n }
+        combine(recents, favouriteChannels, homeSportChannels, now, c.db.epgDao().observeGuideVersion()) { r, f, x, n, _ -> (f + r + x).distinctBy { it.id } to n }
             .mapLatest { (list, n) -> provider.value?.let { guide.programmes(it.id, list, n, n + 12 * 3_600_000L) }.orEmpty()
                 // For Send logs: whether the guide gives Home's cards pictures (user, 18 Dec: none showed).
                 .also { m -> m.values.mapNotNull { l -> l.firstOrNull { it.start <= n && n < it.stop } }.let { on -> android.util.Log.i("Home", "${list.size} channels, ${on.size} on now, ${on.count { it.icon != null }} with a picture") } } }

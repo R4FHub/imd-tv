@@ -142,6 +142,13 @@ data class PopularRow(val id: Long, val name: String, val country: String?)
 
 @Dao
 abstract class ChannelDao {
+    /** Home › Sport On Now: channels of [providerId]'s visible, unlocked live categories named like "Sport" (from the naijaping fork). */
+    @Query("""SELECT ch.* FROM channel ch JOIN category c ON c.id = ch.categoryId
+              WHERE ch.providerId = :providerId AND c.kind = 'LIVE' AND c.hidden = 0 AND c.parentalLock = 0 AND lower(c.name) LIKE '%sport%'
+                AND ch.hidden = 0 AND ch.mergedInto IS NULL AND ch.parentalLock = 0
+              ORDER BY coalesce(ch.customNumber, ch.number) IS NULL, coalesce(ch.customNumber, ch.number) LIMIT :limit""")
+    abstract suspend fun sportChannels(providerId: Long, limit: Int): List<ChannelEntity>
+
     /** Whether the playlist has any live channel at all, hidden ones included. */
     @Query("SELECT EXISTS(SELECT 1 FROM channel WHERE providerId = :providerId)") abstract fun anyIn(providerId: Long): Flow<Boolean>
 
