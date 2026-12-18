@@ -20,7 +20,7 @@ fun effectiveOffsetMinutes(channel: ChannelEntity, source: EpgSourceEntity): Int
 
 /**
  * Resolves each channel's EPG link (spec §4.4), first hit wins: manual link (never touched) →
- * exact tvg-id across sources by priority → normalised name equality across sources by priority.
+ * per source by priority: exact tvg-id, then normalised name equality → near names across sources.
  * Auto links are rewritten on every run.
  */
 class EpgMatcher(
@@ -73,11 +73,11 @@ class EpgMatcher(
         phase("live")
         // One low-priority thread (GuideWork), not every core: on every core it starved a playing stream.
         val links = ArrayList(channels.filter { it.id !in manual }.stream().map { c ->
-            // Same precedence as before (ids across sources, then names across sources); the first one still on air wins.
+            // Source by source in priority order, its ids then its names (user, 18 Dec: with the open-source guide first, a
+            // tvg-id in the playlist's own guide still beat it, so its pictures never showed). The first one still on air wins.
             val keys = NameKeys(c.name, normaliser)  // once per channel, not once per source
             val candidates = sequence {
-                for (i in ids) byIdIn(c, i)?.let { yield(it) }
-                for (n in names) byName(c, keys, n)?.let { yield(it) }
+                for (i in ids.indices) { byIdIn(c, ids[i])?.let { yield(it) }; byName(c, keys, names[i])?.let { yield(it) } }
                 // Last: a one-letter spelling difference ("Sky Cinema Premier" / "Premiere", #19), only after every exact key.
                 keys.compact?.let { k -> for (n in names) n.near.find(k)?.let { yield(EpgLinkEntity(c.id, n.sourceId, it, manual = false)) } }
             }
