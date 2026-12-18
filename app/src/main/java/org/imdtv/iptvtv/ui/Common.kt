@@ -155,7 +155,7 @@ fun SideNav(selected: Tab, onSelect: (Tab) -> Unit, modifier: Modifier = Modifie
 
 /** Its own composable, so the minute tick recomposes only this Text, not the nav. */
 @Composable
-private fun NavClock(showClock: Boolean, showDate: Boolean) {
+internal fun NavClock(showClock: Boolean, showDate: Boolean) {
     val now by produceState(System.currentTimeMillis()) {
         while (true) { delay(60_000 - System.currentTimeMillis() % 60_000); value = System.currentTimeMillis() }
     }

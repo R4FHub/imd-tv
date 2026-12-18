@@ -262,8 +262,26 @@ class MainActivity : ComponentActivity() {
                 val friendSide = settings.theme == ThemeId.TV_FRIEND && (top == Screen.Vod || top == Screen.Search || top == Screen.Recordings || top == Screen.Sports)
                 // Celestial Q: its left column (menu, clock, ping) beside every tabbed page.
                 val qSide = settings.theme == ThemeId.CELESTIAL_Q && (top == Screen.Vod || top == Screen.Search || top == Screen.Recordings || top == Screen.Sports)
+                val navScope = androidx.compose.runtime.rememberCoroutineScope()
+                // Open Tabs on Highlight: the new page would take focus into its content; hand it back to the bar's tab for a few frames.
+                val highlightOpen = { t: Tab ->
+                    selectTab(t)
+                    navScope.launch { repeat(8) { androidx.compose.runtime.withFrameNanos { }; runCatching { menuFocus.requestFocus() } } }
+                    Unit
+                }
+                val glassBar = settings.theme == ThemeId.CELESTIAL_GLASS || settings.theme == ThemeId.LIQUID_GLASS
                 val nav = @androidx.compose.runtime.Composable {
-                    if (!qSide) TopNav(tab, onSelect = selectTab, Modifier.onFocusChanged { menuFocused = it.hasFocus }.autoHide(settings.autoHideMenu && !friendSide, menuFocused), menuFocus,
+                    if (glassBar) org.imdtv.iptvtv.ui.GlassTopBar(tab, onSelect = selectTab,
+                        // Every page's slot has its start padding; the same at the end keeps the pill centred on the screen.
+                        Modifier.padding(end = when (top) { Screen.Vod -> 50.dp; Screen.Search, Screen.Recordings -> 0.dp; else -> 24.dp })
+                            .onFocusChanged { menuFocused = it.hasFocus }.autoHide(settings.autoHideMenu, menuFocused), menuFocus,
+                        showClock = settings.showDateTime, showDate = settings.showDate,
+                        // The guide shows it on its hint line instead (LiveGuideScreen).
+                        pingMs = pingMs.takeUnless { tab == Tab.LIVE },
+                        tabs = org.imdtv.iptvtv.ui.topMenuTabs(settings.topMenuOrder, settings.topMenuHidden, org.imdtv.iptvtv.ui.visibleTabs(settings.recordingOn, settings.sportsTab)),
+                        names = settings.topMenuNames, style = settings.topMenuStyle, dim = settings.topMenuDim, openOnHighlight = settings.topMenuOpenOnHighlight,
+                        playlist = live.playlistName.collectAsState().value.takeIf { settings.playlistInGuide && tab == Tab.LIVE }, onHighlightOpen = highlightOpen)
+                    else if (!qSide) TopNav(tab, onSelect = selectTab, Modifier.onFocusChanged { menuFocused = it.hasFocus }.autoHide(settings.autoHideMenu && !friendSide, menuFocused), menuFocus,
                         // Teletext's guide has the clock in its page header.
                         showClock = settings.showDateTime && !(tab == Tab.LIVE && settings.theme == ThemeId.TELETEXT),
                         showDate = settings.showDate && !(tab == Tab.LIVE && settings.theme == ThemeId.TELETEXT),
