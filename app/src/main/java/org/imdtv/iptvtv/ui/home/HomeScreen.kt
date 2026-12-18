@@ -27,6 +27,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.focus.FocusRequester
@@ -98,7 +100,8 @@ fun HomeScreen(live: LiveViewModel, vod: VodViewModel, nav: @Composable () -> Un
     // categories named like "Sport". One query and the guide, so it's there at once; SportsHub's game lookups took seconds each.
     val sportOn = "sport" !in hidden
     val sportChannels by live.homeSportChannels.collectAsState()
-    val sport = if (sportOn) sportChannels.mapNotNull { ch -> onNow(progs, ch, now)?.let { ch to it } }.take(20) else emptyList()
+    val sportNow by live.homeSportNow.collectAsState()
+    val sport = if (sportOn) sportChannels.mapNotNull { ch -> sportNow?.let { onNow(it, ch, now) }?.let { ch to it } }.take(20) else emptyList()
 
     val rows = listOfNotNull(
         movies?.takeIf { it.isNotEmpty() && "movies" !in hidden }?.let { HomeRow("movies", R.string.home_row_movies, posters = it) },
@@ -132,13 +135,15 @@ fun HomeScreen(live: LiveViewModel, vod: VodViewModel, nav: @Composable () -> Un
     // placed once; a row arriving later slots in without moving it (user's recording, 18 Dec: focus jumped as rows came in).
     var waited by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { delay(1_000); waited = true }
-    val settled = loaded && (progs.isNotEmpty() || !sportOn) || waited // progs: the guide's now-and-next has come in
-    LaunchedEffect(settled) { if (settled) { col.scrollToItem(targetRow); androidx.compose.runtime.withFrameNanos { }; runCatching { first.requestFocus() } } }
+    val settled = loaded && (sportNow != null || !sportOn) || waited
+    // A row arriving above after that (it was added off screen, user 18 Dec) brings Home back to its top, until a key is pressed.
+    var touched by remember { mutableStateOf(false) }
+    LaunchedEffect(settled, rows.firstOrNull()?.key) { if (settled && !touched) { col.scrollToItem(targetRow); androidx.compose.runtime.withFrameNanos { }; runCatching { first.requestFocus() } } }
 
     val backdrop = LocalGlassBackdrop.current
     val colors = LocalTheme.current.colors
     var screen by remember { mutableStateOf(Size.Zero) }
-    Box(Modifier.fillMaxSize().onSizeChanged { screen = Size(it.width.toFloat(), it.height.toFloat()) }.drawWithCache {
+    Box(Modifier.fillMaxSize().onPreviewKeyEvent { if (it.type == androidx.compose.ui.input.key.KeyEventType.KeyDown) touched = true; false }.onSizeChanged { screen = Size(it.width.toFloat(), it.height.toFloat()) }.drawWithCache {
         val img = backdrop?.sharp ?: backgroundBitmap(colors, this, size, Offset.Zero, size)
         onDrawBehind { drawImage(img) }
     }) {
@@ -146,7 +151,7 @@ fun HomeScreen(live: LiveViewModel, vod: VodViewModel, nav: @Composable () -> Un
         Preview(live, visible = previewingId != null, screen = screen, edge = if (backdrop != null) PreviewEdge.RIM else PreviewEdge.FADE,
             modifier = Modifier.align(Alignment.TopEnd).then(if (backdrop != null) Modifier.padding(top = 80.dp, end = 30.dp).size(352.dp, 198.dp) else Modifier.size(530.dp, 300.dp)))
         Box(Modifier.padding(start = 24.dp, top = 22.dp)) { nav() }
-        HomeHero(hero, heroCh, progs, now, strip, vod, Modifier.padding(start = 24.dp, top = 84.dp).width(520.dp))
+        HomeHero(hero, heroCh, progs + sportNow.orEmpty(), now, strip, vod, Modifier.padding(start = 24.dp, top = 84.dp).width(520.dp))
 
         LazyColumn(Modifier.padding(top = 260.dp).fillMaxSize(), col, contentPadding = PaddingValues(bottom = 120.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             if (settled && rows.isEmpty()) item("empty") {
