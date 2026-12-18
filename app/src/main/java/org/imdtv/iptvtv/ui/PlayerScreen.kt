@@ -16,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.foundation.border
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -60,7 +61,8 @@ private val OK = setOf(Key.DirectionCenter, Key.Enter, Key.NumPadEnter)
 fun PlayerScreen(player: PlayerManager, title: String, liveVm: LiveViewModel? = null, onGuide: () -> Unit = {}, matchFrameRate: Boolean = false, showClock: Boolean = false,
                  aspect: VideoAspect = VideoAspect.AUTO, onCategories: () -> Unit = onGuide, onSettings: () -> Unit = {},
                  /** Where the episode's intro is, in ms: Skip intro shows while inside it (#71). */ intro: LongRange? = null,
-                 /** The episode playing has one after it (#71): its button shows near the end. */ next: NextUp? = null) {
+                 /** The episode playing has one after it (#71): its button shows near the end. */ next: NextUp? = null,
+                 /** 1.3 glass themes, movies and series: "2022 · Drama · ★ 7.7" for the info shown with the controls; null = none. */ glassInfo: String? = null) {
     val live = liveVm != null
     val context = androidx.compose.ui.platform.LocalContext.current
     if (matchFrameRate) MatchFrameRate(player, context as? android.app.Activity)
@@ -77,6 +79,7 @@ fun PlayerScreen(player: PlayerManager, title: String, liveVm: LiveViewModel? = 
     val error = failure?.takeIf { it.first == focused?.id }?.second
 
     var overlay by remember { mutableStateOf(false) }
+    var controlsShown by remember { mutableStateOf(false) } // Media3's controls (movies and series)
     var lastKey by remember { mutableLongStateOf(0L) }
     var menuOpen by remember { mutableStateOf(false) }
     val keys = remember { FocusRequester() }
@@ -147,7 +150,7 @@ fun PlayerScreen(player: PlayerManager, title: String, liveVm: LiveViewModel? = 
         AndroidView(
             factory = { ctx -> VodPlayerView(ctx) { skip.value }.also {
                 it.useController = !live
-                if (!live) { insetControls(it); it.setShowSubtitleButton(true); keepFocusWhenControlsHide(it) } // shown beside the cog only when the file has subtitles
+                if (!live) { insetControls(it); it.setShowSubtitleButton(true); keepFocusWhenControlsHide(it) { v -> controlsShown = v } } // shown beside the cog only when the file has subtitles
                 player.attach(it)
                 if (live) it.isFocusable = false else it.requestFocus()
             } },
@@ -159,6 +162,7 @@ fun PlayerScreen(player: PlayerManager, title: String, liveVm: LiveViewModel? = 
             onRelease = { player.detach(it) },
             modifier = if (box == null) Modifier.fillMaxSize() else Modifier.align(Alignment.Center).fillMaxHeight().aspectRatio(box, matchHeightConstraintsFirst = true),
         )
+        if (glassInfo != null && controlsShown) GlassVodInfo(player, title, glassInfo)
         if (inIntro && intro != null) Text(androidx.compose.ui.res.stringResource(org.imdtv.iptvtv.R.string.vod_skip_intro), fontSize = 15.sp, color = Color.Black,
             modifier = Modifier.align(Alignment.BottomEnd).padding(end = 48.dp, bottom = 110.dp).background(Color.White, RoundedCornerShape(8.dp))
                 .onTouchTap { skip.value?.invoke() }.padding(horizontal = 18.dp, vertical = 9.dp))
@@ -343,6 +347,30 @@ private fun PlayerClock(modifier: Modifier) {
         style = androidx.compose.ui.text.TextStyle(shadow = androidx.compose.ui.graphics.Shadow(Color.Black, blurRadius = 6f)))
 }
 
+/** 1.3 glass themes: over Media3's controls, the title, year · genre · rating and badges top left; the clock and when it ends top right. */
+@Composable
+private fun GlassVodInfo(player: PlayerManager, title: String, meta: String) {
+    val formats by player.formats.collectAsState()
+    val now by androidx.compose.runtime.produceState(System.currentTimeMillis()) { while (true) { delay(1_000); value = System.currentTimeMillis() } }
+    val left = player.player.duration.takeIf { it > 0 }?.let { it - player.player.currentPosition }
+    Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Brush.verticalGradient(0f to Color(0xB3000000), .3f to Color.Transparent))) {
+        androidx.compose.foundation.layout.Column(Modifier.align(Alignment.TopStart).padding(start = 48.dp, top = 28.dp)) {
+            Text(title, fontSize = 26.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, color = Color.White, maxLines = 1)
+            if (meta.isNotEmpty()) Text(meta, fontSize = 13.sp, color = Color.White.copy(alpha = .8f), modifier = Modifier.padding(top = 4.dp))
+            androidx.compose.foundation.layout.Row(Modifier.padding(top = 6.dp), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp)) {
+                org.imdtv.iptvtv.player.badges(formats).forEach { b ->
+                    Text(b, fontSize = 10.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, color = Color.White,
+                        modifier = Modifier.border(1.dp, Color(0xB3FFFFFF), RoundedCornerShape(3.dp)).padding(horizontal = 5.dp, vertical = 1.dp))
+                }
+            }
+        }
+        androidx.compose.foundation.layout.Column(Modifier.align(Alignment.TopEnd).padding(end = 48.dp, top = 26.dp), horizontalAlignment = Alignment.End) {
+            Text(clockTime(now), fontSize = 20.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, color = Color.White)
+            left?.let { Text(androidx.compose.ui.res.stringResource(R.string.osd_ends_at, clockTime(now + it)), fontSize = 12.sp, color = Color.White.copy(alpha = .8f)) }
+        }
+    }
+}
+
 /** Moves the controller's bottom bar (cog, time) and time bar into the TV-safe area; the dark backdrop stays full-screen. */
 private fun insetControls(view: PlayerView) {
     val d = view.resources.displayMetrics.density
@@ -356,9 +384,10 @@ private fun insetControls(view: PlayerView) {
 
 /** When the controls hide with focus on one of their buttons (subtitles, cog), Android drops focus and the D-pad goes
  *  nowhere; hand it back to the player view so the next key shows the controls again. */
-fun keepFocusWhenControlsHide(view: PlayerView) {
+fun keepFocusWhenControlsHide(view: PlayerView, onShown: (Boolean) -> Unit = {}) {
     view.isFocusable = true
     view.setControllerVisibilityListener(PlayerView.ControllerVisibilityListener { v ->
+        onShown(v == android.view.View.VISIBLE)
         if (v != android.view.View.VISIBLE && !view.isFocused) view.requestFocus()
     })
 }

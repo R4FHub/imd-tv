@@ -194,4 +194,5 @@
     <string name="live_menu_subtitle_title">Altyazı parçası</string>
     <string name="live_tab_home">Ana Sayfa</string>
     <string name="osd_time_left">%1$s kaldı</string>
+    <string name="osd_ends_at">Bitiş %1$s</string>
 </resources>

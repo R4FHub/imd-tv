@@ -194,4 +194,5 @@
     <string name="live_menu_subtitle_title">Pistă subtitrare</string>
     <string name="live_tab_home">Acasă</string>
     <string name="osd_time_left">au mai rămas %1$s</string>
+    <string name="osd_ends_at">Se termină la %1$s</string>
 </resources>

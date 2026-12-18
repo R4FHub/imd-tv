@@ -194,4 +194,5 @@
     <string name="live_menu_subtitle_title">Untertitelspur</string>
     <string name="live_tab_home">Start</string>
     <string name="osd_time_left">noch %1$s</string>
+    <string name="osd_ends_at">Endet um %1$s</string>
 </resources>

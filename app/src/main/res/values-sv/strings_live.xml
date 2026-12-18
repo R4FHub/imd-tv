@@ -194,4 +194,5 @@
     <string name="live_menu_subtitle_title">Undertextspår</string>
     <string name="live_tab_home">Hem</string>
     <string name="osd_time_left">%1$s kvar</string>
+    <string name="osd_ends_at">Slutar %1$s</string>
 </resources>

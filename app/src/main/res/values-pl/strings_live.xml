@@ -194,4 +194,5 @@
     <string name="live_menu_subtitle_title">Ścieżka napisów</string>
     <string name="live_tab_home">Start</string>
     <string name="osd_time_left">zostało %1$s</string>
+    <string name="osd_ends_at">Koniec o %1$s</string>
 </resources>

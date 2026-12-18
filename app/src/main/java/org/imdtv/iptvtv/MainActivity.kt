@@ -459,7 +459,13 @@ class MainActivity : ComponentActivity() {
                             // Plus, Retro and Gamestation show their categories with the guide already.
                             onCategories = { if (themeId in listOf(ThemeId.CELESTIAL_GLASS, ThemeId.LIQUID_GLASS, ThemeId.XCUBE_180, ThemeId.TELETEXT, ThemeId.TV_FRIEND, ThemeId.CELESTIAL_Q)) live.openRail = true
                                 if (themeId == ThemeId.CELESTIAL_Q) live.qHome = false; app.back() },
-                            onSettings = { app.openSettings(org.imdtv.iptvtv.ui.settings.SettingsGroup.PLAYLISTS) }) } }
+                            onSettings = { app.openSettings(org.imdtv.iptvtv.ui.settings.SettingsGroup.PLAYLISTS) },
+                            // 1.3 glass themes: the title's year, genre and rating over the controls (from the details page it was played from).
+                            glassInfo = if (p.live || !glassBar) null else app.stack.collectAsState().value.lastOrNull { it is Screen.Detail }.let { d ->
+                                val item = (d as? Screen.Detail)?.item
+                                val genre = item?.let { vod.details.collectAsState().value[it.kind to it.id]?.genre }
+                                listOfNotNull(item?.year?.toString(), genre, item?.rating?.takeIf { it > 0 }?.let { "★ %.1f".format(it) }).joinToString(" · ")
+                            }) } }
                     // Connection questions and recording notices, over every screen.
                     org.imdtv.iptvtv.recording.PromptHost((application as IptvApp).container.recordings) {
                         if ((app.stack.value.last() as? Screen.Player)?.live == true) app.back()
