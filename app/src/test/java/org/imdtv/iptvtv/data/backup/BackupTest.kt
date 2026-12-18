@@ -192,6 +192,13 @@ class BackupTest {
             listOf(back.topMenuOrder, back.topMenuNames, back.topMenuHidden, back.topMenuStyle, back.topMenuDim, back.topMenuOpenOnHighlight, back.homeHidden))
     }
 
+    @Test fun channelWidthRestoresAndOldWideNamesReadAsXLarge() {
+        val s = AppSettings().copy(channelWidth = org.imdtv.iptvtv.data.settings.ChannelWidth.SMALL)
+        assertEquals(s.channelWidth, decodeBackup(encodeBackup(Backup(playlists = emptyList(), settings = BSettings.of(s)))).settings.toAppSettings(null).channelWidth)
+        val old = decodeBackup("""{"version": 1, "playlists": [], "settings": {"wideGuideNames": true}}""").settings.toAppSettings(null)
+        assertEquals(org.imdtv.iptvtv.data.settings.ChannelWidth.XLARGE, old.channelWidth)
+    }
+
     @Test fun oldBackupWithoutChannelOrderStillDecodes() {
         val json = """{"version": 1, "playlists": [{"name": "P", "type": "XTREAM", "url": "http://h", "userAgent": null, "streamFormat": "TS",
             "nameStrip": "", "epgSources": [], "categories": [], "groups": [], "favourites": []}], "settings": {}}"""

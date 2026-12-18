@@ -31,7 +31,7 @@ class SettingsRepositoryTest {
     @Test fun updateRoundTripsEveryField() = runTest {
         val s = AppSettings(ThemeId.CELESTIAL_GLASS, true, AudioDecoder.HARDWARE, false, false, true, 24, true, false, 14, 0, 42L, true)
             .copy(logoSize = LogoSize.LARGE, multiPip = true, timeshiftMinutes = 30, subtitlesOn = true, subtitleLanguage = "fr", zapLeftRight = true, backToFullScreen = true, showChannelNumbers = false, themeDark = true, clock24h = false, playerClock = PlayerClock.LIVE, liveSubtitlesOn = true, headerSize = HeaderSize.SMALL, previewFade = false, vodTwoRows = true,
-                showDate = false, themeLooks = mapOf("CELESTIAL_GLASS" to "TEAL;true;7;MEDIUM;false"), guidesOff = setOf("https://g/ie1.xml.gz"), wideGuideNames = true, dpadKeys = "LEFT=GUIDE")
+                showDate = false, themeLooks = mapOf("CELESTIAL_GLASS" to "TEAL;true;7;MEDIUM;false"), guidesOff = setOf("https://g/ie1.xml.gz"), channelWidth = ChannelWidth.LARGE, dpadKeys = "LEFT=GUIDE")
             .copy(topMenuOrder = listOf("SETTINGS", "LIVE"), topMenuNames = mapOf("LIVE" to "TV Guide = now"), topMenuHidden = setOf("SPORTS"), topMenuStyle = TopMenuStyle.ICON, topMenuDim = TopMenuDim.STRONG, topMenuOpenOnHighlight = true, homeHidden = setOf("sport", "multiview"))
         repo.update { s }
         assertEquals(s, repo.settings.first())
@@ -40,6 +40,11 @@ class SettingsRepositoryTest {
     @Test fun oldPlayerClockOnReadsUniversal() = runTest {
         prefs.edit { it[androidx.datastore.preferences.core.booleanPreferencesKey("player_clock")] = true }
         assertEquals(PlayerClock.ALL, repo.settings.first().playerClock)
+    }
+
+    @Test fun oldWideChannelNamesReadsAsXLarge() = runTest {
+        prefs.edit { it[androidx.datastore.preferences.core.booleanPreferencesKey("wide_guide_names")] = true }
+        assertEquals(ChannelWidth.XLARGE, repo.settings.first().channelWidth)
     }
 
     @Test fun oldMonthFirstReadsAsMonthDayFormat() = runTest {
@@ -76,7 +81,7 @@ class SettingsRepositoryTest {
         assertEquals(ThemeColour.TEAL, back.themeColour)
         assertEquals(5, back.guideRows)
         assertEquals(8, back.withTheme(ThemeId.LIQUID_GLASS).guideRows)
-        assertEquals(AppSettings().copy(confirmExit = false), back.copy(confirmExit = false, wideGuideNames = true, topMenuOrder = listOf("SETTINGS"), topMenuNames = mapOf("LIVE" to "TV"), topMenuHidden = setOf("SPORTS"),
+        assertEquals(AppSettings().copy(confirmExit = false), back.copy(confirmExit = false, channelWidth = ChannelWidth.LARGE, topMenuOrder = listOf("SETTINGS"), topMenuNames = mapOf("LIVE" to "TV"), topMenuHidden = setOf("SPORTS"),
             topMenuStyle = TopMenuStyle.NAME, topMenuDim = TopMenuDim.STRONG, topMenuOpenOnHighlight = true, homeHidden = setOf("sport")).resetAppearance())
     }
 

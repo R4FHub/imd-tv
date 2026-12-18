@@ -123,8 +123,8 @@ fun GridStyle.forGuide(multiLine: Boolean, epgScale: Float = 1f): GridStyle {
 fun GuideLines(content: @Composable () -> Unit) =
     CompositionLocalProvider(androidx.tv.material3.LocalTextStyle provides androidx.tv.material3.LocalTextStyle.current.copy(lineHeight = androidx.compose.ui.unit.TextUnit.Unspecified), content = content)
 
-/** Wide channel names (#20): twice the channel column; the programmes give up that width, so the grid's width stays the same. */
-fun GridStyle.wideChannels() = copy(channelCol = channelCol * 2, dpPerMin = (dpPerMin * windowMin - channelCol) / windowMin)
+/** Channel Name Width (#20, #223): [scale] times the channel column; the programmes give up (or get) the difference, so the grid's width stays the same. */
+fun GridStyle.wideChannels(scale: Float = 2f) = copy(channelCol = channelCol * scale, dpPerMin = (dpPerMin * windowMin - channelCol * (scale - 1)) / windowMin)
 
 /** Celestial Glass: mockup 01, 420px per half hour (1dp = 2px on a 1080p TV). */
 // 150 min (195 + 5 + 150 × 5.9 = 1085dp) runs off the right edge of the screen on purpose (user, 2026-11-16).
@@ -169,10 +169,10 @@ fun GuideGrid(
     val logoSource by vm.logoSource.collectAsState()
     val display = vm.settings.collectAsState().value.guideDisplay
     val logos = logoSource.takeIf { display != org.imdtv.iptvtv.data.settings.GuideChannelDisplay.NAME }
-    val wide = vm.settings.collectAsState().value.wideGuideNames
+    val wide = vm.settings.collectAsState().value.channelWidth.scale
     val markPlaying = vm.settings.collectAsState().value.markPlaying
     val playingId by vm.previewingId.collectAsState()
-    val grid = remember(base, wide) { if (wide) base.wideChannels() else base }
+    val grid = remember(base, wide) { if (wide != 1f) base.wideChannels(wide) else base }
     val style = remember(grid, multiLine, epg) { grid.forGuide(multiLine, epg) }
     val listed by vm.channels.collectAsState()
     val move = state.rowMove
