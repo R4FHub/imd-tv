@@ -1,5 +1,9 @@
 package org.imdtv.iptvtv.ui.live
 
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.runtime.setValue
+
 import org.imdtv.iptvtv.ui.hasCatchUp
 import androidx.compose.ui.res.stringResource
 import org.imdtv.iptvtv.R
@@ -64,6 +68,8 @@ import org.imdtv.iptvtv.ui.clockTime
  */
 @Composable
 fun LiveOverlay(vm: LiveViewModel, onGuide: () -> Unit, onPick: (ChannelEntity) -> Unit, onMenuOpen: (Boolean) -> Unit = {}) {
+    // 1.3: the glass themes' own controls (user's notes, 18 Dec: private/BRIEF-2026-12-18-glass-player-osd.md).
+    if (LocalTheme.current.id == ThemeId.CELESTIAL_GLASS || LocalTheme.current.id == ThemeId.LIQUID_GLASS) return GlassLiveOverlay(vm, onMenuOpen)
     val entry by vm.entry.collectAsState()
     val now by vm.now.collectAsState()
     val focused by vm.focused.collectAsState()
@@ -185,6 +191,125 @@ fun LiveOverlay(vm: LiveViewModel, onGuide: () -> Unit, onPick: (ChannelEntity) 
                 }
             }
         }
+    }
+}
+
+/**
+ * 1.3 glass themes: channel logo and big title, the badges (resolution, FPS, audio), a timeline with its start and time left,
+ * then a centred row of round buttons: Record and Stop (only with recording on), rewind / pause / fast-forward (live pause),
+ * the Settings cog and Multi-Watch; the focused button's name under the row, ● LIVE at the bottom right while it shows.
+ */
+@Composable
+private fun GlassLiveOverlay(vm: LiveViewModel, onMenuOpen: (Boolean) -> Unit) {
+    val now by vm.now.collectAsState()
+    val focused by vm.focused.collectAsState()
+    val channels by vm.channels.collectAsState()
+    val programmes by vm.programmes.collectAsState()
+    val recentProgs by vm.recentProgrammes.collectAsState()
+    val strip by vm.strip.collectAsState()
+    val logoSource by vm.logoSource.collectAsState()
+    val formats by vm.player.formats.collectAsState()
+    val recordingOn by vm.recordingOn.collectAsState()
+    val recordingOnChannel by vm.recordingOnChannel.collectAsState()
+    val ch = channels.find { it.id == focused?.id } ?: focused ?: return
+    val progs = programmes[ch.id] ?: recentProgs[ch.id].orEmpty()
+    val cur = progs.firstOrNull { it.start <= now && now < it.stop }?.takeUnless { it.fromName }
+    val progress = cur?.let { ((now - it.start).toFloat() / (it.stop - it.start)).coerceIn(0f, 1f) }
+    val shift = org.imdtv.iptvtv.ui.shiftNow(vm.player)
+    val rec = recordingOnChannel[ch.id]
+
+    val menus = remember(vm) { GuideState(vm, 0, androidx.compose.foundation.lazy.LazyListState(), false, previews = false) }
+    GuideMenus(vm, menus)
+    val menuOpen = menus.menu != null
+    LaunchedEffect(menuOpen) { onMenuOpen(menuOpen) }
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { onMenuOpen(false) } }
+    val start = remember { FocusRequester() }
+    LaunchedEffect(Unit) { withFrameNanos { }; runCatching { start.requestFocus() } }
+    var label by remember { androidx.compose.runtime.mutableStateOf("") }
+
+    Box(Modifier.fillMaxSize()) {
+        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(.4f to Color.Transparent, .72f to Color(0xB3000000), 1f to Color(0xE6000000))))
+        Text(clockTime(now), fontSize = 20.sp, fontWeight = FontWeight.SemiBold, color = Color.White,
+            modifier = Modifier.align(Alignment.TopEnd).padding(end = 48.dp, top = 26.dp))
+        Column(Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(start = 48.dp, end = 48.dp, bottom = 18.dp)) {
+            org.imdtv.iptvtv.ui.HeaderLogo(ch, logoSource, 64.dp, 40.dp, fontSize = 14.sp)
+            Text(cur?.title ?: ch.displayName(strip), fontSize = 30.sp * org.imdtv.iptvtv.ui.LocalTitleScale.current, fontWeight = FontWeight.SemiBold, color = Color.White,
+                maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
+            Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (cur != null) Text(ch.displayName(strip), fontSize = 13.sp, color = Color.White.copy(alpha = .85f), maxLines = 1)
+                if (ch.hasCatchUp) CatchUpClock(Color.White)
+                badges(formats).forEach { b -> // resolution, the FPS counter (#127), audio
+                    Text(b, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, color = Color.White,
+                        modifier = Modifier.border(1.dp, Color(0xB3FFFFFF), RoundedCornerShape(3.dp)).padding(horizontal = 5.dp, vertical = 1.dp))
+                }
+            }
+            // The timeline: live pause's kept stretch when it's on, else how far through the programme.
+            Row(Modifier.padding(top = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(cur?.let { clockTime(it.start) }.orEmpty(), fontSize = 13.sp, color = Color.White, modifier = Modifier.width(64.dp))
+                if (shift != null) ShiftSeekBar(vm.player, Modifier.weight(1f))
+                else Box(Modifier.weight(1f).height(3.dp).clip(RoundedCornerShape(2.dp)).background(Color(0x33FFFFFF))) {
+                    if (progress != null) Box(Modifier.fillMaxHeight().fillMaxWidth(progress).background(LocalTheme.current.colors.focus))
+                }
+                Text(cur?.let { stringResource(R.string.osd_time_left, org.imdtv.iptvtv.ui.duration((it.stop - now).coerceAtLeast(0))) }.orEmpty(),
+                    fontSize = 13.sp, color = Color.White, textAlign = androidx.compose.ui.text.style.TextAlign.End, modifier = Modifier.width(96.dp))
+            }
+            Row(Modifier.fillMaxWidth().padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
+                if (recordingOn) {
+                    RoundButton(stringResource(R.string.live_menu_record_now), { label = it }, onClick = { if (rec == null) vm.recordNow(ch) }) { f ->
+                        Box(Modifier.size(14.dp).clip(androidx.compose.foundation.shape.CircleShape).background(Color(0xFFE5332A).copy(alpha = if (rec != null || f) 1f else .9f)))
+                    }
+                    RoundButton(stringResource(R.string.live_menu_stop_recording), { label = it }, enabled = rec != null, onClick = { rec?.let(vm::stopRecording) }) { f ->
+                        Box(Modifier.size(12.dp).background(if (f) Color.Black else Color.White.copy(alpha = if (rec != null) 1f else .4f)))
+                    }
+                }
+                if (shift != null) {
+                    val (paused, _) = shift
+                    RoundScan(stringResource(R.string.live_shift_back), androidx.media3.ui.R.drawable.exo_icon_rewind, -1, vm.player) { label = it }
+                    RoundButton(stringResource(if (paused) R.string.live_shift_play else R.string.live_shift_pause), { label = it }, Modifier.focusRequester(start), big = true,
+                        onClick = { vm.player.shiftPause(!paused) }) { f -> OsdIcon(if (paused) androidx.media3.ui.R.drawable.exo_icon_play else androidx.media3.ui.R.drawable.exo_icon_pause, f) }
+                    RoundScan(stringResource(R.string.live_shift_forward), androidx.media3.ui.R.drawable.exo_icon_fastforward, 1, vm.player) { label = it }
+                }
+                RoundButton(stringResource(R.string.live_overlay_settings), { label = it }, if (shift == null) Modifier.focusRequester(start) else Modifier,
+                    onClick = { menus.menu = GuideMenu.Player(ch) }) { f -> OsdIcon(R.drawable.ic_tab_settings, f) }
+                RoundButton(stringResource(R.string.multi_add), { label = it }, onClick = { vm.multiWatch.tryEmit(ch) }) { f -> OsdIcon(R.drawable.ic_multiwatch, f) }
+            }
+            Text(label, fontSize = 13.sp, color = Color.White, modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 6.dp))
+        }
+        // ● LIVE only while the controls show (user, 18 Dec); behind live it says how far.
+        val behind = shift?.second
+        Row(Modifier.align(Alignment.BottomEnd).padding(end = 48.dp, bottom = 22.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(8.dp).clip(androidx.compose.foundation.shape.CircleShape).background(Color(0xFFE5332A)))
+            Text("  " + if (behind == null || (!shift.first && behind < org.imdtv.iptvtv.ui.SHIFT_LIVE)) stringResource(R.string.live_badge_live) else org.imdtv.iptvtv.ui.shiftLabel(behind),
+                fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
+        }
+    }
+}
+
+@Composable
+private fun OsdIcon(icon: Int, focused: Boolean) =
+    androidx.tv.material3.Icon(androidx.compose.ui.res.painterResource(icon), null, tint = if (focused) Color.Black else Color.White, modifier = Modifier.size(20.dp))
+
+/** A round OSD button: white when focused; [onLabel] gets its name for the line under the row (and screen readers). */
+@Composable
+private fun RoundButton(name: String, onLabel: (String) -> Unit, modifier: Modifier = Modifier, big: Boolean = false, enabled: Boolean = true,
+                        onClick: () -> Unit, content: @Composable (Boolean) -> Unit) {
+    FocusBox(onClick = { if (enabled) onClick() }, onFocused = { onLabel(name) },
+        modifier = modifier.size(if (big) 56.dp else 46.dp).semantics { contentDescription = name }) { f ->
+        Box(Modifier.fillMaxSize().clip(androidx.compose.foundation.shape.CircleShape).background(if (f) Color.White else Color(0x33FFFFFF))
+            .then(if (big && !f) Modifier.border(2.dp, LocalTheme.current.colors.focus, androidx.compose.foundation.shape.CircleShape) else Modifier),
+            contentAlignment = Alignment.Center) { content(f) }
+    }
+}
+
+/** Round rewind / fast-forward with live pause's scan keys (as [ScanCog]). */
+@Composable
+private fun RoundScan(name: String, icon: Int, dir: Int, player: org.imdtv.iptvtv.player.PlayerManager, onLabel: (String) -> Unit) {
+    val held = remember { org.imdtv.iptvtv.ui.ScanHold() }
+    val speed = player.scan.collectAsState().value.takeIf { it * dir > 0 }
+    RoundButton(name, onLabel, Modifier.onPreviewKeyEvent { e ->
+        (e.key == androidx.compose.ui.input.key.Key.DirectionCenter || e.key == androidx.compose.ui.input.key.Key.Enter) && held.key(e, dir, player)
+    }, onClick = { player.shiftScan(dir) }) { f ->
+        if (speed == null) OsdIcon(icon, f) else Text("${kotlin.math.abs(speed)}x", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = if (f) Color.Black else Color.White)
     }
 }
 

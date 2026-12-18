@@ -193,4 +193,5 @@
     <string name="live_menu_audio_title">Audio</string>
     <string name="live_menu_subtitle_title">Traccia sottotitoli</string>
     <string name="live_tab_home">Home</string>
+    <string name="osd_time_left">mancano %1$s</string>
 </resources>
