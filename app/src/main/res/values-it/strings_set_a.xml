@@ -417,4 +417,5 @@
     <string name="set_a_top_hidden">Nascosto</string>
     <string name="set_a_top_reset">Ripristina menu superiore</string>
     <string name="set_a_top_reset_expl">L\'ordine, i nomi e l\'aspetto abituali</string>
+    <string name="set_a_top_move_expl">Numero %1$d di %2$d nel menu in alto</string>
 </resources>

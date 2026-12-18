@@ -428,4 +428,5 @@
     <string name="set_a_top_hidden">Ascuns</string>
     <string name="set_a_top_reset">Resetează meniul de sus</string>
     <string name="set_a_top_reset_expl">Ordinea, numele și aspectul obișnuite</string>
+    <string name="set_a_top_move_expl">Numărul %1$d din %2$d în meniul de sus</string>
 </resources>

@@ -421,4 +421,5 @@
     <string name="set_a_top_hidden">Hidden</string>
     <string name="set_a_top_reset">Reset Top Menu</string>
     <string name="set_a_top_reset_expl">The usual order, names and look</string>
+    <string name="set_a_top_move_expl">Number %1$d of %2$d in the top menu</string>
 </resources>

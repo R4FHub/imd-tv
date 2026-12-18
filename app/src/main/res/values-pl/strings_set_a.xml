@@ -439,4 +439,5 @@
     <string name="set_a_top_hidden">Ukryte</string>
     <string name="set_a_top_reset">Resetuj górne menu</string>
     <string name="set_a_top_reset_expl">Zwykła kolejność, nazwy i wygląd</string>
+    <string name="set_a_top_move_expl">Numer %1$d z %2$d w górnym menu</string>
 </resources>

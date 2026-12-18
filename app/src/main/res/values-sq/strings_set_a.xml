@@ -418,4 +418,5 @@
     <string name="set_a_top_hidden">Të fshehura</string>
     <string name="set_a_top_reset">Rivendos menunë lart</string>
     <string name="set_a_top_reset_expl">Renditja, emrat dhe pamja e zakonshme</string>
+    <string name="set_a_top_move_expl">Numri %1$d nga %2$d në menunë e sipërme</string>
 </resources>

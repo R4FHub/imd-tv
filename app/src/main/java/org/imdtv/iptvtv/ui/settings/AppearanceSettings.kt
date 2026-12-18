@@ -26,6 +26,13 @@ import org.imdtv.iptvtv.data.settings.HeaderSize
 import org.imdtv.iptvtv.data.settings.PlayerClock
 import org.imdtv.iptvtv.data.settings.ThemeId
 import org.imdtv.iptvtv.data.settings.TitleSize
+import org.imdtv.iptvtv.data.settings.TopMenuDim
+import org.imdtv.iptvtv.data.settings.TopMenuStyle
+import org.imdtv.iptvtv.ui.Tab
+import org.imdtv.iptvtv.ui.UNHIDEABLE_TABS
+import org.imdtv.iptvtv.ui.cleanTabName
+import org.imdtv.iptvtv.ui.moveTab
+import org.imdtv.iptvtv.ui.topMenuOrder
 
 private fun AppSettings.glass() = theme == ThemeId.CELESTIAL_GLASS || theme == ThemeId.LIQUID_GLASS
 /** #86/#92: the themes that take Theme colour and mode (the others are their colours by design). */
@@ -71,6 +78,10 @@ fun AppearanceAppRows(vm: SettingsViewModel, first: FocusRequester, openers: Map
     if (s.theme != ThemeId.CELESTIAL_Q) SwitchRow(stringResource(R.string.set_a_auto_hide_menu), stringResource(R.string.set_a_auto_hide_menu_expl), s.autoHideMenu) { on -> vm.update { it.copy(autoHideMenu = on) } }
     val dt = ChannelPage.DATE_TIME
     SettingRow(stringResource(dt.titleRes), stringResource(dt.explanationRes), "›", Modifier.focusRequester(openers.getValue(dt))) { onOpen(dt) }
+    if (s.glass()) {
+        val tm = ChannelPage.TOP_MENU
+        SettingRow(stringResource(tm.titleRes), stringResource(tm.explanationRes), "›", Modifier.focusRequester(openers.getValue(tm))) { onOpen(tm) }
+    }
     SwitchRow(stringResource(R.string.set_b_show_ping), stringResource(R.string.set_b_show_ping_expl), s.showPing) { on -> vm.update { it.copy(showPing = on) } }
     SettingsHeading(R.string.set_h_general)
     SwitchRow(stringResource(R.string.set_a_nav_hints), stringResource(R.string.set_a_nav_hints_expl), s.showNavHints) { on -> vm.update { it.copy(showNavHints = on) } }
@@ -124,6 +135,50 @@ fun AppearanceVodRows(vm: SettingsViewModel, first: FocusRequester) {
     val s by vm.settings.collectAsState()
     ChoiceRow(stringResource(R.string.set_a_vod_rows), stringResource(R.string.set_a_vod_rows_expl), listOf(false, true), s.vodTwoRows, { if (it) stringResource(R.string.set_a_vod_rows_2) else stringResource(R.string.set_a_vod_rows_1) }, Modifier.focusRequester(first), default = AppSettings().vodTwoRows, onPick = { v -> vm.update { it.copy(vodTwoRows = v) } })
     ChoiceRow(stringResource(R.string.set_a_title_size), stringResource(R.string.set_a_title_size_vod_expl), TitleSize.entries, s.vodTitleSize, { stringResource(it.labelRes) }, default = AppSettings().vodTitleSize, onPick = { v -> vm.update { it.copy(vodTitleSize = v) } })
+}
+
+/** Appearance › App › Top Menu (glass themes): the bar's look, then each tab folded open to rename, move or hide it. */
+@Composable
+fun TopMenuRows(vm: SettingsViewModel, first: FocusRequester) {
+    val s by vm.settings.collectAsState()
+    val d = AppSettings()
+    androidx.compose.foundation.layout.Column(Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState()), verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp)) {
+    ChoiceRow(stringResource(R.string.set_a_top_style), stringResource(R.string.set_a_top_style_expl), TopMenuStyle.entries, s.topMenuStyle, { stringResource(it.labelRes) }, Modifier.focusRequester(first), default = d.topMenuStyle) { v -> vm.update { it.copy(topMenuStyle = v) } }
+    ChoiceRow(stringResource(R.string.set_a_top_dim), stringResource(R.string.set_a_top_dim_expl), TopMenuDim.entries, s.topMenuDim, { stringResource(it.labelRes) }, default = d.topMenuDim) { v -> vm.update { it.copy(topMenuDim = v) } }
+    SwitchRow(stringResource(R.string.set_a_top_open_highlight), stringResource(R.string.set_a_top_open_highlight_expl), s.topMenuOpenOnHighlight) { on -> vm.update { it.copy(topMenuOpenOnHighlight = on) } }
+    SettingsHeading(R.string.set_h_top_tabs)
+    var open by remember { mutableStateOf<Tab?>(null) }
+    val order = topMenuOrder(s.topMenuOrder)
+    order.forEachIndexed { at, t ->
+        // Keyed by tab, so a moved tab's rows (and the focus on its Move row) go with it.
+        androidx.compose.runtime.key(t) {
+            val usual = stringResource(t.labelRes)
+            val custom = s.topMenuNames[t.name]
+            val shown = t in UNHIDEABLE_TABS || t.name !in s.topMenuHidden
+            SettingRow(custom ?: usual, if (custom != null) usual else "",
+                stringResource(if (shown) R.string.set_a_top_shown else R.string.set_a_top_hidden) + if (open == t) "  ▾" else "  ›") { open = if (open == t) null else t }
+            if (open == t) {
+                val sub = Modifier.padding(start = 24.dp)
+                EditRow(stringResource(R.string.set_a_top_rename), stringResource(R.string.set_a_top_rename_expl), custom ?: usual, custom.orEmpty(), sub) { typed ->
+                    val n = cleanTabName(typed)
+                    vm.update { it.copy(topMenuNames = if (n == null) it.topMenuNames - t.name else it.topMenuNames + (t.name to n)) }
+                }
+                val where = stringResource(R.string.set_a_top_move_expl, at + 1, order.size)
+                SettingRow(stringResource(R.string.set_a_move_up), where, null, sub, enabled = at > 0) { vm.update { it.copy(topMenuOrder = moveTab(it.topMenuOrder, t, -1)) } }
+                SettingRow(stringResource(R.string.set_a_move_down), where, null, sub, enabled = at < order.lastIndex) { vm.update { it.copy(topMenuOrder = moveTab(it.topMenuOrder, t, 1)) } }
+                val locked = t in UNHIDEABLE_TABS
+                SwitchRow(stringResource(R.string.set_a_top_show), if (locked) stringResource(R.string.set_a_top_always) else "", shown, sub, enabled = !locked) { on ->
+                    vm.update { it.copy(topMenuHidden = if (on) it.topMenuHidden - t.name else it.topMenuHidden + t.name) }
+                }
+            }
+        }
+    }
+    SettingsHeading(R.string.set_h_reset)
+    SettingRow(stringResource(R.string.set_a_top_reset), stringResource(R.string.set_a_top_reset_expl), null) {
+        open = null
+        vm.update { it.copy(topMenuOrder = d.topMenuOrder, topMenuNames = d.topMenuNames, topMenuHidden = d.topMenuHidden, topMenuStyle = d.topMenuStyle, topMenuDim = d.topMenuDim, topMenuOpenOnHighlight = d.topMenuOpenOnHighlight) }
+    }
+    }
 }
 
 /** Appearance › Date and time. */

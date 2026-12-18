@@ -417,4 +417,5 @@
     <string name="set_a_top_hidden">Ausgeblendet</string>
     <string name="set_a_top_reset">Obere Leiste zurücksetzen</string>
     <string name="set_a_top_reset_expl">Übliche Reihenfolge, Namen und Aussehen</string>
+    <string name="set_a_top_move_expl">Nummer %1$d von %2$d im oberen Menü</string>
 </resources>

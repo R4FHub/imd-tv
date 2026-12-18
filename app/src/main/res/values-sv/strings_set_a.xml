@@ -417,4 +417,5 @@
     <string name="set_a_top_hidden">Dold</string>
     <string name="set_a_top_reset">Återställ övre menyn</string>
     <string name="set_a_top_reset_expl">Vanlig ordning, vanliga namn och utseende</string>
+    <string name="set_a_top_move_expl">Nummer %1$d av %2$d i toppmenyn</string>
 </resources>
