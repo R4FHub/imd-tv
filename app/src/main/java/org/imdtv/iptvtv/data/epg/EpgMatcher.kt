@@ -27,8 +27,14 @@ fun effectiveOffsetMinutes(channel: ChannelEntity, source: EpgSourceEntity): Int
  * A name's words for abbreviation matching: camel case split ("SkySp" → sky sp), country prefix, brackets and quality tags
  * dropped as for logos (a playlist's trailing country too, [playlist]).
  */
-internal fun matchWords(name: String, playlist: Boolean): List<String>? =
-    org.imdtv.iptvtv.data.logos.logoKey(name.replace(CAMEL, " "), dropCountry = playlist)?.key?.split('-')?.filter { it.isNotEmpty() }?.takeIf { it.size >= 2 }
+internal fun matchWords(name: String, playlist: Boolean): List<String>? = keysOf(name, playlist).second
+
+/** [compactKey] and [matchWords] from one logo-key pass (two passes per name made a rematch ~35 s slower on a Chromecast). */
+private fun keysOf(name: String, playlist: Boolean): Pair<String?, List<String>?> {
+    val key = org.imdtv.iptvtv.data.logos.logoKey(name, dropCountry = playlist)?.key
+    val wordsKey = if (CAMEL.containsMatchIn(name)) org.imdtv.iptvtv.data.logos.logoKey(name.replace(CAMEL, " "), dropCountry = playlist)?.key else key
+    return key?.replace("-", "")?.takeIf { it.isNotEmpty() } to wordsKey?.split('-')?.filter { it.isNotEmpty() }?.takeIf { it.size >= 2 }
+}
 private val CAMEL = Regex("""(?<=\p{Ll})(?=\p{Lu})""")
 
 /**
@@ -128,8 +134,9 @@ class EpgMatcher(
             val name = displayName
             index.exact.putIfAbsent(EpgImporter.simpleNormalise(name), xmltvId)
             index.ruled.getOrPut(normaliser.normalise(name)) { ArrayList() } += Candidate(xmltvId, PLUS_ONE.containsMatchIn(name))
-            compactKey(name, dropCountry = false)?.let { index.compact.putIfAbsent(it, xmltvId) }
-            matchWords(name, playlist = false)?.let { w -> index.short.getOrPut(w[0] to w.size) { ArrayList() } += w to xmltvId }
+            val (compact, words) = keysOf(name, playlist = false)
+            compact?.let { index.compact.putIfAbsent(it, xmltvId) }
+            words?.let { w -> index.short.getOrPut(w[0] to w.size) { ArrayList() } += w to xmltvId }
         }
     }
 
@@ -177,8 +184,9 @@ class EpgMatcher(
         val exact = EpgImporter.simpleNormalise(name)
         val ruled = normaliser.normalise(name).takeIf { it.isNotEmpty() }
         val plusOne = PLUS_ONE.containsMatchIn(name)
-        val compact = compactKey(name)
-        val words = matchWords(name, playlist = true)
+        private val keys = keysOf(name, playlist = true)
+        val compact = keys.first
+        val words = keys.second
     }
 
     private fun byName(c: ChannelEntity, k: NameKeys, n: NameIndex): EpgLinkEntity? =

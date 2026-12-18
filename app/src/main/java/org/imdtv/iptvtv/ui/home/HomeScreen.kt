@@ -67,6 +67,21 @@ import org.imdtv.iptvtv.ui.vod.detailKey
 import org.imdtv.iptvtv.ui.vod.VodViewModel
 import org.imdtv.iptvtv.ui.vod.progressFraction
 
+private val NOT_EVENT = Regex("""(?i)\b(highlights?|hlts|review|replay|rewind|classics?|preview|reaction)\b""")
+private val LIVE_MARK = Regex("""(?i)^\W*live\b|\blive\s*[:|-]""")
+private val FIXTURE = Regex("""(?i)\S\s+(?:v|vs\.?|versus)\s+\S""")
+
+/**
+ * Sport On Now shows events, not a sport channel's news or magazine shows (user, 18 Dec): a title marked live, a fixture
+ * ("Arsenal v Spurs"), or a game SportsHub has in progress. Highlights, reviews and replays never.
+ */
+internal fun isSportEvent(p: GuideProgramme, playing: List<org.imdtv.iptvtv.data.sports.Game>): Boolean {
+    if (NOT_EVENT.containsMatchIn(p.title)) return false
+    if (LIVE_MARK.containsMatchIn(p.title) || FIXTURE.containsMatchIn(p.title)) return true
+    val text = p.title + ". " + p.desc.orEmpty()
+    return playing.any { g -> org.imdtv.iptvtv.data.sports.gameMatch(text, g.home, g.away) != null }
+}
+
 /** The programme on [ch] at [now], from now-and-next [progs]. */
 internal fun onNow(progs: Map<Long, List<GuideProgramme>>, ch: ChannelEntity, now: Long) = progs[ch.id]?.firstOrNull { it.start <= now && now < it.stop }
 
@@ -81,7 +96,7 @@ private class HomeRow(val key: String, val title: Int, val channels: List<Pair<C
  * then rows of what to watch: Continue Watching, favourites and sport on now, recent channels, Multi-Watch.
  */
 @Composable
-fun HomeScreen(live: LiveViewModel, vod: VodViewModel, nav: @Composable () -> Unit,
+fun HomeScreen(live: LiveViewModel, vod: VodViewModel, sports: org.imdtv.iptvtv.ui.sports.SportsViewModel, nav: @Composable () -> Unit,
                onFullScreen: (ChannelEntity) -> Unit, onOpen: (VodItem) -> Unit, onMultiWatch: () -> Unit) {
     val settings by live.settings.collectAsState()
     val hidden = settings.homeHidden
@@ -101,7 +116,13 @@ fun HomeScreen(live: LiveViewModel, vod: VodViewModel, nav: @Composable () -> Un
     val sportOn = "sport" !in hidden
     val sportChannels by live.homeSportChannels.collectAsState()
     val sportNow by live.homeSportNow.collectAsState()
-    val sport = if (sportOn) sportChannels.mapNotNull { ch -> sportNow?.let { onNow(it, ch, now) }?.let { ch to it } }.take(20) else emptyList()
+    // SportsHub's games in progress help tell events apart; asked for while Home is open, never waited for.
+    if (sportOn && settings.sportsTab) LaunchedEffect(Unit) { sports.poll(sports.gameSports(), 0, strip) }
+    val games by sports.games.collectAsState()
+    val sport = remember(sportOn, sportChannels, sportNow, games, now) {
+        val playing = games?.value.orEmpty().filter { it.state == org.imdtv.iptvtv.data.sports.GameState.IN }
+        if (!sportOn) emptyList() else sportChannels.mapNotNull { ch -> sportNow?.let { onNow(it, ch, now) }?.takeIf { isSportEvent(it, playing) }?.let { ch to it } }.take(20)
+    }
 
     val rows = listOfNotNull(
         movies?.takeIf { it.isNotEmpty() && "movies" !in hidden }?.let { HomeRow("movies", R.string.home_row_movies, posters = it) },
