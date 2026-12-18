@@ -194,6 +194,8 @@ fun HomeRows(vm: SettingsViewModel, first: FocusRequester) {
             vm.update { it.copy(homeHidden = if (on) it.homeHidden - key else it.homeHidden + key) }
         }
     }
+    // Home's preview follows the guide's Autoplay on Scroll: the same switch, shown here too so it can be found.
+    SwitchRow(stringResource(R.string.set_b_autoplay_title), stringResource(R.string.set_b_autoplay_expl), s.autoplayOnScroll) { on -> vm.update { it.copy(autoplayOnScroll = on) } }
 }
 
 /** Appearance › Date and time. */
