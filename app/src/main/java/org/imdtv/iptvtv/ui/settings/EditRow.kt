@@ -1,5 +1,7 @@
 package org.imdtv.iptvtv.ui.settings
 
+import androidx.compose.foundation.layout.isImeVisible
+
 import androidx.compose.ui.res.stringResource
 import org.imdtv.iptvtv.R
 
@@ -51,7 +53,13 @@ fun EditRow(
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         SettingRow(title, explanation, value, modifier.focusRequester(rowFocus)) { text = initial; editing = true }
         if (editing) {
-            LaunchedEffect(Unit) { withFrameNanos { }; runCatching { fieldFocus.requestFocus() } }
+            val keyboardCtl = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
+            LaunchedEffect(Unit) { withFrameNanos { }; runCatching { fieldFocus.requestFocus() }; keyboardCtl?.show() } // typing starts at once
+            // The keyboard closing (Done, Next or its Back) leaves the highlight on Save, ready to press.
+            @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+            val ime = androidx.compose.foundation.layout.WindowInsets.isImeVisible
+            var imeWas by remember { mutableStateOf(false) }
+            LaunchedEffect(ime) { if (imeWas && !ime) runCatching { saveFocus.requestFocus() }; imeWas = ime }
             // Down from the box goes to Save (the nearest-below search picked Cancel).
             Field("", text, keyboard, secret, modifier = Modifier.focusRequester(fieldFocus).focusProperties { down = saveFocus }) { text = it; onDraft?.invoke(it) }
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(bottom = 6.dp)) {
