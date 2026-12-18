@@ -104,7 +104,7 @@ class SearchRepository(private val db: AppDatabase) {
         rows.mapNotNull { r ->
             val ch = channels[byKey[r.epgChannelKey]?.channelId] ?: return@mapNotNull null
             val off = sources[r.sourceId]?.let { effectiveOffsetMinutes(ch, it) * 60_000L } ?: 0L
-            GuideHit(ch, org.imdtv.iptvtv.data.repo.GuideProgramme(r.title, r.desc, r.episodeNum, r.start + off, r.stop + off, r.ageRating))
+            GuideHit(ch, org.imdtv.iptvtv.data.repo.GuideProgramme(r.title, r.desc, r.episodeNum, r.start + off, r.stop + off, r.ageRating, icon = r.icon))
         }.filter { it.p.stop > now }.sortedBy { it.p.start }.take(cap)
     }
 
@@ -126,7 +126,7 @@ class SearchRepository(private val db: AppDatabase) {
                 // One result per programme: the channel (HD, SD…) keeping it longest.
                 val ch = byKey[r.epgChannelKey].orEmpty().mapNotNull { channels[it.channelId] }.maxByOrNull { it.archiveDays ?: 0 } ?: return@mapNotNull null
                 val off = sources[r.sourceId]?.let { effectiveOffsetMinutes(ch, it) * 60_000L } ?: 0L
-                GuideHit(ch, org.imdtv.iptvtv.data.repo.GuideProgramme(r.title, r.desc, r.episodeNum, r.start + off, r.stop + off, r.ageRating))
+                GuideHit(ch, org.imdtv.iptvtv.data.repo.GuideProgramme(r.title, r.desc, r.episodeNum, r.start + off, r.stop + off, r.ageRating, icon = r.icon))
             }.filter { it.p.stop <= now && it.p.start >= now - (it.ch.archiveDays ?: 0) * 86_400_000L }.sortedByDescending { it.p.start }.take(cap)
     }
 

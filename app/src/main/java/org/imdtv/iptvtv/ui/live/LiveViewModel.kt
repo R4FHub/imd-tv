@@ -560,7 +560,9 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
     val extraHomeChannels = MutableStateFlow<List<ChannelEntity>>(emptyList())
     val homeProgrammes: StateFlow<Map<Long, List<GuideProgramme>>> =
         combine(recents, favouriteChannels, extraHomeChannels, now, c.db.epgDao().observeGuideVersion()) { r, f, x, n, _ -> (f + r + x).distinctBy { it.id } to n }
-            .mapLatest { (list, n) -> provider.value?.let { guide.programmes(it.id, list, n, n + 12 * 3_600_000L) }.orEmpty() }
+            .mapLatest { (list, n) -> provider.value?.let { guide.programmes(it.id, list, n, n + 12 * 3_600_000L) }.orEmpty()
+                // For Send logs: whether the guide gives Home's cards pictures (user, 18 Dec: none showed).
+                .also { m -> m.values.mapNotNull { l -> l.firstOrNull { it.start <= n && n < it.stop } }.let { on -> android.util.Log.i("Home", "${list.size} channels, ${on.size} on now, ${on.count { it.icon != null }} with a picture") } } }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
 
     /** Multi-Watch's channel panel: any rail entry's channels, without touching the guide's own selection. */
