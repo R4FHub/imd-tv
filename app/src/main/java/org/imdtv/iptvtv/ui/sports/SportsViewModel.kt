@@ -200,6 +200,8 @@ class SportsViewModel(app: Application) : AndroidViewModel(app) {
      * language (from its name or category, e.g. "FR| Canal+ Sport"); then the earliest start.
      * Cached 5 min per game: auto-play asks for every favourite on each live poll.
      */
+    private val ENDED_EVENT = Regex("""^\W*(ended|end)\b""", RegexOption.IGNORE_CASE)
+
     /** Home's Sport On Now as last worked out, shown at once on the next visit while it's worked out again. */
     var homeSport: List<OnTv> = emptyList()
 
@@ -262,7 +264,8 @@ class SportsViewModel(app: Application) : AndroidViewModel(app) {
         // Event channels with no guide, named for the game ("EPL 03: Wolves v Leeds"): on from kick-off for 3 hours.
         for (q in names) {
             searchOrEmpty { c.search.universal(pid, strip, q, cap = 100, vod = { emptyList() }).channels.items }
-                .filter { !hits.containsKey(it.id) }
+                // Not one the provider has renamed as over ("ENDED | Australia - New Zealand", "End | …"): user, 18 Dec.
+                .filter { !hits.containsKey(it.id) && !ENDED_EVENT.containsMatchIn(it.name) }
                 .forEach { ch -> val m = strength(ch.name) ?: return@forEach; hits[ch.id] = org.imdtv.iptvtv.data.search.GuideHit(ch, GuideProgramme(ch.name, null, null, g.start, g.start + 3 * 3_600_000L)) to m }
         }
         val lang = org.imdtv.iptvtv.data.catalogue.tvLanguage()
