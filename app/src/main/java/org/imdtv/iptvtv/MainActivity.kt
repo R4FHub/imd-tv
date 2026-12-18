@@ -169,6 +169,7 @@ class MainActivity : ComponentActivity() {
                 org.imdtv.iptvtv.ui.LocalShowNumbers provides app.settings.collectAsState().value.showChannelNumbers,
                 org.imdtv.iptvtv.ui.LocalRailHoldJump provides app.settings.collectAsState().value.railHoldJump,
                 org.imdtv.iptvtv.ui.LocalShowCategoryCounts provides app.settings.collectAsState().value.showCategoryCounts,
+                org.imdtv.iptvtv.ui.LocalShowNavHints provides app.settings.collectAsState().value.showNavHints,
                 org.imdtv.iptvtv.ui.LocalRailHoldSides provides app.settings.collectAsState().value.let { it.railHoldJump && it.railHoldSides },
                 org.imdtv.iptvtv.ui.LocalLogoScale provides app.settings.collectAsState().value.logoSize.scale,
                 org.imdtv.iptvtv.ui.LocalDescScrollMs provides app.settings.collectAsState().value.descScrollSec * 1000L,

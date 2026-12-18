@@ -274,7 +274,7 @@ private fun QGuide(vm: LiveViewModel, nav: QNav, onFullScreen: (ChannelEntity) -
         QHero(vm, Modifier.padding(start = QCOL + 26.dp, top = 12.dp, end = 30.dp).height(172.dp).clipToBounds())
         // The hint sits above Today and the times (user, 15 Dec).
         // Top right, in white: easy to miss on the left (user, 15 Dec).
-        Text(stringResource(R.string.live_press_left).trim(), fontSize = 12.sp, color = Color.White.copy(alpha = .85f), maxLines = 1,
+        if (org.imdtv.iptvtv.ui.LocalShowNavHints.current) Text(stringResource(R.string.live_press_left).trim(), fontSize = 12.sp, color = Color.White.copy(alpha = .85f), maxLines = 1,
             modifier = Modifier.align(Alignment.TopEnd).padding(end = 40.dp, top = 186.dp))
         // Left at the start: the menu; held: the categories, in the column (user, 15 Dec: Left opening the categories every time wasn't intuitive).
         GuideGrid(vm, state, Q_GRID, onFullScreen, pastOnly = catchUp, onLeftAtStart = { if (catsShown) state.railOpen = true else runCatching { nav.menuFocus.requestFocus() } }, onHoldLeft = { state.railOpen = true }, rows = 8,

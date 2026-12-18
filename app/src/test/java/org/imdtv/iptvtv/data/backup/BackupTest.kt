@@ -271,6 +271,11 @@ class BackupTest {
         assertFalse(decodeBackup(encodeBackup(Backup(playlists = emptyList(), settings = BSettings.of(s)))).settings.toAppSettings(null).showCategoryCounts)
     }
 
+    @Test fun navHintsSwitchSurvivesBackup() {
+        val s = org.imdtv.iptvtv.data.settings.AppSettings(showNavHints = false)
+        assertFalse(decodeBackup(encodeBackup(Backup(playlists = emptyList(), settings = BSettings.of(s)))).settings.toAppSettings(null).showNavHints)
+    }
+
     @Test fun guideOrderWithoutUserSourcesSurvivesBackup() {
         val order = listOf(org.imdtv.iptvtv.data.settings.GuideKind.OPEN_SOURCE, org.imdtv.iptvtv.data.settings.GuideKind.PLAYLIST)
         val s = org.imdtv.iptvtv.data.settings.AppSettings(guideOrder = order)

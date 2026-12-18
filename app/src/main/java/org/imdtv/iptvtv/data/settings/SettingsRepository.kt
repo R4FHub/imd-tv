@@ -116,6 +116,7 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
     private val showPing = booleanPreferencesKey("show_ping")
     private val showRecent = booleanPreferencesKey("show_recent")
     private val showLiveBadge = booleanPreferencesKey("show_live_badge")
+    private val showNavHints = booleanPreferencesKey("show_nav_hints")
     private val showCategoryCounts = booleanPreferencesKey("show_category_counts")
     private val showOverlayRecents = booleanPreferencesKey("show_overlay_recents")
     private val railHoldJump = booleanPreferencesKey("rail_hold_jump")
@@ -248,6 +249,7 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
             showPing = this[showPing] ?: d.showPing,
             showRecent = this[showRecent] ?: d.showRecent,
             showLiveBadge = this[showLiveBadge] ?: d.showLiveBadge,
+            showNavHints = this[showNavHints] ?: d.showNavHints,
             showCategoryCounts = this[showCategoryCounts] ?: d.showCategoryCounts,
             showOverlayRecents = this[showOverlayRecents] ?: d.showOverlayRecents,
             railHoldJump = this[railHoldJump] ?: d.railHoldJump,
@@ -364,6 +366,7 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
         this[showPing] = s.showPing
         this[showRecent] = s.showRecent
         this[showLiveBadge] = s.showLiveBadge
+        this[showNavHints] = s.showNavHints
         this[showCategoryCounts] = s.showCategoryCounts
         this[showOverlayRecents] = s.showOverlayRecents
         this[railHoldJump] = s.railHoldJump

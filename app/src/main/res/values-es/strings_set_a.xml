@@ -392,4 +392,6 @@
     <string name="set_a_overlay_recents_expl">Las tarjetas de los canales vistos recientemente en la barra de información sobre la TV en directo a pantalla completa</string>
     <string name="set_a_category_counts">Número de canales en categorías</string>
     <string name="set_a_category_counts_expl">El número de canales o títulos junto al nombre de cada categoría</string>
+    <string name="set_a_nav_hints">Consejos de navegación</string>
+    <string name="set_a_nav_hints_expl">Los consejos de tecla mantenida en la guía de TV y en las listas de categorías</string>
 </resources>

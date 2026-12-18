@@ -107,7 +107,7 @@ fun LiveGuideScreen(vm: LiveViewModel, nav: @Composable () -> Unit, onFullScreen
                 "◀ ${entry?.titleText().orEmpty()}", fontSize = 11.sp, color = Color.White, maxLines = 1,
                 modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(colors.cellDim).padding(horizontal = 7.dp, vertical = 2.dp),
             )
-            Text(stringResource(R.string.live_press_left), fontSize = 11.sp, color = colors.muted)
+            if (org.imdtv.iptvtv.ui.LocalShowNavHints.current) Text(stringResource(R.string.live_press_left), fontSize = 11.sp, color = colors.muted)
             pingMs?.let { Text("  |  ${org.imdtv.iptvtv.ui.pingLabel(it)}", fontSize = 11.sp, color = colors.muted) }
             waiting?.let { Text(guideWaitText(it), fontSize = 11.sp, color = colors.muted) }
             if (waiting == null && updating) {

@@ -396,4 +396,6 @@
     <string name="set_a_overlay_recents_expl">The recently watched channel cards in the info bar over full-screen live TV</string>
     <string name="set_a_category_counts">Channel Count in Categories</string>
     <string name="set_a_category_counts_expl">The number of channels or titles beside each category name</string>
+    <string name="set_a_nav_hints">Navigation Hints</string>
+    <string name="set_a_nav_hints_expl">The hold-key hints in the TV guide and category lists</string>
 </resources>

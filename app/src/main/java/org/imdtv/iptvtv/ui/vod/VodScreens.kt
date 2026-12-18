@@ -424,7 +424,7 @@ private fun VodRail(cats: List<RailCategory>, selectedId: Long?, focus: FocusReq
             .onPreviewKeyEvent { e -> if (railKeys.onKey(e)) true else if (e.type == KeyEventType.KeyDown && e.key == Key.Back || e.railSide(Key.DirectionLeft, sides)) { onClose(); true } else false },
     ) {
         if (!inColumn) Text(stringResource(R.string.vod_categories_header), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = LocalTheme.current.colors.muted, letterSpacing = 2.sp, modifier = Modifier.padding(bottom = 12.dp))
-        if (others.isNotEmpty() && org.imdtv.iptvtv.ui.LocalRailHoldJump.current) Text(stringResource(if (org.imdtv.iptvtv.ui.LocalRailHoldSides.current) R.string.live_rail_jump_hint_sides else R.string.live_rail_jump_hint), fontSize = 11.sp, color = LocalTheme.current.colors.muted, modifier = Modifier.padding(bottom = 8.dp))
+        if (others.isNotEmpty() && org.imdtv.iptvtv.ui.LocalRailHoldJump.current && org.imdtv.iptvtv.ui.LocalShowNavHints.current) Text(stringResource(if (org.imdtv.iptvtv.ui.LocalRailHoldSides.current) R.string.live_rail_jump_hint_sides else R.string.live_rail_jump_hint), fontSize = 11.sp, color = LocalTheme.current.colors.muted, modifier = Modifier.padding(bottom = 8.dp))
         @Composable
         fun CatRow(rc: RailCategory?, nested: Boolean) {
             // Right picks, as on the Live rail; unhandled it moved focus behind the rail and left the rail open.

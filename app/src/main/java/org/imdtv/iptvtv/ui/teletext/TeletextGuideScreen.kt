@@ -79,7 +79,7 @@ fun TeletextGuideScreen(vm: LiveViewModel, nav: @Composable () -> Unit, onFullSc
                 Programme(vm, Modifier.weight(1f).padding(end = 16.dp))
                 Preview(vm, visible = state.previewing, screen = screen, edge = PreviewEdge.NONE, liveTop = 8.dp, liveEnd = 8.dp, modifier = Modifier.size(160.dp * 16 / 9, 160.dp))
             }
-            Text(stringResource(R.string.live_press_left).trim(), fontSize = 12.sp, color = CYAN, maxLines = 1, modifier = Modifier.padding(top = 6.dp, bottom = 2.dp))
+            if (org.imdtv.iptvtv.ui.LocalShowNavHints.current) Text(stringResource(R.string.live_press_left).trim(), fontSize = 12.sp, color = CYAN, maxLines = 1, modifier = Modifier.padding(top = 6.dp, bottom = 2.dp))
             GuideGrid(vm, state, TELETEXT_GRID, onFullScreen, onLeftAtStart = { state.railOpen = true }, rows = 6,
                 modifier = Modifier.backOpensRail(vm, state).weight(1f))
             Fastext(Modifier.padding(top = 6.dp, bottom = 18.dp))

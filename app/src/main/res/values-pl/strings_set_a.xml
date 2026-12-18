@@ -414,4 +414,6 @@
     <string name="set_a_overlay_recents_expl">Karty ostatnio oglądanych kanałów na pasku informacji nad telewizją na żywo na pełnym ekranie</string>
     <string name="set_a_category_counts">Liczba kanałów w kategoriach</string>
     <string name="set_a_category_counts_expl">Liczba kanałów lub tytułów obok nazwy każdej kategorii</string>
+    <string name="set_a_nav_hints">Podpowiedzi nawigacji</string>
+    <string name="set_a_nav_hints_expl">Podpowiedzi o przytrzymaniu przycisków w przewodniku TV i listach kategorii</string>
 </resources>

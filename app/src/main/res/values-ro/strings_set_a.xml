@@ -403,4 +403,6 @@
     <string name="set_a_overlay_recents_expl">Cardurile canalelor vizionate recent din bara de informații peste televiziunea live pe ecran complet</string>
     <string name="set_a_category_counts">Numărul de canale în categorii</string>
     <string name="set_a_category_counts_expl">Numărul de canale sau titluri lângă numele fiecărei categorii</string>
+    <string name="set_a_nav_hints">Indicii de navigare</string>
+    <string name="set_a_nav_hints_expl">Indiciile de apăsare lungă a tastelor din ghidul TV și din listele de categorii</string>
 </resources>
