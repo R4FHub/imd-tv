@@ -81,7 +81,7 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
         val name = ch.displayName(org.imdtv.iptvtv.data.catalogue.channelStrip(c.db.providerDao().get(ch.providerId)?.nameStrip, s.removeNameSymbols, s.capitaliseNames))
         if (nameGuideKey(ch) in s.nameGuideChannels) nameGuideTitle(name) else if (s.nameGuideAuto) eventTitle(name) else null
     }
-    private val railRepo = RailRepository(c.db)
+    private val railRepo = RailRepository(c.db, c.settings.settings.map { it.favouritesPerPlaylist }.distinctUntilChanged())
     val player get() = c.playerManager
 
     private val provider: StateFlow<ProviderEntity?> = c.providerRepository.activeProviderId

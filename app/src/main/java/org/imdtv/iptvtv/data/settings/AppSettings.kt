@@ -209,6 +209,8 @@ data class AppSettings(
     val onlineSubs: String = "OFF",
     /** #132: your categories from every playlist in use show in every playlist's guide (they can hold channels from several playlists). */
     val globalGroups: Boolean = false,
+    /** #190: Favourites show only the playlist in use's own; off = every playlist in use's. */
+    val favouritesPerPlaylist: Boolean = false,
     /** #92: Theme colour › Custom: "accent,background,text,accentText" as RRGGBB hex, each may be empty (= the theme's own). */
     val customColours: String = "",
     /** #118: the other playlists' sections in the live category list; off = only this playlist, and its header row picks another. */

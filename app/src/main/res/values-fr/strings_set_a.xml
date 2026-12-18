@@ -386,4 +386,6 @@
     <string name="set_a_move_up">Monter</string>
     <string name="set_a_move_down">Descendre</string>
     <string name="set_a_move_playlist_expl">Numéro %1$d sur %2$d dans la liste des playlists, des catégories et la recherche</string>
+    <string name="set_a_fav_per_playlist">Favoris par playlist</string>
+    <string name="set_a_fav_per_playlist_expl">Les Favoris ne montrent que ceux de la playlist utilisée, pas ceux de toutes les playlists</string>
 </resources>

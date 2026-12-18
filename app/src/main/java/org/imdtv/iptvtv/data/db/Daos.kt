@@ -216,10 +216,11 @@ abstract class ChannelDao {
         // One Favourites for every playlist in use with Live on (issue #12); [providerId] is the active one, always included.
         """SELECT ch.* FROM channel ch JOIN favourite f ON f.itemId = ch.id AND f.providerId = ch.providerId AND f.kind = 'LIVE'
            JOIN provider p ON p.id = ch.providerId
-           WHERE (ch.providerId = :providerId OR p.enabled = 1 AND instr(',' || p.contentOff || ',', ',LIVE,') = 0)
+           WHERE (ch.providerId = :providerId OR NOT :own AND p.enabled = 1 AND instr(',' || p.contentOff || ',', ',LIVE,') = 0)
              AND ch.hidden = 0 AND ch.mergedInto IS NULL ORDER BY f.sortOrder, f.addedAt DESC"""
     )
-    abstract fun observeFavourites(providerId: Long): Flow<List<ChannelEntity>>
+    /** [own] (#190 Favourites per playlist): only [providerId]'s. */
+    abstract fun observeFavourites(providerId: Long, own: Boolean = false): Flow<List<ChannelEntity>>
     /** The largest guide time offset set on one of [providerId]'s channels, in minutes (0 if none). */
     @Query("SELECT coalesce(MAX(ABS(epgOffsetMinutes)), 0) FROM channel WHERE providerId = :providerId")
     abstract suspend fun maxEpgOffset(providerId: Long): Int

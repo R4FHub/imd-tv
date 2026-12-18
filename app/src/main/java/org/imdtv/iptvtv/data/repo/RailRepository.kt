@@ -3,6 +3,7 @@ package org.imdtv.iptvtv.data.repo
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import org.imdtv.iptvtv.data.catalogue.cleaned
 import org.imdtv.iptvtv.data.catalogue.parseStripList
@@ -43,7 +44,9 @@ sealed interface RailEntry {
 
 data class RailItem(val entry: RailEntry, val count: Int)
 
-class RailRepository(private val db: AppDatabase) {
+class RailRepository(private val db: AppDatabase, /** #190 Favourites per playlist. */ private val ownFavourites: Flow<Boolean> = kotlinx.coroutines.flow.flowOf(false)) {
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    private fun favourites(providerId: Long) = ownFavourites.flatMapLatest { db.channelDao().observeFavourites(providerId, it) }
     /**
      * Top user categories, Favourites, Recently watched, Catch-up, normal user categories, visible provider categories, bottom
      * user categories (each set in sortOrder, then name); empty entries are left out.
@@ -54,7 +57,7 @@ class RailRepository(private val db: AppDatabase) {
     ) { strip, items -> if (strip.isEmpty()) items else items.map { i -> (i.entry as? RailEntry.Provider)?.let { RailItem(RailEntry.Provider(it.category.cleaned(strip)), i.count) } ?: i } }
 
     private fun railRaw(providerId: Long, globalGroups: Boolean): Flow<List<RailItem>> = combine(
-        combine(db.channelDao().observeFavourites(providerId), db.recentDao().observe(providerId), db.channelDao().observeCatchUpCount(providerId).distinctUntilChanged(), ::Triple),
+        combine(favourites(providerId), db.recentDao().observe(providerId), db.channelDao().observeCatchUpCount(providerId).distinctUntilChanged(), ::Triple),
         if (globalGroups) db.customGroupDao().observeGlobal(providerId) else db.customGroupDao().observe(providerId),
         if (globalGroups) db.customGroupDao().observeCountsAll() else db.customGroupDao().observeCounts(providerId),
         db.categoryDao().observeVisible(providerId, Kind.LIVE),
@@ -75,7 +78,7 @@ class RailRepository(private val db: AppDatabase) {
     }
 
     fun channels(providerId: Long, entry: RailEntry): Flow<List<ChannelEntity>> = when (entry) {
-        RailEntry.Favourites -> db.channelDao().observeFavourites(providerId)
+        RailEntry.Favourites -> favourites(providerId)
         RailEntry.Recent -> db.recentDao().observe(providerId)
         RailEntry.CatchUp -> db.channelDao().observeCatchUp(providerId)
         is RailEntry.Custom -> db.customGroupDao().observeChannels(entry.group.id)

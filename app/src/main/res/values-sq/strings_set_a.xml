@@ -387,4 +387,6 @@
     <string name="set_a_move_up">Lëviz lart</string>
     <string name="set_a_move_down">Lëviz poshtë</string>
     <string name="set_a_move_playlist_expl">Numri %1$d nga %2$d në listën e listave, të kategorive dhe në kërkim</string>
+    <string name="set_a_fav_per_playlist">Të preferuarat për çdo listë</string>
+    <string name="set_a_fav_per_playlist_expl">Të preferuarat shfaqin vetëm ato të listës në përdorim, jo të të gjitha listave</string>
 </resources>

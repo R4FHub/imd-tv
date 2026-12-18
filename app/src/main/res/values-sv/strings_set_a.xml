@@ -386,4 +386,6 @@
     <string name="set_a_move_up">Flytta upp</string>
     <string name="set_a_move_down">Flytta ner</string>
     <string name="set_a_move_playlist_expl">Nummer %1$d av %2$d i spellistorna, kategorilistan och sökningen</string>
+    <string name="set_a_fav_per_playlist">Favoriter per spellista</string>
+    <string name="set_a_fav_per_playlist_expl">Favoriter visar bara den använda spellistans favoriter, inte alla spellistors</string>
 </resources>

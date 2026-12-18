@@ -121,6 +121,7 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
     private val genreGroups = booleanPreferencesKey("genre_groups")
     private val onlineSubs = stringPreferencesKey("online_subs")
     private val globalGroups = booleanPreferencesKey("global_groups")
+    private val favouritesPerPlaylist = booleanPreferencesKey("favourites_per_playlist")
     private val customColours = stringPreferencesKey("custom_colours")
     private val railOtherPlaylists = booleanPreferencesKey("rail_other_playlists")
     private val dateMonthFirst = booleanPreferencesKey("date_month_first") // before Date format: read once to carry month-first over
@@ -250,6 +251,7 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
             genreGroups = this[genreGroups] ?: d.genreGroups,
             onlineSubs = this[onlineSubs] ?: d.onlineSubs,
             globalGroups = this[globalGroups] ?: d.globalGroups,
+            favouritesPerPlaylist = this[favouritesPerPlaylist] ?: d.favouritesPerPlaylist,
             customColours = this[customColours] ?: d.customColours,
             railOtherPlaylists = this[railOtherPlaylists] ?: d.railOtherPlaylists,
             dateFormat = this[dateFormat]?.let { n -> DateFormat.entries.find { it.name == n } } ?: if (this[dateMonthFirst] == true) DateFormat.MD else d.dateFormat,
@@ -363,6 +365,7 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
         this[genreGroups] = s.genreGroups
         this[onlineSubs] = s.onlineSubs
         this[globalGroups] = s.globalGroups
+        this[favouritesPerPlaylist] = s.favouritesPerPlaylist
         this[customColours] = s.customColours
         this[railOtherPlaylists] = s.railOtherPlaylists
         this[dateFormat] = s.dateFormat.name

@@ -174,6 +174,7 @@ fun ChannelPageView(
                     SwitchRow(stringResource(R.string.set_a_categories_az), stringResource(R.string.set_a_categories_az_expl), s.categoriesAz) { on -> vm.update { it.copy(categoriesAz = on) } }
                     SwitchRow(stringResource(R.string.set_a_rail_other_playlists), stringResource(R.string.set_a_rail_other_playlists_expl), s.railOtherPlaylists) { on -> vm.update { it.copy(railOtherPlaylists = on) } }
                     SwitchRow(stringResource(R.string.set_a_global_groups), stringResource(R.string.set_a_global_groups_expl), s.globalGroups) { on -> vm.update { it.copy(globalGroups = on) } }
+                    SwitchRow(stringResource(R.string.set_a_fav_per_playlist), stringResource(R.string.set_a_fav_per_playlist_expl), s.favouritesPerPlaylist) { on -> vm.update { it.copy(favouritesPerPlaylist = on) } }
                     SwitchRow(stringResource(R.string.set_a_genre_groups), stringResource(R.string.set_a_genre_groups_expl), s.genreGroups) { on -> vm.update { it.copy(genreGroups = on) } }
                 }
             }

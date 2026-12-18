@@ -386,4 +386,6 @@
     <string name="set_a_move_up">Mover para cima</string>
     <string name="set_a_move_down">Mover para baixo</string>
     <string name="set_a_move_playlist_expl">Número %1$d de %2$d na lista de listas, de categorias e na pesquisa</string>
+    <string name="set_a_fav_per_playlist">Favoritos por lista</string>
+    <string name="set_a_fav_per_playlist_expl">Os Favoritos mostram só os da lista em uso, não os de todas as listas</string>
 </resources>

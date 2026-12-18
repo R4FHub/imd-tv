@@ -408,4 +408,6 @@
     <string name="set_a_move_up">Przenieś w górę</string>
     <string name="set_a_move_down">Przenieś w dół</string>
     <string name="set_a_move_playlist_expl">Pozycja %1$d z %2$d na liście playlist, kategorii i w wyszukiwaniu</string>
+    <string name="set_a_fav_per_playlist">Ulubione dla każdej playlisty</string>
+    <string name="set_a_fav_per_playlist_expl">Ulubione pokazują tylko ulubione używanej playlisty, nie wszystkich playlist</string>
 </resources>

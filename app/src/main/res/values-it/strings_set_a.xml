@@ -386,4 +386,6 @@
     <string name="set_a_move_up">Sposta su</string>
     <string name="set_a_move_down">Sposta giù</string>
     <string name="set_a_move_playlist_expl">Numero %1$d di %2$d nell’elenco delle playlist, delle categorie e nella ricerca</string>
+    <string name="set_a_fav_per_playlist">Preferiti per playlist</string>
+    <string name="set_a_fav_per_playlist_expl">I Preferiti mostrano solo quelli della playlist in uso, non di tutte le playlist</string>
 </resources>

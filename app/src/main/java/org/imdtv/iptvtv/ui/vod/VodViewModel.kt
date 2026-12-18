@@ -138,7 +138,7 @@ class VodViewModel(private val app: Application) : AndroidViewModel(app) {
         }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     val favourites: StateFlow<List<VodItem>> = combine(providerId, kind) { p, k -> p to k }
-        .flatMapLatest { (p, k) -> c.db.favouriteDao().observeShown(p, k) }
+        .flatMapLatest { (p, k) -> c.settings.settings.map { it.favouritesPerPlaylist }.distinctUntilChanged().flatMapLatest { own -> if (own) c.db.favouriteDao().observe(p, k) else c.db.favouriteDao().observeShown(p, k) } }
         .mapLatest { favs -> items(kind.value, favs.map(FavouriteEntity::itemId)) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 

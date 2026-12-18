@@ -27,5 +27,7 @@ class GlobalFavouritesTest {
         db.providerDao().setEnabled(b, false) // a playlist not in use drops out...
         assertEquals(setOf("a1"), favs(a))
         assertEquals(setOf("a1", "b1"), favs(b)) // ...unless it is the active one
+        db.providerDao().setEnabled(b, true)
+        assertEquals(listOf("a1"), db.channelDao().observeFavourites(a, own = true).first().map { it.remoteId }) // #190 per playlist
     }
 }

@@ -397,4 +397,6 @@
     <string name="set_a_move_up">Mută sus</string>
     <string name="set_a_move_down">Mută jos</string>
     <string name="set_a_move_playlist_expl">Numărul %1$d din %2$d în lista de playlisturi, de categorii și în căutare</string>
+    <string name="set_a_fav_per_playlist">Favorite pe playlist</string>
+    <string name="set_a_fav_per_playlist_expl">Favoritele arată doar favoritele playlistului folosit, nu ale tuturor</string>
 </resources>
