@@ -103,6 +103,7 @@ fun SearchScreen(
     val guide by vm.guide.collectAsState()
     val pastHits by vm.past.collectAsState()
     val playlistNames by vm.playlistNames.collectAsState()
+    val manyVod by vm.manyVod.collectAsState()
     // Over: its catch-up. On now: watch it. Later: the programme menu (Remind me, and Record when recording is on).
     fun openHit(h: org.imdtv.iptvtv.data.search.GuideHit) {
         if (h.p.stop <= System.currentTimeMillis() && live != null) live.playCatchUp(h.ch, h.p)
@@ -130,7 +131,7 @@ fun SearchScreen(
         if (returnTo != null && runCatching { back.requestFocus() }.isSuccess) return@LaunchedEffect
         if (!openKeyboard) return@LaunchedEffect
         runCatching { field.requestFocus() }
-        opens++ // #114: coming back to Search with an old query opens the keyboard too, so it empties the box the same way
+        opens++ // coming back to Search with an old query opens the keyboard too, cursor at the end
         keyboard?.show()
     }
 
@@ -146,20 +147,15 @@ fun SearchScreen(
         ) {
             Icon(painterResource(R.drawable.ic_tab_search), null, tint = Color.White, modifier = Modifier.size(20.dp))
             Box(Modifier.padding(start = 12.dp).weight(1f)) {
-                // #114: opening the keyboard empties the box, so typing starts a new search; the last one stays as the hint (and its
-                // results) and comes back if nothing is typed. TV keyboards (Gboard) re-take the word before the cursor, so selecting it didn't work.
+                // Opening the keyboard keeps the last search with the cursor after it, so it can be deleted or added to (user, 18 Dec;
+                // replaces #114's empty box, which looked like text stuck before the cursor).
                 var tfv by remember { mutableStateOf(androidx.compose.ui.text.input.TextFieldValue(query, androidx.compose.ui.text.TextRange(query.length))) }
-                var last by remember { mutableStateOf<String?>(null) }
-                LaunchedEffect(query) { if (query != tfv.text && last == null) tfv = androidx.compose.ui.text.input.TextFieldValue(query, androidx.compose.ui.text.TextRange(query.length)) }
-                LaunchedEffect(editing, opens) {
-                    if (editing && opens > 0 && tfv.text.isNotEmpty()) { last = tfv.text; tfv = androidx.compose.ui.text.input.TextFieldValue("") }
-                    else if (!editing) { last?.let { if (tfv.text.isEmpty()) tfv = androidx.compose.ui.text.input.TextFieldValue(it, androidx.compose.ui.text.TextRange(it.length)) }; last = null }
-                }
-                if (tfv.text.isEmpty()) Text(last ?: stringResource(R.string.vod_search_hint), fontSize = 18.sp, color = LocalTheme.current.colors.muted)
+                LaunchedEffect(query) { if (query != tfv.text) tfv = androidx.compose.ui.text.input.TextFieldValue(query, androidx.compose.ui.text.TextRange(query.length)) }
+                LaunchedEffect(editing, opens) { if (editing) tfv = tfv.copy(selection = androidx.compose.ui.text.TextRange(tfv.text.length)) }
+                if (tfv.text.isEmpty()) Text(stringResource(R.string.vod_search_hint), fontSize = 18.sp, color = LocalTheme.current.colors.muted)
                 BasicTextField(
                     tfv, { v ->
-                        if (v.text.isNotEmpty()) last = null
-                        tfv = v; vm.query.value = v.text.ifEmpty { last ?: "" }
+                        tfv = v; vm.query.value = v.text
                     }, singleLine = true, readOnly = !editing, interactionSource = interaction,
                     textStyle = androidx.tv.material3.LocalTextStyle.current.merge(TextStyle(color = Color.White, fontSize = 18.sp)), cursorBrush = SolidColor(Color.White),
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
@@ -186,8 +182,8 @@ fun SearchScreen(
         val resultsGroup = Modifier.focusProperties { exit = { if (it == FocusDirection.Up) field else FocusRequester.Default } }.focusGroup()
         val g = guide ?: GuideResults.EMPTY
         val past = pastHits?.takeIf { live != null } ?: Section(emptyList(), 0)
-        // #222: with movies or series from more than one playlist, each says which it's from.
-        val from: (VodItem) -> String? = if ((r.movies.items + r.series.items).distinctBy { it.providerId }.size > 1) { v -> playlistNames[v.providerId] } else { _ -> null }
+        // #222: with more than one playlist in use for movies or series, each says which it's from.
+        val from: (VodItem) -> String? = if (manyVod) { v -> playlistNames[v.providerId] } else { _ -> null }
         val firstSection = listOf(r.channels.items, r.movies.items, r.series.items, g.today.items, g.later.items, past.items).indexOfFirst { it.isNotEmpty() }
         if (lists) Row(resultsGroup.padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             val strip2 = strip
