@@ -55,6 +55,9 @@ fun guideResults(hits: List<GuideHit>, now: Long, cap: Int = 50): GuideResults {
 @OptIn(ExperimentalCoroutinesApi::class)
 class SearchViewModel(app: Application) : AndroidViewModel(app) {
     private val c = (app as IptvApp).container
+    /** #222: playlist names, for the line under a movie or series when the results come from more than one playlist. */
+    val playlistNames: StateFlow<Map<Long, String>> = c.db.providerDao().observeAll().map { l -> l.associate { it.id to it.name } }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
 
     val query = MutableStateFlow("")
 

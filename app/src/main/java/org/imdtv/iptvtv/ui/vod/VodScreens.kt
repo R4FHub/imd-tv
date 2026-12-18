@@ -334,7 +334,7 @@ private fun PosterRow(title: String, items: List<VodItem>?, focus: FocusRequeste
 /** [item] null = a placeholder card while its row loads. */
 @Composable
 /** [progress] 0–1 draws a watched-so-far bar along the bottom. */
-fun Poster(item: VodItem?, modifier: Modifier = Modifier, caption: Boolean = false, progress: Float? = null,
+fun Poster(item: VodItem?, modifier: Modifier = Modifier, caption: Boolean = false, progress: Float? = null, source: String? = null,
            height: androidx.compose.ui.unit.Dp = 165.dp, onFocused: () -> Unit, onClick: () -> Unit) {
     val width = height * 2 / 3
     FocusBox(onClick = onClick, onFocused = onFocused, modifier = modifier) { f -> Column(Modifier.width(width + 6.dp)) {
@@ -356,6 +356,8 @@ fun Poster(item: VodItem?, modifier: Modifier = Modifier, caption: Boolean = fal
         }
         if (caption && item != null) Text(item.name, fontSize = 12.sp * org.imdtv.iptvtv.ui.LocalVodTitleScale.current, lineHeight = 15.sp * org.imdtv.iptvtv.ui.LocalVodTitleScale.current, color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis,
             modifier = Modifier.padding(start = 3.dp, top = 6.dp))
+        if (caption && source != null) Text(source, fontSize = 11.sp * org.imdtv.iptvtv.ui.LocalVodTitleScale.current, color = LocalTheme.current.colors.muted, maxLines = 1,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.padding(start = 3.dp, top = 2.dp)) // #222: its playlist
     } }
 }
 

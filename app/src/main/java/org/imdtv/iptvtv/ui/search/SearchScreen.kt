@@ -102,6 +102,7 @@ fun SearchScreen(
     val results by vm.results.collectAsState()
     val guide by vm.guide.collectAsState()
     val pastHits by vm.past.collectAsState()
+    val playlistNames by vm.playlistNames.collectAsState()
     // Over: its catch-up. On now: watch it. Later: the programme menu (Remind me, and Record when recording is on).
     fun openHit(h: org.imdtv.iptvtv.data.search.GuideHit) {
         if (h.p.stop <= System.currentTimeMillis() && live != null) live.playCatchUp(h.ch, h.p)
@@ -185,6 +186,8 @@ fun SearchScreen(
         val resultsGroup = Modifier.focusProperties { exit = { if (it == FocusDirection.Up) field else FocusRequester.Default } }.focusGroup()
         val g = guide ?: GuideResults.EMPTY
         val past = pastHits?.takeIf { live != null } ?: Section(emptyList(), 0)
+        // #222: with movies or series from more than one playlist, each says which it's from.
+        val from: (VodItem) -> String? = if ((r.movies.items + r.series.items).distinctBy { it.providerId }.size > 1) { v -> playlistNames[v.providerId] } else { _ -> null }
         val firstSection = listOf(r.channels.items, r.movies.items, r.series.items, g.today.items, g.later.items, past.items).indexOfFirst { it.isNotEmpty() }
         if (lists) Row(resultsGroup.padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             val strip2 = strip
@@ -192,7 +195,7 @@ fun SearchScreen(
                 Column(Modifier.weight(1f)) {
                     @Suppress("UNCHECKED_CAST")
                     ResultList(title, s as Section<Any>, n, returnTo, back, firstResult.takeIf { firstSection == n }, textColor) { i, item, m ->
-                        val name = if (item is ChannelEntity) item.displayName(strip2) else (item as VodItem).name
+                        val name = if (item is ChannelEntity) item.displayName(strip2) else (item as VodItem).let { v -> from(v)?.let { "${v.name}  ·  $it" } ?: v.name }
                         ListBar(name, if (item is ChannelEntity) m.channelMenu(item) else m, vod = item !is ChannelEntity) { vm.returnTo = n to i; if (item is ChannelEntity) onChannel(item) else onOpen(item as VodItem) }
                     }
                 }
@@ -208,8 +211,8 @@ fun SearchScreen(
             ResultRow(R.string.vod_search_channels, R.string.vod_search_no_channels, r.channels, 0, returnTo, back, firstResult.takeIf { firstSection == 0 }) { i, ch, m ->
                 ChannelTile(ch, ch.displayName(strip), logos, m.channelMenu(ch)) { vm.returnTo = 0 to i; onChannel(ch) }
             }
-            ResultRow(R.string.vod_search_movies, R.string.vod_search_no_movies, r.movies, 1, returnTo, back, firstResult.takeIf { firstSection == 1 }) { i, item, m -> Poster(item, m, caption = true, onFocused = {}) { vm.returnTo = 1 to i; onOpen(item) } }
-            ResultRow(R.string.vod_search_series, R.string.vod_search_no_series, r.series, 2, returnTo, back, firstResult.takeIf { firstSection == 2 }) { i, item, m -> Poster(item, m, caption = true, onFocused = {}) { vm.returnTo = 2 to i; onOpen(item) } }
+            ResultRow(R.string.vod_search_movies, R.string.vod_search_no_movies, r.movies, 1, returnTo, back, firstResult.takeIf { firstSection == 1 }) { i, item, m -> Poster(item, m, caption = true, source = from(item), onFocused = {}) { vm.returnTo = 1 to i; onOpen(item) } }
+            ResultRow(R.string.vod_search_series, R.string.vod_search_no_series, r.series, 2, returnTo, back, firstResult.takeIf { firstSection == 2 }) { i, item, m -> Poster(item, m, caption = true, source = from(item), onFocused = {}) { vm.returnTo = 2 to i; onOpen(item) } }
             // TV guide: what airs today on one row, later days on the next.
             Text(stringResource(R.string.set_b_group_epg), fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = Color.White, modifier = Modifier.padding(top = 6.dp))
             ResultRow(R.string.live_today, R.string.vod_search_no_programmes, g.today, 3, returnTo, back, firstResult.takeIf { firstSection == 3 }) { i, h, m ->
