@@ -23,11 +23,22 @@ fun effectiveOffsetMinutes(channel: ChannelEntity, source: EpgSourceEntity): Int
  * per source by priority: exact tvg-id, then normalised name equality → near names across sources.
  * Auto links are rewritten on every run.
  */
-// epgshare shortens Sky Sports to "SkySp" ("SkySp Action", "SkySp+HD"); playlists say "Sky Sport(s)". One spelling for both sides
-// (user, 18 Dec: no sport channel matched the open-source guide). shortcut: Sky Sports only; add other networks as they turn up.
-private val SKY_SPORT = Regex("""\bsky\s?sports?\b""", RegexOption.IGNORE_CASE)
-private val SKY_SP = Regex("""\bSkySp(?=\b|[A-Z+])""")
-internal fun aliased(name: String) = SKY_SP.replace(SKY_SPORT.replace(name, "Sky Sports"), "Sky Sports ").replace(Regex(" {2,}"), " ").trim()
+/**
+ * A name's words for abbreviation matching: camel case split ("SkySp" → sky sp), country prefix, brackets and quality tags
+ * dropped as for logos (a playlist's trailing country too, [playlist]).
+ */
+internal fun matchWords(name: String, playlist: Boolean): List<String>? =
+    org.imdtv.iptvtv.data.logos.logoKey(name.replace(CAMEL, " "), dropCountry = playlist)?.key?.split('-')?.filter { it.isNotEmpty() }?.takeIf { it.size >= 2 }
+private val CAMEL = Regex("""(?<=\p{Ll})(?=\p{Lu})""")
+
+/**
+ * Guides shorten words ("SkySp Action" for Sky Sports Action, user 18 Dec): as many words, the first the same, and each other
+ * the start of its counterpart (2+ letters); numbers only equal, so "Sky Sports 1" never takes "Sky Sports 10".
+ */
+internal fun wordsFit(a: List<String>, b: List<String>): Boolean = a.size == b.size && a[0] == b[0] && a.indices.all { i ->
+    val (x, y) = a[i] to b[i]
+    x == y || x.none(Char::isDigit) && y.none(Char::isDigit) && minOf(x.length, y.length) >= 2 && (x.startsWith(y) || y.startsWith(x))
+}
 
 class EpgMatcher(
     private val db: AppDatabase,
@@ -76,7 +87,7 @@ class EpgMatcher(
         val links = ArrayList(channels.filter { it.id !in manual }.stream().map { c ->
             // Source by source in priority order, its ids then its names (user, 18 Dec: with the open-source guide first, a
             // tvg-id in the playlist's own guide still beat it, so its pictures never showed). The first one still on air wins.
-            val keys = NameKeys(aliased(c.name), normaliser)  // once per channel, not once per source
+            val keys = NameKeys(c.name, normaliser)  // once per channel, not once per source
             val candidates = sequence {
                 for (i in ids.indices) { byIdIn(c, ids[i])?.let { yield(it) }; byName(c, keys, names[i])?.let { yield(it) } }
                 // Last: a one-letter spelling difference ("Sky Cinema Premier" / "Premiere", #19), only after every exact key.
@@ -114,10 +125,11 @@ class EpgMatcher(
 
     private fun indexOf(sourceId: Long, rows: List<Pair<String, String>>, normaliser: NameNormaliser) = NameIndex(sourceId).also { index ->
         for ((xmltvId, displayName) in rows) {
-            val name = aliased(displayName)
+            val name = displayName
             index.exact.putIfAbsent(EpgImporter.simpleNormalise(name), xmltvId)
             index.ruled.getOrPut(normaliser.normalise(name)) { ArrayList() } += Candidate(xmltvId, PLUS_ONE.containsMatchIn(name))
             compactKey(name, dropCountry = false)?.let { index.compact.putIfAbsent(it, xmltvId) }
+            matchWords(name, playlist = false)?.let { w -> index.short.getOrPut(w[0] to w.size) { ArrayList() } += w to xmltvId }
         }
     }
 
@@ -131,7 +143,7 @@ class EpgMatcher(
         val normaliser = NameNormaliser(db.ruleDao().nameRules(providerId))
         val shown = db.channelDao().shownForGuide(providerId)
         if (shown.isEmpty()) return { rows -> rows.mapTo(HashSet()) { it.first } } // channels not loaded yet: keep everything
-        val keys = shown.map { NameKeys(aliased(it.name), normaliser) }
+        val keys = shown.map { NameKeys(it.name, normaliser) }
         val direct = shown.mapNotNullTo(HashSet()) { it.tvgId?.takeIf(String::isNotBlank) } + db.epgDao().links(providerId).filter { it.manual }.map { it.xmltvId }
         return { rows ->
             val index = indexOf(0, rows, normaliser)
@@ -147,6 +159,8 @@ class EpgMatcher(
         val ruled = HashMap<String, MutableList<Candidate>>()
         /** Last resort: number words as digits, tags and spacing ignored (open-source files name channels differently). */
         val compact = HashMap<String, String>()
+        /** (first word, word count) → names' words and id, for shortened words ([wordsFit]). */
+        val short = HashMap<Pair<String, Int>, MutableList<Pair<List<String>, String>>>()
         /** Built on first use: most channels match before it. */
         val near by lazy { org.imdtv.iptvtv.data.logos.NearKeys(compact) }
     }
@@ -164,6 +178,7 @@ class EpgMatcher(
         val ruled = normaliser.normalise(name).takeIf { it.isNotEmpty() }
         val plusOne = PLUS_ONE.containsMatchIn(name)
         val compact = compactKey(name)
+        val words = matchWords(name, playlist = true)
     }
 
     private fun byName(c: ChannelEntity, k: NameKeys, n: NameIndex): EpgLinkEntity? =
@@ -174,6 +189,8 @@ class EpgMatcher(
         return n.exact[k.exact]
             ?: n.ruled[ruled]?.let { cands -> (cands.firstOrNull { it.plusOne == k.plusOne } ?: cands.first()).xmltvId }
             ?: k.compact?.let { n.compact[it] }
+            // Last for this source: shortened words, when exactly one guide channel fits.
+            ?: k.words?.let { w -> n.short[w[0] to w.size]?.filter { wordsFit(it.first, w) }?.map { it.second }?.distinct()?.singleOrNull() }
     }
 
     private companion object {
