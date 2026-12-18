@@ -189,9 +189,17 @@ fun TopMenuRows(vm: SettingsViewModel, first: FocusRequester) {
 @Composable
 fun HomeRows(vm: SettingsViewModel, first: FocusRequester) {
     val s by vm.settings.collectAsState()
-    org.imdtv.iptvtv.data.settings.HOME_ROWS.forEachIndexed { i, (key, title) ->
-        SwitchRow(stringResource(title), stringResource(R.string.set_a_home_row_expl), key !in s.homeHidden, if (i == 0) Modifier.focusRequester(first) else Modifier) { on ->
-            vm.update { it.copy(homeHidden = if (on) it.homeHidden - key else it.homeHidden + key) }
+    val order = org.imdtv.iptvtv.data.settings.homeRowOrder(s.homeOrder)
+    val titles = org.imdtv.iptvtv.data.settings.HOME_ROWS.toMap()
+    val names = order.map { stringResource(titles.getValue(it)) }
+    // In Home's order (Multi-Watch's card last, where it always sits); each row: shown or not, and its position.
+    (order + "multiview").forEachIndexed { i, key ->
+        androidx.compose.runtime.key(key) {
+            SwitchRow(stringResource(titles.getValue(key)), stringResource(R.string.set_a_home_row_expl), key !in s.homeHidden, if (i == 0) Modifier.focusRequester(first) else Modifier) { on ->
+                vm.update { it.copy(homeHidden = if (on) it.homeHidden - key else it.homeHidden + key) }
+            }
+            if (key in order) ChoiceRow(stringResource(R.string.set_a_top_position), stringResource(R.string.set_a_home_position_expl, i + 1, order.size), order.indices.toList(), i,
+                { n -> "${n + 1}  ${names[n]}" }, Modifier.padding(start = 24.dp)) { to -> vm.update { it.copy(homeOrder = org.imdtv.iptvtv.data.settings.moveHomeRow(it.homeOrder, key, to)) } }
         }
     }
     // Home's preview follows the guide's Autoplay on Scroll: the same switch, shown here too so it can be found.

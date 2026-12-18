@@ -118,6 +118,20 @@ enum class TopMenuStyle(@StringRes val labelRes: Int) { ICON_NAME(R.string.set_a
 /** Home's rows, in their order on the page: key and title. */
 val HOME_ROWS = listOf("movies" to R.string.home_row_movies, "series" to R.string.home_row_series, "favourites" to R.string.home_row_favourites,
     "sport" to R.string.home_row_sport, "recent" to R.string.home_row_recent, "multiview" to R.string.home_row_multiview)
+
+/** Home's content rows top to bottom: the saved order ([AppSettings.homeOrder]), unknown keys dropped and any missing row added at the end. */
+fun homeRowOrder(saved: List<String>): List<String> {
+    val all = listOf("sport", "favourites", "movies", "series", "recent") // the default: SportsHub's games first, then favourites
+    return saved.filter { it in all }.distinct() + all.filter { it !in saved }
+}
+
+/** [key] moved to [to], swapping with the row that was there. */
+fun moveHomeRow(saved: List<String>, key: String, to: Int): List<String> {
+    val order = homeRowOrder(saved).toMutableList()
+    val i = order.indexOf(key)
+    if (i >= 0 && to in order.indices) { order[i] = order[to]; order[to] = key }
+    return order
+}
 enum class TopMenuDim(@StringRes val labelRes: Int) { LIGHT(R.string.set_a_top_dim_light), STRONG(R.string.set_a_top_dim_strong) }
 
 /** Settings › Channels › Channel display: what the TV guide's channel column shows. */
@@ -350,6 +364,8 @@ data class AppSettings(
     val topMenuOpenOnHighlight: Boolean = false,
     /** Glass themes' Home: rows switched off, by [HOME_ROWS] key. */
     val homeHidden: Set<String> = emptySet(),
+    /** Glass themes' Home: its rows' order by [HOME_ROWS] key; empty = [homeRowOrder]'s default. */
+    val homeOrder: List<String> = emptyList(),
     /** New themes ([ThemeId.isNew]) highlighted once in the theme list: their NEW! badge is gone. By name. */
     val seenThemes: Set<String> = emptySet(),
     /** Settings › Playlists & servers › Update playlists every: each playlist is synced again once this old. */
@@ -437,7 +453,7 @@ data class AppSettings(
         copy(theme = d.theme, themeColour = d.themeColour, themeDark = d.themeDark, guideRows = d.guideRows, headerSize = d.headerSize,
             previewFade = d.previewFade, themeLooks = emptyMap(), multiLineGuide = d.multiLineGuide, channelWidth = d.channelWidth, markPlaying = d.markPlaying, playlistInPlayer = d.playlistInPlayer, playlistInGuide = d.playlistInGuide, railDocked = d.railDocked, autoHideMenu = d.autoHideMenu, showDateTime = d.showDateTime,
             showDate = d.showDate, clock24h = d.clock24h, playerClock = d.playerClock, epgTextSize = d.epgTextSize, logoSize = d.logoSize, customColours = d.customColours, clock12Colon = d.clock12Colon, dateFormat = d.dateFormat,
-            topMenuOrder = d.topMenuOrder, topMenuNames = d.topMenuNames, topMenuHidden = d.topMenuHidden, topMenuStyle = d.topMenuStyle, topMenuDim = d.topMenuDim, topMenuOpenOnHighlight = d.topMenuOpenOnHighlight, homeHidden = d.homeHidden)
+            topMenuOrder = d.topMenuOrder, topMenuNames = d.topMenuNames, topMenuHidden = d.topMenuHidden, topMenuStyle = d.topMenuStyle, topMenuDim = d.topMenuDim, topMenuOpenOnHighlight = d.topMenuOpenOnHighlight, homeHidden = d.homeHidden, homeOrder = d.homeOrder)
     }
 
     fun clamped() = copy(

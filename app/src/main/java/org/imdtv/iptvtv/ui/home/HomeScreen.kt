@@ -116,7 +116,7 @@ fun HomeScreen(live: LiveViewModel, vod: VodViewModel, sports: SportsViewModel, 
         favourites.takeIf { it.isNotEmpty() && "favourites" !in hidden }?.let { l -> HomeRow("favourites", R.string.home_row_favourites, l.map { it to onNow(progs, it, now) }) },
         sport.takeIf { it.isNotEmpty() && sportOn }?.let { l -> HomeRow("sport", R.string.home_row_sport, l.map { it.ch to it.p }) },
         recents.takeIf { it.isNotEmpty() && "recent" !in hidden }?.let { l -> HomeRow("recent", R.string.home_row_recent, l.map { it to onNow(progs, it, now) }) },
-    )
+    ).let { built -> val order = org.imdtv.iptvtv.data.settings.homeRowOrder(settings.homeOrder); built.sortedBy { order.indexOf(it.key) } }
     val multi = "multiview" !in hidden
 
     // What the top shows: the card highlighted, else the channel in the preview.

@@ -179,10 +179,10 @@ class BackupTest {
 
     @Test fun topMenuRoundTrips() {
         val s = AppSettings(topMenuOrder = listOf("SETTINGS", "LIVE"), topMenuNames = mapOf("LIVE" to "TV Guide = now"), topMenuHidden = setOf("SPORTS"),
-            topMenuStyle = TopMenuStyle.ICON, topMenuDim = TopMenuDim.STRONG, topMenuOpenOnHighlight = true, homeHidden = setOf("sport"))
+            topMenuStyle = TopMenuStyle.ICON, topMenuDim = TopMenuDim.STRONG, topMenuOpenOnHighlight = true, homeHidden = setOf("sport"), homeOrder = listOf("recent", "sport"))
         val back = decodeBackup(encodeBackup(Backup(playlists = emptyList(), settings = BSettings.of(s)))).settings.toAppSettings(null)
-        assertEquals(listOf(s.topMenuOrder, s.topMenuNames, s.topMenuHidden, s.topMenuStyle, s.topMenuDim, s.topMenuOpenOnHighlight, s.homeHidden),
-            listOf(back.topMenuOrder, back.topMenuNames, back.topMenuHidden, back.topMenuStyle, back.topMenuDim, back.topMenuOpenOnHighlight, back.homeHidden))
+        assertEquals(listOf(s.topMenuOrder, s.topMenuNames, s.topMenuHidden, s.topMenuStyle, s.topMenuDim, s.topMenuOpenOnHighlight, s.homeHidden, s.homeOrder),
+            listOf(back.topMenuOrder, back.topMenuNames, back.topMenuHidden, back.topMenuStyle, back.topMenuDim, back.topMenuOpenOnHighlight, back.homeHidden, back.homeOrder))
     }
 
     @Test fun oldBackupWithoutTopMenuStillDecodes() {

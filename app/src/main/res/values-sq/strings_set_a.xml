@@ -419,6 +419,7 @@
     <string name="set_a_top_reset">Rivendos menunë lart</string>
     <string name="set_a_top_reset_expl">Renditja, emrat dhe pamja e zakonshme</string>
     <string name="set_a_top_position">Pozicioni</string>
+    <string name="set_a_home_position_expl">Rreshti %1$d nga %2$d në Kreu</string>
     <string name="set_a_top_move_expl">Numri %1$d nga %2$d në menunë e sipërme</string>
     <!-- 1.3 Home and Multiview -->
     <string name="home_row_movies">Vazhdo shikimin · Filma</string>
