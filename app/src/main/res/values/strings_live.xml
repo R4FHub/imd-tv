@@ -192,4 +192,7 @@
     <string name="live_tab_home">Home</string>
     <string name="osd_time_left">%1$s left</string>
     <string name="osd_ends_at">Ends at %1$s</string>
+    <string name="multi_leave_title">Leave Multi-Watch?</string>
+    <string name="multi_leave_close">Close Multi-Watch</string>
+    <string name="multi_leave_keep">Keep for later</string>
 </resources>

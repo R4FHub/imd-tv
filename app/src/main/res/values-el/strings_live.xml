@@ -195,4 +195,7 @@
     <string name="live_tab_home">Αρχική</string>
     <string name="osd_time_left">απομένουν %1$s</string>
     <string name="osd_ends_at">Λήγει στις %1$s</string>
+    <string name="multi_leave_title">Έξοδος από το Multi-Watch;</string>
+    <string name="multi_leave_close">Κλείσιμο Multi-Watch</string>
+    <string name="multi_leave_keep">Κράτησέ το για αργότερα</string>
 </resources>

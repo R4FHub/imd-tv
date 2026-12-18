@@ -195,4 +195,7 @@
     <string name="live_tab_home">Start</string>
     <string name="osd_time_left">noch %1$s</string>
     <string name="osd_ends_at">Endet um %1$s</string>
+    <string name="multi_leave_title">Multi-Watch verlassen?</string>
+    <string name="multi_leave_close">Multi-Watch schließen</string>
+    <string name="multi_leave_keep">Für später behalten</string>
 </resources>

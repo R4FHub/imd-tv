@@ -195,4 +195,7 @@
     <string name="live_tab_home">Hem</string>
     <string name="osd_time_left">%1$s kvar</string>
     <string name="osd_ends_at">Slutar %1$s</string>
+    <string name="multi_leave_title">Lämna Multi-Watch?</string>
+    <string name="multi_leave_close">Stäng Multi-Watch</string>
+    <string name="multi_leave_keep">Spara till senare</string>
 </resources>

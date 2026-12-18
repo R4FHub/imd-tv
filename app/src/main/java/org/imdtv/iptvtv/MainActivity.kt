@@ -380,7 +380,8 @@ class MainActivity : ComponentActivity() {
                         val multi by app.multi.collectAsState()
                         org.imdtv.iptvtv.ui.MultiWatchScreen(multi, live, settings.multiPip, onPip = app::setMultiPip, frame = settings.multiFrame, onFrame = app::setMultiFrame, onMain = app::makeMultiMain, onFull = { ch -> app.leaveMulti(); searchChannel(ch) }, onRemove = app::removeFromMulti, onAdd = { app.multiPickerOpen = true }, tilePlayer = { id -> app.tilePlayer(id, live::tilePlayer) },
                             pickerOpen = app.multiPickerOpen, onPicker = { open -> app.multiPickerOpen = open; if (!open && multi.isEmpty()) app.back() },
-                            onToggle = { ch -> if (multi.any { it.id == ch.id }) app.removeFromMulti(ch) else app.addToMulti(ch) })
+                            onToggle = { ch -> if (multi.any { it.id == ch.id }) app.removeFromMulti(ch) else app.addToMulti(ch) },
+                            onLeave = { close -> if (close) app.multi.value = emptyList(); app.back() })
                     }
                     val screens = @androidx.compose.runtime.Composable { card: XcubeCard? ->
                     CompositionLocalProvider(org.imdtv.iptvtv.ui.live.LocalHoldPreview provides (leaving != null)) { when (top) {

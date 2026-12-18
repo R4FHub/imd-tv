@@ -195,4 +195,7 @@
     <string name="live_tab_home">Kreu</string>
     <string name="osd_time_left">mbeten %1$s</string>
     <string name="osd_ends_at">Mbaron në %1$s</string>
+    <string name="multi_leave_title">Të dalësh nga Multi-Watch?</string>
+    <string name="multi_leave_close">Mbyll Multi-Watch</string>
+    <string name="multi_leave_keep">Ruaje për më vonë</string>
 </resources>

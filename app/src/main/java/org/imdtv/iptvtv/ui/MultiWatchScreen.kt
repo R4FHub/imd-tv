@@ -50,7 +50,7 @@ fun MultiWatchScreen(channels: List<ChannelEntity>, live: LiveViewModel, /** #81
                      onMain: (ChannelEntity) -> Unit, onFull: (ChannelEntity) -> Unit, onRemove: (ChannelEntity) -> Unit, onAdd: () -> Unit,
                      /** #138: a channel's tile player, kept by the app while the guide is open to add one. */ tilePlayer: (Long) -> org.imdtv.iptvtv.player.PlayerManager,
                      /** 1.3: the channel panel ("Create your own Multi-Watch"), and what its ✓/⊕ does. */ pickerOpen: Boolean = false, onPicker: (Boolean) -> Unit = {},
-                     onToggle: (ChannelEntity) -> Unit = {}) {
+                     onToggle: (ChannelEntity) -> Unit = {}, /** Back's choice: true = close Multi-Watch (its channels go), false = keep them for next time. */ onLeave: ((Boolean) -> Unit)? = null) {
     val strip by live.strip.collectAsState()
     val lifecycle by androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle.currentStateFlow.collectAsState()
     val onScreen = lifecycle.isAtLeast(Lifecycle.State.STARTED)
@@ -102,6 +102,12 @@ fun MultiWatchScreen(channels: List<ChannelEntity>, live: LiveViewModel, /** #81
     if (pickerOpen) {
         androidx.activity.compose.BackHandler { onPicker(false) }
         MultiPicker(channels, live, progs, onToggle = onToggle, onWatch = { onPicker(false) })
+    }
+    var leaving by remember { mutableStateOf(false) }
+    if (onLeave != null) androidx.activity.compose.BackHandler(enabled = !pickerOpen && menuFor == null && !leaving) { leaving = true }
+    if (leaving && onLeave != null) MenuFrame(stringResource(R.string.multi_leave_title), onDismiss = { leaving = false }) { f ->
+        MenuItem(stringResource(R.string.multi_leave_close), Modifier.focusRequester(f)) { leaving = false; onLeave(true) }
+        MenuItem(stringResource(R.string.multi_leave_keep), Modifier) { leaving = false; onLeave(false) }
     }
     // The panel closed (or never open): focus goes back to the tiles.
     LaunchedEffect(pickerOpen) { if (!pickerOpen) { androidx.compose.runtime.withFrameNanos { }; runCatching { first.requestFocus() } } }

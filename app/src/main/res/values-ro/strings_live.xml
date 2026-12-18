@@ -195,4 +195,7 @@
     <string name="live_tab_home">Acasă</string>
     <string name="osd_time_left">au mai rămas %1$s</string>
     <string name="osd_ends_at">Se termină la %1$s</string>
+    <string name="multi_leave_title">Ieși din Multi-Watch?</string>
+    <string name="multi_leave_close">Închide Multi-Watch</string>
+    <string name="multi_leave_keep">Păstrează pentru mai târziu</string>
 </resources>
