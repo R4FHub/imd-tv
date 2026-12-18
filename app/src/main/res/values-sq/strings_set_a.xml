@@ -431,6 +431,7 @@
     <string name="home_multiview_card">Krijo Multi-Watch tënd</string>
     <string name="set_a_page_home">Kreu</string>
     <string name="set_a_page_home_expl">Cilat rreshta shfaq Kreu</string>
+    <string name="set_a_home_show">Shfaq në Kreu</string>
     <string name="set_a_home_row_expl">Shfaqet në Kreu kur ka përmbajtje</string>
     <string name="multi_create_title">Krijo Multi-Watch tënd</string>
     <string name="multi_create_sub">Zgjidh deri në %1$d kanale</string>

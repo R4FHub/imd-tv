@@ -95,7 +95,6 @@ enum class ChannelPage(@StringRes val titleRes: Int, @StringRes val explanationR
     WATCHING(R.string.set_b_watching_full, R.string.set_b_watching_full_expl, "While watching full screen", "What each arrow does on full screen live TV"),
     DATE_TIME(R.string.set_a_page_date_time, R.string.set_a_page_date_time_expl, "Date and time", "The clock and date at the top of the screen, and in the player", parent = APPEARANCE_APP),
     TOP_MENU(R.string.set_a_page_top_menu, R.string.set_a_page_top_menu_expl, "Top Menu", "Tabs, their order and names, and how the menu looks", parent = APPEARANCE_APP),
-    HOME(R.string.set_a_page_home, R.string.set_a_page_home_expl, "Home", "Which rows the Home page shows", parent = APPEARANCE_APP),
 }
 
 @Composable
@@ -196,7 +195,6 @@ fun ChannelPageView(
             ChannelPage.PARENTAL -> { BackHandler(onBack = onClose); Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) { ParentalRows(vm, first) } } // #141/#142 rows: its own scroll, as #122
             ChannelPage.DATE_TIME -> { BackHandler(onBack = onClose); DateTimeRows(vm, first) }
             ChannelPage.TOP_MENU -> { BackHandler(onBack = onClose); TopMenuRows(vm, first) }
-            ChannelPage.HOME -> { BackHandler(onBack = onClose); Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) { HomeRows(vm, first) } } // its own scroll, as #122
             ChannelPage.WATCHING -> { BackHandler(onBack = onClose); WatchingRows(vm, first) }
             ChannelPage.APPEARANCE_APP -> { BackHandler(onBack = onClose); AppearanceAppRows(vm, first, openers, onOpen) }
             ChannelPage.APPEARANCE_LIVE -> { BackHandler(onBack = onClose); AppearanceLiveRows(vm, first) }

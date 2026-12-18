@@ -64,7 +64,9 @@ import org.imdtv.iptvtv.ui.FocusBox
 
 /** The left list, in the order a new user meets them (layout agreed 15 Dec, private/SETTINGS-LAYOUT-PROPOSAL.md). */
 enum class SettingsGroup(val title: String, @StringRes val labelRes: Int) {
-    PLAYLISTS("Playlists & servers", R.string.set_b_group_playlists_servers), LIVE("Live TV", R.string.set_b_live_tv), EPG("TV guide (EPG)", R.string.set_b_group_epg),
+    PLAYLISTS("Playlists & servers", R.string.set_b_group_playlists_servers),
+    // User, 18 Dec: Home's rows get a group of their own (glass themes only, which have the Home tab).
+    HOME("Home", R.string.set_a_page_home), LIVE("Live TV", R.string.set_b_live_tv), EPG("TV guide (EPG)", R.string.set_b_group_epg),
     CHANNELS("Channels & categories", R.string.set_b_group_channels), VOD("Movies & Series", R.string.set_b_group_vod),
     RECORDING("Recording & live pause", R.string.set_b_group_recording), PICTURE("Picture & sound", R.string.set_b_group_picture),
     APPEARANCE("Appearance", R.string.set_b_group_appearance), REMOTE("Remote control", R.string.set_b_group_remote),
@@ -72,6 +74,9 @@ enum class SettingsGroup(val title: String, @StringRes val labelRes: Int) {
     // User, 15 Dec: Backup & sync and About back in groups of their own.
     BACKUP("Backup & sync", R.string.set_b_group_backup), ABOUT("About", R.string.set_b_group_about),
 }
+
+/** The groups listed: Home only in the glass themes, which have a Home tab. */
+fun settingsGroups(glass: Boolean) = SettingsGroup.entries.filter { glass || it != SettingsGroup.HOME }
 
 @OptIn(ExperimentalComposeUiApi::class)
 /** Left: groups. Right: the focused group's rows. Back in the rows returns to the groups; Back there pops the screen. */
@@ -204,7 +209,7 @@ fun SettingsScreen(vm: SettingsViewModel, onAddPlaylist: () -> Unit, onEditPlayl
         Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(32.dp)) {
             // Scrolls: Xcube's short frame clipped the last group (About).
             Column(Modifier.width(260.dp).glass().padding(if (LocalGlassBackdrop.current != null) 12.dp else 0.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                SettingsGroup.entries.forEach { g ->
+                settingsGroups(s.glass()).forEach { g ->
                     FocusBox(
                         onClick = { runCatching { rowsFocus.requestFocus() } },
                         modifier = if (g == group) Modifier.focusRequester(groupFocus) else Modifier,
@@ -337,6 +342,7 @@ fun SettingsScreen(vm: SettingsViewModel, onAddPlaylist: () -> Unit, onEditPlayl
                         val subs = ChannelPage.SUBTITLES
                         SettingRow(stringResource(subs.titleRes), stringResource(subs.explanationRes), "›", Modifier.focusRequester(openers.getValue(subs))) { park(); page = subs }
                     }
+                    SettingsGroup.HOME -> HomeRows(vm, rowsFocus)
                     SettingsGroup.APPEARANCE -> PageRows(listOf(ChannelPage.APPEARANCE_APP, ChannelPage.APPEARANCE_LIVE, ChannelPage.APPEARANCE_VOD), vm, rowsFocus, openers) { park(); page = it }
                     SettingsGroup.REMOTE -> {
                         SettingsHeading(R.string.set_h_full_screen, top = false)
@@ -405,8 +411,11 @@ fun SettingsScreen(vm: SettingsViewModel, onAddPlaylist: () -> Unit, onEditPlayl
 
 /** A sub-heading over related rows, as on the EPG sources page (user, 15 Dec). [top] false for a page's first. */
 @Composable
-fun SettingsHeading(@StringRes res: Int, top: Boolean = true) =
-    Text(stringResource(res), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = Color.White, modifier = Modifier.padding(top = if (top) 16.dp else 0.dp))
+fun SettingsHeading(@StringRes res: Int, top: Boolean = true) = SettingsHeading(stringResource(res), top)
+
+@Composable
+fun SettingsHeading(text: String, top: Boolean = true) =
+    Text(text, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = Color.White, modifier = Modifier.padding(top = if (top) 16.dp else 0.dp))
 
 /** Playback › Subtitles: movies & series (with their language) and live TV. */
 @Composable

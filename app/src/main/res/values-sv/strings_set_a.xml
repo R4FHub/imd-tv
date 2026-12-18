@@ -430,6 +430,7 @@
     <string name="home_multiview_card">Skapa din egen Multi-Watch</string>
     <string name="set_a_page_home">Hem</string>
     <string name="set_a_page_home_expl">Vilka rader Hem visar</string>
+    <string name="set_a_home_show">Visa på Hem</string>
     <string name="set_a_home_row_expl">Visas på Hem när den har innehåll</string>
     <string name="multi_create_title">Skapa din egen Multi-Watch</string>
     <string name="multi_create_sub">Välj upp till %1$d kanaler</string>

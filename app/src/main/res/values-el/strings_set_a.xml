@@ -430,6 +430,7 @@
     <string name="home_multiview_card">Δημιουργήστε το δικό σας Multi-Watch</string>
     <string name="set_a_page_home">Αρχική</string>
     <string name="set_a_page_home_expl">Ποιες σειρές εμφανίζει η Αρχική</string>
+    <string name="set_a_home_show">Εμφάνιση στην Αρχική</string>
     <string name="set_a_home_row_expl">Εμφανίζεται στην Αρχική όταν έχει περιεχόμενο</string>
     <string name="multi_create_title">Δημιουργήστε το δικό σας Multi-Watch</string>
     <string name="multi_create_sub">Επιλέξτε έως %1$d κανάλια</string>

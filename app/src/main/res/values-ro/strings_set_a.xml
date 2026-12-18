@@ -441,6 +441,7 @@
     <string name="home_multiview_card">Creează propriul Multi-Watch</string>
     <string name="set_a_page_home">Acasă</string>
     <string name="set_a_page_home_expl">Ce rânduri afișează Acasă</string>
+    <string name="set_a_home_show">Afișează pe Acasă</string>
     <string name="set_a_home_row_expl">Afișat în Acasă când are conținut</string>
     <string name="multi_create_title">Creează propriul Multi-Watch</string>
     <string name="multi_create_sub">Alege până la %1$d canale</string>

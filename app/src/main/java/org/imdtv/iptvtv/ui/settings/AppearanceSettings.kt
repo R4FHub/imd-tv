@@ -34,7 +34,7 @@ import org.imdtv.iptvtv.ui.cleanTabName
 import org.imdtv.iptvtv.ui.moveTab
 import org.imdtv.iptvtv.ui.topMenuOrder
 
-private fun AppSettings.glass() = theme == ThemeId.CELESTIAL_GLASS || theme == ThemeId.LIQUID_GLASS
+internal fun AppSettings.glass() = theme == ThemeId.CELESTIAL_GLASS || theme == ThemeId.LIQUID_GLASS
 /** #86/#92: the themes that take Theme colour and mode (the others are their colours by design). */
 private fun AppSettings.colourable() = glass() || theme == ThemeId.GAMESTATION || theme == ThemeId.TV_FRIEND
 
@@ -81,8 +81,6 @@ fun AppearanceAppRows(vm: SettingsViewModel, first: FocusRequester, openers: Map
     if (s.glass()) {
         val tm = ChannelPage.TOP_MENU
         SettingRow(stringResource(tm.titleRes), stringResource(tm.explanationRes), "›", Modifier.focusRequester(openers.getValue(tm))) { onOpen(tm) }
-        val hm = ChannelPage.HOME
-        SettingRow(stringResource(hm.titleRes), stringResource(hm.explanationRes), "›", Modifier.focusRequester(openers.getValue(hm))) { onOpen(hm) }
     }
     SwitchRow(stringResource(R.string.set_b_show_ping), stringResource(R.string.set_b_show_ping_expl), s.showPing) { on -> vm.update { it.copy(showPing = on) } }
     SettingsHeading(R.string.set_h_general)
@@ -139,7 +137,7 @@ fun AppearanceVodRows(vm: SettingsViewModel, first: FocusRequester) {
     ChoiceRow(stringResource(R.string.set_a_title_size), stringResource(R.string.set_a_title_size_vod_expl), TitleSize.entries, s.vodTitleSize, { stringResource(it.labelRes) }, default = AppSettings().vodTitleSize, onPick = { v -> vm.update { it.copy(vodTitleSize = v) } })
 }
 
-/** Appearance › App › Top Menu (glass themes): the bar's look, then each tab folded open to rename, move or hide it. */
+/** Appearance › App › Top Menu (glass themes): the bar's look, then each tab under its heading: rename, position, show. */
 @Composable
 fun TopMenuRows(vm: SettingsViewModel, first: FocusRequester) {
     val s by vm.settings.collectAsState()
@@ -148,61 +146,55 @@ fun TopMenuRows(vm: SettingsViewModel, first: FocusRequester) {
     ChoiceRow(stringResource(R.string.set_a_top_style), stringResource(R.string.set_a_top_style_expl), TopMenuStyle.entries, s.topMenuStyle, { stringResource(it.labelRes) }, Modifier.focusRequester(first), default = d.topMenuStyle) { v -> vm.update { it.copy(topMenuStyle = v) } }
     ChoiceRow(stringResource(R.string.set_a_top_dim), stringResource(R.string.set_a_top_dim_expl), TopMenuDim.entries, s.topMenuDim, { stringResource(it.labelRes) }, default = d.topMenuDim) { v -> vm.update { it.copy(topMenuDim = v) } }
     SwitchRow(stringResource(R.string.set_a_top_open_highlight), stringResource(R.string.set_a_top_open_highlight_expl), s.topMenuOpenOnHighlight) { on -> vm.update { it.copy(topMenuOpenOnHighlight = on) } }
-    SettingsHeading(R.string.set_h_top_tabs)
-    var open by remember { mutableStateOf<Tab?>(null) }
+    // Each tab under its own heading with its rows always shown (user, 18 Dec: folding them open felt clunky).
     val order = topMenuOrder(s.topMenuOrder)
+    val names = order.map { o -> s.topMenuNames[o.name] ?: stringResource(o.labelRes) }
     order.forEachIndexed { at, t ->
-        // Keyed by tab, so a moved tab's rows (and the focus on its Move row) go with it.
+        // Keyed by tab, so a moved tab's rows (and the focus on its Position row) go with it.
         androidx.compose.runtime.key(t) {
             val usual = stringResource(t.labelRes)
             val custom = s.topMenuNames[t.name]
-            val shown = t in UNHIDEABLE_TABS || t.name !in s.topMenuHidden
-            SettingRow(custom ?: usual, if (custom != null) usual else "",
-                stringResource(if (shown) R.string.set_a_top_shown else R.string.set_a_top_hidden) + if (open == t) "  ▾" else "  ›") { open = if (open == t) null else t }
-            if (open == t) {
-                val sub = Modifier.padding(start = 24.dp)
-                EditRow(stringResource(R.string.set_a_top_rename), stringResource(R.string.set_a_top_rename_expl), custom ?: usual, custom.orEmpty(), sub) { typed ->
-                    val n = cleanTabName(typed)
-                    vm.update { it.copy(topMenuNames = if (n == null) it.topMenuNames - t.name else it.topMenuNames + (t.name to n)) }
-                }
-                val where = stringResource(R.string.set_a_top_move_expl, at + 1, order.size)
-                val names = order.map { o -> s.topMenuNames[o.name] ?: stringResource(o.labelRes) }
-                ChoiceRow(stringResource(R.string.set_a_top_position), where, order.indices.toList(), at, { i -> "${i + 1}  ${names[i]}" }, sub) { to ->
-                    vm.update { it.copy(topMenuOrder = moveTab(it.topMenuOrder, t, to)) }
-                }
-                val locked = t in UNHIDEABLE_TABS
-                SwitchRow(stringResource(R.string.set_a_top_show), if (locked) stringResource(R.string.set_a_top_always) else "", shown, sub, enabled = !locked) { on ->
-                    vm.update { it.copy(topMenuHidden = if (on) it.topMenuHidden - t.name else it.topMenuHidden + t.name) }
-                }
+            SettingsHeading(custom ?: usual)
+            EditRow(stringResource(R.string.set_a_top_rename), stringResource(R.string.set_a_top_rename_expl), custom ?: usual, custom.orEmpty()) { typed ->
+                val n = cleanTabName(typed)
+                vm.update { it.copy(topMenuNames = if (n == null) it.topMenuNames - t.name else it.topMenuNames + (t.name to n)) }
+            }
+            ChoiceRow(stringResource(R.string.set_a_top_position), stringResource(R.string.set_a_top_move_expl, at + 1, order.size), order.indices.toList(), at, { i -> "${i + 1}  ${names[i]}" }) { to ->
+                vm.update { it.copy(topMenuOrder = moveTab(it.topMenuOrder, t, to)) }
+            }
+            val locked = t in UNHIDEABLE_TABS
+            SwitchRow(stringResource(R.string.set_a_top_show), if (locked) stringResource(R.string.set_a_top_always) else "", locked || t.name !in s.topMenuHidden, enabled = !locked) { on ->
+                vm.update { it.copy(topMenuHidden = if (on) it.topMenuHidden - t.name else it.topMenuHidden + t.name) }
             }
         }
     }
     SettingsHeading(R.string.set_h_reset)
     SettingRow(stringResource(R.string.set_a_top_reset), stringResource(R.string.set_a_top_reset_expl), null) {
-        open = null
         vm.update { it.copy(topMenuOrder = d.topMenuOrder, topMenuNames = d.topMenuNames, topMenuHidden = d.topMenuHidden, topMenuStyle = d.topMenuStyle, topMenuDim = d.topMenuDim, topMenuOpenOnHighlight = d.topMenuOpenOnHighlight) }
     }
     }
 }
 
-/** Appearance › App › Home (glass themes): a switch per row. */
+/** Settings › Home (glass themes): each row under its own heading, shown or not and its position; then the preview. */
 @Composable
 fun HomeRows(vm: SettingsViewModel, first: FocusRequester) {
     val s by vm.settings.collectAsState()
     val order = org.imdtv.iptvtv.data.settings.homeRowOrder(s.homeOrder)
     val titles = org.imdtv.iptvtv.data.settings.HOME_ROWS.toMap()
     val names = order.map { stringResource(titles.getValue(it)) }
-    // In Home's order (Multi-Watch's card last, where it always sits); each row: shown or not, and its position.
+    // In Home's order (Multi-Watch's card last, where it always sits). Keyed by row, so a moved row's focus goes with it.
     (order + "multiview").forEachIndexed { i, key ->
         androidx.compose.runtime.key(key) {
-            SwitchRow(stringResource(titles.getValue(key)), stringResource(R.string.set_a_home_row_expl), key !in s.homeHidden, if (i == 0) Modifier.focusRequester(first) else Modifier) { on ->
+            SettingsHeading(stringResource(titles.getValue(key)), top = i > 0)
+            SwitchRow(stringResource(R.string.set_a_home_show), stringResource(R.string.set_a_home_row_expl), key !in s.homeHidden, if (i == 0) Modifier.focusRequester(first) else Modifier) { on ->
                 vm.update { it.copy(homeHidden = if (on) it.homeHidden - key else it.homeHidden + key) }
             }
             if (key in order) ChoiceRow(stringResource(R.string.set_a_top_position), stringResource(R.string.set_a_home_position_expl, i + 1, order.size), order.indices.toList(), i,
-                { n -> "${n + 1}  ${names[n]}" }, Modifier.padding(start = 24.dp)) { to -> vm.update { it.copy(homeOrder = org.imdtv.iptvtv.data.settings.moveHomeRow(it.homeOrder, key, to)) } }
+                { n -> "${n + 1}  ${names[n]}" }) { to -> vm.update { it.copy(homeOrder = org.imdtv.iptvtv.data.settings.moveHomeRow(it.homeOrder, key, to)) } }
         }
     }
     // Home's preview follows the guide's Autoplay on Scroll: the same switch, shown here too so it can be found.
+    SettingsHeading(R.string.set_h_playing)
     SwitchRow(stringResource(R.string.set_b_autoplay_title), stringResource(R.string.set_b_autoplay_expl), s.autoplayOnScroll) { on -> vm.update { it.copy(autoplayOnScroll = on) } }
 }
 

@@ -430,6 +430,7 @@
     <string name="home_multiview_card">Crea tu propio Multi-Watch</string>
     <string name="set_a_page_home">Inicio</string>
     <string name="set_a_page_home_expl">Qué filas muestra Inicio</string>
+    <string name="set_a_home_show">Mostrar en Inicio</string>
     <string name="set_a_home_row_expl">Se muestra en Inicio cuando tiene contenido</string>
     <string name="multi_create_title">Crea tu propio Multi-Watch</string>
     <string name="multi_create_sub">Elige hasta %1$d canales</string>

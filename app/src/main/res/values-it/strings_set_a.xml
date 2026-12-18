@@ -430,6 +430,7 @@
     <string name="home_multiview_card">Crea il tuo Multi-Watch</string>
     <string name="set_a_page_home">Home</string>
     <string name="set_a_page_home_expl">Quali righe mostra la Home</string>
+    <string name="set_a_home_show">Mostra nella Home</string>
     <string name="set_a_home_row_expl">Mostrata nella Home quando contiene qualcosa</string>
     <string name="multi_create_title">Crea il tuo Multi-Watch</string>
     <string name="multi_create_sub">Scegli fino a %1$d canali</string>

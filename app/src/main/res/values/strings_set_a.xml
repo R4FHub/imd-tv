@@ -434,6 +434,7 @@
     <string name="home_multiview_card">Create your own Multi-Watch</string>
     <string name="set_a_page_home">Home</string>
     <string name="set_a_page_home_expl">Which rows the Home page shows</string>
+    <string name="set_a_home_show">Show on Home</string>
     <string name="set_a_home_row_expl">Shown on Home when it has something in it</string>
     <string name="multi_create_title">Create your own Multi-Watch</string>
     <string name="multi_create_sub">Choose up to %1$d channels</string>

@@ -430,6 +430,7 @@
     <string name="home_multiview_card">Kendi Multi-Watch\'ını oluştur</string>
     <string name="set_a_page_home">Ana Sayfa</string>
     <string name="set_a_page_home_expl">Ana Sayfa\'nın gösterdiği satırlar</string>
+    <string name="set_a_home_show">Ana sayfada göster</string>
     <string name="set_a_home_row_expl">İçinde bir şey olduğunda Ana Sayfa\'da gösterilir</string>
     <string name="multi_create_title">Kendi Multi-Watch\'ını oluştur</string>
     <string name="multi_create_sub">En fazla %1$d kanal seç</string>

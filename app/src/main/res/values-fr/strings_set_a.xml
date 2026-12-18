@@ -430,6 +430,7 @@
     <string name="home_multiview_card">Créez votre propre Multi-Watch</string>
     <string name="set_a_page_home">Accueil</string>
     <string name="set_a_page_home_expl">Les rangées affichées sur l\'Accueil</string>
+    <string name="set_a_home_show">Afficher sur l\'accueil</string>
     <string name="set_a_home_row_expl">Affiché sur l\'Accueil quand il y a du contenu</string>
     <string name="multi_create_title">Créez votre propre Multi-Watch</string>
     <string name="multi_create_sub">Choisissez jusqu\'à %1$d chaînes</string>

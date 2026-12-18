@@ -430,6 +430,7 @@
     <string name="home_multiview_card">Eigenes Multi-Watch erstellen</string>
     <string name="set_a_page_home">Start</string>
     <string name="set_a_page_home_expl">Welche Reihen die Startseite zeigt</string>
+    <string name="set_a_home_show">Auf Home anzeigen</string>
     <string name="set_a_home_row_expl">Wird auf der Startseite angezeigt, wenn etwas drin ist</string>
     <string name="multi_create_title">Eigenes Multi-Watch erstellen</string>
     <string name="multi_create_sub">Bis zu %1$d Sender wählen</string>

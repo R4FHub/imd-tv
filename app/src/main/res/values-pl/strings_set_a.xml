@@ -452,6 +452,7 @@
     <string name="home_multiview_card">Utwórz własny Multi-Watch</string>
     <string name="set_a_page_home">Start</string>
     <string name="set_a_page_home_expl">Które rzędy pokazuje Start</string>
+    <string name="set_a_home_show">Pokaż na stronie głównej</string>
     <string name="set_a_home_row_expl">Pokazywane na Starcie, gdy coś zawiera</string>
     <string name="multi_create_title">Utwórz własny Multi-Watch</string>
     <string name="multi_create_sub">Wybierz do %1$d kanałów</string>

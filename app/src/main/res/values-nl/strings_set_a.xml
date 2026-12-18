@@ -430,6 +430,7 @@
     <string name="home_multiview_card">Maak je eigen Multi-Watch</string>
     <string name="set_a_page_home">Start</string>
     <string name="set_a_page_home_expl">Welke rijen Start toont</string>
+    <string name="set_a_home_show">Tonen op Home</string>
     <string name="set_a_home_row_expl">Wordt op Start getoond als er iets in staat</string>
     <string name="multi_create_title">Maak je eigen Multi-Watch</string>
     <string name="multi_create_sub">Kies maximaal %1$d zenders</string>
