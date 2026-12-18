@@ -27,8 +27,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.compose.ui.input.key.type
+import kotlinx.coroutines.sync.withPermit
+import kotlinx.coroutines.launch
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.focus.FocusRequester
@@ -102,6 +102,7 @@ fun HomeScreen(live: LiveViewModel, vod: VodViewModel, sports: SportsViewModel, 
     // Sport On Now: SportsHub's games, asked for while Home is open (as SportsHub does), each with the channel showing it.
     // Starts from the last visit's games, so the row doesn't vanish and pop back each time Home opens.
     var sport by remember { mutableStateOf(sports.homeSport) }
+    var sportDone by remember { mutableStateOf(false) }
     val sportOn = settings.sportsTab && "sport" !in hidden
     if (sportOn) {
         LaunchedEffect(Unit) { sports.poll(sports.gameSports(), 0, strip) }
@@ -110,14 +111,19 @@ fun HomeScreen(live: LiveViewModel, vod: VodViewModel, sports: SportsViewModel, 
         // Keyed by which games are playing, not each minute's score update: a lookup slower than a minute never finished,
         // and only the first 10 were looked up, so a game SportsHub showed could be missing (user, 18 Dec). Every game playing
         // is looked up (SportsHub's own lookups are cached), each card added as its channel is found.
-        LaunchedEffect(playing.map { it.id }) {
+        LaunchedEffect(games == null, playing.map { it.id }) {
             val found = ArrayList<OnTv>()
-            for (g in playing) {
-                val on = sports.onTv(g, strip) ?: continue
-                if (found.none { it.ch.id == on.ch.id }) { found += on; sport = found + sport.filter { o -> found.none { it.ch.id == o.ch.id } } } // last visit's cards stay until the lookup ends
+            // Four at a time (about 1.5 s each, one after another, made the row "take ages", user 18 Dec); cards keep the games' order.
+            val slots = kotlinx.coroutines.sync.Semaphore(4)
+            val results = arrayOfNulls<OnTv>(playing.size)
+            kotlinx.coroutines.coroutineScope {
+                playing.forEachIndexed { i, g -> launch { slots.withPermit { results[i] = sports.onTv(g, strip) }
+                    results.filterNotNull().distinctBy { it.ch.id }.let { now -> found.clear(); found += now }
+                    sport = found + sport.filter { o -> found.none { it.ch.id == o.ch.id } } } } // last visit's cards stay until the lookup ends
             }
             sport = found.toList()
             sports.homeSport = sport
+            if (games != null) sportDone = true
             live.extraHomeChannels.value = sport.map { it.ch }
         }
     }
@@ -150,13 +156,17 @@ fun HomeScreen(live: LiveViewModel, vod: VodViewModel, sports: SportsViewModel, 
     val targetRow = rows.indexOfFirst { r -> target?.startsWith(r.key + ":") == true }.takeIf { it >= 0 } ?: if (target == "multiview") rows.size else 0
     // Rows arrive at different times (Sport On Now last): until a key is pressed, focus follows the target as they do,
     // so a fresh Home always starts on its top row (user, 18 Dec: it started on whichever row loaded first).
-    var touched by remember { mutableStateOf(false) }
-    LaunchedEffect(loaded, target) { if (loaded && !touched) { col.scrollToItem(targetRow); androidx.compose.runtime.withFrameNanos { }; runCatching { first.requestFocus() } } }
+    // Rows arrive over seconds (Sport On Now last, after SportsHub's lookups): they show together once all are in, or after
+    // 4 s at most, and focus is placed once; a row arriving later slots in without moving it (user's recording, 18 Dec).
+    var waited by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { delay(4_000); waited = true }
+    val settled = loaded && (sportDone || !sportOn || waited) || waited
+    LaunchedEffect(settled) { if (settled) { col.scrollToItem(targetRow); androidx.compose.runtime.withFrameNanos { }; runCatching { first.requestFocus() } } }
 
     val backdrop = LocalGlassBackdrop.current
     val colors = LocalTheme.current.colors
     var screen by remember { mutableStateOf(Size.Zero) }
-    Box(Modifier.fillMaxSize().onPreviewKeyEvent { if (it.type == androidx.compose.ui.input.key.KeyEventType.KeyDown) touched = true; false }.onSizeChanged { screen = Size(it.width.toFloat(), it.height.toFloat()) }.drawWithCache {
+    Box(Modifier.fillMaxSize().onSizeChanged { screen = Size(it.width.toFloat(), it.height.toFloat()) }.drawWithCache {
         val img = backdrop?.sharp ?: backgroundBitmap(colors, this, size, Offset.Zero, size)
         onDrawBehind { drawImage(img) }
     }) {
@@ -167,10 +177,10 @@ fun HomeScreen(live: LiveViewModel, vod: VodViewModel, sports: SportsViewModel, 
         HomeHero(hero, heroCh, progs, now, strip, vod, Modifier.padding(start = 24.dp, top = 84.dp).width(520.dp))
 
         LazyColumn(Modifier.padding(top = 260.dp).fillMaxSize(), col, contentPadding = PaddingValues(bottom = 120.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            if (loaded && rows.isEmpty()) item("empty") {
+            if (settled && rows.isEmpty()) item("empty") {
                 Text(stringResource(R.string.q_home_empty), fontSize = 14.sp, color = Color.White, modifier = Modifier.padding(start = 24.dp, top = 8.dp, end = 40.dp))
             }
-            rows.forEach { r ->
+            if (settled) rows.forEach { r ->
                 item(r.key) {
                     RowTitle(stringResource(r.title))
                     val size = maxOf(r.channels.size, r.posters.size)
@@ -189,7 +199,7 @@ fun HomeScreen(live: LiveViewModel, vod: VodViewModel, sports: SportsViewModel, 
                     }
                 }
             }
-            if (multi) item("multiview") {
+            if (multi && settled) item("multiview") {
                 RowTitle(stringResource(R.string.home_row_multiview))
                 FocusBox(onClick = { live.homeKey = "multiview"; onMultiWatch() }, onFocused = { hero = null },
                     modifier = Modifier.padding(start = 24.dp, top = 6.dp, bottom = 6.dp).then(if (target == "multiview") Modifier.focusRequester(first) else Modifier)) { f ->
