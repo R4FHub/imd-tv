@@ -215,4 +215,23 @@
     <string name="vod_next_episode">Sonraki bölüm</string>
     <string name="vod_recently_added">Son eklenenler</string>
     <string name="vod_rec_notice_scheduled_over">%1$s planlandı, %2$s %3$s. Listenin aynı anda izin verdiğinden fazla kayıtla çakışıyor.</string>
+    <string name="vod_rule_title">Diziler ve anahtar kelimeler</string>
+    <string name="vod_rule_expl">Bir dizinin her yeni bölümünü veya başlığında kelimelerin geçen her programı kaydeder</string>
+    <string name="vod_rule_add">Anahtar kelime ekle</string>
+    <string name="vod_rule_hint">Program başlığındaki kelimeler</string>
+    <string name="vod_rule_this_channel">Yalnızca bu kanal</string>
+    <string name="vod_rule_any_channel">Herhangi bir kanal</string>
+    <string name="vod_rule_all_categories">Tüm kategoriler</string>
+    <string name="vod_rule_categories">Seçilen kategoriler: %1$d</string>
+    <string name="vod_rule_pick">Bu kategorilerde ara</string>
+    <string name="vod_rule_delete">Artık kaydetme</string>
+    <string name="vod_rule_saved">%1$s: yeni bölümler kaydedilecek. Şu an planlanan: %2$d</string>
+    <string name="vod_rec_h_scheduled">Planlanan</string>
+    <string name="vod_rec_h_recorded">Kaydedilen</string>
+    <string name="vod_rec_over_limit">Listenin izin verdiğinden fazla kayıtla çakışıyor</string>
+    <string name="vod_rec_change_times">Saatleri değiştir</string>
+    <string name="vod_rec_start_earlier">5 dk erken başla</string>
+    <string name="vod_rec_start_later">5 dk geç başla</string>
+    <string name="vod_rec_end_earlier">5 dk erken bitir</string>
+    <string name="vod_rec_end_later">5 dk geç bitir</string>
 </resources>

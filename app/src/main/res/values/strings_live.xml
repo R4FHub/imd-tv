@@ -195,4 +195,9 @@
     <string name="multi_leave_title">Leave Multi-Watch?</string>
     <string name="multi_leave_close">Close Multi-Watch</string>
     <string name="multi_leave_keep">Keep for later</string>
+    <string name="live_menu_series">Record series</string>
+    <string name="live_menu_series_title">Record series: %1$s</string>
+    <string name="live_menu_timed">Record at a set time</string>
+    <string name="live_menu_timed_start">Start recording at</string>
+    <string name="live_menu_timed_length">From %1$s, record for</string>
 </resources>

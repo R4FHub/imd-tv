@@ -114,8 +114,28 @@ class SmbStore(private val s: SmbSettings) : RecordingStore {
 
     override fun delete(location: String) {
         val (server, share, path) = parseSmbLocation(location) ?: return
-        connectShare(s, server, share).use { it.share.rm(path.replace('/', '\\')) }
+        connectShare(s, server, share).use {
+            val ts = path.replace('/', '\\')
+            it.share.rm(ts)
+            runCatching { if (it.share.fileExists(infoName(ts))) it.share.rm(infoName(ts)) }
+        }
     }
+
+    override fun writeInfo(location: String, text: String) {
+        val (server, share, path) = parseSmbLocation(location) ?: return
+        connectShare(s, server, share).use { c -> c.share.create(infoName(path.replace('/', '\\'))).use { f -> f.outputStream.use { it.write(text.toByteArray()) } } }
+    }
+
+    /** The details beside the recordings [names] (.ts), by recording; one without a readable file is left out. */
+    fun readInfos(names: List<String>): Map<String, RecordingInfo> = runCatching { connectShare(s).use { c ->
+        val there = c.share.list(s.folder.trim('/', '\\').replace('/', '\\')).mapTo(HashSet()) { it.fileName }
+        names.filter { infoName(it) in there }.mapNotNull { n ->
+            runCatching {
+                c.share.openFile(pathIn(s.folder, infoName(n)), setOf(AccessMask.GENERIC_READ), null, SMB2ShareAccess.ALL, SMB2CreateDisposition.FILE_OPEN,
+                    setOf(SMB2CreateOptions.FILE_NON_DIRECTORY_FILE)).use { f -> f.inputStream.use { it.readBytes().decodeToString() } }
+            }.getOrNull()?.let(::parseInfo)?.let { n to it }
+        }.toMap()
+    } }.getOrDefault(emptyMap())
 
     /** #155: the .ts files in the recordings folder, other boxes' included (empty when it can't be read). */
     fun listTs(): List<String> = runCatching { connectShare(s).use { c ->

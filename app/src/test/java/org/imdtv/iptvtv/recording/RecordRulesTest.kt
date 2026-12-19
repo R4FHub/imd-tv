@@ -99,9 +99,17 @@ class RecordRulesTest {
         assertEquals(listOf(now + 5 * HOUR to now + 5 * HOUR + 30 * MIN), rows().map { it.scheduledStart to it.scheduledEnd })
     }
 
-    @Test fun aGeneralDescriptionDoesNotMakeARepeat() {
-        fun p(day: Int, d: String) = GuideProgramme("News", d, null, day * DAY, day * DAY + HOUR)
-        val general = generalDescriptions(listOf(p(1, "The latest."), p(2, "The latest."), p(3, "The latest."), p(1, "Special"), p(2, "Special")), ZoneOffset.UTC)
+    @Test fun aNewsChannelAllDayIsNotOneEpisode() = runTest {
+        val r = rules()
+        guide = (1..5).map { hit(one, it * HOUR, ep = ".139.", desc = "Round-up.") } + listOf(hit(two, HOUR, title = "Other", desc = "x"))
+        r.save(series())
+        assertEquals(5, rows().size)
+    }
+
+    @Test fun aGeneralDescriptionDoesNotMakeARepeat() = runTest {
+        rules()
+        fun p(day: Int, d: String) = GuideHit(one, GuideProgramme("News", d, null, day * DAY, day * DAY + HOUR))
+        val general = generalDetails(listOf(p(1, "The latest."), p(2, "The latest."), p(3, "The latest."), p(1, "Special"), p(2, "Special")), ZoneOffset.UTC)
         assertEquals(setOf("the latest."), general)
         assertNotEquals(episodeKey("News", null, "The latest.", 1, general), episodeKey("News", null, "The latest.", 2, general))
         assertEquals(episodeKey("News", null, "Special", 1, general), episodeKey("news ", null, "special", 2, general))
@@ -113,5 +121,9 @@ class RecordRulesTest {
         assertEquals(setOf(1L, 2L, 3L), overLimit(rows) { 1 })
         assertEquals(emptySet<Long>(), overLimit(rows) { 2 }) // 1 and 3 never run together
         assertEquals(emptySet<Long>(), overLimit(rows) { null })
+    }
+
+    @Test fun episodeNumbersReadAsPeopleWriteThem() {
+        assertEquals(listOf("S2 E5", "E140", "S3", "S01E02", "12", ""), listOf("1.4.0/1", ".139.", "2..", "S01E02", "12", "..").map(::episodeLabel))
     }
 }

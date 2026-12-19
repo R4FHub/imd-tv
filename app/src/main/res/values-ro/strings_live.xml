@@ -198,4 +198,9 @@
     <string name="multi_leave_title">Ieși din Multi-Watch?</string>
     <string name="multi_leave_close">Închide Multi-Watch</string>
     <string name="multi_leave_keep">Păstrează pentru mai târziu</string>
+    <string name="live_menu_series">Înregistrează serialul</string>
+    <string name="live_menu_series_title">Înregistrează serialul: %1$s</string>
+    <string name="live_menu_timed">Înregistrează la o oră fixă</string>
+    <string name="live_menu_timed_start">Începe înregistrarea la</string>
+    <string name="live_menu_timed_length">De la %1$s, înregistrează timp de</string>
 </resources>

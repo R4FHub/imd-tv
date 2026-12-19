@@ -46,6 +46,7 @@ fun RecordingGroupRows(vm: SettingsViewModel, first: Modifier) {
     val context = LocalContext.current
     var info by remember { mutableStateOf(false) }
     var confirmOff by remember { mutableStateOf(false) }
+    var rules by remember { mutableStateOf(false) }
     var free by remember { mutableStateOf<Long?>(null) }
     val drives = remember(s.recordTo, s.shiftTo) { usbDirs(context) }
     val str = { id: Int -> context.getString(id) }
@@ -62,6 +63,7 @@ fun RecordingGroupRows(vm: SettingsViewModel, first: Modifier) {
     if (s.recordingOn) ChoiceRow(stringResource(R.string.vod_rec_save_recordings_to), stringResource(R.string.vod_rec_save_to_expl), RecStorage.entries, s.recordTo, storeLabel, default = AppSettings().recordTo) { to ->
         if (to == RecStorage.USB && drives.isEmpty()) vm.notice(str(R.string.vod_rec_plug_usb)) else vm.update { it.copy(recordTo = to) }
     }
+    if (s.recordingOn) SettingRow(stringResource(R.string.vod_rule_title), stringResource(R.string.vod_rule_expl), null) { rules = true }
     SettingsHeading(R.string.set_h_live_pause)
     ChoiceRow(stringResource(R.string.set_b_timeshift), stringResource(R.string.set_b_timeshift_expl), listOf(0, 15, 30, 60), s.timeshiftMinutes,
         { if (it == 0) stringResource(R.string.set_b_off) else stringResource(R.string.set_b_timeshift_min, it) },
@@ -87,6 +89,7 @@ fun RecordingGroupRows(vm: SettingsViewModel, first: Modifier) {
         }
     }
 
+    if (rules) RecordRulesMenu { rules = false }
     if (info) MenuFrame(stringResource(R.string.vod_rec_before_title), onDismiss = { info = false }) { f ->
         Text(stringResource(R.string.vod_rec_info), fontSize = 14.sp, color = Color.White, modifier = Modifier.padding(bottom = 10.dp))
         MenuItem(stringResource(R.string.vod_ok), Modifier.focusRequester(f)) { info = false; vm.update { it.copy(recordingOn = true) } }

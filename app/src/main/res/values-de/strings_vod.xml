@@ -215,4 +215,23 @@
     <string name="vod_next_episode">Nächste Folge</string>
     <string name="vod_recently_added">Neu hinzugefügt</string>
     <string name="vod_rec_notice_scheduled_over">%1$s geplant, %2$s %3$s. Es überschneidet sich mit mehr Aufnahmen, als deine Playlist gleichzeitig erlaubt.</string>
+    <string name="vod_rule_title">Serien und Stichwörter</string>
+    <string name="vod_rule_expl">Nimmt jede neue Folge einer Serie auf oder jede Sendung mit deinen Wörtern im Titel</string>
+    <string name="vod_rule_add">Stichwort hinzufügen</string>
+    <string name="vod_rule_hint">Wörter im Titel der Sendung</string>
+    <string name="vod_rule_this_channel">Nur dieser Sender</string>
+    <string name="vod_rule_any_channel">Jeder Sender</string>
+    <string name="vod_rule_all_categories">Alle Kategorien</string>
+    <string name="vod_rule_categories">Gewählte Kategorien: %1$d</string>
+    <string name="vod_rule_pick">In diesen Kategorien suchen</string>
+    <string name="vod_rule_delete">Nicht mehr aufnehmen</string>
+    <string name="vod_rule_saved">%1$s: Neue Folgen werden aufgenommen. Jetzt geplant: %2$d</string>
+    <string name="vod_rec_h_scheduled">Geplant</string>
+    <string name="vod_rec_h_recorded">Aufgenommen</string>
+    <string name="vod_rec_over_limit">Überschneidet sich mit mehr Aufnahmen, als deine Playlist gleichzeitig erlaubt</string>
+    <string name="vod_rec_change_times">Zeiten ändern</string>
+    <string name="vod_rec_start_earlier">5 Min. früher beginnen</string>
+    <string name="vod_rec_start_later">5 Min. später beginnen</string>
+    <string name="vod_rec_end_earlier">5 Min. früher enden</string>
+    <string name="vod_rec_end_later">5 Min. später enden</string>
 </resources>

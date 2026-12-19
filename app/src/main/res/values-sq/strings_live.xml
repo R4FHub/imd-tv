@@ -198,4 +198,9 @@
     <string name="multi_leave_title">Të dalësh nga Multi-Watch?</string>
     <string name="multi_leave_close">Mbyll Multi-Watch</string>
     <string name="multi_leave_keep">Ruaje për më vonë</string>
+    <string name="live_menu_series">Regjistro serialin</string>
+    <string name="live_menu_series_title">Regjistro serialin: %1$s</string>
+    <string name="live_menu_timed">Regjistro në një orë të caktuar</string>
+    <string name="live_menu_timed_start">Fillo regjistrimin në</string>
+    <string name="live_menu_timed_length">Nga %1$s, regjistro për</string>
 </resources>

@@ -33,4 +33,17 @@ class RecordingStoreTest {
         assertEquals("About 0.5 GB free ≈ 15 min HD", freeSpaceText(ctx, 500_000_000))
         assertEquals("Free space unknown", freeSpaceText(ctx, null))
     }
+
+    @Test fun infoFileSitsBesideTheRecordingAndGoesWithIt() {
+        val store = FileStore(RecStorage.INTERNAL, File(tmp.root, "info"))
+        val (a, out) = store.create("BBC - News - x.ts"); out.use { it.write(1) }
+        val r = RecordingEntity(providerId = 1, channelId = 1, channelName = "BBC", channelLogo = null, title = "News", description = "Élection \"special\"",
+            scheduledStart = 1, scheduledEnd = 2, programmeStart = null, episodeNum = "S1 E2")
+        store.writeInfo(a, infoText(r))
+        val f = File(tmp.root, "info/BBC - News - x.info")
+        assertEquals(RecordingInfo("News", "BBC", "S1 E2", "Élection \"special\"", 1, 2), parseInfo(f.readText()))
+        assertEquals(null, parseInfo(f.readText().take(20)))
+        store.delete(a)
+        assertFalse(f.exists())
+    }
 }

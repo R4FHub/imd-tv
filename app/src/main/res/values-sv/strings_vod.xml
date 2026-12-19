@@ -215,4 +215,23 @@
     <string name="vod_next_episode">Nästa avsnitt</string>
     <string name="vod_recently_added">Nyligen tillagt</string>
     <string name="vod_rec_notice_scheduled_over">%1$s schemalagt, %2$s %3$s. Det överlappar fler inspelningar än din spellista tillåter samtidigt.</string>
+    <string name="vod_rule_title">Serier och sökord</string>
+    <string name="vod_rule_expl">Spelar in varje nytt avsnitt av en serie, eller varje program med dina ord i titeln</string>
+    <string name="vod_rule_add">Lägg till sökord</string>
+    <string name="vod_rule_hint">Ord i programmets titel</string>
+    <string name="vod_rule_this_channel">Bara den här kanalen</string>
+    <string name="vod_rule_any_channel">Alla kanaler</string>
+    <string name="vod_rule_all_categories">Alla kategorier</string>
+    <string name="vod_rule_categories">Valda kategorier: %1$d</string>
+    <string name="vod_rule_pick">Sök i de här kategorierna</string>
+    <string name="vod_rule_delete">Sluta spela in detta</string>
+    <string name="vod_rule_saved">%1$s: nya avsnitt spelas in. Schemalagda nu: %2$d</string>
+    <string name="vod_rec_h_scheduled">Schemalagda</string>
+    <string name="vod_rec_h_recorded">Inspelade</string>
+    <string name="vod_rec_over_limit">Överlappar fler inspelningar än din spellista tillåter</string>
+    <string name="vod_rec_change_times">Ändra tider</string>
+    <string name="vod_rec_start_earlier">Börja 5 min tidigare</string>
+    <string name="vod_rec_start_later">Börja 5 min senare</string>
+    <string name="vod_rec_end_earlier">Sluta 5 min tidigare</string>
+    <string name="vod_rec_end_later">Sluta 5 min senare</string>
 </resources>

@@ -205,4 +205,23 @@
     <string name="vod_next_episode">Volgende aflevering</string>
     <string name="vod_recently_added">Recent toegevoegd</string>
     <string name="vod_rec_notice_scheduled_over">%1$s gepland, %2$s %3$s. Het overlapt met meer opnames dan je afspeellijst tegelijk toestaat.</string>
+    <string name="vod_rule_title">Series en trefwoorden</string>
+    <string name="vod_rule_expl">Neemt elke nieuwe aflevering van een serie op, of elk programma met jouw woorden in de titel</string>
+    <string name="vod_rule_add">Trefwoord toevoegen</string>
+    <string name="vod_rule_hint">Woorden in de titel van het programma</string>
+    <string name="vod_rule_this_channel">Alleen deze zender</string>
+    <string name="vod_rule_any_channel">Elke zender</string>
+    <string name="vod_rule_all_categories">Alle categorieën</string>
+    <string name="vod_rule_categories">Gekozen categorieën: %1$d</string>
+    <string name="vod_rule_pick">In deze categorieën zoeken</string>
+    <string name="vod_rule_delete">Niet meer opnemen</string>
+    <string name="vod_rule_saved">%1$s: nieuwe afleveringen worden opgenomen. Nu gepland: %2$d</string>
+    <string name="vod_rec_h_scheduled">Gepland</string>
+    <string name="vod_rec_h_recorded">Opgenomen</string>
+    <string name="vod_rec_over_limit">Overlapt met meer opnames dan je afspeellijst tegelijk toestaat</string>
+    <string name="vod_rec_change_times">Tijden wijzigen</string>
+    <string name="vod_rec_start_earlier">5 min eerder beginnen</string>
+    <string name="vod_rec_start_later">5 min later beginnen</string>
+    <string name="vod_rec_end_earlier">5 min eerder stoppen</string>
+    <string name="vod_rec_end_later">5 min later stoppen</string>
 </resources>

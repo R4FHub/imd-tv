@@ -226,4 +226,23 @@
     <string name="vod_next_episode">Épisode suivant</string>
     <string name="vod_recently_added">Ajouts récents</string>
     <string name="vod_rec_notice_scheduled_over">%1$s programmé, %2$s %3$s. Il chevauche plus d’enregistrements que votre playlist n’en permet à la fois.</string>
+    <string name="vod_rule_title">Séries et mots-clés</string>
+    <string name="vod_rule_expl">Enregistre chaque nouvel épisode d’une série, ou chaque programme avec vos mots dans le titre</string>
+    <string name="vod_rule_add">Ajouter un mot-clé</string>
+    <string name="vod_rule_hint">Mots dans le titre du programme</string>
+    <string name="vod_rule_this_channel">Cette chaîne uniquement</string>
+    <string name="vod_rule_any_channel">Toutes les chaînes</string>
+    <string name="vod_rule_all_categories">Toutes les catégories</string>
+    <string name="vod_rule_categories">Catégories choisies : %1$d</string>
+    <string name="vod_rule_pick">Chercher dans ces catégories</string>
+    <string name="vod_rule_delete">Ne plus l’enregistrer</string>
+    <string name="vod_rule_saved">%1$s : les nouveaux épisodes seront enregistrés. Programmés : %2$d</string>
+    <string name="vod_rec_h_scheduled">Programmés</string>
+    <string name="vod_rec_h_recorded">Enregistrés</string>
+    <string name="vod_rec_over_limit">Chevauche plus d’enregistrements que votre playlist n’en permet à la fois</string>
+    <string name="vod_rec_change_times">Modifier les heures</string>
+    <string name="vod_rec_start_earlier">Commencer 5 min plus tôt</string>
+    <string name="vod_rec_start_later">Commencer 5 min plus tard</string>
+    <string name="vod_rec_end_earlier">Finir 5 min plus tôt</string>
+    <string name="vod_rec_end_later">Finir 5 min plus tard</string>
 </resources>

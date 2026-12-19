@@ -57,19 +57,29 @@ private fun norm(s: String) = s.trim().lowercase().replace(Regex("\\s+"), " ")
 
 /**
  * Which episode this is: by its number, else its description, else only its start time (so it's never taken for a repeat).
- * [general]: descriptions that say nothing about the episode, see [generalDescriptions].
+ * [general]: numbers and descriptions that say nothing about the episode, see [generalDetails].
  */
 fun episodeKey(title: String, episodeNum: String?, desc: String?, start: Long, general: Set<String> = emptySet()): String =
-    norm(title) + "|" + when {
-        episodeNum != null && episodeNum.any { it.isDigit() } -> norm(episodeNum)
-        !desc.isNullOrBlank() && norm(desc) !in general -> norm(desc)
-        else -> "@$start"
-    }
+    norm(title) + "|" + (listOfNotNull(episodeNum?.takeIf { n -> n.any { it.isDigit() } }, desc).map(::norm).firstOrNull { it.isNotEmpty() && it !in general } ?: "@$start")
 
-/** Descriptions one title shows on three or more days ("The latest news."): they don't tell its episodes apart. */
-fun generalDescriptions(ps: List<GuideProgramme>, zone: ZoneId = ZoneId.systemDefault()): Set<String> =
-    ps.filter { !it.desc.isNullOrBlank() }.groupBy { norm(it.title) to norm(it.desc!!) }
-        .filterValues { l -> l.distinctBy { Instant.ofEpochMilli(it.start).atZone(zone).toLocalDate() }.size >= 3 }.keys.mapTo(HashSet()) { it.second }
+/**
+ * Numbers and descriptions that don't tell a title's episodes apart: four or more times on one channel (a news channel all
+ * day), and for a description ("The latest news.") also on three or more days.
+ */
+fun generalDetails(hits: List<GuideHit>, zone: ZoneId = ZoneId.systemDefault()): Set<String> {
+    fun repeated(of: (GuideProgramme) -> String?, days: Int) = hits.filter { !of(it.p).isNullOrBlank() }.groupBy { norm(it.p.title) to norm(of(it.p)!!) }
+        .filterValues { l -> l.distinctBy { Instant.ofEpochMilli(it.p.start).atZone(zone).toLocalDate() }.size >= days || l.groupBy { it.ch.id }.values.any { it.size >= 4 } }
+        .keys.map { it.second }
+    return (repeated({ it.episodeNum }, Int.MAX_VALUE) + repeated({ it.desc }, 3)).toSet()
+}
+
+private val XMLTV_NS = Regex("""\s*(\d*)[^.]*\.\s*(\d*)[^.]*(\..*)?""")
+
+/** A guide's episode number as people read it: XMLTV's "1.4.0/1" (counted from 0) is S2 E5; any other form stays as it is. */
+fun episodeLabel(num: String): String {
+    val (s, e) = XMLTV_NS.matchEntire(num)?.destructured ?: return num
+    return listOfNotNull(s.toIntOrNull()?.let { "S${it + 1}" }, e.toIntOrNull()?.let { "E${it + 1}" }).joinToString(" ")
+}
 
 /** The waiting or running recordings that overlap more channels than their login's stream limit allows (null = unknown). */
 fun overLimit(rows: List<RecordingEntity>, limit: (providerId: Long) -> Int?): Set<Long> = rows.filter { r ->
@@ -109,6 +119,9 @@ class RecordRules(
             dao.upsert(r)
         }
         apply()
+        val id = r.id.takeIf { it != 0L } ?: dao.all().last().id
+        val n = db.recordingDao().withStatus(RecStatus.SCHEDULED).count { it.ruleId == id }
+        recordings.prompt.value = Prompt.Notice("${r.text}: $n scheduled", res = org.imdtv.iptvtv.R.string.vod_rule_saved, args = listOf(r.text, n))
     }
 
     suspend fun delete(id: Long) = lock.withLock { forgetWaiting(id); dao.delete(id) }
@@ -126,7 +139,7 @@ class RecordRules(
         val t = now()
         val hits = airings(rule).filter { it.p.start > t && it.p.start < t + AHEAD && (rule.keyword || norm(it.p.title) == norm(rule.text)) }
         if (hits.isEmpty()) return
-        val general = generalDescriptions(hits.map { it.p })
+        val general = generalDetails(hits)
         val seen = dao.seen(rule.id).toSet()
         val rows = db.recordingDao().withStatus(*RecStatus.entries.toTypedArray()).toMutableList()
         val taken = rows.filter { !it.incomplete }.mapTo(HashSet()) { it.episode(general) }

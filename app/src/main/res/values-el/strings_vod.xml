@@ -205,4 +205,23 @@
     <string name="vod_next_episode">Επόμενο επεισόδιο</string>
     <string name="vod_recently_added">Προστέθηκαν πρόσφατα</string>
     <string name="vod_rec_notice_scheduled_over">Προγραμματίστηκε: %1$s, %2$s %3$s. Συμπίπτει με περισσότερες εγγραφές από όσες επιτρέπει η λίστα σου ταυτόχρονα.</string>
+    <string name="vod_rule_title">Σειρές και λέξεις-κλειδιά</string>
+    <string name="vod_rule_expl">Γράφει κάθε νέο επεισόδιο μιας σειράς ή κάθε πρόγραμμα με τις λέξεις σου στον τίτλο</string>
+    <string name="vod_rule_add">Προσθήκη λέξης-κλειδιού</string>
+    <string name="vod_rule_hint">Λέξεις στον τίτλο του προγράμματος</string>
+    <string name="vod_rule_this_channel">Μόνο αυτό το κανάλι</string>
+    <string name="vod_rule_any_channel">Οποιοδήποτε κανάλι</string>
+    <string name="vod_rule_all_categories">Όλες οι κατηγορίες</string>
+    <string name="vod_rule_categories">Επιλεγμένες κατηγορίες: %1$d</string>
+    <string name="vod_rule_pick">Αναζήτηση σε αυτές τις κατηγορίες</string>
+    <string name="vod_rule_delete">Διακοπή αυτών των εγγραφών</string>
+    <string name="vod_rule_saved">%1$s: τα νέα επεισόδια θα γράφονται. Προγραμματισμένα τώρα: %2$d</string>
+    <string name="vod_rec_h_scheduled">Προγραμματισμένες</string>
+    <string name="vod_rec_h_recorded">Εγγεγραμμένες</string>
+    <string name="vod_rec_over_limit">Συμπίπτει με περισσότερες εγγραφές από όσες επιτρέπει η λίστα σου</string>
+    <string name="vod_rec_change_times">Αλλαγή ωρών</string>
+    <string name="vod_rec_start_earlier">Έναρξη 5 λεπτά νωρίτερα</string>
+    <string name="vod_rec_start_later">Έναρξη 5 λεπτά αργότερα</string>
+    <string name="vod_rec_end_earlier">Λήξη 5 λεπτά νωρίτερα</string>
+    <string name="vod_rec_end_later">Λήξη 5 λεπτά αργότερα</string>
 </resources>

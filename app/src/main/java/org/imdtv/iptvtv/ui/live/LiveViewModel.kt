@@ -921,6 +921,12 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
     fun recordCatchUp(ch: ChannelEntity, p: GuideProgramme) { viewModelScope.launch { c.recordings.recordCatchUp(ch, ch.displayName(strip.value), p) } }
     fun schedule(ch: ChannelEntity, p: GuideProgramme) { viewModelScope.launch { c.recordings.schedule(ch, ch.displayName(strip.value), p) } }
 
+    fun recordSeries(ch: ChannelEntity, title: String, any: Boolean) {
+        c.background.launch { c.recordRules.save(org.imdtv.iptvtv.recording.RecordRuleEntity(providerId = ch.providerId, text = title, keyword = false, channelId = ch.id, anyChannel = any)) }
+    }
+    fun recordTimed(ch: ChannelEntity, start: Long, minutes: Int) =
+        schedule(ch, GuideProgramme(ch.displayName(strip.value), null, null, start, start + minutes * 60_000L, fromName = true))
+
     /** The scheduled (or running) recording of [p] on [ch]: cancelled, or stopped if it has started. */
     fun cancelRecording(ch: ChannelEntity, p: GuideProgramme) {
         viewModelScope.launch {

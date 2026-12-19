@@ -198,4 +198,9 @@
     <string name="multi_leave_title">Uscire da Multi-Watch?</string>
     <string name="multi_leave_close">Chiudi Multi-Watch</string>
     <string name="multi_leave_keep">Tieni per dopo</string>
+    <string name="live_menu_series">Registra la serie</string>
+    <string name="live_menu_series_title">Registra la serie: %1$s</string>
+    <string name="live_menu_timed">Registra a un orario fisso</string>
+    <string name="live_menu_timed_start">Inizia a registrare alle</string>
+    <string name="live_menu_timed_length">Dalle %1$s, registra per</string>
 </resources>

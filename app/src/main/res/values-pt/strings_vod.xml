@@ -215,4 +215,23 @@
     <string name="vod_next_episode">Próximo episódio</string>
     <string name="vod_recently_added">Adicionados recentemente</string>
     <string name="vod_rec_notice_scheduled_over">Agendado %1$s, %2$s %3$s. Coincide com mais gravações do que a tua lista permite em simultâneo.</string>
+    <string name="vod_rule_title">Séries e palavras-chave</string>
+    <string name="vod_rule_expl">Grava cada episódio novo de uma série, ou cada programa com as tuas palavras no título</string>
+    <string name="vod_rule_add">Adicionar palavra-chave</string>
+    <string name="vod_rule_hint">Palavras no título do programa</string>
+    <string name="vod_rule_this_channel">Só este canal</string>
+    <string name="vod_rule_any_channel">Qualquer canal</string>
+    <string name="vod_rule_all_categories">Todas as categorias</string>
+    <string name="vod_rule_categories">Categorias escolhidas: %1$d</string>
+    <string name="vod_rule_pick">Procurar nestas categorias</string>
+    <string name="vod_rule_delete">Deixar de gravar</string>
+    <string name="vod_rule_saved">%1$s: os episódios novos serão gravados. Agendados agora: %2$d</string>
+    <string name="vod_rec_h_scheduled">Agendadas</string>
+    <string name="vod_rec_h_recorded">Gravadas</string>
+    <string name="vod_rec_over_limit">Coincide com mais gravações do que a tua lista permite</string>
+    <string name="vod_rec_change_times">Alterar horas</string>
+    <string name="vod_rec_start_earlier">Começar 5 min antes</string>
+    <string name="vod_rec_start_later">Começar 5 min depois</string>
+    <string name="vod_rec_end_earlier">Terminar 5 min antes</string>
+    <string name="vod_rec_end_later">Terminar 5 min depois</string>
 </resources>

@@ -198,4 +198,9 @@
     <string name="multi_leave_title">Multi-Watch\'tan çıkılsın mı?</string>
     <string name="multi_leave_close">Multi-Watch\'u kapat</string>
     <string name="multi_leave_keep">Sonrası için sakla</string>
+    <string name="live_menu_series">Diziyi kaydet</string>
+    <string name="live_menu_series_title">Diziyi kaydet: %1$s</string>
+    <string name="live_menu_timed">Belirli bir saatte kaydet</string>
+    <string name="live_menu_timed_start">Kayıt başlangıcı</string>
+    <string name="live_menu_timed_length">%1$s itibarıyla kayıt süresi</string>
 </resources>

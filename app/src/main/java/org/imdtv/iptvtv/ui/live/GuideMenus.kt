@@ -66,6 +66,10 @@ internal sealed interface GuideMenu {
     data object Sleep : GuideMenu
     /** OK on a later programme highlighted in the guide. */
     data class Programme(val ch: ChannelEntity, val p: org.imdtv.iptvtv.data.repo.GuideProgramme) : GuideMenu
+    /** Record every new episode of [title] (#219): on this channel or on any. */
+    data class Series(val ch: ChannelEntity, val title: String) : GuideMenu
+    /** Record at a set time, without the guide (#219): the start first, then how long. */
+    data class Timed(val ch: ChannelEntity, val start: Long?) : GuideMenu
     /** A programme in the Catch-up list, with recording on: watch it or save it (#103). */
     data class Aired(val ch: ChannelEntity, val p: org.imdtv.iptvtv.data.repo.GuideProgramme) : GuideMenu
     data class CancelRecording(val ch: ChannelEntity, val p: org.imdtv.iptvtv.data.repo.GuideProgramme) : GuideMenu
@@ -172,12 +176,32 @@ fun GuideMenus(vm: LiveViewModel, state: GuideState) {
             }) { state.menu = null }
         }
         // Back from a sub-menu returns to the channel's menu.
-        is GuideMenu.Recording -> ContextMenu(stringResource(R.string.live_menu_recording_title, m.ch.displayName(strip)), buildList {
+        is GuideMenu.Series -> ContextMenu(stringResource(R.string.live_menu_series_title, m.title), listOf(
+            stringResource(R.string.vod_rule_this_channel) to { vm.recordSeries(m.ch, m.title, any = false); state.menu = null },
+            stringResource(R.string.vod_rule_any_channel) to { vm.recordSeries(m.ch, m.title, any = true); state.menu = null },
+        )) { state.menu = null }
+        is GuideMenu.Timed -> {
+            val half = 30 * 60_000L
+            val today = org.imdtv.iptvtv.ui.dayDate(System.currentTimeMillis())
+            if (m.start == null) ContextMenu(stringResource(R.string.live_menu_timed_start), (1..48).map { i ->
+                val t = System.currentTimeMillis() / half * half + i * half
+                org.imdtv.iptvtv.ui.dayDate(t).takeIf { it != today }?.let { "$it " }.orEmpty() + org.imdtv.iptvtv.ui.clockTime(t) to { state.menu = GuideMenu.Timed(m.ch, t) }
+            }) { state.menu = GuideMenu.Recording(m.ch) }
+            else ContextMenu(stringResource(R.string.live_menu_timed_length, org.imdtv.iptvtv.ui.clockTime(m.start)), listOf(30, 60, 90, 120, 180, 240, 360).map { min ->
+                org.imdtv.iptvtv.ui.duration(min * 60_000L) to { vm.recordTimed(m.ch, m.start, min); state.menu = null } }) { state.menu = GuideMenu.Timed(m.ch, null) }
+        }
+        is GuideMenu.Recording -> {
+            val now by androidx.compose.runtime.produceState<org.imdtv.iptvtv.data.repo.GuideProgramme?>(null, m.ch) {
+                val t = System.currentTimeMillis(); value = vm.upcoming(m.ch).firstOrNull { it.start <= t && t < it.stop && !it.fromName } }
+            ContextMenu(stringResource(R.string.live_menu_recording_title, m.ch.displayName(strip)), buildList {
             val rec = recordingOnChannel[m.ch.id]
             if (rec != null) add(stringResource(R.string.live_menu_stop_recording) to { vm.stopRecording(rec); state.menu = null })
             else add(stringResource(R.string.live_menu_record_now) to { vm.recordNow(m.ch); state.menu = null })
             add(stringResource(R.string.live_menu_record_later) to { state.menu = GuideMenu.RecordLater(m.ch) })
+            add(stringResource(R.string.live_menu_timed) to { state.menu = GuideMenu.Timed(m.ch, null) })
+            now?.let { p -> add(stringResource(R.string.live_menu_series_title, p.title) to { state.menu = GuideMenu.Series(m.ch, p.title) }) }
         }) { state.menu = GuideMenu.Channel(m.ch) }
+        }
         is GuideMenu.GuideOptions -> ContextMenu(stringResource(R.string.live_menu_guide_options_title, m.ch.displayName(strip)), listOf(
             stringResource(R.string.live_menu_use_guide_from) to { state.menu = GuideMenu.UseGuideFrom(m.ch) },
             stringResource(R.string.live_menu_epg_offset, m.ch.epgOffsetMinutes?.let(::formatOffset) ?: stringResource(R.string.live_from_the_guide)) to { state.menu = GuideMenu.EpgOffset(m.ch) },
@@ -279,6 +303,7 @@ fun GuideMenus(vm: LiveViewModel, state: GuideState) {
                 if (!recordingOn) null
                 else if (marked) stringResource(R.string.live_menu_cancel_recording) to { vm.cancelRecording(m.ch, m.p); state.menu = null }
                 else stringResource(R.string.live_menu_record) to { vm.schedule(m.ch, m.p); state.menu = null },
+                if (recordingOn && !m.p.fromName) stringResource(R.string.live_menu_series) to { state.menu = GuideMenu.Series(m.ch, m.p.title) } else null,
                 // A popup shortly before the start, while the app is in front (#18).
                 if (reminded) stringResource(R.string.live_menu_cancel_reminder) to { vm.cancelReminder(m.ch, m.p); state.menu = null }
                 else stringResource(R.string.live_menu_remind) to { vm.remind(m.ch, m.p); state.menu = null },

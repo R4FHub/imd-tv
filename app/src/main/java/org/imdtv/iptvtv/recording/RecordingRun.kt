@@ -52,6 +52,8 @@ suspend fun runRecording(id: Long, db: AppDatabase, store: RecordingStore, captu
     }
     val out = Counting(raw)
     dao.update(row.copy(status = RecStatus.RECORDING, actualStart = now(), storage = store.kind, location = location))
+    // Details beside the file are extra: a recording never fails over them.
+    if (!resume) runCatching { store.writeInfo(location, infoText(row)) }.onFailure { Log.w(TAG, "no info file: $it") }
     suspend fun done(status: RecStatus, reason: String?): RecStatus {
         runCatching { out.close() }
         if (from + out.count == 0L) { runCatching { store.delete(location) }; return finish(status, reason, null, 0) }

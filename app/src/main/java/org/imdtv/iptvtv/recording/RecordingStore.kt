@@ -14,6 +14,8 @@ interface RecordingStore {
     /** A new file named [fileName] (or "… (2).ts" if taken): its location and an open stream. */
     fun create(fileName: String): Pair<String, OutputStream>
     fun delete(location: String)
+    /** The [infoName] file beside [location]. */
+    fun writeInfo(location: String, text: String)
     fun freeBytes(): Long?
     /** The file at [location], opened to add to its end (resuming a catch-up download). */
     fun append(location: String): OutputStream = throw java.io.IOException("can't add to a file here")
@@ -26,7 +28,8 @@ class FileStore(override val kind: RecStorage, private val dir: File) : Recordin
         val f = File(dir, uniqueName(fileName) { File(dir, it).exists() })
         return f.path to FileOutputStream(f)
     }
-    override fun delete(location: String) { File(location).delete() }
+    override fun delete(location: String) { File(location).delete(); File(infoName(location)).delete() }
+    override fun writeInfo(location: String, text: String) = File(infoName(location)).writeText(text)
     override fun append(location: String): OutputStream = FileOutputStream(File(location), true)
     // The box's own storage keeps 500 MB back: a recording that ran it to 64 MB left the guide unable to update (Thomson, 7 Dec).
     override fun freeBytes(): Long? = generateSequence(dir) { it.parentFile }.firstOrNull { it.exists() }?.usableSpace?.takeIf { it > 0 }

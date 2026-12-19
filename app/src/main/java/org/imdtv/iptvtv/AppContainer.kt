@@ -241,7 +241,8 @@ class AppContainer(context: Context) {
     /** Removes a recording's file wherever it is (box, USB drive or network share). */
     suspend fun deleteRecordingFile(r: org.imdtv.iptvtv.recording.RecordingEntity) = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
         val loc = r.location ?: return@withContext
-        if (loc.startsWith("smb://")) org.imdtv.iptvtv.recording.SmbStore(smbSettings(settings.settings.first())).delete(loc) else java.io.File(loc).delete()
+        if (loc.startsWith("smb://")) org.imdtv.iptvtv.recording.SmbStore(smbSettings(settings.settings.first())).delete(loc)
+        else { java.io.File(loc).delete(); java.io.File(org.imdtv.iptvtv.recording.infoName(loc)).delete() }
     }
 
     fun smbSettings(s: org.imdtv.iptvtv.data.settings.AppSettings) =

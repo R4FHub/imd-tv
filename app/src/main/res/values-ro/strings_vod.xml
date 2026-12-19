@@ -207,4 +207,23 @@
     <string name="vod_next_episode">Episodul următor</string>
     <string name="vod_recently_added">Adăugate recent</string>
     <string name="vod_rec_notice_scheduled_over">Programat %1$s, %2$s %3$s. Se suprapune cu mai multe înregistrări decât permite lista ta simultan.</string>
+    <string name="vod_rule_title">Seriale și cuvinte cheie</string>
+    <string name="vod_rule_expl">Înregistrează fiecare episod nou al unui serial sau fiecare program cu cuvintele tale în titlu</string>
+    <string name="vod_rule_add">Adaugă un cuvânt cheie</string>
+    <string name="vod_rule_hint">Cuvinte din titlul programului</string>
+    <string name="vod_rule_this_channel">Doar acest canal</string>
+    <string name="vod_rule_any_channel">Orice canal</string>
+    <string name="vod_rule_all_categories">Toate categoriile</string>
+    <string name="vod_rule_categories">Categorii alese: %1$d</string>
+    <string name="vod_rule_pick">Caută în aceste categorii</string>
+    <string name="vod_rule_delete">Nu mai înregistra</string>
+    <string name="vod_rule_saved">%1$s: episoadele noi vor fi înregistrate. Programate acum: %2$d</string>
+    <string name="vod_rec_h_scheduled">Programate</string>
+    <string name="vod_rec_h_recorded">Înregistrate</string>
+    <string name="vod_rec_over_limit">Se suprapune cu mai multe înregistrări decât permite lista ta</string>
+    <string name="vod_rec_change_times">Schimbă orele</string>
+    <string name="vod_rec_start_earlier">Începe cu 5 min mai devreme</string>
+    <string name="vod_rec_start_later">Începe cu 5 min mai târziu</string>
+    <string name="vod_rec_end_earlier">Termină cu 5 min mai devreme</string>
+    <string name="vod_rec_end_later">Termină cu 5 min mai târziu</string>
 </resources>

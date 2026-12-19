@@ -198,4 +198,9 @@
     <string name="multi_leave_title">Multi-Watch verlaten?</string>
     <string name="multi_leave_close">Multi-Watch sluiten</string>
     <string name="multi_leave_keep">Bewaren voor later</string>
+    <string name="live_menu_series">Serie opnemen</string>
+    <string name="live_menu_series_title">Serie opnemen: %1$s</string>
+    <string name="live_menu_timed">Op een vaste tijd opnemen</string>
+    <string name="live_menu_timed_start">Opname begint om</string>
+    <string name="live_menu_timed_length">Vanaf %1$s, opnemen gedurende</string>
 </resources>

@@ -226,4 +226,23 @@
     <string name="vod_next_episode">Next episode</string>
     <string name="vod_recently_added">Recently added</string>
     <string name="vod_rec_notice_scheduled_over">Scheduled %1$s, %2$s %3$s. It overlaps more recordings than your playlist allows at once.</string>
+    <string name="vod_rule_title">Series and keywords</string>
+    <string name="vod_rule_expl">Records every new episode of a series, or every programme with your words in its title</string>
+    <string name="vod_rule_add">Add a keyword</string>
+    <string name="vod_rule_hint">Words in the programme\'s title</string>
+    <string name="vod_rule_this_channel">This channel only</string>
+    <string name="vod_rule_any_channel">Any channel</string>
+    <string name="vod_rule_all_categories">All categories</string>
+    <string name="vod_rule_categories">Categories chosen: %1$d</string>
+    <string name="vod_rule_pick">Look in these categories</string>
+    <string name="vod_rule_delete">Stop recording this</string>
+    <string name="vod_rule_saved">%1$s: new episodes will be recorded. Scheduled now: %2$d</string>
+    <string name="vod_rec_h_scheduled">Scheduled</string>
+    <string name="vod_rec_h_recorded">Recorded</string>
+    <string name="vod_rec_over_limit">Overlaps more recordings than your playlist allows at once</string>
+    <string name="vod_rec_change_times">Change times</string>
+    <string name="vod_rec_start_earlier">Start 5 min earlier</string>
+    <string name="vod_rec_start_later">Start 5 min later</string>
+    <string name="vod_rec_end_earlier">End 5 min earlier</string>
+    <string name="vod_rec_end_later">End 5 min later</string>
 </resources>

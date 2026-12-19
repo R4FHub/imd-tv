@@ -209,4 +209,23 @@
     <string name="vod_next_episode">Następny odcinek</string>
     <string name="vod_recently_added">Ostatnio dodane</string>
     <string name="vod_rec_notice_scheduled_over">Zaplanowano %1$s, %2$s %3$s. Nakłada się na więcej nagrań, niż playlista pozwala jednocześnie.</string>
+    <string name="vod_rule_title">Seriale i słowa kluczowe</string>
+    <string name="vod_rule_expl">Nagrywa każdy nowy odcinek serialu lub każdy program z twoimi słowami w tytule</string>
+    <string name="vod_rule_add">Dodaj słowo kluczowe</string>
+    <string name="vod_rule_hint">Słowa w tytule programu</string>
+    <string name="vod_rule_this_channel">Tylko ten kanał</string>
+    <string name="vod_rule_any_channel">Dowolny kanał</string>
+    <string name="vod_rule_all_categories">Wszystkie kategorie</string>
+    <string name="vod_rule_categories">Wybrane kategorie: %1$d</string>
+    <string name="vod_rule_pick">Szukaj w tych kategoriach</string>
+    <string name="vod_rule_delete">Nie nagrywaj więcej</string>
+    <string name="vod_rule_saved">%1$s: nowe odcinki będą nagrywane. Zaplanowano: %2$d</string>
+    <string name="vod_rec_h_scheduled">Zaplanowane</string>
+    <string name="vod_rec_h_recorded">Nagrane</string>
+    <string name="vod_rec_over_limit">Nakłada się na więcej nagrań, niż pozwala playlista</string>
+    <string name="vod_rec_change_times">Zmień godziny</string>
+    <string name="vod_rec_start_earlier">Zacznij 5 min wcześniej</string>
+    <string name="vod_rec_start_later">Zacznij 5 min później</string>
+    <string name="vod_rec_end_earlier">Zakończ 5 min wcześniej</string>
+    <string name="vod_rec_end_later">Zakończ 5 min później</string>
 </resources>

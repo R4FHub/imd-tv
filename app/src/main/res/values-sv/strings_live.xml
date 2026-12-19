@@ -198,4 +198,9 @@
     <string name="multi_leave_title">Lämna Multi-Watch?</string>
     <string name="multi_leave_close">Stäng Multi-Watch</string>
     <string name="multi_leave_keep">Spara till senare</string>
+    <string name="live_menu_series">Spela in serien</string>
+    <string name="live_menu_series_title">Spela in serien: %1$s</string>
+    <string name="live_menu_timed">Spela in en bestämd tid</string>
+    <string name="live_menu_timed_start">Börja spela in kl.</string>
+    <string name="live_menu_timed_length">Från %1$s, spela in i</string>
 </resources>
