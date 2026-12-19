@@ -8,6 +8,7 @@
     <string name="live_err_drm">DRM error (%1$s): the licence or keys were refused, or this device can\'t play this DRM</string>
     <string name="live_err_no_stream_link">The portal didn\'t give a stream link</string>
     <string name="live_err_unsupported_format">Unsupported stream format</string>
+    <string name="live_err_no_video">The server sent no video</string>
     <string name="live_exit_hint">Press %1$s to exit application</string>
     <string name="live_from_the_guide">From the guide</string>
     <string name="live_hero_aired_at">%1$s · Aired at %2$s</string>

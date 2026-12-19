@@ -8,6 +8,7 @@
     <string name="live_err_drm">Błąd DRM (%1$s): licencja lub klucze zostały odrzucone albo to urządzenie nie obsługuje tego DRM</string>
     <string name="live_err_no_stream_link">Portal nie podał linku do strumienia</string>
     <string name="live_err_unsupported_format">Nieobsługiwany format strumienia</string>
+    <string name="live_err_no_video">Serwer nie wysłał obrazu wideo</string>
     <string name="live_exit_hint">Naciśnij %1$s, aby wyjść z aplikacji</string>
     <string name="live_from_the_guide">Z przewodnika</string>
     <string name="live_hero_aired_at">%1$s · Emisja o %2$s</string>

@@ -8,6 +8,7 @@
     <string name="live_err_drm">Erreur DRM (%1$s) : la licence ou les clés ont été refusées, ou cet appareil ne peut pas lire ce DRM</string>
     <string name="live_err_no_stream_link">Le portail n\'a pas fourni de lien de flux</string>
     <string name="live_err_unsupported_format">Format de flux non pris en charge</string>
+    <string name="live_err_no_video">Le serveur n\'a envoyé aucune vidéo</string>
     <string name="live_exit_hint">Appuyez sur %1$s pour quitter l\'application</string>
     <string name="live_from_the_guide">Depuis le guide</string>
     <string name="live_hero_aired_at">%1$s · Diffusé à %2$s</string>

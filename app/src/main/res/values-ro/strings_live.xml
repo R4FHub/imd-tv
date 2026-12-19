@@ -8,6 +8,7 @@
     <string name="live_err_drm">Eroare DRM (%1$s): licența sau cheile au fost refuzate ori dispozitivul nu poate reda acest DRM</string>
     <string name="live_err_no_stream_link">Portalul nu a oferit un link de flux</string>
     <string name="live_err_unsupported_format">Format de flux neacceptat</string>
+    <string name="live_err_no_video">Serverul nu a trimis niciun videoclip</string>
     <string name="live_exit_hint">Apasă %1$s pentru a ieși din aplicație</string>
     <string name="live_from_the_guide">Din ghid</string>
     <string name="live_hero_aired_at">%1$s · Difuzat la %2$s</string>

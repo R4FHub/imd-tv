@@ -226,7 +226,7 @@ class PlayerManager(private val context: Context) {
     private val listener = object : Player.Listener {
             override fun onPlaybackStateChanged(state: Int) {
                 Log.i(TAG, "state ${arrayOf("?", "IDLE", "BUFFERING", "READY", "ENDED")[state]} ${tail(url)}")
-                if (state == Player.STATE_READY) retries = 0
+                if (state == Player.STATE_READY) { retries = 0; hlsPlayed = hlsForm != HlsForm.NONE }
                 _buffering.value = state == Player.STATE_BUFFERING
                 holdGuide(state == Player.STATE_BUFFERING || state == Player.STATE_READY)
                 if (state == Player.STATE_ENDED && vod) url?.let { _ended.tryEmit(it) }
@@ -264,10 +264,24 @@ class PlayerManager(private val context: Context) {
     internal fun streamError(error: PlaybackException) {
         Log.w(TAG, "error ${error.errorCodeName} ${tail(url)} (retry ${minOf(retries + 1, MAX_RETRIES)}/$MAX_RETRIES)", error)
         fallback?.let { f -> fallback = null; Log.i(TAG, "trying the other link form"); return play(f, userAgent, login, vod, drm, guarded = false) }
+        // A .ts address that sends text instead of video: a playlist plays as HLS, else the link's .m3u8 form is tried, once.
+        val causes = generateSequence<Throwable>(error) { it.cause }
+        if (hlsForm != HlsForm.NONE && !hlsPlayed) { hlsForm = HlsForm.NONE; return start() } // no better: the first address's own answer is what's reported
+        causes.filterIsInstance<NotTsException>().firstOrNull()?.takeIf { !hlsTried }?.let { e ->
+            hlsTried = true
+            hlsForm = if (e.isPlaylist) HlsForm.SAME_LINK else if (url?.let { isStalkerLink(it) } == false) HlsForm.M3U8_LINK else HlsForm.NONE
+            if (hlsForm != HlsForm.NONE) { Log.i(TAG, "trying HLS ($hlsForm)"); return start() }
+        }
         // #234: a dead source won't come back on a retry; a merged channel moves on at once.
-        if (generateSequence<Throwable>(error) { it.cause }.any { it is RepeatingStreamException } && giveUp?.invoke() == true) { retries = 0; return }
+        if (causes.any { it is RepeatingStreamException } && giveUp?.invoke() == true) { retries = 0; return }
         if (!scheduleRetry() && giveUp?.invoke() != true) _errors.tryEmit(error)
     }
+
+    /** How a .ts link whose server sends no TS is played instead. */
+    private enum class HlsForm { NONE, SAME_LINK, M3U8_LINK }
+    private var hlsForm = HlsForm.NONE
+    private var hlsTried = false
+    private var hlsPlayed = false
 
     /** Asked when the retries are used up; true = handled (another source plays), so no error is shown. */
     var giveUp: (() -> Boolean)? = null
@@ -416,6 +430,7 @@ class PlayerManager(private val context: Context) {
         retries = 0
         shiftBroken = false
         audioOnlyRetried = false
+        hlsForm = HlsForm.NONE; hlsTried = false; hlsPlayed = false
         applyDecoder() // a new stream: a pending decoder change takes effect now, before playWhenReady is set on it
         player.playWhenReady = true
         this.vod = vod
@@ -486,7 +501,8 @@ class PlayerManager(private val context: Context) {
     /** [address]: the saved link, or what a portal link resolved to. */
     private fun load(address: String) {
         // Headers on the link (M3U #EXTVLCOPT or Kodi "url|User-Agent=…") win over the playlist's user agent.
-        val req = org.imdtv.iptvtv.data.source.streamRequest(address, userAgent, login)
+        val req = org.imdtv.iptvtv.data.source.streamRequest(if (hlsForm == HlsForm.M3U8_LINK) m3u8Link(address) else address, userAgent, login)
+        val asHls = hlsForm != HlsForm.NONE
         // Some providers send live streams in bursts ~10 s apart: Media3's 8 s default dropped the connection in each gap.
         val http = DefaultHttpDataSource.Factory().setAllowCrossProtocolRedirects(true)
             .setConnectTimeoutMs(15_000).setReadTimeoutMs(READ_TIMEOUT_MS)
@@ -496,12 +512,12 @@ class PlayerManager(private val context: Context) {
             return fail((e.uiText(context) ?: e.message!!), e, PlaybackException.ERROR_CODE_DRM_SCHEME_UNSUPPORTED)
         }
         // A live .ts stream reconnects by itself when the provider ends or stalls the connection (LiveTsDataSource).
-        val liveTs = !vod && spec == null && android.net.Uri.parse(req.url).lastPathSegment?.endsWith(".ts", ignoreCase = true) == true
+        val liveTs = !asHls && !vod && spec == null && android.net.Uri.parse(req.url).lastPathSegment?.endsWith(".ts", ignoreCase = true) == true
         closeShift()
         // Stalker portals' usual link (live.php?…&extension=ts) is one too, for live pause only.
-        val shiftTs = liveTs || !vod && spec == null && android.net.Uri.parse(req.url).let { it.isHierarchical && it.getQueryParameter("extension").equals("ts", ignoreCase = true) }
+        val shiftTs = liveTs || !asHls && !vod && spec == null && android.net.Uri.parse(req.url).let { it.isHierarchical && it.getQueryParameter("extension").equals("ts", ignoreCase = true) }
         // Live pause (#79) keeps HLS channels too, through a playlist of its own.
-        val liveHls = !vod && spec == null && androidx.media3.common.util.Util.inferContentType(android.net.Uri.parse(req.url)) == C.CONTENT_TYPE_HLS
+        val liveHls = !vod && spec == null && (asHls || androidx.media3.common.util.Util.inferContentType(android.net.Uri.parse(req.url)) == C.CONTENT_TYPE_HLS)
         val keepBytes = if ((shiftTs || liveHls) && timeshiftMinutes > 0 && !shiftBroken) shiftRoom() else 0L
         if ((shiftTs || liveHls) && timeshiftMinutes > 0 && keepBytes == 0L && !shiftBroken) Log.i(TAG, "live pause: not enough free storage")
         val upstream = when {
@@ -537,7 +553,7 @@ class PlayerManager(private val context: Context) {
         spec?.let { factory.setDrmSessionManagerProvider(drmSessions(it, http)) }
         // A stream format with no module in the app (e.g. Smooth Streaming) throws here: report it, don't crash.
         val source = try {
-            factory.createMediaSource(mediaItem(if (shift is HlsShift) "${HlsShift.ROOT}/index.m3u8" else req.url, spec))
+            factory.createMediaSource(mediaItem(if (shift is HlsShift) "${HlsShift.ROOT}/index.m3u8" else req.url, spec, asHls))
         } catch (e: IllegalStateException) {
             Log.w(TAG, "unsupported stream format ${tail(url)}", e)
             return fail(context.getString(R.string.live_err_unsupported_format), e, PlaybackException.ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED)
@@ -703,7 +719,8 @@ class PlayerManager(private val context: Context) {
         _errors.tryEmit(PlaybackException(message, StreamProblem(message, cause), code))
     }
 
-    private fun mediaItem(uri: String, spec: DrmSpec?): MediaItem = MediaItem.Builder().setUri(uri).apply {
+    private fun mediaItem(uri: String, spec: DrmSpec?, asHls: Boolean = false): MediaItem = MediaItem.Builder().setUri(uri).apply {
+        if (asHls) setMimeType(androidx.media3.common.MimeTypes.APPLICATION_M3U8)
         if (vod && sideSubs.isNotEmpty()) setSubtitleConfigurations(sideSubs.map {
             MediaItem.SubtitleConfiguration.Builder(android.net.Uri.parse(withLogin(it.url, login))).setMimeType(it.mime)
                 .setLanguage(it.language).setLabel(it.label).build()
@@ -894,8 +911,11 @@ class StreamProblem(message: String, cause: Throwable? = null) : Exception(messa
 /** The text the player shows for [e]. */
 fun playErrorText(context: Context, e: PlaybackException): String = (e.cause as? StreamProblem)?.message ?: when (e.errorCode) {
     in 6000..6999 -> context.getString(R.string.live_err_drm, e.errorCodeName)
-    else -> e.errorCodeName
+    else -> if (generateSequence<Throwable>(e) { it.cause }.any { it is NotTsException }) context.getString(R.string.live_err_no_video) else e.errorCodeName
 }
+
+/** An Xtream live link's HLS form: "…/123.ts" → "…/123.m3u8", keeping a query or "|headers". */
+internal fun m3u8Link(link: String) = link.replace(Regex("""\.ts(?=$|[?|])""", RegexOption.IGNORE_CASE), ".m3u8")
 
 /**
  * Media3's video renderer with the stream's pixel aspect ratio kept. On Android 11+ Media3 takes the decoder's

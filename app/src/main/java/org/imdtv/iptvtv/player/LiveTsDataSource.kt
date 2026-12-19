@@ -24,6 +24,19 @@ import java.io.IOException
 /** #234: every reconnect sends the stream from its start again and nothing new: a dead source, not a slow one. */
 class RepeatingStreamException : IOException("live stream repeats itself")
 
+/** The address answered with a short text instead of video: a playlist, or a refusal. Media3 doesn't retry a ParserException by itself. */
+@OptIn(UnstableApi::class)
+class NotTsException(val text: String, status: Int?, type: String?, bytes: Long) :
+    androidx.media3.common.ParserException("no video: HTTP $status $type, $bytes bytes: ${safeText(text)}", null, false, C.DATA_TYPE_MEDIA) {
+    val isPlaylist get() = text.removePrefix("\uFEFF").trimStart().startsWith("#EXTM3U")
+}
+
+/** For the log: the start of [text] without anything that can hold a login or token (links, values). */
+internal fun safeText(text: String) = text.replace(Regex("""\S*/\S*"""), "<link>").replace(Regex("""[=:]\s*[^\s<>]+"""), "=…").replace(Regex("""[\s\p{Cntrl}]+"""), " ").trim().take(200)
+
+/** MPEG-TS has the sync byte 0x47 every 188 bytes. */
+internal fun looksLikeTs(b: ByteArray, n: Int) = n > 0 && b[0] == 0x47.toByte() || (0 until minOf(188, n - 188)).any { b[it] == 0x47.toByte() && b[it + 188] == 0x47.toByte() }
+
 class LiveTsDataSource(private val upstream: DataSource, private val retries: Int = 4, private val log: (String) -> Unit = { Log.i(TAG, it) }) : DataSource {
     private var spec: DataSpec? = null
     private val tail = ByteArray(TAIL)
@@ -33,13 +46,14 @@ class LiveTsDataSource(private val upstream: DataSource, private val retries: In
     private var failures = 0
     private var empty = 0 // reconnects in a row that worked but had nothing new
     private var total = 0L // bytes passed on since open
+    private var first = true // still on the connection open() made
     private var wholeRepeats = 0 // #234: reconnects in a row that sent everything played so far again, and nothing more
     @Volatile private var closed = false
 
     override fun addTransferListener(transferListener: TransferListener) = upstream.addTransferListener(transferListener)
 
     override fun open(dataSpec: DataSpec): Long {
-        closed = false; tailLen = 0; pending = ByteArray(0); pendingPos = 0; failures = 0; empty = 0; total = 0; wholeRepeats = 0
+        closed = false; tailLen = 0; pending = ByteArray(0); pendingPos = 0; failures = 0; empty = 0; total = 0; wholeRepeats = 0; first = true
         spec = dataSpec
         upstream.open(dataSpec)
         return C.LENGTH_UNSET.toLong() // live: a Content-Length the server sends is not the end of the stream
@@ -66,6 +80,9 @@ class LiveTsDataSource(private val upstream: DataSource, private val retries: In
                 if (closed) throw e
                 e
             }
+            // Reconnecting to a short text went on for ever (Reddit, 19 Dec). It all fits in [tail], the last bytes passed on.
+            if (error == null && first && total in 1..TAIL && !looksLikeTs(tail, tailLen)) throw NotTsException(String(tail, 0, tailLen),
+                (upstream as? androidx.media3.datasource.HttpDataSource)?.responseCode, upstream.responseHeaders["Content-Type"]?.firstOrNull(), total)
             reconnect(error)
         }
     }
@@ -73,6 +90,7 @@ class LiveTsDataSource(private val upstream: DataSource, private val retries: In
     /** Reopens the stream and queues what follows the bytes already passed on; throws once reconnects keep failing. */
     private fun reconnect(cause: IOException?) {
         val spec = spec ?: throw IOException("not open")
+        first = false
         val needle = tail.copyOf(tailLen)
         while (true) {
             if (closed) throw IOException("closed")

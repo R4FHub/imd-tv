@@ -93,4 +93,37 @@ class LiveTsDataSourceTest {
         assertEquals(10_000, got.size)
         assertTrue(fake.opens <= 5)
     }
+
+    /** Reddit, 19 Dec: 203 bytes of text on every connection were reconnected to for ever. */
+    @Test
+    fun aShortTextInsteadOfVideoIsReportedAtOnce() {
+        fun error(body: String): Pair<Int, IOException?> {
+            val up = Fake(List(9) { body.toByteArray() }); val src = LiveTsDataSource(up, log = {})
+            src.open(DataSpec(Uri.parse("http://x/live/1.ts")))
+            val e = runCatching { val b = ByteArray(1000); while (true) src.read(b, 0, b.size) }.exceptionOrNull() as? IOException
+            return up.opens to e
+        }
+        val refusal = error("Too many connections for user bob: http://host/live/bob/secret/1.ts?token=abc".padEnd(203))
+        assertEquals(1, refusal.first)
+        (refusal.second as NotTsException).let { e ->
+            assertEquals(false, e.isPlaylist)
+            assertEquals(true, "Too many connections" in e.message!!)
+            listOf("secret", "abc", "host").forEach { assertEquals(it, false, it in e.message!!) }
+        }
+        assertEquals(true, (error("#EXTM3U\n#EXTINF:10,\n/hls/1_1.ts\n").second as NotTsException).isPlaylist)
+    }
+
+    @Test
+    fun aShortVideoReplyIsStillAStream() {
+        val ts = ByteArray(188 * 4) { if (it % 188 == 0) 0x47 else 1 }
+        val up = Fake(List(20) { ts })
+        drain(LiveTsDataSource(up, log = {}), 100_000)
+        assertTrue(up.opens > 1)
+    }
+
+    @Test
+    fun theHlsFormOfALink() {
+        assertEquals("http://h/live/u/p/7.m3u8", m3u8Link("http://h/live/u/p/7.ts"))
+        assertEquals("http://h/a.ts/7.m3u8?t=1|User-Agent=x", m3u8Link("http://h/a.ts/7.ts?t=1|User-Agent=x"))
+    }
 }

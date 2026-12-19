@@ -8,6 +8,7 @@
     <string name="live_err_drm">DRM hatası (%1$s): lisans veya anahtarlar reddedildi ya da bu cihaz bu DRM\'yi oynatamıyor</string>
     <string name="live_err_no_stream_link">Portal bir yayın bağlantısı vermedi</string>
     <string name="live_err_unsupported_format">Desteklenmeyen yayın biçimi</string>
+    <string name="live_err_no_video">Sunucu video göndermedi</string>
     <string name="live_exit_hint">Uygulamadan çıkmak için %1$s tuşuna basın</string>
     <string name="live_from_the_guide">Rehberden</string>
     <string name="live_hero_aired_at">%1$s · Yayın saati %2$s</string>

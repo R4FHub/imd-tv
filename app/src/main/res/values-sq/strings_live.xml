@@ -8,6 +8,7 @@
     <string name="live_err_drm">Gabim DRM (%1$s): licenca ose çelësat u refuzuan, ose kjo pajisje nuk e luan këtë DRM</string>
     <string name="live_err_no_stream_link">Portali nuk dha lidhje transmetimi</string>
     <string name="live_err_unsupported_format">Format transmetimi i pambështetur</string>
+    <string name="live_err_no_video">Serveri nuk dërgoi video</string>
     <string name="live_exit_hint">Shtypni %1$s për të dalë nga aplikacioni</string>
     <string name="live_from_the_guide">Nga programi</string>
     <string name="live_hero_aired_at">%1$s · Transmetuar në %2$s</string>

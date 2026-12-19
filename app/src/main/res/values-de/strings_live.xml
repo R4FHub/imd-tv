@@ -8,6 +8,7 @@
     <string name="live_err_drm">DRM-Fehler (%1$s): Lizenz oder Schlüssel wurden abgelehnt, oder dieses Gerät kann dieses DRM nicht abspielen</string>
     <string name="live_err_no_stream_link">Das Portal hat keinen Stream-Link geliefert</string>
     <string name="live_err_unsupported_format">Stream-Format nicht unterstützt</string>
+    <string name="live_err_no_video">Der Server hat kein Video gesendet</string>
     <string name="live_exit_hint">%1$s drücken, um die App zu beenden</string>
     <string name="live_from_the_guide">Aus dem Programm</string>
     <string name="live_hero_aired_at">%1$s · Lief um %2$s</string>

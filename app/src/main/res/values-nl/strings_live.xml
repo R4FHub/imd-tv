@@ -8,6 +8,7 @@
     <string name="live_err_drm">DRM-fout (%1$s): de licentie of sleutels zijn geweigerd, of dit apparaat kan deze DRM niet afspelen</string>
     <string name="live_err_no_stream_link">De portal gaf geen streamlink</string>
     <string name="live_err_unsupported_format">Niet-ondersteund streamformaat</string>
+    <string name="live_err_no_video">De server stuurde geen video</string>
     <string name="live_exit_hint">Druk op %1$s om de app te sluiten</string>
     <string name="live_from_the_guide">Uit de gids</string>
     <string name="live_hero_aired_at">%1$s · Uitgezonden om %2$s</string>

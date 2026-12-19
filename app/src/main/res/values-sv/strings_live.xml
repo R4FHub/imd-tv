@@ -8,6 +8,7 @@
     <string name="live_err_drm">DRM-fel (%1$s): licensen eller nycklarna nekades, eller så kan den här enheten inte spela denna DRM</string>
     <string name="live_err_no_stream_link">Portalen gav ingen strömlänk</string>
     <string name="live_err_unsupported_format">Strömformatet stöds inte</string>
+    <string name="live_err_no_video">Servern skickade ingen video</string>
     <string name="live_exit_hint">Tryck på %1$s för att avsluta appen</string>
     <string name="live_from_the_guide">Från tv-guiden</string>
     <string name="live_hero_aired_at">%1$s · Sändes %2$s</string>

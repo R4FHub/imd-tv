@@ -8,6 +8,7 @@
     <string name="live_err_drm">Errore DRM (%1$s): licenza o chiavi rifiutate, oppure questo dispositivo non supporta questo DRM</string>
     <string name="live_err_no_stream_link">Il portale non ha fornito un link allo stream</string>
     <string name="live_err_unsupported_format">Formato dello stream non supportato</string>
+    <string name="live_err_no_video">Il server non ha inviato alcun video</string>
     <string name="live_exit_hint">Premi %1$s per uscire dall\'applicazione</string>
     <string name="live_from_the_guide">Dalla guida</string>
     <string name="live_hero_aired_at">%1$s · Trasmesso alle %2$s</string>
