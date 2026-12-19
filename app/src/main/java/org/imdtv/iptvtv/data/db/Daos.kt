@@ -661,6 +661,7 @@ const val RECENT_CAP = 8
 @Dao
 abstract class RecentDao {
     @Upsert protected abstract suspend fun upsert(r: RecentChannelEntity)
+    @Query("SELECT EXISTS(SELECT 1 FROM channel WHERE id = :channelId)") protected abstract suspend fun channelExists(channelId: Long): Boolean
     /** App behaviour › Clear watch history (#126). */
     @Query("DELETE FROM recent_channel") abstract suspend fun deleteAll()
     /** Long OK › Remove from Recently watched (#126). */
@@ -677,6 +678,7 @@ abstract class RecentDao {
     /** Records a watch; a re-watch moves the channel to the front, and only the newest [RECENT_CAP] are kept. */
     @Transaction
     open suspend fun record(providerId: Long, channelId: Long, at: Long) {
+        if (!channelExists(channelId)) return // a playlist update removed it while it was open
         upsert(RecentChannelEntity(providerId, channelId, at))
         trim(providerId, RECENT_CAP)
     }

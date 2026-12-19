@@ -64,4 +64,11 @@ class RecentDaoTest {
 
         assertEquals(listOf(a.id), db.recentDao().observe(p).first().map { it.id })
     }
+
+    /** A playlist update can remove a channel that is still open on screen: watching it must not crash the app. */
+    @Test
+    fun aChannelThatIsGoneIsNotRecorded() = runTest {
+        db.recentDao().record(1, 987_654, 1)
+        assertEquals(0, db.recentDao().observe(1).first().size)
+    }
 }
