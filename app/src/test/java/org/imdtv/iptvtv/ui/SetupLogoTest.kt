@@ -73,7 +73,7 @@ class SetupLogoTest {
         }
         val titles = HashSet<String>()
         val covered = ArrayList<String>()
-        for (lang in listOf("en", "de", "el", "es", "fr", "it", "nl", "pl", "pt", "ro", "sq", "sv", "tr")) for (p in pages) {
+        for (lang in listOf("en", "de", "el", "es", "fr", "it", "nl", "pl", "pt", "ro", "sq", "sv", "tr", "ja")) for (p in pages) {
             rule.runOnIdle { shown = lang to p }
             rule.waitForIdle()
             val nodes = rule.onAllNodes(SemanticsMatcher("text or button") { SemanticsProperties.Text in it.config || SemanticsActions.OnClick in it.config }, useUnmergedTree = true).fetchSemanticsNodes()
