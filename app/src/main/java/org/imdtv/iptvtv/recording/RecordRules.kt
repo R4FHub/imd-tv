@@ -139,6 +139,7 @@ class RecordRules(
         val t = now()
         val hits = airings(rule).filter { it.p.start > t && it.p.start < t + AHEAD && (rule.keyword || norm(it.p.title) == norm(rule.text)) }
         if (hits.isEmpty()) return
+        recordings.learnLimit(rule.providerId)
         val general = generalDetails(hits)
         val seen = dao.seen(rule.id).toSet()
         val rows = db.recordingDao().withStatus(*RecStatus.entries.toTypedArray()).toMutableList()

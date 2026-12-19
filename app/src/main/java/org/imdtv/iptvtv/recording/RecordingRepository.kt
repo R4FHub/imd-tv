@@ -92,6 +92,7 @@ class RecordingRepository(
     }
 
     suspend fun schedule(ch: ChannelEntity, displayName: String, p: GuideProgramme) {
+        learnLimit(ch.providerId)
         val r = add(ch, displayName, p)
         val over = r.id in overLimit(dao.withStatus(RecStatus.SCHEDULED, RecStatus.RECORDING), storedLimit)
         prompt.value = Prompt.Notice("Scheduled ${p.title}, ${dayDate(p.start)} ${clockTime(p.start)}", res = if (over) R.string.vod_rec_notice_scheduled_over else R.string.vod_rec_notice_scheduled,
@@ -157,6 +158,9 @@ class RecordingRepository(
 
     /** The provider's limit, or the last known one when it doesn't answer in time (an alarm must start promptly). */
     private suspend fun limitFor(providerId: Long) = withTimeoutOrNull(LIMIT_WAIT) { limitOf(providerId) } ?: storedLimit(providerId)
+
+    /** Asks a login never asked before for its stream limit, so overlaps show from the first scheduled recording. */
+    suspend fun learnLimit(providerId: Long) { if (storedLimit(providerId) == null) limitFor(providerId) }
 
     private fun inUseFor(r: RecordingEntity): Pair<Int, Int> {
         // A back-to-back recording on the same channel hands its connection over at this start.

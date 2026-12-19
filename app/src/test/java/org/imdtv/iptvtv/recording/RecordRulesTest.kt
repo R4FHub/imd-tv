@@ -26,6 +26,7 @@ class RecordRulesTest {
     private val MIN = 60_000L; private val HOUR = 60 * MIN; private val DAY = 24 * HOUR
     private val now = 1_000_000_000L
     private var limit: Int? = null
+    private var asked = false // the limit is unknown until the provider is asked
     private var guide = listOf<GuideHit>()
     private lateinit var one: ChannelEntity; private lateinit var two: ChannelEntity
     private lateinit var recordings: RecordingRepository
@@ -42,7 +43,7 @@ class RecordRulesTest {
         val cat = db.categoryDao().byRemoteIds(p, Kind.LIVE).single().id
         db.channelDao().upsert(listOf("1", "2").map { ChannelEntity(providerId = p, categoryId = cat, remoteId = it, name = "Ch $it", logo = null, number = it.toInt(), tvgId = null, streamUrl = "http://s/$it.ts") })
         db.channelDao().byProvider(p).sortedBy { it.number }.let { one = it[0]; two = it[1] }
-        recordings = RecordingRepository(db, settings = { AppSettings(recordingOn = true, startEarlyMin = 0, endLateMin = 0) }, arm = {}, disarm = {}, limitOf = { limit }, storedLimit = { limit },
+        recordings = RecordingRepository(db, settings = { AppSettings(recordingOn = true, startEarlyMin = 0, endLateMin = 0) }, arm = {}, disarm = {}, limitOf = { asked = true; limit }, storedLimit = { limit.takeIf { asked } },
             activeProviderId = { p }, startService = {}, stopService = {}, stopPlayer = {}, watching = { false }, scope = this, now = { now })
         return RecordRules(db, recordings, recordingOn = { true }, airings = { r -> guide.filter { r.anyChannel || it.ch.id == r.channelId } },
             programmes = { ch, from, to -> guide.filter { it.ch.id == ch.id && it.p.stop > from && it.p.start < to }.map { it.p } }, nameOf = { it.name }, now = { now })

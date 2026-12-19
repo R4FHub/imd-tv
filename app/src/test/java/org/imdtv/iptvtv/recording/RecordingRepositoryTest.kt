@@ -31,6 +31,7 @@ class RecordingRepositoryTest {
     private val armed = mutableListOf<Long>(); private val disarmed = mutableListOf<Long>()
     private val started = mutableListOf<Long>(); private val stopped = mutableListOf<Long>()
     private var playerStops = 0
+    private var asked = true // false = the limit is unknown until the provider is asked
     private var limitHangs = false; private var startFails = false; private var activeProvider: Long? = 1L
     private var settings = AppSettings(recordingOn = true)
 
@@ -43,7 +44,7 @@ class RecordingRepositoryTest {
 
     private fun TestScope.repo() = RecordingRepository(
         db, settings = { settings }, arm = { armed += it.id }, disarm = { disarmed += it },
-        limitOf = { if (limitHangs) kotlinx.coroutines.awaitCancellation() else limit }, storedLimit = { limit },
+        limitOf = { if (limitHangs) kotlinx.coroutines.awaitCancellation() else { asked = true; limit } }, storedLimit = { limit.takeIf { asked } },
         activeProviderId = { activeProvider },
         startService = { if (startFails) throw IllegalStateException("not allowed"); started += it }, stopService = { stopped += it }, stopPlayer = { playerStops++ },
         watching = { watching }, scope = this, now = { now },
@@ -91,6 +92,15 @@ class RecordingRepositoryTest {
             assertEquals(now + 60 * MIN, it.programmeStart); assertEquals(listOf(it.id), armed)
         }
         assertTrue((r.prompt.value as Prompt.Notice).text.startsWith("Scheduled Film"))
+    }
+
+    @Test fun scheduleWarnsOfAnOverlapOnAPlaylistNeverAskedForItsLimit() = runTest {
+        val r = repo(); val ch = channel(); limit = 1; asked = false
+        db.channelDao().upsert(listOf(ch.copy(id = 0, remoteId = "2")))
+        val other = db.channelDao().byProvider(ch.providerId).single { it.remoteId == "2" }
+        r.schedule(ch, "BBC One", prog(now + 60 * MIN, now + 90 * MIN))
+        r.schedule(other, "BBC Two", prog(now + 60 * MIN, now + 90 * MIN))
+        assertEquals(org.imdtv.iptvtv.R.string.vod_rec_notice_scheduled_over, (r.prompt.value as Prompt.Notice).res)
     }
 
     @Test fun scheduleTrimsBackToBack() = runTest {
