@@ -162,7 +162,7 @@ fun PlayerScreen(player: PlayerManager, title: String, liveVm: LiveViewModel? = 
             onRelease = { player.detach(it) },
             modifier = if (box == null) Modifier.fillMaxSize() else Modifier.align(Alignment.Center).fillMaxHeight().aspectRatio(box, matchHeightConstraintsFirst = true),
         )
-        if (glassInfo != null && controlsShown) GlassVodInfo(player, title, glassInfo)
+        if (glassInfo != null && controlsShown) GlassVodInfo(player, title, glassInfo, showClock)
         if (inIntro && intro != null) Text(androidx.compose.ui.res.stringResource(org.imdtv.iptvtv.R.string.vod_skip_intro), fontSize = 15.sp, color = Color.Black,
             modifier = Modifier.align(Alignment.BottomEnd).padding(end = 48.dp, bottom = 110.dp).background(Color.White, RoundedCornerShape(8.dp))
                 .onTouchTap { skip.value?.invoke() }.padding(horizontal = 18.dp, vertical = 9.dp))
@@ -244,7 +244,7 @@ fun PlayerScreen(player: PlayerManager, title: String, liveVm: LiveViewModel? = 
                     else -> false
                 }
             })
-            if (overlay) LiveOverlay(liveVm, onGuide = onGuide, onPick = { liveVm.switchTo(it); overlay = false }, onMenuOpen = { menuOpen = it })
+            if (overlay) LiveOverlay(liveVm, showClock, onGuide = onGuide, onPick = { liveVm.switchTo(it); overlay = false }, onMenuOpen = { menuOpen = it })
         }
         if (player.buffering.collectAsState().value && error == null) Spinner(Modifier.align(Alignment.Center), size = 40.dp)
         // Playing behind live, the badge shows only for a while after a key or the overlay (#79): the overlay's LIVE button still tells.
@@ -349,7 +349,7 @@ private fun PlayerClock(modifier: Modifier) {
 
 /** 1.3 glass themes: over Media3's controls, the title, year · genre · rating and badges top left; the clock and when it ends top right. */
 @Composable
-private fun GlassVodInfo(player: PlayerManager, title: String, meta: String) {
+private fun GlassVodInfo(player: PlayerManager, title: String, meta: String, showClock: Boolean) {
     val formats by player.formats.collectAsState()
     val now by androidx.compose.runtime.produceState(System.currentTimeMillis()) { while (true) { delay(1_000); value = System.currentTimeMillis() } }
     val left = player.player.duration.takeIf { it > 0 }?.let { it - player.player.currentPosition }
@@ -365,7 +365,7 @@ private fun GlassVodInfo(player: PlayerManager, title: String, meta: String) {
             }
         }
         androidx.compose.foundation.layout.Column(Modifier.align(Alignment.TopEnd).padding(end = 48.dp, top = 26.dp), horizontalAlignment = Alignment.End) {
-            Text(clockTime(now), fontSize = 20.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, color = Color.White)
+            if (showClock) Text(clockTime(now), fontSize = 20.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, color = Color.White)
             left?.let { Text(androidx.compose.ui.res.stringResource(R.string.osd_ends_at, clockTime(now + it)), fontSize = 12.sp, color = Color.White.copy(alpha = .8f)) }
         }
     }

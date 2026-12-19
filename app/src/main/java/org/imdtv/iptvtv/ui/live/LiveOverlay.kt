@@ -67,9 +67,9 @@ import org.imdtv.iptvtv.ui.clockTime
  * bar and small icon buttons (Settings, TV guide, Restart) set apart by a line. Play/pause only with live pause on (#79): without its buffer the provider drops a paused stream (~50 s).
  */
 @Composable
-fun LiveOverlay(vm: LiveViewModel, onGuide: () -> Unit, onPick: (ChannelEntity) -> Unit, onMenuOpen: (Boolean) -> Unit = {}) {
+fun LiveOverlay(vm: LiveViewModel, showClock: Boolean, onGuide: () -> Unit, onPick: (ChannelEntity) -> Unit, onMenuOpen: (Boolean) -> Unit = {}) {
     // 1.3: the glass themes' own controls (user's notes, 18 Dec: private/BRIEF-2026-12-18-glass-player-osd.md).
-    if (LocalTheme.current.id == ThemeId.CELESTIAL_GLASS || LocalTheme.current.id == ThemeId.LIQUID_GLASS) return GlassLiveOverlay(vm, onMenuOpen)
+    if (LocalTheme.current.id == ThemeId.CELESTIAL_GLASS || LocalTheme.current.id == ThemeId.LIQUID_GLASS) return GlassLiveOverlay(vm, showClock, onMenuOpen)
     val entry by vm.entry.collectAsState()
     val now by vm.now.collectAsState()
     val focused by vm.focused.collectAsState()
@@ -107,7 +107,7 @@ fun LiveOverlay(vm: LiveViewModel, onGuide: () -> Unit, onPick: (ChannelEntity) 
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(.45f to Color.Transparent, .75f to Color(0xD9000000), 1f to Color(0xF2000000))))
         Text(entry?.title.orEmpty(), fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = Color.White, maxLines = 1,
             modifier = Modifier.align(Alignment.TopStart).padding(start = 48.dp, top = 28.dp))
-        Text(clockTime(now), fontSize = 20.sp, fontWeight = FontWeight.SemiBold, color = Color.White,
+        if (showClock) Text(clockTime(now), fontSize = 20.sp, fontWeight = FontWeight.SemiBold, color = Color.White,
             modifier = Modifier.align(Alignment.TopEnd).padding(end = 48.dp, top = 26.dp))
 
         Column(Modifier.align(Alignment.BottomStart).fillMaxWidth()) {
@@ -200,7 +200,7 @@ fun LiveOverlay(vm: LiveViewModel, onGuide: () -> Unit, onPick: (ChannelEntity) 
  * the Settings cog and Multi-Watch; the focused button's name under the row, ● LIVE at the bottom right while it shows.
  */
 @Composable
-private fun GlassLiveOverlay(vm: LiveViewModel, onMenuOpen: (Boolean) -> Unit) {
+private fun GlassLiveOverlay(vm: LiveViewModel, showClock: Boolean, onMenuOpen: (Boolean) -> Unit) {
     val now by vm.now.collectAsState()
     val focused by vm.focused.collectAsState()
     val channels by vm.channels.collectAsState()
@@ -229,7 +229,7 @@ private fun GlassLiveOverlay(vm: LiveViewModel, onMenuOpen: (Boolean) -> Unit) {
 
     Box(Modifier.fillMaxSize()) {
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(.4f to Color.Transparent, .72f to Color(0xB3000000), 1f to Color(0xE6000000))))
-        Text(clockTime(now), fontSize = 20.sp, fontWeight = FontWeight.SemiBold, color = Color.White,
+        if (showClock) Text(clockTime(now), fontSize = 20.sp, fontWeight = FontWeight.SemiBold, color = Color.White,
             modifier = Modifier.align(Alignment.TopEnd).padding(end = 48.dp, top = 26.dp))
         Column(Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(start = 48.dp, end = 48.dp, bottom = 18.dp)) {
             org.imdtv.iptvtv.ui.HeaderLogo(ch, logoSource, 64.dp, 40.dp, fontSize = 14.sp)
