@@ -52,7 +52,9 @@ class EpgRefreshWorker(context: Context, params: WorkerParameters) : CoroutineWo
         // first start is kept on disk: Android may have killed the app too.
         val starts = applicationContext.getSharedPreferences("epg_runs", Context.MODE_PRIVATE)
         val firstStart = if (runAttemptCount == 0) null else starts.getLong(id.toString(), 0L).takeIf { it > 0 }
-        if (runAttemptCount == 0) starts.edit().putLong(id.toString(), started).apply()
+        // Also a restart whose start isn't known (a finished run Android stopped in its last moment keeps its attempt count): without
+        // one, every restart imported everything again and never got done in 10 minutes (email 19 Dec: attempt 118, a day of updating).
+        if (firstStart == null) starts.edit().putLong(id.toString(), started).apply()
         Log.i(EpgImporter.TAG, "Guide refresh started (attempt ${runAttemptCount + 1}${if (overdueOnly) ", overdue guides" else ""})")
         // The active playlist first: it's the guide on screen.
         for (p in c.db.providerDao().all().filter { it.enabled || it.id == active }.sortedBy { it.id != active }) { // #182: switched off, no update
