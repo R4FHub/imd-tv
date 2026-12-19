@@ -47,6 +47,24 @@ class TimeshiftTest {
     /** Waits until the pump has taken what was fed. */
     private fun Timeshift.until(end: Int) { source(this, end - 1L).take(1) }
 
+    /** 19 Dec: the next channel opened while the last one's read was still blocked, and a one-connection login refused it. */
+    @Test fun theNextChannelOpensAfterTheLastConnectionIsClosed() {
+        val events = java.util.Collections.synchronizedList(ArrayList<String>())
+        val reading = java.util.concurrent.CountDownLatch(1); val closed = java.util.concurrent.CountDownLatch(1)
+        val stuck = object : DataSource by Feed() {
+            override fun read(b: ByteArray, off: Int, len: Int): Int { // a socket read: only close() ends it
+                reading.countDown()
+                while (true) try { closed.await(); throw IOException("closed") } catch (_: InterruptedException) {}
+            }
+            override fun close() { if (closed.count > 0) { events += "closed"; closed.countDown() } }
+        }
+        val old = Timeshift(LocalShiftFiles(tmp.root.resolve("old")), stuck, spec, 60_000, 1_000, segmentBytes = 100).start()
+        reading.await()
+        val next = object : DataSource by Feed() { override fun open(s: DataSpec): Long { events += "opened"; return 0 } }
+        AfterClose(next, old.close()).open(spec)
+        assertEquals(listOf("closed", "opened"), events)
+    }
+
     @Test fun readsAcrossFilesAndAgainFromAnEarlierTime() {
         val feed = Feed(); val t = shift(feed)
         feed.pieces += bytes(0, 150); t.until(150)

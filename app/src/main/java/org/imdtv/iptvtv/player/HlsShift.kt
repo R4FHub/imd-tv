@@ -20,7 +20,8 @@ import java.io.RandomAccessFile
 interface LiveBuffer {
     /** This stream can't be kept (storage full, or a form of HLS that isn't handled): it must be played without it. */
     val broken: Boolean
-    fun close()
+    /** The thread whose end means the provider's connection is closed. */
+    fun close(): Thread
 }
 
 /**
@@ -325,16 +326,17 @@ class HlsShift(private val files: ShiftFiles, private val http: DataSource.Facto
         override fun close() { uri = null; bytes = null; seg = null; file?.close(); file = null }
     }
 
-    override fun close() {
+    override fun close(): Thread {
         closed = true
         synchronized(lock) { lock.notifyAll() }
         pump.interrupt()
         // As Timeshift: the interrupt doesn't end a read blocked in the socket, and the account may allow only one connection.
         Thread({
-            pump.join(300)
+            pump.join(100)
             if (pump.isAlive) { runCatching { current?.close() }; pump.join(5_000) }
             runCatching { files.deleteAll() }
         }, "hls-shift-close").apply { isDaemon = true }.start()
+        return pump
     }
 
     companion object {

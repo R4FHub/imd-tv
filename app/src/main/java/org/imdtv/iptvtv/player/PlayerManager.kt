@@ -533,6 +533,9 @@ class PlayerManager(private val context: Context) {
         // A live .ts stream reconnects by itself when the provider ends or stalls the connection (LiveTsDataSource).
         val liveTs = !asHls && !vod && spec == null && android.net.Uri.parse(req.url).lastPathSegment?.endsWith(".ts", ignoreCase = true) == true
         closeShift()
+        closeLive()
+        val last = closing
+        fun afterLast(f: androidx.media3.datasource.DataSource.Factory) = if (last == null) f else androidx.media3.datasource.DataSource.Factory { AfterClose(f.createDataSource(), last) }
         // Stalker portals' usual link (live.php?…&extension=ts) is one too, for live pause only.
         val shiftTs = liveTs || !asHls && !vod && spec == null && android.net.Uri.parse(req.url).let { it.isHierarchical && it.getQueryParameter("extension").equals("ts", ignoreCase = true) }
         // Live pause (#79) keeps HLS channels too, through a playlist of its own.
@@ -544,7 +547,7 @@ class PlayerManager(private val context: Context) {
                 val meter = androidx.media3.exoplayer.upstream.DefaultBandwidthMeter.getSingletonInstance(context)
                 http.setTransferListener(meter)
                 lateinit var hls: HlsShift
-                hls = HlsShift(newShiftFiles(), http, android.net.Uri.parse(req.url), timeshiftMinutes * 60_000L, keepBytes,
+                hls = HlsShift(newShiftFiles(), afterLast(http), android.net.Uri.parse(req.url), timeshiftMinutes * 60_000L, keepBytes,
                     { meter.bitrateEstimate }, { handler.post { if (shift === hls) { Log.i(TAG, "live pause: not on this stream"); start() } } })
                 shift = hls.start()
                 androidx.media3.datasource.DataSource.Factory { hls.source() }
@@ -552,18 +555,18 @@ class PlayerManager(private val context: Context) {
             keepBytes > 0 -> {
                 // #198: the player reads live pause's file, so Stats measures the recording instead.
                 // shortcut: HLS live pause isn't counted (Stats leaves the line out), count HlsShift's reads if asked.
-                val ts = Timeshift(newShiftFiles(), LiveTsDataSource(http.createDataSource().apply { addTransferListener(readCounter) }, retries = 8),
+                val ts = Timeshift(newShiftFiles(), afterLast { LiveTsDataSource(http.createDataSource().apply { addTransferListener(readCounter) }, retries = 8) }.createDataSource(),
                     androidx.media3.datasource.DataSpec(android.net.Uri.parse(req.url)), timeshiftMinutes * 60_000L, keepBytes).start()
                 shift = ts
                 shiftBase = null
                 androidx.media3.datasource.DataSource.Factory { TimeshiftDataSource(ts, shiftFrom) }
             }
-            liveTs -> androidx.media3.datasource.DataSource.Factory { LiveTsDataSource(http.createDataSource()) }
+            liveTs -> afterLast { LiveTsDataSource(http.createDataSource()).also { live = it } }
             // A file on a network share playlist (#27), read with that playlist's login.
             req.url.startsWith("smb://") -> { val l = login
                 androidx.media3.datasource.DataSource.Factory { org.imdtv.iptvtv.recording.SmbDataSource { org.imdtv.iptvtv.recording.SmbSettings("", "", "", l?.username.orEmpty(), l?.password.orEmpty()) } } }
             parallel && vod && spec == null && req.url.startsWith("http") -> androidx.media3.datasource.DataSource.Factory { ParallelDataSource(http, aheadBytes = readAheadBytes) }
-            else -> http
+            else -> afterLast(http)
         }
         // #50: a live .ts whose PMT declares no captions (IPTV restreams drop it) got no caption track; HLS already gets CC1.
         val factory = if (vod) DefaultMediaSourceFactory(DefaultDataSource.Factory(context, upstream).setTransferListener(readCounter))
@@ -620,9 +623,16 @@ class PlayerManager(private val context: Context) {
         else -> LocalShiftFiles(java.io.File(localShiftDir(), "${System.nanoTime()}"))
     }
 
+    /** The live .ts connection the player reads without live pause. */
+    @Volatile private var live: LiveTsDataSource? = null
+    /** Closes the last stream's connection; the next stream opens after it ([AfterClose]). */
+    private var closing: Thread? = null
+    /** The player only interrupts its loader, which doesn't end a read blocked in the socket. */
+    private fun closeLive() { live?.let { l -> closing = Thread({ runCatching { l.close() } }, "live-close").apply { isDaemon = true; start() } }; live = null }
+
     private fun closeShift() {
         stopScan()
-        shift?.let { if (it.broken) { Log.w(TAG, "live pause: can't be kept, playing without it"); shiftBroken = true }; it.close() }
+        shift?.let { if (it.broken) { Log.w(TAG, "live pause: can't be kept, playing without it"); shiftBroken = true }; closing = it.close() }
         shift = null; shiftSource = null; shiftBase = null; shiftFrom = 0
     }
 
@@ -866,6 +876,7 @@ class PlayerManager(private val context: Context) {
         resetFormats()
         player.stop()
         player.clearMediaItems()
+        closeLive()
         applyDecoder()
     }
 

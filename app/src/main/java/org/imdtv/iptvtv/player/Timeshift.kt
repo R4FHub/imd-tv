@@ -116,19 +116,38 @@ class Timeshift(internal val files: ShiftFiles, private val upstream: DataSource
     /** An error the player doesn't retry by itself: its retry would play the buffer again from where this source began. */
     private fun gone(cause: IOException?) = DataSourceException(cause, PlaybackException.ERROR_CODE_IO_READ_POSITION_OUT_OF_RANGE)
 
-    override fun close() {
+    override fun close(): Thread {
         closed = true
         synchronized(lock) { lock.notifyAll() }
         pump.interrupt()
         // A read blocked in the socket isn't woken by the interrupt: the connection must go, the account may allow only one.
         Thread({
-            pump.join(300)
+            pump.join(100)
             if (pump.isAlive) { runCatching { upstream.close() }; pump.join(5_000) }
             runCatching { files.deleteAll() }
         }, "timeshift-close").apply { isDaemon = true }.start()
+        return pump
     }
 
     private companion object { const val MARK_MS = 500L }
+}
+
+/**
+ * Opens [upstream] once [last], which closes the last channel's connection, has ended: opened side by side, a login that allows
+ * one connection refused the new channel for seconds (409; user, 19 Dec). At most [MAX_MS], in case the old one hangs.
+ */
+@OptIn(UnstableApi::class)
+class AfterClose(private val upstream: DataSource, private val last: Thread) : DataSource by upstream {
+    override fun open(dataSpec: DataSpec): Long {
+        if (last.isAlive) {
+            val t = System.nanoTime()
+            try { last.join(MAX_MS) } catch (e: InterruptedException) { Thread.currentThread().interrupt(); throw java.io.InterruptedIOException() }
+            android.util.Log.i(LiveTsDataSource.TAG, "waited ${(System.nanoTime() - t) / 1_000_000} ms for the last connection to close${if (last.isAlive) ": still open" else ""}")
+        }
+        return upstream.open(dataSpec)
+    }
+    override fun getResponseHeaders(): Map<String, List<String>> = upstream.responseHeaders // a Java default method: "by" leaves it out
+    private companion object { const val MAX_MS = 2_000L }
 }
 
 /** Plays [shift] from byte [from]. */
