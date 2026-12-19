@@ -9,7 +9,7 @@ data class M3uParseResult(val entries: List<M3uEntry>, val skipped: Int)
 
 object M3uParser {
     private val ATTR = Regex("""([\w-]+)="([^"]*)"""")
-    private val SXXEYY = Regex("""(?i)\bS(\d{1,2})\s*E(\d{1,3})\b""")
+    private val SXXEYY = Regex("""(?i)\bS(?:eason\s*)?(\d{1,2})\s*E(\d{1,3})\b""")
     private val CATCHUP_KEYS = setOf("catchup", "catchup-source", "catchup-days")
     private val VOD_EXT = setOf("mp4", "mkv", "avi", "mov", "m4v", "wmv", "flv", "webm", "mpg", "mpeg")
 
@@ -104,8 +104,9 @@ object M3uParser {
         // #225: Stalker playlists turned into M3U link films as ".../movie.php?...&type=movie".
         val query = e.url.substringBefore('|').substringAfter('?', "").lowercase().split('&')
         return when {
+            "type=series" in query -> Kind.SERIES // before the path: those playlists link episodes as movie.php?...&type=series too
             "/movie/" in lower || lower.endsWith("/movie.php") || "type=movie" in query || "type=vod" in query -> Kind.MOVIE
-            "/series/" in lower || lower.endsWith("/series.php") || "type=series" in query -> Kind.SERIES
+            "/series/" in lower || lower.endsWith("/series.php") -> Kind.SERIES
             lower.substringAfterLast('/').substringAfterLast('.', "") in VOD_EXT -> Kind.MOVIE
             else -> Kind.LIVE
         }

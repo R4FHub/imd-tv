@@ -54,6 +54,17 @@ class M3uSourceTest {
         assertEquals(listOf("http://h/series/u/p/20.mp4", "http://h/series/u/p/21.mp4"), eps.map { it.remoteId })
     }
 
+    /** #225: Stalker series turned into M3U: movie.php links, the show's name only in the group. */
+    @Test
+    fun convertedStalkerEpisodesAreOneShow() = runTest {
+        fun ep(n: Int) = "#EXTINF:3350 group-title=\"SERIE - Crystal Lake (2026)\",Season 1 E0$n - Part $n\nhttp://h/play/movie.php?stream=$n.mkv&type=series\n"
+        server.enqueue(MockResponse().setBody("#EXTM3U\n" + ep(1) + ep(2)))
+        val src = M3uSource(server.url("/list.m3u").toString(), emptyList(), OkHttpClient(), null)
+        assertEquals(emptyList<String>(), src.movies().map { it.name })
+        assertEquals(listOf("SERIE - Crystal Lake (2026)"), src.series().map { it.name })
+        assertEquals(listOf(1 to 1, 1 to 2), src.seriesDetail(src.series().single().remoteId).episodes.map { it.season to it.number })
+    }
+
     @Test
     fun headerSuffixIsNotPartOfTheSyncKey() = runTest { // a header change must not re-key (and drop) the user's channel data
         server.enqueue(MockResponse().setBody("#EXTM3U\n#EXTINF:-1 http-user-agent=\"UA/2\" group-title=\"News\",A\nhttp://h/live/a.m3u8\n#EXTINF:-1,F\nhttp://h/f.mp4|Referer=https://s/\n"))

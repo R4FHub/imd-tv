@@ -65,7 +65,7 @@ class M3uSource(
         for (e in parsed.entries) {
             val kind = M3uParser.classify(e)
             if (kind == Kind.LIVE) { live += e; continue }
-            val title = M3uParser.seriesTitle(e.name)
+            val title = showTitle(e, kind)
             when {
                 title != null -> seriesEps.getOrPut(seriesId(title)) { ArrayList() } += e
                 kind == Kind.SERIES -> seriesEps.getOrPut(seriesId(e.name)) { ArrayList() } += e
@@ -77,7 +77,7 @@ class M3uSource(
             val s = Series(
                 remoteId = id,
                 categoryRemoteId = first.attrs["group-title"],
-                name = M3uParser.seriesTitle(first.name) ?: first.name,
+                name = showTitle(first, M3uParser.classify(first)) ?: first.name,
                 poster = first.attrs["tvg-logo"],
                 year = null, rating = null,
             )
@@ -89,6 +89,10 @@ class M3uSource(
         }
         return Catalogue(live, movies, series, parsed.skipped)
     }
+
+    /** The show's name; an episode called only "Season 1 E01 - …" (#225) has it in its group. */
+    private fun showTitle(e: M3uEntry, kind: Kind) = M3uParser.seriesTitle(e.name)
+        ?: e.attrs["group-title"]?.takeIf { kind == Kind.SERIES && it.isNotBlank() && M3uParser.seasonEpisode(e.name) != null }
 
     private fun seriesId(title: String) = "series:" + title.trim().lowercase()
 

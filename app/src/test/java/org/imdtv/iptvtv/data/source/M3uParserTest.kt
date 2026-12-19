@@ -71,6 +71,7 @@ class M3uParserTest {
         // #225: Stalker links converted to M3U
         assertEquals(Kind.MOVIE, k("http://h/play/movie.php?mac=00:1A&stream=1041057.mkv&play_token=d2&type=movie&sn2="))
         assertEquals(Kind.SERIES, k("http://h/play/series.php?mac=00:1A&stream=9.mkv&type=series"))
+        assertEquals(Kind.SERIES, k("http://h/play/movie.php?mac=00:1B&stream=2135204.mkv&play_token=8Q&type=series"))
         assertEquals(Kind.LIVE, k("http://h/play/live.php?mac=00:1A&stream=106803&extension=ts&play_token=aO"))
     }
 
@@ -78,6 +79,7 @@ class M3uParserTest {
     fun seasonEpisode() {
         assertEquals(2 to 4, M3uParser.seasonEpisode("Harbour Lights S02E04"))
         assertEquals(1 to 12, M3uParser.seasonEpisode("s1 e12"))
+        assertEquals(1 to 1, M3uParser.seasonEpisode("Season 1 E01 - Camp Crystal"))
         assertNull(M3uParser.seasonEpisode("News"))
     }
 
