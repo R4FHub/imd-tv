@@ -226,6 +226,12 @@ fun PlayerScreen(player: PlayerManager, title: String, liveVm: LiveViewModel? = 
                 when {
                     // A parental-locked channel: OK asks for the PIN again instead of opening the overlay.
                     e.key in OK -> { if (e.type == KeyEventType.KeyUp) liveVm.lockedChannel.value?.let { liveVm.preview(it) } ?: run { overlay = true }; true }
+                    // #202: paused, Left/Right skip through what live pause kept; playing, they keep their usual action.
+                    shifting && !player.player.playWhenReady && (e.key == Key.DirectionLeft || e.key == Key.DirectionRight) -> {
+                        val dir = if (e.key == Key.DirectionLeft) -1 else 1
+                        if (e.type == KeyEventType.KeyDown) player.shiftBy(dir * player.skipMs(dir, org.imdtv.iptvtv.ui.live.SEEK_STEP_MS))
+                        true
+                    }
                     // Catch-up channel: Left acts on key-up, and held it jumps 30 s back into catch-up of the programme on now.
                     e.key == Key.DirectionLeft && focused?.hasCatchUp == true -> {
                         if (e.type == KeyEventType.KeyDown && e.nativeKeyEvent.repeatCount > 0) { if (!leftHeld[0]) { leftHeld[0] = true; liveVm.jumpBack(focused) } }
