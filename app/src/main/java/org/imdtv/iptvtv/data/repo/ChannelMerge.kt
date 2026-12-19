@@ -160,26 +160,12 @@ object ChannelMerge {
     }
 
     /** The source to play for [ch]: itself unless other channels are merged into it. */
-    suspend fun pick(db: AppDatabase, http: OkHttpClient, ch: ChannelEntity, by: MergeBy, userAgent: String?, login: Login?,
-                     /** Called once before the first probe: stops the stream playing, so a one-connection playlist isn't refused. */
-                     beforeProbe: () -> Unit = {}): ChannelEntity {
+    suspend fun pick(db: AppDatabase, http: OkHttpClient, ch: ChannelEntity, by: MergeBy, userAgent: String?, login: Login?): ChannelEntity {
         val all = sources(db.channelDao(), ch).also { s -> picked[ch.id] = s.map { it.id } }.let { s -> s.filterNot { failedLately(it.id) }.ifEmpty { s } }
         if (all.size == 1) return all[0]
         val best = all.maxBy { qualityRank(it.name) } // first of the best: the head on a tie
-        if (by == MergeBy.RESOLUTION) {
-            // #147: the stream's own resolution, measured once per source; the name's tags only when that fails.
-            // A source that couldn't be read is tried again after 30 min, not on every zap (each probe stops the stream).
-            all.forEach { s -> if (measured[s.id] == null) stored(s.streamUrl)?.let { measured[s.id] = 0L to it } }
-            val unknown = all.filter { s -> measured[s.id].let { it == null || it.second == null && System.currentTimeMillis() - it.first > CACHE_MS } }
-            if (unknown.isNotEmpty()) beforeProbe() // callers are on Main
-            unknown.forEach { s ->
-                currentCoroutineContext().ensureActive()
-                val q = probe(withLogin(s.streamUrl, login), userAgent)
-                measured[s.id] = System.currentTimeMillis() to q
-                if (q != null) store?.edit()?.putString(s.streamUrl, "${q.height},${q.bitrate}")?.apply()
-            }
-            return bestByQuality(all, measured.mapNotNull { (id, m) -> m.second?.let { id to it } }.toMap())
-        }
+        // No connections here: measuring each source first (#147) made the first zap to a merged channel seconds slower (user, 19 Dec).
+        if (by == MergeBy.RESOLUTION) return bestByQuality(all, all.mapNotNull { s -> known(s.streamUrl)?.let { s.id to it } }.toMap())
         val now = System.currentTimeMillis()
         cache[ch.id]?.let { (at, id) -> if (now - at < CACHE_MS) all.firstOrNull { it.id == id }?.let { return it } }
         val probe = http.newBuilder().callTimeout(3, TimeUnit.SECONDS).build()
@@ -191,25 +177,20 @@ object ChannelMerge {
         return fastest
     }
 
-    /** Measured resolutions kept between runs, by stream link (saved links hold no login), so a restart or update doesn't
-     *  probe every merged channel again (user, 18 Dec: zaps 3–5 s slower). Set at app start; null = memory only. */
+    /** Resolutions seen while playing, kept between runs by stream link (saved links hold no login). Set at app start; null = memory only. */
     // shortcut: never pruned (a few bytes per merged source; cleared with the app's data), prune on playlist refresh if it grows.
     var store: android.content.SharedPreferences? = null
-    private fun stored(url: String): Quality? = store?.getString(url, null)?.split(',')
-        ?.let { l -> l.getOrNull(0)?.toIntOrNull()?.let { h -> Quality(h, l.getOrNull(1)?.toIntOrNull() ?: 0) } }
-    private val measured = java.util.concurrent.ConcurrentHashMap<Long, Pair<Long, Quality?>>() // id → (probed at, result; null = failed)
+    internal val measured = java.util.concurrent.ConcurrentHashMap<String, Quality>() // by stream link
+    private fun known(url: String): Quality? = measured[url] ?: store?.getString(url, null)?.split(',')
+        ?.let { l -> l.getOrNull(0)?.toIntOrNull()?.let { h -> Quality(h, l.getOrNull(1)?.toIntOrNull() ?: 0) } }?.also { measured[url] = it }
 
-    /** The video's height and bitrate (0 when the stream doesn't say, as TS rarely does), or null if it can't be read in 5 s. */
-    private suspend fun probe(url: String, userAgent: String?): Quality? = withContext(Dispatchers.IO) {
-        val http = androidx.media3.datasource.DefaultHttpDataSource.Factory().setAllowCrossProtocolRedirects(true).apply { userAgent?.let(::setUserAgent) }
-        val future = androidx.media3.exoplayer.MetadataRetriever.retrieveMetadata(
-            androidx.media3.exoplayer.source.DefaultMediaSourceFactory(http), androidx.media3.common.MediaItem.fromUri(url))
-        runCatching {
-            val groups = future.get(5, TimeUnit.SECONDS)
-            (0 until groups.length).flatMap { g -> (0 until groups[g].length).map { groups[g].getFormat(it) } }
-                .filter { it.height > 0 && androidx.media3.common.MimeTypes.isVideo(it.sampleMimeType) }
-                .maxByOrNull { it.height }?.let { Quality(it.height, maxOf(it.bitrate, 0)) }
-        }.also { future.cancel(true) }.getOrNull()
+    /** A merged source at [url] plays at [height]: from now on that counts, not its name's tag. The highest seen stays (HLS starts low). */
+    fun learn(url: String, height: Int) {
+        val old = known(url)
+        if (height <= (old?.height ?: 0)) return
+        val q = Quality(height, old?.bitrate ?: 0)
+        measured[url] = q
+        store?.edit()?.putString(url, "${q.height},${q.bitrate}")?.apply()
     }
 
     /** Time to the first byte of [url], or null if it fails. */

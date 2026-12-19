@@ -61,6 +61,11 @@ class ChannelMergeTest {
         assertTrue(ChannelMerge.markFailed(head.id, head.id))
         assertEquals("2", ChannelMerge.pick(db, OkHttpClient(), head, MergeBy.RESOLUTION, null, null).remoteId)
         ChannelMerge.failed.clear()
+        // The "4K" one turned out to play at 720 lines: the HEVC one wins from then on. A lower picture seen later changes nothing.
+        ChannelMerge.learn(head.streamUrl, 720); ChannelMerge.learn(head.streamUrl, 480)
+        assertEquals(720, ChannelMerge.measured[head.streamUrl]?.height)
+        assertEquals("2", ChannelMerge.pick(db, OkHttpClient(), head, MergeBy.RESOLUTION, null, null).remoteId)
+        ChannelMerge.measured.clear()
 
         // Across categories: the 4K copy in the other category joins too.
         ChannelMerge.applyAuto(db, p, on.copy(across = true))

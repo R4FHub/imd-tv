@@ -241,6 +241,15 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    init {
+        viewModelScope.launch {
+            player.formats.collect { f ->
+                val url = previewedUrl.value ?: return@collect
+                if (previewed.value?.mergeHead == true && player.currentUrl == url) f.height?.let { org.imdtv.iptvtv.data.repo.ChannelMerge.learn(url, it) }
+            }
+        }
+    }
+
     /** The channel the player is showing; cleared when the player stops or plays something else (a movie). */
     val previewingId: StateFlow<Long?> = combine(previewed, previewedUrl, player.playingUrl) { ch, u, url -> ch?.id?.takeIf { u == url } }
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
@@ -506,7 +515,7 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
                 else c.db.providerDao().get(ch.providerId) ?: return@launch
             // Merged channels play their best source (Settings › Channels › Merge by); others play themselves at once.
             val src = source ?: if (ch.mergeHead) org.imdtv.iptvtv.data.repo.ChannelMerge.pick(c.db, c.http, ch,
-                settings.value.mergeBy, p.userAgent, p.login(), beforeProbe = player::stop) else ch
+                settings.value.mergeBy, p.userAgent, p.login()) else ch
             if (previewed.value?.id == ch.id) { previewedUrl.value = src.streamUrl; playingSource = src.id; player.play(src.streamUrl, p.userAgent, p.login(), drm = src.drm(), channelAudioDelayMs = channelAudioDelay(ch)) }
             saveLast(ch, key)
         }
@@ -526,7 +535,7 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
         val on = if (c.settings.settings.first().parentalOn) onNow(ch) else null
         if (!c.parental.allow(lockedNow(ch, on), "c${ch.id}", on?.stop ?: (System.currentTimeMillis() + 3_600_000L), ask = true)) return false
         val p = c.db.providerDao().get(ch.providerId) ?: return false
-        val src = if (ch.mergeHead) org.imdtv.iptvtv.data.repo.ChannelMerge.pick(c.db, c.http, ch, settings.value.mergeBy, p.userAgent, p.login(), beforeProbe = pm::stop) else ch
+        val src = if (ch.mergeHead) org.imdtv.iptvtv.data.repo.ChannelMerge.pick(c.db, c.http, ch, settings.value.mergeBy, p.userAgent, p.login()) else ch
         pm.play(src.streamUrl, p.userAgent, p.login(), drm = src.drm(), channelAudioDelayMs = channelAudioDelay(ch))
         return true
     }
