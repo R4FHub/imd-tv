@@ -214,4 +214,5 @@
     <string name="vod_skip_intro">Salta intro</string>
     <string name="vod_next_episode">Episodio successivo</string>
     <string name="vod_recently_added">Aggiunti di recente</string>
+    <string name="vod_rec_notice_scheduled_over">Programmato %1$s, %2$s %3$s. Si sovrappone a più registrazioni di quante la tua playlist ne consenta insieme.</string>
 </resources>

@@ -225,4 +225,5 @@
     <string name="vod_skip_intro">Kapërce hyrjen</string>
     <string name="vod_next_episode">Episodi tjetër</string>
     <string name="vod_recently_added">Shtuar së fundi</string>
+    <string name="vod_rec_notice_scheduled_over">U planifikua %1$s, %2$s %3$s. Përkon me më shumë regjistrime se sa lejon lista jote njëkohësisht.</string>
 </resources>

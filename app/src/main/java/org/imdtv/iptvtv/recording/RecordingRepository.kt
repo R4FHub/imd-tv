@@ -63,13 +63,13 @@ class RecordingRepository(
         val s = settings()
         val t = now()
         val r = row(ch, displayName, s, current?.title ?: "Live recording", current?.desc, t,
-            current?.let { it.stop + s.endLateMin * MIN } ?: (t + NO_GUIDE_CAP), null)
+            current?.let { it.stop + s.endLateMin * MIN } ?: (t + NO_GUIDE_CAP), null).copy(episodeNum = current?.episodeNum)
         startNow(r, displayName)
     }
 
     /** A programme already shown, saved from catch-up now (#103). Uses a connection like Record now. */
     suspend fun recordCatchUp(ch: ChannelEntity, displayName: String, p: GuideProgramme) {
-        val r = row(ch, displayName, settings(), p.title, p.desc, p.start, p.stop, null)
+        val r = row(ch, displayName, settings(), p.title, p.desc, p.start, p.stop, null).copy(episodeNum = p.episodeNum)
         startNow(r, displayName)
     }
 
@@ -92,16 +92,50 @@ class RecordingRepository(
     }
 
     suspend fun schedule(ch: ChannelEntity, displayName: String, p: GuideProgramme) {
-        val s = settings()
-        val new = row(ch, displayName, s, p.title, p.desc, maxOf(p.start - s.startEarlyMin * MIN, now()), p.stop + s.endLateMin * MIN, p.start)
-        val (r, changed) = trimBackToBack(new, dao.onChannel(ch.id, listOf(RecStatus.SCHEDULED, RecStatus.RECORDING)))
-        changed.forEach { dao.update(it) }
-        arm(r.copy(id = dao.insert(r)))
-        prompt.value = Prompt.Notice("Scheduled ${p.title}, ${dayDate(p.start)} ${clockTime(p.start)}", res = R.string.vod_rec_notice_scheduled, args = listOf(p.title, dayDate(p.start), clockTime(p.start)))
+        val r = add(ch, displayName, p)
+        val over = r.id in overLimit(dao.withStatus(RecStatus.SCHEDULED, RecStatus.RECORDING), storedLimit)
+        prompt.value = Prompt.Notice("Scheduled ${p.title}, ${dayDate(p.start)} ${clockTime(p.start)}", res = if (over) R.string.vod_rec_notice_scheduled_over else R.string.vod_rec_notice_scheduled,
+            args = listOf(p.title, dayDate(p.start), clockTime(p.start)))
     }
 
-    /** A scheduled recording: forgotten (row and alarms). */
-    suspend fun cancel(id: Long) { disarm(id); dao.delete(id) }
+    /** Schedules [p] without a word; [ruleId] and [episode] when a rule does it (#219). */
+    suspend fun add(ch: ChannelEntity, displayName: String, p: GuideProgramme, ruleId: Long? = null, episode: String? = null): RecordingEntity {
+        val (r, changed) = trimBackToBack(planned(ch, displayName, p, settings()).copy(ruleId = ruleId, episodeKey = episode), dao.onChannel(ch.id, listOf(RecStatus.SCHEDULED, RecStatus.RECORDING)))
+        changed.forEach { dao.update(it) }
+        return r.copy(id = dao.insert(r)).also(arm)
+    }
+
+    private fun planned(ch: ChannelEntity, name: String, p: GuideProgramme, s: AppSettings) =
+        row(ch, name, s, p.title, p.desc, maxOf(p.start - s.startEarlyMin * MIN, now()), p.stop + s.endLateMin * MIN, p.start).copy(episodeNum = p.episodeNum)
+
+    /** Whether [p] on top of [waiting] needs more streams at once than the login allows. */
+    suspend fun wouldBeOver(ch: ChannelEntity, p: GuideProgramme, waiting: List<RecordingEntity>) =
+        -1L in overLimit(waiting + planned(ch, "", p, settings()).copy(id = -1), storedLimit)
+
+    /** The waiting or running recordings that don't fit their login's stream limit. */
+    fun over(rows: List<RecordingEntity>): Set<Long> = overLimit(rows.filter { it.status == RecStatus.SCHEDULED || it.status == RecStatus.RECORDING }, storedLimit)
+
+    /** The guide moved [r]'s programme to [p]'s times. */
+    suspend fun move(r: RecordingEntity, p: GuideProgramme) {
+        val s = settings()
+        retime(r.copy(programmeStart = p.start), p.start - s.startEarlyMin * MIN, p.stop + s.endLateMin * MIN)
+    }
+
+    /** New times for a waiting recording (a start gone by = now); an end before the start is ignored. */
+    suspend fun retime(r: RecordingEntity, start: Long, end: Long) {
+        val from = maxOf(start, now())
+        if (dao.get(r.id)?.status != RecStatus.SCHEDULED || end <= from) return
+        val new = r.copy(scheduledStart = from, scheduledEnd = end)
+        dao.update(new); disarm(r.id); arm(new)
+    }
+
+    /** A scheduled recording the user doesn't want: gone, and its rule (if any) leaves that episode alone. */
+    suspend fun cancel(id: Long) { remember(dao.get(id)); forget(id) }
+
+    /** A scheduled recording's row and alarms. */
+    suspend fun forget(id: Long) { disarm(id); dao.delete(id) }
+
+    private suspend fun remember(r: RecordingEntity?) { if (r?.ruleId != null && r.episodeKey != null) db.recordRuleDao().markSeen(r.ruleId, r.episodeKey) }
 
     /** A running recording: the service stops it and keeps what was saved. */
     fun stop(id: Long) = stopService(id)
@@ -111,6 +145,7 @@ class RecordingRepository(
         val r = dao.get(id) ?: return
         if (r.status == RecStatus.SCHEDULED) return cancel(id)
         if (r.location != null) runCatching { deleteFile(r) }
+        remember(r)
         dao.delete(id)
     }
 
@@ -193,7 +228,7 @@ class RecordingRepository(
 
     /** Recording switched off: scheduled ones are forgotten, running ones stop and keep what they saved. */
     suspend fun turnOff() {
-        dao.withStatus(RecStatus.SCHEDULED).forEach { cancel(it.id) }
+        dao.withStatus(RecStatus.SCHEDULED).forEach { forget(it.id) }
         running.value.keys.forEach(stopService)
     }
 

@@ -225,4 +225,5 @@
     <string name="vod_skip_intro">Passer l’intro</string>
     <string name="vod_next_episode">Épisode suivant</string>
     <string name="vod_recently_added">Ajouts récents</string>
+    <string name="vod_rec_notice_scheduled_over">%1$s programmé, %2$s %3$s. Il chevauche plus d’enregistrements que votre playlist n’en permet à la fois.</string>
 </resources>

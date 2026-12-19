@@ -8,6 +8,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStoreFile
 import kotlinx.serialization.json.Json
 import okhttp3.OkHttpClient
+import org.imdtv.iptvtv.data.catalogue.displayName
 import org.imdtv.iptvtv.data.db.AppDatabase
 import org.imdtv.iptvtv.data.db.ProviderEntity
 import org.imdtv.iptvtv.data.db.ProviderType
@@ -201,6 +202,22 @@ class AppContainer(context: Context) {
             stopPlayer = { main.post { if (player.isInitialized()) playerManager.stop() } },
             watching = ::isWatching, scope = background,
         )
+    }
+
+    /** Series and keyword recordings (#219). */
+    val recordRules: org.imdtv.iptvtv.recording.RecordRules by lazy {
+        val guide = org.imdtv.iptvtv.data.repo.GuideRepository(db)
+        suspend fun strip(providerId: Long) = settings.settings.first().let {
+            org.imdtv.iptvtv.data.catalogue.channelStrip(db.providerDao().get(providerId)?.nameStrip, it.removeNameSymbols, it.capitaliseNames) }
+        org.imdtv.iptvtv.recording.RecordRules(db, recordings, recordingOn = { settings.settings.first().recordingOn },
+            airings = { r ->
+                val cats = r.categories
+                // The search takes the soonest first and checks whole words after, so a common word needs a high cap.
+                search.guide(r.providerId, strip(r.providerId), r.text, System.currentTimeMillis(), cap = 5_000) { id, cat ->
+                    (r.anyChannel || id == r.channelId) && (cats.isEmpty() || cat in cats) }
+            },
+            programmes = { ch, from, to -> guide.programmes(ch.providerId, listOf(ch), from, to)[ch.id].orEmpty() },
+            nameOf = { ch -> ch.displayName(strip(ch.providerId)) })
     }
 
     /** Xtream: asks the provider for the login's stream limit and keeps it; falls back to the last known one. */

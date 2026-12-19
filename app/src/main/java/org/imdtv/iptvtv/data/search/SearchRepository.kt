@@ -84,10 +84,11 @@ class SearchRepository(private val db: AppDatabase) {
      */
     suspend fun guide(providerId: Long, strip: List<String>, query: String, now: Long, cap: Int = 300,
                       /** SportsHub: descriptions count too, and only programmes starting by [startsBy] (and at most a day before). */
-                      inDesc: Boolean = false, startsBy: Long = Long.MAX_VALUE / 2): List<GuideHit> = withContext(Dispatchers.Default) {
+                      inDesc: Boolean = false, startsBy: Long = Long.MAX_VALUE / 2,
+                      /** Recording rules: only these channels (channel id, category id). */ keep: (Long, Long?) -> Boolean = { _, _ -> true }): List<GuideHit> = withContext(Dispatchers.Default) {
         val words = queryWords(query)
         if (words.isEmpty()) return@withContext emptyList()
-        val order = index(providerId, Kind.LIVE, strip).withIndex().associate { (i, e) -> e.id to i }
+        val order = index(providerId, Kind.LIVE, strip).filter { keep(it.id, it.categoryId) }.withIndex().associate { (i, e) -> e.id to i }
         val links = order.keys.chunked(SQL_CHUNK).flatMap { db.epgDao().linksFor(it) }
             .sortedBy { order[it.channelId] }.distinctBy { ProgrammeEntity.key(it.sourceId, it.xmltvId) }
         if (links.isEmpty()) return@withContext emptyList()

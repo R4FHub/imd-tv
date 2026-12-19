@@ -39,6 +39,10 @@ data class RecordingEntity(
     val positionMs: Long = 0,
     /** "Keep watching" was picked at the 1-minute warning. */
     val skipAsked: Boolean = false,
+    val episodeNum: String? = null,
+    /** Made by this rule (#219), and which episode it took it for. */
+    val ruleId: Long? = null,
+    val episodeKey: String? = null,
 )
 
 @Dao

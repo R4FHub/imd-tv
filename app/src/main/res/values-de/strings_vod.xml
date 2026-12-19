@@ -214,4 +214,5 @@
     <string name="vod_skip_intro">Intro überspringen</string>
     <string name="vod_next_episode">Nächste Folge</string>
     <string name="vod_recently_added">Neu hinzugefügt</string>
+    <string name="vod_rec_notice_scheduled_over">%1$s geplant, %2$s %3$s. Es überschneidet sich mit mehr Aufnahmen, als deine Playlist gleichzeitig erlaubt.</string>
 </resources>

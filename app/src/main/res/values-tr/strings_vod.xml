@@ -214,4 +214,5 @@
     <string name="vod_skip_intro">Girişi atla</string>
     <string name="vod_next_episode">Sonraki bölüm</string>
     <string name="vod_recently_added">Son eklenenler</string>
+    <string name="vod_rec_notice_scheduled_over">%1$s planlandı, %2$s %3$s. Listenin aynı anda izin verdiğinden fazla kayıtla çakışıyor.</string>
 </resources>

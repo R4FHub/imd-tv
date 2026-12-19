@@ -225,4 +225,5 @@
     <string name="vod_skip_intro">Saltar intro</string>
     <string name="vod_next_episode">Siguiente episodio</string>
     <string name="vod_recently_added">Añadido recientemente</string>
+    <string name="vod_rec_notice_scheduled_over">Programado %1$s, %2$s %3$s. Coincide con más grabaciones de las que tu lista permite a la vez.</string>
 </resources>

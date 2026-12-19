@@ -27,6 +27,7 @@ class IptvApp : Application(), coil.ImageLoaderFactory {
             // A fresh process runs no recording: alarms are set again (boot and updates clear them) and cut-off rows closed.
             runCatching { container.recordingScheduler.rearm { container.recordings.running.value.keys } }
                 .onFailure { android.util.Log.e("IptvApp", "Setting recording alarms failed", it) }
+            runCatching { container.recordRules.apply() }.onFailure { android.util.Log.e("IptvApp", "Recording rules failed", it) }
         }
     }
 

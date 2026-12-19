@@ -204,4 +204,5 @@
     <string name="vod_skip_intro">Intro overslaan</string>
     <string name="vod_next_episode">Volgende aflevering</string>
     <string name="vod_recently_added">Recent toegevoegd</string>
+    <string name="vod_rec_notice_scheduled_over">%1$s gepland, %2$s %3$s. Het overlapt met meer opnames dan je afspeellijst tegelijk toestaat.</string>
 </resources>

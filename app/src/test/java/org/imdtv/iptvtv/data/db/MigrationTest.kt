@@ -145,4 +145,13 @@ class MigrationTest {
             db.query("SELECT sortBy FROM custom_group").use { c -> c.moveToFirst(); assertEquals("MANUAL", c.getString(0)) }
         }
     }
+
+    @Test fun v29ToV30KeepsRecordings() {
+        helper.createDatabase(DB, 29).use { db ->
+            db.execSQL("INSERT INTO recording (id,providerId,channelName,title,scheduledStart,scheduledEnd,status,bytes,positionMs,skipAsked) VALUES (1,1,'BBC','News',1,2,'DONE',5,0,0)")
+        }
+        helper.runMigrationsAndValidate(DB, 30, true, AppDatabase.MIGRATION_11_14).use { db ->
+            db.query("SELECT title, ruleId, episodeKey FROM recording").use { c -> c.moveToFirst(); assertEquals("News", c.getString(0)); assertTrue(c.isNull(1)); assertTrue(c.isNull(2)) }
+        }
+    }
 }
