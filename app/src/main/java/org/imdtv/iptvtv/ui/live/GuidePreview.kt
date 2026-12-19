@@ -87,13 +87,15 @@ fun Preview(vm: LiveViewModel, visible: Boolean, screen: Size, modifier: Modifie
     Box(modifier.size(530.dp, 300.dp).onGloballyPositioned { origin = it.positionInRoot() }) {
         // SurfaceView (PlayerView default): video goes to a hardware overlay, so playing it doesn't redraw the UI.
         if (visible && !LocalHoldPreview.current) {
+            val radio = vm.player.formats.collectAsState().value.radio
             AndroidView(
                 factory = { ctx -> PlayerView(ctx).apply {
                     useController = false
                     resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT // the video surface isn't clipped to the box: zoom would spill a 4:3 picture outside it
-                    setShutterBackgroundColor(android.graphics.Color.TRANSPARENT)
                     vm.player.attach(this)
                 } },
+                // See-through, so the last picture stays up during a channel change; black on radio, or a TV channel's last picture stays under its sound.
+                update = { it.setShutterBackgroundColor(if (radio) android.graphics.Color.BLACK else android.graphics.Color.TRANSPARENT) },
                 onRelease = { vm.player.detach(it) },
                 modifier = Modifier.fillMaxSize(),
             )
