@@ -58,25 +58,6 @@ class RecordingSchedulerTest {
         assertEquals(RecStatus.SCHEDULED, dao.get(future)!!.status)
     }
 
-    @Test fun backToBackTrimsEarlierEnd() {
-        val a = rec(1000, 3500, id = 1)
-        val (b, changed) = trimBackToBack(rec(2800, 5000), listOf(a))
-        assertEquals(5000L, b.scheduledEnd)
-        assertEquals(listOf(a.copy(scheduledEnd = 2800)), changed)
-    }
-
-    @Test fun backToBackTrimsNewWhenEarlier() {
-        val b = rec(2800, 5000, id = 2)
-        val (a, changed) = trimBackToBack(rec(1000, 3500), listOf(b))
-        assertEquals(2800L, a.scheduledEnd)
-        assertEquals(emptyList<RecordingEntity>(), changed)
-    }
-
-    @Test fun backToBackIgnoresNonOverlapping() {
-        val (n, changed) = trimBackToBack(rec(5000, 6000), listOf(rec(1000, 3500, id = 1)))
-        assertEquals(6000L, n.scheduledEnd); assertEquals(emptyList<RecordingEntity>(), changed)
-    }
-
     @Test fun armSetsWarnAndStartAlarms() {
         scheduler().arm(rec(now + 10 * MIN, now + 20 * MIN, id = 7))
         assertEquals(listOf(now + 9 * MIN, now + 10 * MIN), alarms().map { it.triggerAtMs }.sorted())

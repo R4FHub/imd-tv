@@ -32,6 +32,8 @@ sealed interface CaptureEnd {
     data class Unsupported(val why: String) : CaptureEnd
     /** Resuming a download: the server can only send it from the start. */
     data object CantResume : CaptureEnd
+    /** The channel's address couldn't be had (a Stalker portal's link). */
+    data class NoLink(val message: String?) : CaptureEnd
 }
 
 /**
@@ -44,16 +46,19 @@ class StreamCapture(
     private val sleep: suspend (Long) -> Unit = { delay(it) },
     private val retryForMs: Long = 60_000,
 ) {
-    private class WriteFailed(val end: CaptureEnd) : Exception()
     private class Ended(val end: CaptureEnd) : Exception()
 
     /** [wholeFile]: a recording of the past (catch-up): the end of the stream is the end, and a drop reconnects from the byte it
      *  reached (an HTTP range) instead of the live edge. [from]: bytes already saved by an earlier run (resuming). */
     suspend fun capture(req: StreamRequest, out: OutputStream, deadline: Long, freeBytes: () -> Long?, wholeFile: Boolean = false, from: Long = 0,
+                        onBytes: (Long) -> Unit): CaptureEnd = capture(req, out, { deadline }, freeBytes, wholeFile, from, onBytes)
+
+    /** [deadline] is asked each time: it moves when another recording joins ([SharedCapture]). */
+    suspend fun capture(req: StreamRequest, out: OutputStream, deadline: () -> Long, freeBytes: () -> Long?, wholeFile: Boolean = false, from: Long = 0,
                         onBytes: (Long) -> Unit): CaptureEnd =
         withContext(Dispatchers.IO) {
             if (req.url.substringBefore('?').endsWith(".mpd", ignoreCase = true)) return@withContext CaptureEnd.Unsupported("DASH")
-            val w = Writer(out, freeBytes, onBytes)
+            val w = CaptureWriter(out, freeBytes, onBytes)
             var hls: HttpUrl? = null // the media playlist, once known
             val seq = Seq() // outlives a failed poll, so segments already written are not appended again
             var failingSince: Long? = null
@@ -61,7 +66,7 @@ class StreamCapture(
             try {
                 while (true) {
                     currentCoroutineContext().ensureActive()
-                    if (clock() >= deadline) return@withContext CaptureEnd.Finished
+                    if (clock() >= deadline()) return@withContext CaptureEnd.Finished
                     try {
                         val before = w.total
                         val playlist = hls
@@ -78,7 +83,7 @@ class StreamCapture(
                                 } else {
                                     copy(body.inputStream(), w, deadline)
                                     if (wholeFile) throw Ended(if (w.total == 0L && from == 0L) CaptureEnd.Refused(null) else CaptureEnd.Finished)
-                                    if (clock() < deadline) {
+                                    if (clock() < deadline()) {
                                         if (w.total == 0L) throw Ended(CaptureEnd.Refused(null))
                                         throw IOException("stream closed")
                                     }
@@ -96,7 +101,7 @@ class StreamCapture(
                                 parseHls(r.body!!.string(), r.request.url) as? Hls.Media ?: throw IOException("not a media playlist")
                             }
                             appendMedia(media, req, w, seq, deadline, wholeFile)
-                            if (clock() < deadline) sleep((media.targetSec * 500L).coerceIn(1_000, 6_000))
+                            if (clock() < deadline()) sleep((media.targetSec * 500L).coerceIn(1_000, 6_000))
                         }
                         if (w.total > before) { failingSince = null; backoff = 1_000 }
                     } catch (e: IOException) {
@@ -121,7 +126,7 @@ class StreamCapture(
     private class Seq(var last: Long = -1L)
 
     /** Appends the segments after [seq]; updates it after each segment written. */
-    private suspend fun appendMedia(m: Hls.Media, req: StreamRequest, w: Writer, seq: Seq, deadline: Long, wholeFile: Boolean = false) {
+    private suspend fun appendMedia(m: Hls.Media, req: StreamRequest, w: CaptureWriter, seq: Seq, deadline: () -> Long, wholeFile: Boolean = false) {
         m.unsupported?.let { throw Ended(CaptureEnd.Unsupported(it)) }
         val newest = m.firstSeq + m.segments.size - 1
         // The encoder restarted (sequence went backwards): take the new numbering from its start.
@@ -129,9 +134,9 @@ class StreamCapture(
         m.segments.forEachIndexed { i, url ->
             val n = m.firstSeq + i
             if (n <= seq.last) return@forEachIndexed
-            if (clock() >= deadline) return
+            if (clock() >= deadline()) return
             fetch(req, url) { r ->
-                if (r.isSuccessful) copy(r.body!!.byteStream(), w, Long.MAX_VALUE)
+                if (r.isSuccessful) copy(r.body!!.byteStream(), w) { Long.MAX_VALUE }
                 else Log.i(TAG, "segment skipped: HTTP ${r.code}") // gone already: skip it rather than stall
             }
             seq.last = n
@@ -139,9 +144,9 @@ class StreamCapture(
         if (m.ended) throw Ended(if (w.total == 0L) CaptureEnd.Refused(null) else if (wholeFile) CaptureEnd.Finished else CaptureEnd.StreamLost)
     }
 
-    private fun copy(input: InputStream, w: Writer, deadline: Long) {
+    private fun copy(input: InputStream, w: CaptureWriter, deadline: () -> Long) {
         val buf = ByteArray(64 * 1024)
-        while (clock() < deadline) {
+        while (clock() < deadline()) {
             val n = input.read(buf)
             if (n < 0) return
             w.write(buf, n)
@@ -166,38 +171,40 @@ class StreamCapture(
         }
     }
 
-    private class Writer(private val out: OutputStream, private val freeBytes: () -> Long?, private val onBytes: (Long) -> Unit) {
-        var total = 0L
-            private set
-        private var checkedBlock = -1L
+}
 
-        fun write(buf: ByteArray, n: Int) {
-            val block = total / SPACE_CHECK
-            if (block != checkedBlock) {
-                checkedBlock = block
-                freeBytes()?.let { if (it < MIN_FREE) { Log.w(TAG, "stopping: only $it bytes free"); throw WriteFailed(CaptureEnd.StorageFull) } }
-            }
-            try {
-                out.write(buf, 0, n)
-            } catch (e: Exception) { // smbj reports a refused write as a RuntimeException (SMBApiException), not an IOException
-                val m = e.message.orEmpty()
-                Log.w(TAG, "write failed: $e")
-                throw WriteFailed(if (listOf("ENOSPC", "No space", "DISK_FULL", "QUOTA_EXCEEDED").any { it in m }) CaptureEnd.StorageFull
-                    else CaptureEnd.WriteError(m.ifEmpty { "write error" }))
-            }
-            val before = total
-            total += n
-            if (total / MIB != before / MIB) {
-                try { out.flush() } catch (e: IOException) { throw WriteFailed(CaptureEnd.WriteError(e.message ?: "write error")) }
-                onBytes(total)
-            }
+internal class WriteFailed(val end: CaptureEnd) : Exception()
+
+/** One recording's file: checks the free space and tells a full disk from other write errors. */
+internal class CaptureWriter(private val out: OutputStream, private val freeBytes: () -> Long?, private val onBytes: (Long) -> Unit) {
+    var total = 0L
+        private set
+    private var checkedBlock = -1L
+
+    fun write(buf: ByteArray, n: Int) {
+        val block = total / SPACE_CHECK
+        if (block != checkedBlock) {
+            checkedBlock = block
+            freeBytes()?.let { if (it < MIN_FREE) { Log.w(TAG, "stopping: only $it bytes free"); throw WriteFailed(CaptureEnd.StorageFull) } }
+        }
+        try {
+            out.write(buf, 0, n)
+        } catch (e: Exception) { // smbj reports a refused write as a RuntimeException (SMBApiException), not an IOException
+            val m = e.message.orEmpty()
+            Log.w(TAG, "write failed: $e")
+            throw WriteFailed(if (listOf("ENOSPC", "No space", "DISK_FULL", "QUOTA_EXCEEDED").any { it in m }) CaptureEnd.StorageFull
+                else CaptureEnd.WriteError(m.ifEmpty { "write error" }))
+        }
+        val before = total
+        total += n
+        if (total / MIB != before / MIB) {
+            try { out.flush() } catch (e: IOException) { throw WriteFailed(CaptureEnd.WriteError(e.message ?: "write error")) }
+            onBytes(total)
         }
     }
-
-    private companion object {
-        const val TAG = "IptvRecord"
-        const val MIB = 1L shl 20
-        const val SPACE_CHECK = 32 * MIB
-        const val MIN_FREE = 64 * MIB
-    }
 }
+
+private const val TAG = "IptvRecord"
+private const val MIB = 1L shl 20
+private const val SPACE_CHECK = 32 * MIB
+private const val MIN_FREE = 64 * MIB

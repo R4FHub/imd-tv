@@ -75,13 +75,12 @@ class RecordingRepository(
 
     /** Starts [r] at once, if the login has a connection for it (asks before stopping what's playing). */
     private suspend fun startNow(r: RecordingEntity, displayName: String) {
-        val others = runningOn(r.providerId)
-        val w = watchingOn(r.providerId)
+        val (inUse, w) = inUseFor(r)
         suspend fun go() { val id = if (r.id == 0L) dao.insert(r) else r.id.also { dao.update(r.copy(statusReason = null)) }; if (started(r.copy(id = id))) prompt.value = Prompt.Notice("Recording ${r.title}", res = R.string.vod_rec_notice_recording, args = listOf(r.title)) }
-        when (gate(limitFor(r.providerId), others.size + w, w)) {
+        when (gate(limitFor(r.providerId), inUse, w)) {
             Gate.GO -> go()
             Gate.ASK -> prompt.value = Prompt.RecordNowStopsWatching(displayName) { stopPlayer(); scope.launch { go() } }
-            Gate.NO_FREE -> prompt.value = Prompt.Notice("No free connection: ${others.first().title} is recording", res = R.string.vod_rec_notice_no_free, args = listOf(others.first().title))
+            Gate.NO_FREE -> { val others = runningOn(r.providerId); prompt.value = Prompt.Notice("No free connection: ${others.first().title} is recording", res = R.string.vod_rec_notice_no_free, args = listOf(others.first().title)) }
         }
     }
 
@@ -101,8 +100,7 @@ class RecordingRepository(
 
     /** Schedules [p] without a word; [ruleId] and [episode] when a rule does it (#219). */
     suspend fun add(ch: ChannelEntity, displayName: String, p: GuideProgramme, ruleId: Long? = null, episode: String? = null): RecordingEntity {
-        val (r, changed) = trimBackToBack(planned(ch, displayName, p, settings()).copy(ruleId = ruleId, episodeKey = episode), dao.onChannel(ch.id, listOf(RecStatus.SCHEDULED, RecStatus.RECORDING)))
-        changed.forEach { dao.update(it) }
+        val r = planned(ch, displayName, p, settings()).copy(ruleId = ruleId, episodeKey = episode)
         return r.copy(id = dao.insert(r)).also(arm)
     }
 
@@ -153,6 +151,8 @@ class RecordingRepository(
     suspend fun setPosition(id: Long, ms: Long) = dao.setPosition(id, ms)
 
     // Connection limits are per login, so only recordings and the player on the same playlist count.
+    /** What [r] holds open: its channel live, or a catch-up download of its own. */
+    private fun connection(r: RecordingEntity) = (r.scheduledEnd <= (r.actualStart ?: now())).let { past -> past to if (past) r.id else r.channelId }
     private fun runningOn(providerId: Long) = running.value.values.filter { it.providerId == providerId }
     private fun watchingOn(providerId: Long) = if (watching() && activeProviderId() == providerId) 1 else 0
 
@@ -163,8 +163,8 @@ class RecordingRepository(
     suspend fun learnLimit(providerId: Long) { if (storedLimit(providerId) == null) limitFor(providerId) }
 
     private fun inUseFor(r: RecordingEntity): Pair<Int, Int> {
-        // A back-to-back recording on the same channel hands its connection over at this start.
-        val others = runningOn(r.providerId).count { it.channelId != r.channelId && it.id != r.id }
+        // Recordings of one channel share its connection (SharedCapture).
+        val others = runningOn(r.providerId).filter { it.id != r.id }.map(::connection).distinct().count { it != connection(r) }
         val w = watchingOn(r.providerId)
         return others + w to w
     }
@@ -198,7 +198,6 @@ class RecordingRepository(
             Gate.ASK -> { stopPlayer(); prompt.value = Prompt.Notice("Recording ${r.title} — watching stopped", leavePlayer = true, res = R.string.vod_rec_notice_watching_stopped, args = listOf(r.title)) }
             Gate.GO -> Unit
         }
-        running.value.values.filter { it.channelId == r.channelId && it.id != r.id }.forEach { stopService(it.id) }
         started(r)
     }
 
@@ -217,13 +216,15 @@ class RecordingRepository(
         if (running.value.isEmpty()) declined = false
         val rec = activeProviderId()?.let(::runningOn).orEmpty()
         if (rec.isEmpty()) return false
-        if (gate(activeProviderId()?.let(storedLimit), rec.size, rec.size) == Gate.GO) return false
+        val open = rec.map(::connection).distinct().size
+        if (gate(activeProviderId()?.let(storedLimit), open, open) == Gate.GO) return false
         val newest = rec.maxBy { it.actualStart ?: it.scheduledStart }
         prompt.value = if (declined) Prompt.Notice("Recording ${newest.title} is using your only connection", res = R.string.vod_rec_notice_only_connection, args = listOf(newest.title))
             else Prompt.StopRecordingToWatch(newest.title) {
-                stop(newest.id)
+                val ids = rec.filter { connection(it) == connection(newest) }.map { it.id }
+                ids.forEach(::stop)
                 // Retry once the recording has let go of the connection (or after a while, if it hangs).
-                scope.launch { withTimeoutOrNull(RELEASE_WAIT) { running.first { newest.id !in it } }; retry() }
+                scope.launch { withTimeoutOrNull(RELEASE_WAIT) { running.first { r -> ids.none { it in r } } }; retry() }
             }
         return true
     }

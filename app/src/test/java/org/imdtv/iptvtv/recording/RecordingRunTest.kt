@@ -51,7 +51,7 @@ class RecordingRunTest {
 
     private fun store() = FileStore(RecStorage.INTERNAL, File(tmp.root, "rec"))
     private fun capture() = StreamCapture(OkHttpClient(), clock = { now }, sleep = { now += it })
-    private suspend fun run(id: Long, others: Boolean = false) = runRecording(id, db, store(), capture(), otherStreams = { others }, now = { now })
+    private suspend fun run(id: Long, others: Boolean = false) = runRecording(id, db, store(), capture(), SharedCapture(capture()) { now }, otherStreams = { others }, now = { now })
 
     @Test fun finishedRunIsDoneWithBytesAndLocation() = runTest {
         val id = recording()
@@ -113,7 +113,7 @@ class RecordingRunTest {
         server.enqueue(MockResponse().setResponseCode(403))
         val stored = mutableListOf<String>()
         val spy = object : RecordingStore by store() { override fun create(fileName: String) = store().create(fileName).also { stored += it.first } }
-        runRecording(id, db, spy, capture(), otherStreams = { false }, now = { now })
+        runRecording(id, db, spy, capture(), SharedCapture(capture()) { now }, otherStreams = { false }, now = { now })
         assertTrue(server.takeRequest().path!!.contains("/secretuser/secretpass/")) // the login reaches the provider…
         val loc = stored.single()
         assertFalse(loc.contains("secret")); assertFalse(loc.contains("http")) // …but never the file name

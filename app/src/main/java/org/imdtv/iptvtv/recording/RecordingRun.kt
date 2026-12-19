@@ -17,7 +17,7 @@ import java.io.OutputStream
  * One recording from start to its final row. [otherStreams]: another stream of this app was open at the start (a
  * refusal then means the provider allows no second one). Stopping = cancelling the caller; what was saved is kept.
  */
-suspend fun runRecording(id: Long, db: AppDatabase, store: RecordingStore, capture: StreamCapture, otherStreams: () -> Boolean,
+suspend fun runRecording(id: Long, db: AppDatabase, store: RecordingStore, capture: StreamCapture, shared: SharedCapture, otherStreams: () -> Boolean,
                          now: () -> Long = System::currentTimeMillis, resolve: suspend (String) -> String = { it },
                          catchUp: suspend (ProviderEntity, ChannelEntity, Long, Long) -> List<String> = { _, _, _, _ -> emptyList() }): RecStatus {
     val dao = db.recordingDao()
@@ -37,9 +37,6 @@ suspend fun runRecording(id: Long, db: AppDatabase, store: RecordingStore, captu
         return finish(RecStatus.FAILED, "Failed — no catch-up for this programme", null, 0)
     } else null
     // shortcut: a portal link is fetched once; if the capture has to reconnect after it expired, the recording ends as stream lost.
-    val link = if (links != null) links[0] else try { resolve(ch.streamUrl) } catch (e: CancellationException) { throw e } catch (e: Exception) {
-        return finish(RecStatus.FAILED, "Failed — ${e.message ?: "no stream link"}", null, 0)
-    }
     val others = otherStreams()
     // Resuming an interrupted catch-up download: add to its file, from the byte it reached.
     val resume = past && row.location != null && row.bytes > 0 && row.storage == store.kind
@@ -63,9 +60,11 @@ suspend fun runRecording(id: Long, db: AppDatabase, store: RecordingStore, captu
     // server refusing a write (STATUS_DISK_FULL) is what stops a recording.
     val free: () -> Long? = if (store.kind == RecStorage.SMB) { { null } } else store::freeBytes
     return try {
-        suspend fun run(url: String) = capture.capture(streamRequest(url, p.userAgent, p.login()), out, if (past) Long.MAX_VALUE else row.scheduledEnd,
-            free, wholeFile = past, from = from) { b -> runBlocking { dao.setBytes(id, from + b) } }
-        var end = run(link)
+        suspend fun run(url: String) = capture.capture(streamRequest(url, p.userAgent, p.login()), out, Long.MAX_VALUE,
+            free, wholeFile = true, from = from) { b -> runBlocking { dao.setBytes(id, from + b) } }
+        var end = if (links != null) run(links[0]) else shared.capture(ch.id, out, row.scheduledEnd, free, { b -> runBlocking { dao.setBytes(id, b) } }) {
+            streamRequest(resolve(ch.streamUrl), p.userAgent, p.login())
+        }
         // Catch-up's second link form, when the panel refuses the first (as the player does).
         if (end is CaptureEnd.Refused && links != null && links.size > 1) end = run(links[1])
         when (end) {
@@ -76,6 +75,7 @@ suspend fun runRecording(id: Long, db: AppDatabase, store: RecordingStore, captu
             CaptureEnd.StorageFull -> done(RecStatus.STOPPED, "Stopped — storage full")
             is CaptureEnd.WriteError -> done(RecStatus.STOPPED, "Stopped — ${end.message}")
             is CaptureEnd.Unsupported -> done(RecStatus.FAILED, "This channel can't be recorded (${end.why})")
+            is CaptureEnd.NoLink -> done(RecStatus.FAILED, "Failed — ${end.message ?: "no stream link"}")
             CaptureEnd.CantResume -> done(RecStatus.STOPPED, CANT_RESUME)
         }
     } catch (e: CancellationException) {

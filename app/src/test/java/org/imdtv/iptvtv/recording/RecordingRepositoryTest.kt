@@ -103,12 +103,14 @@ class RecordingRepositoryTest {
         assertEquals(org.imdtv.iptvtv.R.string.vod_rec_notice_scheduled_over, (r.prompt.value as Prompt.Notice).res)
     }
 
-    @Test fun scheduleTrimsBackToBack() = runTest {
+    @Test fun backToBackRecordingsEachKeepTheirWholeProgrammeAndPadding() = runTest {
+        settings = settings.copy(startEarlyMin = 2, endLateMin = 5)
         val r = repo(); val ch = channel()
         r.schedule(ch, "BBC One", prog(now + 60 * MIN, now + 90 * MIN, "A"))
         r.schedule(ch, "BBC One", prog(now + 90 * MIN, now + 120 * MIN, "B"))
         val rows = db.recordingDao().withStatus(RecStatus.SCHEDULED).associateBy { it.title }
-        assertEquals(rows.getValue("B").scheduledStart, rows.getValue("A").scheduledEnd)
+        rows.getValue("A").let { assertEquals(now + 58 * MIN, it.scheduledStart); assertEquals(now + 95 * MIN, it.scheduledEnd) }
+        rows.getValue("B").let { assertEquals(now + 88 * MIN, it.scheduledStart); assertEquals(now + 125 * MIN, it.scheduledEnd) }
     }
 
     @Test fun warnWhileWatchingWithLimitOnePromptsAndKeepWatchingSkips() = runTest {
@@ -195,14 +197,19 @@ class RecordingRepositoryTest {
         only().let { assertEquals(RecStatus.FAILED, it.status); assertEquals("Channel no longer in the playlist", it.statusReason) }
     }
 
-    @Test fun startStopsSameChannelRecordingBackToBack() = runTest {
+    @Test fun startSharesTheConnectionOfARecordingOnTheSameChannel() = runTest {
         val r = repo(); val ch = channel()
         r.schedule(ch, "BBC One", prog(now + 60 * MIN, now + 90 * MIN))
         val b = only()
         r.running.value = mapOf(3L to b.copy(id = 3, status = RecStatus.RECORDING))
         limit = 1
         r.onStart(b.id)
-        assertEquals(listOf(3L), stopped); assertEquals(listOf(b.id), started)
+        assertEquals(emptyList<Long>(), stopped); assertEquals(listOf(b.id), started)
+        // Watching another channel means giving up that one connection: both recordings on it.
+        assertTrue(r.blocksWatching { })
+        (r.prompt.value as Prompt.StopRecordingToWatch).onStop()
+        assertEquals(setOf(3L, b.id), stopped.toSet())
+        r.running.value = emptyMap()
     }
 
     @Test fun cancelDeletesScheduledRowAndAlarms() = runTest {

@@ -23,20 +23,6 @@ fun planOnRearm(rows: List<RecordingEntity>, now: Long, running: Set<Long>): Rea
     )
 }
 
-/**
- * Back-to-back on one channel: when padding makes two recordings overlap, the earlier one ends where the later one
- * starts, so one connection is enough. Returns [new] (maybe trimmed) and the existing rows that changed.
- */
-fun trimBackToBack(new: RecordingEntity, sameChannel: List<RecordingEntity>): Pair<RecordingEntity, List<RecordingEntity>> {
-    var n = new
-    val changed = mutableListOf<RecordingEntity>()
-    for (o in sameChannel) {
-        if (o.scheduledStart <= n.scheduledStart && o.scheduledEnd > n.scheduledStart) changed += o.copy(scheduledEnd = n.scheduledStart)
-        else if (o.scheduledStart > n.scheduledStart && n.scheduledEnd > o.scheduledStart) n = n.copy(scheduledEnd = o.scheduledStart)
-    }
-    return n to changed
-}
-
 /** Exact alarms for scheduled recordings: a warning a minute before (connection-limit question) and the start. */
 class RecordingScheduler(
     private val context: Context, private val dao: RecordingDao, private val startNow: suspend (Long) -> Unit,
