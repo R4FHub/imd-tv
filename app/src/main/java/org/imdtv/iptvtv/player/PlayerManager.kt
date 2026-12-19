@@ -374,7 +374,21 @@ class PlayerManager(private val context: Context) {
     private val frameTimes = LongArray(120)
     @Volatile private var frameCount = 0
     @Volatile private var measuredFps: Float? = null
-    private val fpsMeter = androidx.media3.exoplayer.video.VideoFrameMetadataListener { pts, _, _, _ ->
+    @Volatile private var lastFrame: Pair<Long, Long>? = null // (its time in the stream in µs, when it was shown in ns)
+    private var loggedLag: Long? = null
+    /** For Send logs ("the sound is ahead"): how far the picture is behind the player's clock, which follows the sound. On each start and each change. */
+    private fun logSync() {
+        val (pts, shown) = lastFrame ?: return
+        val t = player.currentTimeline
+        if (t.isEmpty || !player.isPlaying) return
+        val inStream = player.currentPosition - t.getPeriod(player.currentPeriodIndex, androidx.media3.common.Timeline.Period()).positionInWindowMs
+        val lag = inStream - (pts / 1000 + (System.nanoTime() - shown) / 1_000_000)
+        if (loggedLag?.let { kotlin.math.abs(it - lag) < 500 } == true) return
+        loggedLag = lag
+        Log.i(TAG, "sync: picture $lag ms behind the sound, sound at $inStream ms ${tail(url)}")
+    }
+    private val fpsMeter = androidx.media3.exoplayer.video.VideoFrameMetadataListener { pts, release, _, _ ->
+        lastFrame = pts to release
         val n = frameCount
         if (n >= frameTimes.size) return@VideoFrameMetadataListener
         frameTimes[n] = pts; frameCount = n + 1
@@ -465,6 +479,7 @@ class PlayerManager(private val context: Context) {
                 start()
                 return
             }
+            logSync()
             // A decoder can stop giving pictures while the sound (and so the position) goes on: black or still for good (MediaTek
             // Google TV Streamer, 18 Dec). Only while it plays video onto a live surface; the start limit covers a slow first frame.
             val shown = player.videoDecoderCounters?.renderedOutputBufferCount
@@ -500,6 +515,7 @@ class PlayerManager(private val context: Context) {
 
     /** [address]: the saved link, or what a portal link resolved to. */
     private fun load(address: String) {
+        lastFrame = null; loggedLag = null
         // Headers on the link (M3U #EXTVLCOPT or Kodi "url|User-Agent=…") win over the playlist's user agent.
         val req = org.imdtv.iptvtv.data.source.streamRequest(if (hlsForm == HlsForm.M3U8_LINK) m3u8Link(address) else address, userAgent, login)
         val asHls = hlsForm != HlsForm.NONE
