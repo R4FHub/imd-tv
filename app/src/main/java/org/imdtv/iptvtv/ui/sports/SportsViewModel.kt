@@ -44,6 +44,10 @@ data class OnTv(val ch: ChannelEntity, val p: GuideProgramme) { fun liveAt(t: Lo
 /** Two copies of a channel name can be the same channel unless both name a country and they differ ("VIP:" names none). */
 internal fun sameCountry(a: String?, b: String?) = a == null || b == null || a == b
 
+private val RADIO = Regex("""\bradio\b|\btalk\s?sport\b""", RegexOption.IGNORE_CASE)
+/** Sound only, and its commentary runs ahead of every TV picture: offered for a game after the TV channels. */
+internal fun isRadio(name: String) = RADIO.containsMatchIn(name)
+
 /** The preview pane: a game, and the channel playing it (null = the score card). */
 data class Pane(val game: Game, val tv: OnTv?, val looked: Boolean)
 
@@ -276,12 +280,12 @@ class SportsViewModel(app: Application) : AndroidViewModel(app) {
             val country = org.imdtv.iptvtv.data.catalogue.detectCountry(ch.name) ?: cat?.let { org.imdtv.iptvtv.data.catalogue.detectCountry(it) }
             return when { country != null && country == home -> 0; org.imdtv.iptvtv.data.catalogue.languageOf(country) == lang -> 1; else -> 2 }
         }
-        // The game as the only fixture named; then on now (not a show starting in 10 min); then the TV's country, language; then start.
+        // TV before radio; the game as the only fixture named; then on now (not a show starting in 10 min); then the TV's country, language; then start.
         // "Match TV language": a channel named for another language ("CY| Cytavision Sports") stays out, even in a shown category.
         val keep = settings.value.matchTvLanguage
         val found = hits.values.filter { (h, _) -> !keep || org.imdtv.iptvtv.data.catalogue.matchesLanguage(org.imdtv.iptvtv.data.catalogue.detectCountry(h.ch.name), lang) }
             .map { (h, m) -> Triple(h, m, place(h.ch)) }
-            .sortedWith(compareBy({ it.second }, { it.first.p.start > now }, { it.third }, { it.first.p.start }))
+            .sortedWith(compareBy({ isRadio(it.first.ch.name) }, { it.second }, { it.first.p.start > now }, { it.third }, { it.first.p.start }))
             .also { r -> android.util.Log.i("SportsHub", "${g.home.name} v ${g.away.name}: " + r.joinToString { "${it.first.ch.name} (match ${it.second}, place ${it.third})" }.ifEmpty { "no channel" }) }
             .map { OnTv(it.first.ch, it.first.p) }
         tvCache[g.id] = Triple(now, version, found)
