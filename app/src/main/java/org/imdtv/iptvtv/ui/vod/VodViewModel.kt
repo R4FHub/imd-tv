@@ -48,6 +48,20 @@ data class VodItem(
     val providerId: Long,
 )
 
+private val TITLE_TAG = Regex("^[\\[(|]?[A-Z0-9+]{2,5}[\\])|]?\\s*[-|:]\\s+")
+private val TITLE_YEAR = Regex("[(\\[]((?:19|20)\\d{2})[)\\]]")
+
+/** The first of each title: the same film from two playlists or categories ("EN - GoodFellas (1990)", "GoodFellas") shows once. Two years known and different = two films. */
+internal fun oncePerTitle(items: List<VodItem>): List<VodItem> {
+    val seen = HashMap<String, MutableList<Int?>>()
+    return items.filter { i ->
+        val title = org.imdtv.iptvtv.data.search.foldForSearch(i.name.replace(TITLE_TAG, "").replace(TITLE_YEAR, " ")).trim()
+        val year = TITLE_YEAR.find(i.name)?.groupValues?.get(1)?.toInt() ?: i.year
+        val years = seen.getOrPut(title) { ArrayList() }
+        (title.isEmpty() || years.none { it == null || year == null || it == year }).also { if (it) years += year }
+    }
+}
+
 /** Movies and series have their own tables, so ids repeat across the two kinds: key per-item caches by both. */
 val VodItem.detailKey get() = kind to id
 
@@ -121,7 +135,7 @@ class VodViewModel(private val app: Application) : AndroidViewModel(app) {
     private suspend fun continueItems(k: Kind, rows: List<ProgressEntity>): List<VodItem> {
         val recent = System.currentTimeMillis() - 30L * 24 * 3600_000
         return items(k, rows.filter { it.kind == k }.distinctBy { it.itemId } // newest row per movie/series
-            .filter { !it.completed || (k == Kind.SERIES && it.updatedAt > recent) }.map { it.itemId })
+            .filter { !it.completed || (k == Kind.SERIES && it.updatedAt > recent) }.map { it.itemId }).let(::oncePerTitle)
     }
 
     val categories: StateFlow<List<RailCategory>> = combine(providerId, kind) { p, k -> p to k }
