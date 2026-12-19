@@ -199,7 +199,7 @@ fun LiveOverlay(vm: LiveViewModel, showClock: Boolean, onGuide: () -> Unit, onPi
 /**
  * 1.3 glass themes: channel logo and big title, the badges (resolution, FPS, audio), a timeline with its start and time left,
  * then a centred row of round buttons: Record and Stop (only with recording on), rewind / pause / fast-forward (live pause),
- * the Settings cog and Multi-Watch; under them an arrow to the recent channels (#204, OK slides the controls up over their cards);
+ * the Settings cog and Multi-Watch; under them an arrow to the recent channels (#204, Down onto it slides the controls up over their cards, Up or Back down again);
  * the focused button's name under the row, ● LIVE at the bottom right while it shows.
  */
 @Composable
@@ -231,11 +231,10 @@ private fun GlassLiveOverlay(vm: LiveViewModel, showClock: Boolean, onPick: (Cha
     var label by remember { androidx.compose.runtime.mutableStateOf("") }
     val recents = if (vm.settings.collectAsState().value.showOverlayRecents) vm.recents.collectAsState().value else emptyList()
     var recentsOpen by remember { androidx.compose.runtime.mutableStateOf(false) }
-    val arrow = remember { FocusRequester() }
     val firstCard = remember { FocusRequester() }
     androidx.activity.compose.BackHandler(enabled = recentsOpen) { recentsOpen = false }
     LaunchedEffect(Unit) {
-        androidx.compose.runtime.snapshotFlow { recentsOpen }.drop(1).collect { open -> withFrameNanos { }; runCatching { (if (open) firstCard else arrow).requestFocus() } }
+        androidx.compose.runtime.snapshotFlow { recentsOpen }.drop(1).collect { open -> withFrameNanos { }; runCatching { (if (open) firstCard else start).requestFocus() } }
     }
 
     Box(Modifier.fillMaxSize()) {
@@ -286,8 +285,8 @@ private fun GlassLiveOverlay(vm: LiveViewModel, showClock: Boolean, onPick: (Cha
             }
             Text(label, fontSize = 13.sp, color = Color.White, modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 6.dp))
         }
-            if (recents.isNotEmpty() && !recentsOpen) FocusBox(onClick = { recentsOpen = true }, onFocused = { label = "" },
-                modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 4.dp).focusRequester(arrow)) { f ->
+            if (recents.isNotEmpty() && !recentsOpen) FocusBox(onClick = { recentsOpen = true }, onFocused = { label = ""; recentsOpen = true },
+                modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 4.dp)) { f ->
                 Column(Modifier.clip(RoundedCornerShape(10.dp)).background(if (f) Color.White else Color.Transparent).padding(horizontal = 14.dp, vertical = 3.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     androidx.compose.foundation.Canvas(Modifier.size(16.dp, 8.dp)) {
                         val c = if (f) Color.Black else Color.White
@@ -298,7 +297,9 @@ private fun GlassLiveOverlay(vm: LiveViewModel, showClock: Boolean, onPick: (Cha
             }
             androidx.compose.animation.AnimatedVisibility(recentsOpen, enter = androidx.compose.animation.expandVertically() + androidx.compose.animation.fadeIn(),
                 exit = androidx.compose.animation.shrinkVertically() + androidx.compose.animation.fadeOut()) {
-                LazyRow(Modifier.padding(top = 10.dp).height(ROW_HEIGHT), horizontalArrangement = Arrangement.spacedBy(10.dp),
+                LazyRow(Modifier.padding(top = 10.dp).height(ROW_HEIGHT).onPreviewKeyEvent { e ->
+                    (e.key == androidx.compose.ui.input.key.Key.DirectionUp).also { if (it && e.type == androidx.compose.ui.input.key.KeyEventType.KeyDown) recentsOpen = false }
+                }, horizontalArrangement = Arrangement.spacedBy(10.dp),
                     contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 48.dp)) {
                     items(recents, key = { it.id }) { r ->
                         val rp = recentProgs[r.id].orEmpty().firstOrNull { it.start <= now && now < it.stop }
