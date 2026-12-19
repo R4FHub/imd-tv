@@ -63,14 +63,18 @@ fun episodeKey(title: String, episodeNum: String?, desc: String?, start: Long, g
     norm(title) + "|" + (listOfNotNull(episodeNum?.takeIf { n -> n.any { it.isDigit() } }, desc).map(::norm).firstOrNull { it.isNotEmpty() && it !in general } ?: "@$start")
 
 /**
- * Numbers and descriptions that don't tell a title's episodes apart: four or more times on one channel (a news channel all
- * day), and for a description ("The latest news.") also on three or more days.
+ * Numbers and descriptions that don't tell a title's episodes apart. A number: four or more times on one channel, all in
+ * one day (a news channel) or with no other number for the title; else it's an episode repeated often. A description
+ * ("The latest news."): four or more times on one channel, or on three or more days.
  */
 fun generalDetails(hits: List<GuideHit>, zone: ZoneId = ZoneId.systemDefault()): Set<String> {
-    fun repeated(of: (GuideProgramme) -> String?, days: Int) = hits.filter { !of(it.p).isNullOrBlank() }.groupBy { norm(it.p.title) to norm(of(it.p)!!) }
-        .filterValues { l -> l.distinctBy { Instant.ofEpochMilli(it.p.start).atZone(zone).toLocalDate() }.size >= days || l.groupBy { it.ch.id }.values.any { it.size >= 4 } }
-        .keys.map { it.second }
-    return (repeated({ it.episodeNum }, Int.MAX_VALUE) + repeated({ it.desc }, 3)).toSet()
+    fun day(h: GuideHit) = Instant.ofEpochMilli(h.p.start).atZone(zone).toLocalDate()
+    fun groups(of: (GuideProgramme) -> String?) = hits.filter { !of(it.p).isNullOrBlank() }.groupBy { norm(it.p.title) to norm(of(it.p)!!) }
+    fun often(l: List<GuideHit>) = l.groupBy { it.ch.id }.values.any { it.size >= 4 }
+    val numbers = groups { it.episodeNum }
+    val perTitle = numbers.keys.groupingBy { it.first }.eachCount()
+    return (numbers.filter { (k, l) -> if (perTitle[k.first] == 1) often(l) else l.groupBy(::day).values.any(::often) }.keys +
+        groups { it.desc }.filterValues { l -> l.distinctBy(::day).size >= 3 || often(l) }.keys).mapTo(HashSet()) { it.second }
 }
 
 private val XMLTV_NS = Regex("""\s*(\d*)[^.]*\.\s*(\d*)[^.]*(\..*)?""")

@@ -107,6 +107,21 @@ class RecordRulesTest {
         assertEquals(5, rows().size)
     }
 
+    /** A soap: a new episode each day is recorded, one shown again four or more times in the week is not. */
+    @Test fun aNumberedEpisodeRepeatedAllWeekIsRecordedOnce() = runTest {
+        val r = rules()
+        guide = (0..4).map { hit(one, HOUR + it * DAY, ep = "S1 E1") } + (1..3).map { hit(one, 3 * HOUR + it * DAY, ep = "S1 E${it + 1}") }
+        r.save(series())
+        assertEquals(listOf("S1 E1", "S1 E2", "S1 E3", "S1 E4"), rows().map { it.episodeNum })
+    }
+
+    @Test fun aDailyProgrammeWithOneNumberForAllIsNotOneEpisode() = runTest {
+        val r = rules()
+        guide = (0..4).map { hit(one, HOUR + it * DAY, ep = "1") }
+        r.save(series())
+        assertEquals(5, rows().size)
+    }
+
     @Test fun aGeneralDescriptionDoesNotMakeARepeat() = runTest {
         rules()
         fun p(day: Int, d: String) = GuideHit(one, GuideProgramme("News", d, null, day * DAY, day * DAY + HOUR))
