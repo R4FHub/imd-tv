@@ -56,13 +56,13 @@ class LiveTsDataSourceTest {
         assertArrayEquals(video, drain(src, video.size))
     }
 
-    /** Packets [from] until [to] of a stream with a clock (PCR) every 10 packets, 0.1 s apart; [seed] = other bytes, same times. */
-    private fun ts(from: Int, to: Int, seed: Int = 1, pid: Int = 0x100): ByteArray = ByteArrayOutputStream().also { o ->
+    /** Packets [from] until [to] of a stream with a clock (PCR) every 10 packets, 0.1 s apart; [seed] = other bytes, same times; [jump] = seconds its clock is off. */
+    private fun ts(from: Int, to: Int, seed: Int = 1, jump: Long = 0): ByteArray = ByteArrayOutputStream().also { o ->
         for (i in from until to) {
             val p = Random(seed * 100_000 + i).nextBytes(188)
-            p[0] = 0x47; p[1] = (pid shr 8).toByte(); p[2] = pid.toByte(); p[3] = 0x10
+            p[0] = 0x47; p[1] = 1; p[2] = 0; p[3] = 0x10
             if (i % 10 == 0) {
-                val t = (1L shl 33) - 900_000 + i * 900L and (1L shl 33) - 1 // the clock starts again at 0 on the way (packet 1000)
+                val t = (1L shl 33) - 900_000 + i * 900L + jump * 90_000 and (1L shl 33) - 1 // the clock starts again at 0 on the way (packet 1000)
                 p[3] = 0x30; p[4] = 7; p[5] = 0x10
                 for (k in 0..3) p[6 + k] = (t shr 25 - 8 * k).toByte()
                 p[10] = (t shl 7).toByte()
@@ -74,15 +74,25 @@ class LiveTsDataSourceTest {
     /** 19 Dec: new video was held back for up to 6 s (the picture stopped) while a repeat was looked for that wasn't there. */
     @Test
     fun aConnectionThatRepeatsNothingIsPassedOnAtOnce() {
-        for (next in listOf(ts(1_100, 9_000), ts(500, 9_000, pid = 0x200))) {
-            var read = 0
-            val fake = Fake(listOf(ts(0, 900), next))
-            val counted = object : DataSource by fake { override fun read(buffer: ByteArray, offset: Int, length: Int) = fake.read(buffer, offset, length).also { read += maxOf(it, 0) } }
-            val src = LiveTsDataSource(counted, log = {})
-            src.open(DataSpec(Uri.parse("http://x/live/1.ts")))
-            val buf = ByteArray(10_000); var got = 0
-            while (got <= 900 * 188) got += src.read(buf, 0, buf.size)
-            assertTrue("held back ${read - 900 * 188} bytes", read - 900 * 188 < 50_000)
+        var read = 0
+        val fake = Fake(listOf(ts(0, 900), ts(1_100, 9_000)))
+        val counted = object : DataSource by fake { override fun read(buffer: ByteArray, offset: Int, length: Int) = fake.read(buffer, offset, length).also { read += maxOf(it, 0) } }
+        val src = LiveTsDataSource(counted, log = {})
+        src.open(DataSpec(Uri.parse("http://x/live/1.ts")))
+        val buf = ByteArray(10_000); var got = 0
+        while (got <= 900 * 188) got += src.read(buf, 0, buf.size)
+        assertTrue("held back ${read - 900 * 188} bytes", read - 900 * 188 < 50_000)
+    }
+
+    /** 19 Dec, a provider whose clock jumps by minutes between segments: a repeat was taken for new video and played again. */
+    @Test
+    fun aRepeatWhoseClockJumpsStillJoinsExactly() {
+        for (jump in listOf(600L, -600L, 60L, -60L)) {
+            val all = ts(0, 400) + ts(400, 900, jump = jump) + ts(900, 3_000)
+            for (cut in listOf(800, 1_200)) { // the last clock passed on is the jumped one, or back to the first
+                val src = LiveTsDataSource(Fake(listOf(all.copyOf(cut * 188), all.copyOfRange(200 * 188, all.size))), log = {})
+                assertArrayEquals("jump $jump cut $cut", all, drain(src, all.size))
+            }
         }
     }
 

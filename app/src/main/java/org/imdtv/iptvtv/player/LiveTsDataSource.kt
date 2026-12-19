@@ -135,7 +135,7 @@ class LiveTsDataSource(private val upstream: DataSource, private val retries: In
     /**
      * Reads the new connection until [needle] (the last bytes passed on) is found and returns what follows it. Gives up
      * after [WINDOW] bytes or [WINDOW_MS] and returns everything read: better a repeat than a gap. The stream's own clock
-     * ends the search sooner: a connection that starts after what was passed on, or on another clock, repeats nothing.
+     * ends the search sooner, as long as it runs on steadily: a connection that starts a little after what was passed on repeats nothing.
      */
     private fun align(needle: ByteArray): ByteArray {
         if (needle.size < MIN_NEEDLE) return ByteArray(0)
@@ -150,7 +150,8 @@ class LiveTsDataSource(private val upstream: DataSource, private val retries: In
         var size = 0
         var matched = 0
         val until = System.currentTimeMillis() + WINDOW_MS
-        val last = clock
+        var last = clock // -1 = the clock can't be used: some providers' jumps by minutes between segments (user, 19 Dec)
+        var before = -1L // the previous clock in this connection
         var packet = -1 // the next packet whose clock is looked at
         var lost = 0 // where to look for the next packet from, when that isn't known
         var started = false // a clock was seen: this connection repeats something
@@ -179,7 +180,9 @@ class LiveTsDataSource(private val upstream: DataSource, private val retries: In
                 packet += 188
                 val t = pcr(got, at) ?: continue
                 val ahead = (t - last and PCR_MASK).let { if (it > PCR_MASK / 2) it - PCR_MASK - 1 else it }
-                if (!started && (pid(got, at) != clockPid || ahead > 0 || ahead < -MAX_REPEAT)) {
+                if (pid(got, at) != clockPid || ahead !in -MAX_REPEAT..MAX_GAP || before >= 0 && (t - before and PCR_MASK) > JOIN_SLACK) { last = -1; break }
+                before = t
+                if (!started && ahead > 0) {
                     log("nothing repeated (clock ${ahead / 90} ms on): passing on $size bytes")
                     return got.copyOf(size)
                 }
@@ -224,7 +227,8 @@ class LiveTsDataSource(private val upstream: DataSource, private val retries: In
         private const val WINDOW = 48 shl 20
         private const val WINDOW_MS = 6_000L
         private const val PCR_MASK = (1L shl 33) - 1
-        private const val MAX_REPEAT = 120 * 90_000L // further back is another clock, not a repeat
+        private const val MAX_REPEAT = 45 * 90_000L
+        private const val MAX_GAP = 45 * 90_000L
         private const val JOIN_SLACK = 90_000L // the last clock seen can be a little older than the last byte
     }
 }
