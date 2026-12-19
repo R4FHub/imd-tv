@@ -17,6 +17,7 @@ data class XProgramme(
     val episodeNum: String?,
     val icon: String?,
     val ageRating: Int? = null,
+    val categories: List<String> = emptyList(),
 )
 
 object XmltvTime {
@@ -96,9 +97,11 @@ class XmltvParser {
         var onscreen: String? = null
         var icon: String? = null
         var age: Int? = null
+        var categories = emptyList<String>()
         children(p) { name ->
             when (name) {
                 "rating" -> children(p) { v -> if (v == "value") org.imdtv.iptvtv.data.parental.ageOf(p.nextText()).let { a -> if (age == null) age = a } else skip(p) }
+                "category" -> p.nextText().trim().let { if (it.isNotEmpty()) categories = categories + it }
                 "title" -> p.nextText().replace(SPACES, " ").trim().let { if (title == null) title = it } // a line break in a title hides the rest in a one-line cell
                 "desc" -> p.nextText().trim().let { if (desc == null && it.isNotEmpty()) desc = it }
                 "sub-title" -> p.nextText().trim().let { if (subTitle == null && it.isNotEmpty()) subTitle = it }
@@ -113,7 +116,7 @@ class XmltvParser {
         }
         if (start == null || stop == null || channel.isNullOrEmpty()) return null
         // No desc: the sub-title stands in (some guides name a game's teams only there, e.g. "Galatasaray v Aston Villa").
-        return XProgramme(channel, start, stop, title.orEmpty(), desc ?: subTitle, onscreen ?: episode, icon, age)
+        return XProgramme(channel, start, stop, title.orEmpty(), desc ?: subTitle, onscreen ?: episode, icon, age, categories)
     }
 
     /** Calls [onChild] for each direct child start tag; [onChild] must consume the child up to its end tag. */

@@ -452,4 +452,9 @@
     <string name="set_a_update_speed_expl">Cât din puterea dispozitivului pot folosi actualizările ghidului. Ridicat termină mai repede, dar redarea se poate sacada în timpul actualizării.</string>
     <string name="set_a_update_speed_low">Scăzut</string>
     <string name="set_a_update_speed_high">Ridicat</string>
+    <string name="set_a_auto_guide">Ghid automat</string>
+    <string name="set_a_auto_guide_expl">Sortează fiecare canal în sport, filme, știri, copii și altele după nume și ghid, deasupra categoriilor furnizorului</string>
+    <string name="set_a_auto_guide_country">Țară</string>
+    <string name="set_a_auto_guide_country_expl">Doar canalele acestei țări în ghidul automat</string>
+    <string name="set_a_auto_guide_all">Toate țările</string>
 </resources>

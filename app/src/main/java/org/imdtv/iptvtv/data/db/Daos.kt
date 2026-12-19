@@ -203,6 +203,17 @@ abstract class ChannelDao {
     )
     abstract suspend fun popularRows(providerId: Long): List<PopularRow>
 
+    /** The automatic guide's channels: shown, unlocked (a generated category would show a locked one), in the playlist's order. */
+    @Query(
+        """SELECT ch.id, coalesce(ch.customName, ch.name) AS name, c.name AS category, c.country, (SELECT e.genre FROM epg_link l JOIN epg_channel e
+             ON e.sourceId = l.sourceId AND e.xmltvId = l.xmltvId WHERE l.channelId = ch.id AND e.genre IS NOT NULL LIMIT 1) AS guideGenre
+           FROM channel ch LEFT JOIN category c ON c.id = ch.categoryId
+           WHERE ch.providerId = :providerId AND ch.hidden = 0 AND ch.mergedInto IS NULL AND ch.parentalLock = 0 AND coalesce(c.hidden, 0) = 0 AND coalesce(c.parentalLock, 0) = 0
+           ORDER BY c.sortOrder, coalesce(ch.customNumber, ch.number) IS NULL, coalesce(ch.customNumber, ch.number), ch.id"""
+    )
+    abstract fun observeAutoRows(providerId: Long): Flow<List<org.imdtv.iptvtv.data.repo.AutoRow>>
+    @Query("SELECT * FROM channel WHERE id IN (:ids) AND hidden = 0 AND mergedInto IS NULL") abstract fun observeShown(ids: List<Long>): Flow<List<ChannelEntity>>
+
     /** Visible channels whose displayed number is [n]; a custom number comes before a provider number. */
     @Query("""SELECT ch.* FROM channel ch LEFT JOIN category cat ON cat.id = ch.categoryId
               WHERE ch.providerId = :providerId AND ch.hidden = 0 AND ch.mergedInto IS NULL AND coalesce(cat.hidden, 0) = 0 AND coalesce(ch.customNumber, ch.number) = :n

@@ -239,6 +239,10 @@ data class AppSettings(
     val railHoldSides: Boolean = false,
     /** #124: the rail also shows genres (Sports, News, Kids…) gathering the playlist categories named for them. */
     val genreGroups: Boolean = false,
+    /** The automatic guide: every channel sorted into genres by its name and guide, above the playlist's own categories. */
+    val autoGuide: Boolean = false,
+    /** Only this country's channels in it (as detectCountry); "" = all. */
+    val autoGuideCountry: String = "",
     /** #133: OnlineSubs name: where movies and series look for subtitles online. */
     val onlineSubs: String = "OFF",
     /** #132: your categories from every playlist in use show in every playlist's guide (they can hold channels from several playlists). */

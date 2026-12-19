@@ -441,4 +441,9 @@
     <string name="set_a_update_speed_expl">Hur mycket av boxen guideuppdateringar får använda. Hög blir klar snabbare, men uppspelningen kan hacka under en uppdatering.</string>
     <string name="set_a_update_speed_low">Låg</string>
     <string name="set_a_update_speed_high">Hög</string>
+    <string name="set_a_auto_guide">Automatisk guide</string>
+    <string name="set_a_auto_guide_expl">Sorterar varje kanal i sport, film, nyheter, barn med mera efter namn och guide, ovanför leverantörens egna kategorier</string>
+    <string name="set_a_auto_guide_country">Land</string>
+    <string name="set_a_auto_guide_country_expl">Bara det här landets kanaler i den automatiska guiden</string>
+    <string name="set_a_auto_guide_all">Alla länder</string>
 </resources>

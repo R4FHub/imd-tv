@@ -233,6 +233,8 @@ data class EpgChannelEntity(
     val displayName: String,
     val normalisedName: String,
     val icon: String?,
+    /** The kind of programmes the guide gives it (a Genre's name), for the automatic guide; null when the guide doesn't say. */
+    val genre: String? = null,
 )
 
 @Entity(

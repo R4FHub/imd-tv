@@ -463,4 +463,9 @@
     <string name="set_a_update_speed_expl">Ile mocy urządzenia mogą zużywać aktualizacje przewodnika. Wysoki kończy szybciej, ale odtwarzanie może się przycinać podczas aktualizacji.</string>
     <string name="set_a_update_speed_low">Niski</string>
     <string name="set_a_update_speed_high">Wysoki</string>
+    <string name="set_a_auto_guide">Automatyczny przewodnik</string>
+    <string name="set_a_auto_guide_expl">Układa każdy kanał w sport, filmy, wiadomości, dla dzieci i inne według nazwy i przewodnika, nad kategoriami dostawcy</string>
+    <string name="set_a_auto_guide_country">Kraj</string>
+    <string name="set_a_auto_guide_country_expl">Tylko kanały z tego kraju w automatycznym przewodniku</string>
+    <string name="set_a_auto_guide_all">Wszystkie kraje</string>
 </resources>

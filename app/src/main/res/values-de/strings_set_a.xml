@@ -441,4 +441,9 @@
     <string name="set_a_update_speed_expl">Wie viel Leistung Guide-Updates nutzen dürfen. Hoch ist schneller fertig, aber die Wiedergabe kann während eines Updates ruckeln.</string>
     <string name="set_a_update_speed_low">Niedrig</string>
     <string name="set_a_update_speed_high">Hoch</string>
+    <string name="set_a_auto_guide">Automatischer Guide</string>
+    <string name="set_a_auto_guide_expl">Ordnet jeden Sender nach Name und Programm in Sport, Filme, Nachrichten, Kinder und mehr ein, über den Kategorien deines Anbieters</string>
+    <string name="set_a_auto_guide_country">Land</string>
+    <string name="set_a_auto_guide_country_expl">Nur Sender dieses Landes im automatischen Guide</string>
+    <string name="set_a_auto_guide_all">Alle Länder</string>
 </resources>

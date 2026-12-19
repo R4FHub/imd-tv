@@ -190,4 +190,11 @@ class EpgImporterTest {
         assertEquals(0, importer().import(src, daysToKeep = 7, pastDays = 1))
         assertEquals(2, importer().import(src, daysToKeep = 7, pastDays = 1, catchUp = true))
     }
+
+    @Test
+    fun aChannelsGenreComesFromItsProgrammes() = runTest {
+        server.enqueue(MockResponse().setBody(generated(10, now).replace("</title>", "</title><category lang=\"en\">Sports</category><category>Football</category>")))
+        val s = source("/g.xml"); importer().import(s, 2, 0)
+        assertEquals(listOf("SPORTS"), db.epgDao().channels(s.id).map { it.genre })
+    }
 }

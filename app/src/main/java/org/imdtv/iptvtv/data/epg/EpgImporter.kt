@@ -101,6 +101,8 @@ class EpgImporter(
             val batch = ArrayList<ProgrammeEntity>(batchSize)
             val channels = ArrayList<EpgChannelEntity>() // a few thousand at most: written with the switch
             var keep: Set<String>? = null
+            val genres = HashMap<String, IntArray>() // per channel, its programmes by Genre
+            val known = HashMap<List<String>, org.imdtv.iptvtv.data.repo.Genre?>() // a guide repeats a few hundred sets of categories
             val skipped = parser.parse(
                 body,
                 onChannel = { c ->
@@ -115,6 +117,8 @@ class EpgImporter(
                     if (keep == null && wanted != null && channels.isNotEmpty()) keep = wanted(channels.map { it.xmltvId to it.displayName })
                         .also { Log.i(TAG, "${logUrl(source.url)}: ${it.size} of ${channels.distinctBy { c -> c.xmltvId }.size} channels may be shown") }
                     if (keep?.contains(p.channelId) != false && p.stop >= minOf(from, archiveFrom[p.channelId] ?: from) && p.start <= to) {
+                        if (p.categories.isNotEmpty()) known.getOrPut(p.categories) { org.imdtv.iptvtv.data.repo.programmeGenre(p.categories) }
+                            ?.let { genres.getOrPut(p.channelId) { IntArray(org.imdtv.iptvtv.data.repo.Genre.entries.size) }[it.ordinal]++ }
                         batch += ProgrammeEntity(
                             sourceId = source.id, epgChannelKey = ProgrammeEntity.key(source.id, p.channelId),
                             start = p.start, stop = p.stop, title = p.title, desc = p.desc,
@@ -127,7 +131,7 @@ class EpgImporter(
             if (batch.isNotEmpty()) { sink(ArrayList(batch)); stored += batch.size }
             db.runInTransaction {
                 db.epgDao().deleteChannelsBlocking(source.id)
-                channels.chunked(batchSize).forEach { db.epgDao().insertChannelsBlocking(it) }
+                channels.map { c -> genres[c.xmltvId]?.let { c.copy(genre = org.imdtv.iptvtv.data.repo.mainGenre(it)?.name) } ?: c }.chunked(batchSize).forEach { db.epgDao().insertChannelsBlocking(it) }
                 db.epgDao().setGenBlocking(source.id, gen, t)
             }
             dropOtherGens(source.id, gen)

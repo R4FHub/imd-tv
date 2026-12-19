@@ -445,4 +445,9 @@
     <string name="set_a_update_speed_expl">How much of the box guide updates may use. High finishes sooner, but playback may stutter while an update runs.</string>
     <string name="set_a_update_speed_low">Low</string>
     <string name="set_a_update_speed_high">High</string>
+    <string name="set_a_auto_guide">Automatic Guide</string>
+    <string name="set_a_auto_guide_expl">Sorts every channel into sports, movies, news, kids and more by its name and guide, above your provider\'s own categories</string>
+    <string name="set_a_auto_guide_country">Country</string>
+    <string name="set_a_auto_guide_country_expl">Only this country\'s channels in the automatic guide</string>
+    <string name="set_a_auto_guide_all">All countries</string>
 </resources>

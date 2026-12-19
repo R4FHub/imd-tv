@@ -159,4 +159,16 @@ class RailRepositoryTest {
         assertEquals(1, repo.rail(p).first().single { it.entry == RailEntry.CatchUp }.count)
         assertEquals(listOf("x"), repo.channels(p, RailEntry.CatchUp).first().map { it.name })
     }
+
+    @Test fun autoGuideUsesTheGuideAndLeavesOutHiddenAndLocked() = runTest {
+        val p = db.insertTestProvider()
+        val c1 = cat(p, "Mixed", 0); val locked = cat(p, "Sports locked", 1); db.categoryDao().setParentalLock(locked, true)
+        val a = ch(p, c1, "Alpha"); val b = ch(p, c1, "Beta Sports"); ch(p, c1, "Gamma Sports", hidden = true); ch(p, locked, "Delta Sports")
+        val s = db.epgDao().insertSource(org.imdtv.iptvtv.data.db.EpgSourceEntity(providerId = p, url = "u", priority = 0))
+        db.epgDao().insertChannels(listOf(org.imdtv.iptvtv.data.db.EpgChannelEntity(s, "a", "A", "a", null, genre = "SPORTS")))
+        db.epgDao().upsertLinks(listOf(org.imdtv.iptvtv.data.db.EpgLinkEntity(channelId = a.id, sourceId = s, xmltvId = "a", manual = false)))
+        val item = repo.autoGuide(p, "").first().single()
+        assertEquals("genre:SPORTS", item.entry.key); assertEquals(2, item.count)
+        assertEquals(setOf(a.id, b.id), repo.channels(p, item.entry).first().map { it.id }.toSet())
+    }
 }

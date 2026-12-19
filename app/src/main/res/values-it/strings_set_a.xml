@@ -441,4 +441,9 @@
     <string name="set_a_update_speed_expl">Quanta potenza possono usare gli aggiornamenti della guida. Alto finisce prima, ma la riproduzione può scattare durante l\'aggiornamento.</string>
     <string name="set_a_update_speed_low">Basso</string>
     <string name="set_a_update_speed_high">Alto</string>
+    <string name="set_a_auto_guide">Guida automatica</string>
+    <string name="set_a_auto_guide_expl">Ordina ogni canale in sport, film, notizie, bambini e altro in base al nome e alla guida, sopra le categorie del tuo fornitore</string>
+    <string name="set_a_auto_guide_country">Paese</string>
+    <string name="set_a_auto_guide_country_expl">Solo i canali di questo paese nella guida automatica</string>
+    <string name="set_a_auto_guide_all">Tutti i paesi</string>
 </resources>

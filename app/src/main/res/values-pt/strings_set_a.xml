@@ -441,4 +441,9 @@
     <string name="set_a_update_speed_expl">Quanto do aparelho as atualizações do guia podem usar. Alto termina mais cedo, mas a reprodução pode engasgar durante a atualização.</string>
     <string name="set_a_update_speed_low">Baixo</string>
     <string name="set_a_update_speed_high">Alto</string>
+    <string name="set_a_auto_guide">Guia automático</string>
+    <string name="set_a_auto_guide_expl">Organiza cada canal em desporto, filmes, notícias, infantil e mais pelo nome e guia, acima das categorias do teu fornecedor</string>
+    <string name="set_a_auto_guide_country">País</string>
+    <string name="set_a_auto_guide_country_expl">Só os canais deste país no guia automático</string>
+    <string name="set_a_auto_guide_all">Todos os países</string>
 </resources>

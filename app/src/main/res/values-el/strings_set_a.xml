@@ -441,4 +441,9 @@
     <string name="set_a_update_speed_expl">Πόση ισχύ της συσκευής μπορούν να χρησιμοποιούν οι ενημερώσεις οδηγού. Το Υψηλό τελειώνει νωρίτερα, αλλά η αναπαραγωγή μπορεί να κολλάει όσο τρέχει.</string>
     <string name="set_a_update_speed_low">Χαμηλό</string>
     <string name="set_a_update_speed_high">Υψηλό</string>
+    <string name="set_a_auto_guide">Αυτόματος οδηγός</string>
+    <string name="set_a_auto_guide_expl">Ταξινομεί κάθε κανάλι σε αθλητικά, ταινίες, ειδήσεις, παιδικά και άλλα με βάση το όνομα και τον οδηγό του, πάνω από τις κατηγορίες του παρόχου</string>
+    <string name="set_a_auto_guide_country">Χώρα</string>
+    <string name="set_a_auto_guide_country_expl">Μόνο τα κανάλια αυτής της χώρας στον αυτόματο οδηγό</string>
+    <string name="set_a_auto_guide_all">Όλες οι χώρες</string>
 </resources>

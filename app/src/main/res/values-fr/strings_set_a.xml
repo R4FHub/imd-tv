@@ -441,4 +441,9 @@
     <string name="set_a_update_speed_expl">Quelle part de l\'appareil les mises à jour du guide peuvent utiliser. Élevé finit plus vite, mais la lecture peut saccader pendant la mise à jour.</string>
     <string name="set_a_update_speed_low">Faible</string>
     <string name="set_a_update_speed_high">Élevé</string>
+    <string name="set_a_auto_guide">Guide automatique</string>
+    <string name="set_a_auto_guide_expl">Classe chaque chaîne en sport, films, infos, jeunesse et plus selon son nom et son guide, au-dessus des catégories de votre fournisseur</string>
+    <string name="set_a_auto_guide_country">Pays</string>
+    <string name="set_a_auto_guide_country_expl">Seulement les chaînes de ce pays dans le guide automatique</string>
+    <string name="set_a_auto_guide_all">Tous les pays</string>
 </resources>

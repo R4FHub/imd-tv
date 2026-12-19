@@ -442,4 +442,9 @@
     <string name="set_a_update_speed_expl">Sa nga pajisja mund të përdorin përditësimet e udhëzuesit. E lartë mbaron më shpejt, por luajtja mund të ngecë gjatë përditësimit.</string>
     <string name="set_a_update_speed_low">E ulët</string>
     <string name="set_a_update_speed_high">E lartë</string>
+    <string name="set_a_auto_guide">Guidë automatike</string>
+    <string name="set_a_auto_guide_expl">Rendit çdo kanal në sport, filma, lajme, fëmijë e më shumë sipas emrit dhe guidës, mbi kategoritë e ofruesit</string>
+    <string name="set_a_auto_guide_country">Vendi</string>
+    <string name="set_a_auto_guide_country_expl">Vetëm kanalet e këtij vendi në guidën automatike</string>
+    <string name="set_a_auto_guide_all">Të gjitha vendet</string>
 </resources>

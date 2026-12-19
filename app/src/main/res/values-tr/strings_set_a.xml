@@ -441,4 +441,9 @@
     <string name="set_a_update_speed_expl">Rehber güncellemelerinin cihazın ne kadarını kullanabileceği. Yüksek daha çabuk biter ama güncelleme sırasında oynatma takılabilir.</string>
     <string name="set_a_update_speed_low">Düşük</string>
     <string name="set_a_update_speed_high">Yüksek</string>
+    <string name="set_a_auto_guide">Otomatik rehber</string>
+    <string name="set_a_auto_guide_expl">Her kanalı adına ve rehberine göre spor, film, haber, çocuk ve daha fazlasına ayırır; sağlayıcının kategorilerinin üstünde durur</string>
+    <string name="set_a_auto_guide_country">Ülke</string>
+    <string name="set_a_auto_guide_country_expl">Otomatik rehberde yalnızca bu ülkenin kanalları</string>
+    <string name="set_a_auto_guide_all">Tüm ülkeler</string>
 </resources>
