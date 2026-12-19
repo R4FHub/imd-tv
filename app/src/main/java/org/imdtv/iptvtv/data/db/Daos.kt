@@ -505,6 +505,9 @@ interface EpgDao {
     @Query("DELETE FROM epg_link WHERE channelId = :id") suspend fun deleteLink(id: Long)
     @Query("DELETE FROM epg_link WHERE manual = 1 AND channelId IN (SELECT id FROM channel WHERE providerId = :providerId)")
     suspend fun deleteManualLinks(providerId: Long)
+    /** What the guides call the channels [providerId]'s are linked to. */
+    @Query("""SELECT DISTINCT e.displayName FROM epg_link l JOIN channel ch ON ch.id = l.channelId JOIN epg_channel e ON e.sourceId = l.sourceId AND e.xmltvId = l.xmltvId
+        WHERE ch.providerId = :providerId""") suspend fun linkedGuideNames(providerId: Long): List<String>
     @Query("SELECT * FROM epg_link WHERE channelId IN (:ids)") suspend fun linksFor(ids: List<Long>): List<EpgLinkEntity>
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun upsertLinks(list: List<EpgLinkEntity>)
     /** Copies each channel's linked guide icon to channel.epgLogo; only changed rows are written. */

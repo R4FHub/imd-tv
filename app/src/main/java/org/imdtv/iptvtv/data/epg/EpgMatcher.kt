@@ -76,10 +76,22 @@ class EpgMatcher(
         // Per source, in priority order: xmltv ids, exact (lightly normalised) names, and rule-normalised names.
         val ids = ArrayList<Pair<Long, Set<String>>>(sources.size)
         val names = ArrayList<NameIndex>(sources.size)
+        val guideNames = HashMap<String, MutableList<String>>() // what the other guides call their channels, by programme key
         for (s in sources) {
             val rows = epg.channels(s.id)
             ids += s.id to rows.mapTo(HashSet()) { it.xmltvId }
             names += indexOf(s.id, rows.map { it.xmltvId to it.displayName }, normaliser)
+            if (openSource.isNotEmpty() && names.lastIndex !in openSource) rows.forEach { guideNames.getOrPut(ProgrammeEntity.key(s.id, it.xmltvId)) { ArrayList(1) } += it.displayName }
+        }
+        // A playlist name with a typo ("SKY SPORT CKRECKT") finds its pictures by the name its own guide has for it; once per guide channel.
+        val byGuideName = HashMap<String, Pair<Long, String>?>()
+        fun fillByGuideName(l: EpgLinkEntity): Pair<Long, String>? {
+            val key = ProgrammeEntity.key(l.sourceId, l.xmltvId)
+            if (key !in byGuideName) byGuideName[key] = guideNames[key].orEmpty().firstNotNullOfOrNull { n ->
+                val k = NameKeys(n, normaliser)
+                openSource.sorted().firstNotNullOfOrNull { i -> nameId(k, names[i])?.let { names[i].sourceId to it } }
+            }
+            return byGuideName[key]
         }
 
         phase("index")
@@ -108,7 +120,8 @@ class EpgMatcher(
             val chosen = first
             val fill = if (chosen == null || sources.indexOfFirst { it.id == chosen.sourceId } in openSource) null
                 else openSource.sorted().firstNotNullOfOrNull { i -> byIdIn(c, ids[i]) ?: byName(c, keys, names[i]) }
-            java.util.Optional.ofNullable(if (fill == null) chosen else chosen!!.copy(fillSourceId = fill.sourceId, fillXmltvId = fill.xmltvId))
+            val from = fill?.let { it.sourceId to it.xmltvId } ?: chosen?.takeIf { l -> sources.indexOfFirst { it.id == l.sourceId } !in openSource }?.let(::fillByGuideName)
+            java.util.Optional.ofNullable(if (from == null) chosen else chosen!!.copy(fillSourceId = from.first, fillXmltvId = from.second))
         }.filter { it.isPresent }.map { it.get() }.collect(java.util.stream.Collectors.toList()))
         phase("match")
         val borrowed = if (!borrow) emptyList() else {
@@ -150,7 +163,8 @@ class EpgMatcher(
         val normaliser = NameNormaliser(db.ruleDao().nameRules(providerId))
         val shown = db.channelDao().shownForGuide(providerId)
         if (shown.isEmpty()) return { rows -> rows.mapTo(HashSet()) { it.first } } // channels not loaded yet: keep everything
-        val keys = shown.map { NameKeys(it.name, normaliser) }
+        // Also the names their guides have for them, as [rematch] looks pictures up by those too.
+        val keys = (shown.map { it.name } + db.epgDao().linkedGuideNames(providerId)).distinct().map { NameKeys(it, normaliser) }
         val direct = shown.mapNotNullTo(HashSet()) { it.tvgId?.takeIf(String::isNotBlank) } + db.epgDao().links(providerId).filter { it.manual }.map { it.xmltvId }
         return { rows ->
             val index = indexOf(0, rows, normaliser)

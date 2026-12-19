@@ -296,4 +296,16 @@ class EpgMatcherTest {
         val keep = EpgMatcher(db).wanted(p)(listOf("SkySp.Action.uk" to "SkySp Action", "bbc1.uk" to "BBC 1", "cc.uk" to "Comedy Central", "rai1.it" to "Rai 1"))
         assertEquals(setOf("SkySp.Action.uk", "bbc1.uk"), keep) // by alias, by tvg-id; not the hidden channel's, not one nobody has
     }
+
+    /** "SKY SPORT CKRECKT": the playlist's guide knows it by its tvg-id and names it properly; that name finds the pictures. */
+    @Test
+    fun aMisspeltChannelGetsItsFillByTheNameItsGuideHas() = runTest {
+        val own = source(0)
+        val open = db.epgDao().insertSource(EpgSourceEntity(providerId = p, url = "http://open/uk.xml", priority = 1, origin = org.imdtv.iptvtv.data.db.ORIGIN_EPGSHARE))
+        xmltv(own, "cricket.own", "Sky Sports Cricket"); xmltv(open, "Sky.Sports.Cricket.uk", "Sky Sports Cricket")
+        val c = channel("1", "SKY SPORT CKRECKT", tvgId = "cricket.own")
+        val m = EpgMatcher(db); m.rematch(p, listOf(GuideKind.PLAYLIST, GuideKind.OPEN_SOURCE))
+        assertEquals(EpgLinkEntity(c, own, "cricket.own", manual = false, fillSourceId = open, fillXmltvId = "Sky.Sports.Cricket.uk"), link(c))
+        assertEquals(setOf("Sky.Sports.Cricket.uk"), m.wanted(p)(listOf("Sky.Sports.Cricket.uk" to "Sky Sports Cricket", "rai1.it" to "Rai 1"))) // and the import keeps its programmes
+    }
 }
