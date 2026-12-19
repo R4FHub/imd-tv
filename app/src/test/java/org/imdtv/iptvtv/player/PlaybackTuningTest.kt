@@ -13,9 +13,9 @@ class PlaybackTuningTest {
         assertEquals(AudioSink.CURRENT_POSITION_NOT_SET, delayedPositionUs(AudioSink.CURRENT_POSITION_NOT_SET, 300))
     }
 
-    /** #53: 0 = Media3's defaults (today's behaviour); a bigger buffer never lowers the after-a-stall wait. */
+    /** #53: 0 = newer Media3's defaults; a bigger buffer never lowers the after-a-stall wait. */
     @Test fun bufferBeforePlaying() {
-        assertEquals(1000 to 5000, bufferMs(0))
+        assertEquals(1000 to 2000, bufferMs(0))
         assertEquals(10_000 to 10_000, bufferMs(10))
         assertEquals(androidx.media3.exoplayer.DefaultLoadControl.DEFAULT_BUFFER_FOR_PLAYBACK_MS to androidx.media3.exoplayer.DefaultLoadControl.DEFAULT_BUFFER_FOR_PLAYBACK_AFTER_REBUFFER_MS, bufferMs(1))
     }

@@ -256,4 +256,14 @@ class PlayerManagerTest {
         assertFalse(c.update(500, 35_000))
         assertTrue(c.update(500, 42_000))
     }
+
+    /** 19 Dec: a live channel filling its buffer again after a stall was reloaded every ~12 s, just before it would have played. */
+    @Test
+    fun aBufferThatFillsIsNotAFreeze() {
+        val c = StallClock(startMs = 12_000, playingMs = 5_000)
+        c.update(0, 0); c.update(500, 2_000)
+        for (t in 4..20 step 2) assertFalse(c.update(500, t * 1_000L, loadedMs = t * 250L))
+        assertFalse(c.update(500, 24_000, loadedMs = 5_000))
+        assertTrue(c.update(500, 29_000, loadedMs = 5_000)) // full and still not playing
+    }
 }

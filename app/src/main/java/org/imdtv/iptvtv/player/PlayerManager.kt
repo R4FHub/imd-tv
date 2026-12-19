@@ -52,9 +52,10 @@ internal fun delayedPositionUs(positionUs: Long, delayMs: Int): Long =
 
 /**
  * #53 Buffer before playing, in seconds: (start, after a stall) in ms. Default (0): 1 s before the first picture, as newer
- * Media3 has it (its old 2.5 s made every zap and guide preview wait about a second more), and its 5 s after a stall.
+ * Media3 has it (its old 2.5 s made every zap and guide preview wait about a second more), and 2 s after a stall: live TV takes
+ * as long as that to send it, and full screen's fresh decoder (#169) counts as a stall, so the old 5 s kept the picture still.
  */
-internal fun bufferMs(seconds: Int): Pair<Int, Int> = if (seconds <= 0) 1000 to androidx.media3.exoplayer.DefaultLoadControl.DEFAULT_BUFFER_FOR_PLAYBACK_AFTER_REBUFFER_MS else
+internal fun bufferMs(seconds: Int): Pair<Int, Int> = if (seconds <= 0) 1000 to 2000 else
     maxOf(seconds * 1000, androidx.media3.exoplayer.DefaultLoadControl.DEFAULT_BUFFER_FOR_PLAYBACK_MS) to
         maxOf(seconds * 1000, androidx.media3.exoplayer.DefaultLoadControl.DEFAULT_BUFFER_FOR_PLAYBACK_AFTER_REBUFFER_MS)
 
@@ -473,7 +474,9 @@ class PlayerManager(private val context: Context) {
             if (shift != null && !player.playWhenReady) shiftState()?.let { (behind, most) -> if (behind >= most - 5_000 && most > 60_000) { if (shift is Timeshift) shiftTo(0); player.playWhenReady = true } }
             // IDLE = a retry is pending; not playing = paused on purpose.
             if (player.playbackState == Player.STATE_IDLE || !player.playWhenReady) { frames.reset(); return stall.reset() }
-            if (stall.update(player.currentPosition, android.os.SystemClock.elapsedRealtime())) {
+            // Only up to what playing again waits for: a full buffer that doesn't play is a freeze.
+            val loaded = if (player.playbackState == Player.STATE_BUFFERING) player.totalBufferedDuration.coerceAtMost(bufferMs(bufferSeconds).second.toLong()) else 0
+            if (stall.update(player.currentPosition, android.os.SystemClock.elapsedRealtime(), loaded)) {
                 Log.w(TAG, "stalled in ${arrayOf("?", "IDLE", "BUFFERING", "READY", "ENDED")[player.playbackState]}, reloading ${tail(url)}")
                 stall.reset() // the reconnect gets the start limit, or a slow provider would be reloaded in a loop
                 start()
@@ -907,14 +910,18 @@ fun liveOffParams(base: TrackSelectionParameters): TrackSelectionParameters =
     base.buildUpon().clearOverridesOfType(C.TRACK_TYPE_TEXT).setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true).build()
 
 /** True once the playback position hasn't moved for [startMs] (before it first moves) or [playingMs] (after); then it
- *  starts counting again. */
+ *  starts counting again. More loaded (loadedMs) since the last look counts as moving: it's filling its buffer. */
 class StallClock(private val startMs: Long, private val playingMs: Long) {
     private var pos = Long.MIN_VALUE
     private var since = 0L
     private var played = false
-    fun reset() { pos = Long.MIN_VALUE; played = false }
-    fun update(positionMs: Long, nowMs: Long): Boolean {
+    private var loaded = 0L
+    fun reset() { pos = Long.MIN_VALUE; played = false; loaded = 0 }
+    fun update(positionMs: Long, nowMs: Long, loadedMs: Long = 0): Boolean {
+        val filling = loadedMs > loaded
+        loaded = loadedMs
         if (positionMs != pos) { played = pos != Long.MIN_VALUE; pos = positionMs; since = nowMs; return false }
+        if (filling) { since = nowMs; return false }
         if (nowMs - since < if (played) playingMs else startMs) return false
         since = nowMs
         return true
