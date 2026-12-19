@@ -218,7 +218,9 @@ class MainActivity : ComponentActivity() {
                     (settings.theme != ThemeId.CELESTIAL_RETRO || live.retroGuideOpen) && !(settings.theme == ThemeId.CELESTIAL_Q && live.qHome)
                 val guideToFull = {
                     live.previewing?.let { playing ->
-                        live.focused.value = playing; live.watched(playing)
+                        val key = live.playingListKey(playing)
+                        live.toPlayingList(playing)
+                        live.focused.value = playing; live.watched(playing, key)
                         app.playFullScreen(playing.displayName(live.strip.value), live = true)
                     }
                     Unit
@@ -274,7 +276,11 @@ class MainActivity : ComponentActivity() {
                     if (glassBar) org.imdtv.iptvtv.ui.GlassTopBar(tab, onSelect = selectTab,
                         // Every page's slot has its start padding; the same at the end keeps the pill centred on the screen.
                         Modifier.padding(end = when (top) { Screen.Vod -> 50.dp; Screen.Search, Screen.Recordings -> 0.dp; else -> 24.dp })
-                            .onFocusChanged { menuFocused = it.hasFocus }.autoHide(settings.autoHideMenu, menuFocused), menuFocus,
+                            .onFocusChanged { menuFocused = it.hasFocus }.autoHide(settings.autoHideMenu, menuFocused)
+                            // #229: categories docked, Down from any tab (Recordings, SportsHub, Settings sit over the guide) goes into them, as #160.
+                            .then(if (settings.railDocked && top == Screen.Live && tab == Tab.LIVE) Modifier.onPreviewKeyEvent { e ->
+                                if (e.key != Key.DirectionDown) false else { if (e.type == KeyEventType.KeyDown) live.openRail = true; true }
+                            } else Modifier), menuFocus,
                         showClock = settings.showDateTime, showDate = settings.showDate,
                         // The guide shows it on its hint line instead (LiveGuideScreen).
                         pingMs = pingMs.takeUnless { tab == Tab.LIVE },
@@ -349,6 +355,9 @@ class MainActivity : ComponentActivity() {
                             if (backHold[0] == 1 && settings.holdBackOther && inGuide && !menuFocused) {
                                 backHold[0] = 2
                                 if (settings.backToFullScreen) guideToMenu() else guideToFull()
+                            } else if (backHold[0] == 1 && settings.holdBackOther && top == Screen.Live && tab == Tab.LIVE && !menuFocused && app.catchUpInPreview()) {
+                                backHold[0] = 2 // #231: catch-up in the preview, so no channel is previewing
+                                if (settings.backToFullScreen) guideToMenu() else app.reopenCatchUp()
                             } else if (backHold[0] == 1 && settings.holdBackToPlaying && !inGuide && top !is Screen.Player && live.previewing != null) {
                                 backHold[0] = 2; guideToFull() // #180
                             }
@@ -545,6 +554,7 @@ class MainActivity : ComponentActivity() {
         if (crashScreen) return
         // Don't keep streaming (or holding the provider's connection) after the user leaves the app.
         app.player.toBackground()
+        stoppedAt = android.os.SystemClock.elapsedRealtime()
         if (app.stack.value.last() != Screen.MultiWatch) app.dropTiles() // tiles kept while picking a channel (#138) stop too
         (application as IptvApp).container.parental.relock() // "Until the app closes"
     }
@@ -556,7 +566,12 @@ class MainActivity : ComponentActivity() {
         lifecycleScope.launch { (application as IptvApp).container.updater.check() }
         (application as IptvApp).container.sync.onForeground()
         org.imdtv.iptvtv.work.EpgRefreshWorker.runOverdue(this)
+        // shortcut: "a while" = 2 min, so a quick trip to the box's home screen keeps the guide; tune if testers want otherwise.
+        if (stoppedAt > 0 && android.os.SystemClock.elapsedRealtime() - stoppedAt > 2 * 60_000) app.lastChannelAfterAway()
     }
+
+    /** When the app last went to the background (elapsedRealtime: counts while the box sleeps); 0 = not yet. */
+    private var stoppedAt = 0L
 
     /** Not in onStart: the "Open with" list only pauses the app, and cancelling it must bring the channel back (#77). */
     override fun onResume() {

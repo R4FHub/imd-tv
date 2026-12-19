@@ -487,4 +487,6 @@
     <string name="set_b_vod_recent_expl">Μια κατηγορία με τις νεότερες ταινίες και σειρές (κατά την ημερομηνία της λίστας) μετά τη Συνέχεια παρακολούθησης</string>
     <string name="set_b_catch_up_category">Κατηγορία Catch-up</string>
     <string name="set_b_catch_up_category_expl">Το Catch-up στη λίστα κατηγοριών της ζωντανής τηλεόρασης (το catch-up από τον οδηγό εξακολουθεί να λειτουργεί)</string>
+    <string name="set_b_left_hold_catch_up">Κρατήστε Αριστερά για Catch-up</string>
+    <string name="set_b_left_hold_catch_up_expl">Το Αριστερά στον οδηγό ανοίγει πάντα τις κατηγορίες· κρατήστε Αριστερά για να πάτε πίσω στο χρόνο σε κανάλια catch-up</string>
 </resources>

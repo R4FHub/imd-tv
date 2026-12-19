@@ -487,4 +487,6 @@
     <string name="set_b_vod_recent_expl">En kategori med de nyaste filmerna och serierna (efter spellistans datum) efter Fortsätt titta</string>
     <string name="set_b_catch_up_category">Catch-up-kategori</string>
     <string name="set_b_catch_up_category_expl">Catch-up i kategorilistan för live-TV (catch-up från tv-guiden fungerar fortfarande)</string>
+    <string name="set_b_left_hold_catch_up">Håll Vänster för catch-up</string>
+    <string name="set_b_left_hold_catch_up_expl">Vänster i guiden öppnar alltid kategorierna; håll Vänster för att gå bakåt i tiden på kanaler med catch-up</string>
 </resources>

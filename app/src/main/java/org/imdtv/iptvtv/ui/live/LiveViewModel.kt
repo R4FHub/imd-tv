@@ -463,8 +463,23 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
 
     /** [ask] false (autoplay while scrolling): a locked channel just doesn't play, the PIN is asked only on OK. */
     /** [source] (#212): one of a merged channel's sources picked in the player menu, instead of the best one. */
+    /** The rail entry (Favourites or a custom list) [previewed] was started from; null = its own category. */
+    private var previewedKey: String? = null
+
+    /** #227: full screen again from the guide after browsing elsewhere: back on the list the playing channel came from,
+     *  so zapping and the next Back use it. */
+    fun toPlayingList(ch: ChannelEntity) {
+        val entries = rail.value?.map { it.entry } ?: return
+        if (ch.id in channels.value.map { it.id }) return
+        (entries.find { it.key == previewedKey } ?: entries.find { it is RailEntry.Provider && it.category.id == ch.categoryId })?.let { select(it) }
+    }
+
+    /** [toPlayingList]'s key for [watched]. */
+    fun playingListKey(ch: ChannelEntity): String? = if (ch.id in channels.value.map { it.id }) ownListKey(ch) else previewedKey
+
     fun preview(ch: ChannelEntity, ask: Boolean = true, key: String? = ownListKey(ch), source: ChannelEntity? = null) {
         previewed.value = ch
+        previewedKey = key
         previewJob?.cancel() // a latency check for the channel scrolled past stops here
         previewJob = viewModelScope.launch {
             val on = if (c.settings.settings.first().parentalOn) onNow(ch) else null

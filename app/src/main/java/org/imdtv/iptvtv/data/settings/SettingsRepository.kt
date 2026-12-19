@@ -103,6 +103,7 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
     private val serverHours = intPreferencesKey("server_update_hours")
     private val epgOnStart = booleanPreferencesKey("epg_update_on_start")
     private val updateSpeed = stringPreferencesKey("update_speed")
+    private val leftHoldCatchUp = booleanPreferencesKey("left_hold_catch_up")
     private val epgOnPlaylist = booleanPreferencesKey("epg_update_on_playlist_change")
     private val daysToKeep = intPreferencesKey("epg_days_to_keep")
     private val pastDays = intPreferencesKey("epg_past_days")
@@ -251,6 +252,7 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
             serverUpdateHours = this[serverHours] ?: this[playlistHours] ?: d.serverUpdateHours,
             epgUpdateOnStart = this[epgOnStart] ?: d.epgUpdateOnStart,
             updateSpeed = UpdateSpeed.entries.find { it.name == this[updateSpeed] } ?: d.updateSpeed,
+            leftHoldCatchUp = this[leftHoldCatchUp] ?: d.leftHoldCatchUp,
             epgUpdateOnPlaylistChange = this[epgOnPlaylist] ?: d.epgUpdateOnPlaylistChange,
             epgDaysToKeep = this[daysToKeep] ?: d.epgDaysToKeep,
             epgPastDays = this[pastDays] ?: d.epgPastDays,
@@ -382,6 +384,7 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
         this[serverHours] = s.serverUpdateHours
         this[epgOnStart] = s.epgUpdateOnStart
         this[updateSpeed] = s.updateSpeed.name
+        this[leftHoldCatchUp] = s.leftHoldCatchUp
         this[epgOnPlaylist] = s.epgUpdateOnPlaylistChange
         this[daysToKeep] = s.epgDaysToKeep
         this[pastDays] = s.epgPastDays

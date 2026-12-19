@@ -487,4 +487,6 @@
     <string name="set_b_vod_recent_expl">Een categorie met de nieuwste films en series (op de datum van de playlist) na Verder kijken</string>
     <string name="set_b_catch_up_category">Catch-up-categorie</string>
     <string name="set_b_catch_up_category_expl">Catch-up in de categorielijst van live-tv (catch-up vanuit de gids werkt nog steeds)</string>
+    <string name="set_b_left_hold_catch_up">Links ingedrukt voor terugkijken</string>
+    <string name="set_b_left_hold_catch_up_expl">Links in de gids opent altijd de categorieën; houd Links ingedrukt om terug te gaan in de tijd op zenders met terugkijken</string>
 </resources>

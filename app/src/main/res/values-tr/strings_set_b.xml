@@ -487,4 +487,6 @@
     <string name="set_b_vod_recent_expl">İzlemeye devam et\'ten sonra en yeni film ve dizilerin (listenin tarihine göre) bulunduğu bir kategori</string>
     <string name="set_b_catch_up_category">Catch-up Kategorisi</string>
     <string name="set_b_catch_up_category_expl">Canlı TV kategori listesinde Catch-up (rehberden catch-up çalışmaya devam eder)</string>
+    <string name="set_b_left_hold_catch_up">Catch-up için Sol tuşu basılı tut</string>
+    <string name="set_b_left_hold_catch_up_expl">Rehberde Sol her zaman kategorileri açar; catch-up kanallarında geriye gitmek için Sol tuşu basılı tutun</string>
 </resources>

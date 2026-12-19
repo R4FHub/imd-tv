@@ -487,4 +487,6 @@
     <string name="set_b_vod_recent_expl">Një kategori me filmat dhe serialet më të reja (sipas datës së listës) pas Vazhdo shikimin</string>
     <string name="set_b_catch_up_category">Kategoria Catch-up</string>
     <string name="set_b_catch_up_category_expl">Catch-up në listën e kategorive të TV live (catch-up nga udhëzuesi vazhdon të funksionojë)</string>
+    <string name="set_b_left_hold_catch_up">Mbaj Majtas për catch-up</string>
+    <string name="set_b_left_hold_catch_up_expl">Majtas në guidë hap gjithmonë kategoritë; mbaj Majtas për të shkuar pas në kohë te kanalet me catch-up</string>
 </resources>

@@ -145,6 +145,20 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /** #228: back after a while away (the TV switched off) on the guide or Home: "Last channel on start" plays it full screen, as a fresh start would. */
+    fun lastChannelAfterAway() {
+        val top = stack.value.last()
+        if (top != Screen.Live && top != Screen.Home) return
+        viewModelScope.launch {
+            val s = c.settings.settings.first()
+            if (!s.lastChannelOnStart) return@launch
+            val last = s.lastLiveChannelId?.let { c.db.channelDao().get(it) }?.takeIf { it.providerId == c.providerRepository.activeProviderId.first() } ?: return@launch
+            if (stack.value.last() != top) return@launch
+            startChannel.value = last
+            stack.value = stack.value + Screen.Player(last.displayName(org.imdtv.iptvtv.data.catalogue.channelStrip(c.db.providerDao().get(last.providerId)?.nameStrip, s.removeNameSymbols, s.capitaliseNames)), live = true)
+        }
+    }
+
     companion object {
         /** The home screen card the app was opened from, set by MainActivity before this is created. */
         @Volatile var homeCard: String? = null
@@ -284,6 +298,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         // #140: catch-up opened from the guide carries on in the preview until something else is picked.
         val keepCatchUp = top is Screen.Player && !top.live && top.recordingId == null && stack.value.getOrNull(stack.value.size - 2) == Screen.Live
         if (top is Screen.Player && !top.live && !keepCatchUp) player.stop()
+        keptCatchUp = if (keepCatchUp) (top as Screen.Player) to player.playingUrl.value else null
         stack.value = stack.value.dropLast(1)
         if (top == Screen.MultiWatch) { multiPickerOpen = false; dropTiles(); player.toForeground() } // the stream it paused
         // A channel played from search: there is no preview to return to.
@@ -296,6 +311,15 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
         return true
     }
+
+    /** #231: the catch-up still playing in the guide's preview after Back, and its link. */
+    private var keptCatchUp: Pair<Screen.Player, String?>? = null
+
+    /** The kept catch-up, if the player is still on it. */
+    fun catchUpInPreview(): Boolean = keptCatchUp?.second?.let { it == player.playingUrl.value } == true
+
+    /** Back to the kept catch-up full screen (hold Back in the guide). */
+    fun reopenCatchUp() { keptCatchUp?.takeIf { catchUpInPreview() }?.let { stack.value = stack.value + it.first } }
 
     /** Set by the activity: plays the live channel again (see [back]). */
     var resumeLive: () -> Unit = {}

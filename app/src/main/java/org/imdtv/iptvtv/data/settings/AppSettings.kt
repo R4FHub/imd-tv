@@ -426,6 +426,8 @@ data class AppSettings(
     val lastLiveEntryKey: String? = null,
     /** Background updates' share of the box (user, 18 Dec): Low as before; High finishes sooner but playback may stutter. */
     val updateSpeed: UpdateSpeed = UpdateSpeed.LOW,
+    /** #230: Left in the guide always opens the categories; holding it goes back in time on a catch-up channel. */
+    val leftHoldCatchUp: Boolean = false,
 ) {
     /** The per-theme appearance: colour, mode, guide rows, header size, preview fade. */
     fun look() = listOf(themeColour.name, themeDark, guideRows, headerSize.name, previewFade).joinToString(";")

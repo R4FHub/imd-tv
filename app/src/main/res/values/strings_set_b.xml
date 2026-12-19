@@ -488,4 +488,6 @@
     <string name="set_b_vod_recent_expl">A category of the newest movies and series (by the date the playlist gives) after Continue watching</string>
     <string name="set_b_catch_up_category">Catch-up Category</string>
     <string name="set_b_catch_up_category_expl">Catch-up in the live category list (catch-up from the guide still works)</string>
+    <string name="set_b_left_hold_catch_up">Hold Left for Catch-up</string>
+    <string name="set_b_left_hold_catch_up_expl">Left in the guide always opens the categories; hold Left to go back in time on catch-up channels</string>
 </resources>

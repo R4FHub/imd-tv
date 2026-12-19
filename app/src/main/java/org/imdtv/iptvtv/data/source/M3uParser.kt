@@ -101,9 +101,11 @@ object M3uParser {
     fun classify(e: M3uEntry): Kind {
         val path = e.url.substringBefore('|').substringBefore('?').substringBefore('#')
         val lower = path.lowercase()
+        // #225: Stalker playlists turned into M3U link films as ".../movie.php?...&type=movie".
+        val query = e.url.substringBefore('|').substringAfter('?', "").lowercase().split('&')
         return when {
-            "/movie/" in lower -> Kind.MOVIE
-            "/series/" in lower -> Kind.SERIES
+            "/movie/" in lower || lower.endsWith("/movie.php") || "type=movie" in query || "type=vod" in query -> Kind.MOVIE
+            "/series/" in lower || lower.endsWith("/series.php") || "type=series" in query -> Kind.SERIES
             lower.substringAfterLast('/').substringAfterLast('.', "") in VOD_EXT -> Kind.MOVIE
             else -> Kind.LIVE
         }

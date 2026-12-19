@@ -260,6 +260,8 @@ class PlayerManager(private val context: Context) {
     internal fun streamError(error: PlaybackException) {
         Log.w(TAG, "error ${error.errorCodeName} ${tail(url)} (retry ${minOf(retries + 1, MAX_RETRIES)}/$MAX_RETRIES)", error)
         fallback?.let { f -> fallback = null; Log.i(TAG, "trying the other link form"); return play(f, userAgent, login, vod, drm, guarded = false) }
+        // #234: a dead source won't come back on a retry; a merged channel moves on at once.
+        if (generateSequence<Throwable>(error) { it.cause }.any { it is RepeatingStreamException } && giveUp?.invoke() == true) { retries = 0; return }
         if (!scheduleRetry() && giveUp?.invoke() != true) _errors.tryEmit(error)
     }
 

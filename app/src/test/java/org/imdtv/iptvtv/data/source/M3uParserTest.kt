@@ -68,6 +68,10 @@ class M3uParserTest {
         assertEquals(Kind.MOVIE, k("http://h/x/film.mp4"))
         assertEquals(Kind.LIVE, k("http://h/live/u/p/4.ts"))
         assertEquals(Kind.LIVE, k("http://h/u/p/5.m3u8?token=a.mp4x"))
+        // #225: Stalker links converted to M3U
+        assertEquals(Kind.MOVIE, k("http://h/play/movie.php?mac=00:1A&stream=1041057.mkv&play_token=d2&type=movie&sn2="))
+        assertEquals(Kind.SERIES, k("http://h/play/series.php?mac=00:1A&stream=9.mkv&type=series"))
+        assertEquals(Kind.LIVE, k("http://h/play/live.php?mac=00:1A&stream=106803&extension=ts&play_token=aO"))
     }
 
     @Test

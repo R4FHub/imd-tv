@@ -487,4 +487,6 @@
     <string name="set_b_vod_recent_expl">Una categoria con i film e le serie più recenti (secondo la data della playlist) dopo Continua a guardare</string>
     <string name="set_b_catch_up_category">Categoria Catch-up</string>
     <string name="set_b_catch_up_category_expl">Catch-up nell\'elenco delle categorie della TV in diretta (il catch-up dalla guida continua a funzionare)</string>
+    <string name="set_b_left_hold_catch_up">Tieni premuto Sinistra per il catch-up</string>
+    <string name="set_b_left_hold_catch_up_expl">Sinistra nella guida apre sempre le categorie; tieni premuto Sinistra per tornare indietro sui canali con catch-up</string>
 </resources>

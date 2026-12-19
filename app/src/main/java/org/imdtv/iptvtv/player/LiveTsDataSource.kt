@@ -21,6 +21,9 @@ import java.io.IOException
  * [retries]: reconnects in a row that work but have nothing new. Live pause reads faster than it plays, so it catches up with the provider and waits more.
  */
 @OptIn(UnstableApi::class)
+/** #234: every reconnect sends the stream from its start again and nothing new: a dead source, not a slow one. */
+class RepeatingStreamException : IOException("live stream repeats itself")
+
 class LiveTsDataSource(private val upstream: DataSource, private val retries: Int = 4, private val log: (String) -> Unit = { Log.i(TAG, it) }) : DataSource {
     private var spec: DataSpec? = null
     private val tail = ByteArray(TAIL)
@@ -29,12 +32,14 @@ class LiveTsDataSource(private val upstream: DataSource, private val retries: In
     private var pendingPos = 0
     private var failures = 0
     private var empty = 0 // reconnects in a row that worked but had nothing new
+    private var total = 0L // bytes passed on since open
+    private var wholeRepeats = 0 // #234: reconnects in a row that sent everything played so far again, and nothing more
     @Volatile private var closed = false
 
     override fun addTransferListener(transferListener: TransferListener) = upstream.addTransferListener(transferListener)
 
     override fun open(dataSpec: DataSpec): Long {
-        closed = false; tailLen = 0; pending = ByteArray(0); pendingPos = 0; failures = 0; empty = 0
+        closed = false; tailLen = 0; pending = ByteArray(0); pendingPos = 0; failures = 0; empty = 0; total = 0; wholeRepeats = 0
         spec = dataSpec
         upstream.open(dataSpec)
         return C.LENGTH_UNSET.toLong() // live: a Content-Length the server sends is not the end of the stream
@@ -71,6 +76,8 @@ class LiveTsDataSource(private val upstream: DataSource, private val retries: In
         val needle = tail.copyOf(tailLen)
         while (true) {
             if (closed) throw IOException("closed")
+            // A dead channel some providers serve: the same short file on every connection (black, silent).
+            if (wholeRepeats >= 3) throw RepeatingStreamException() // ~3 s of reconnects: a live stream has moved on by then
             if (++failures > MAX_FAILURES || empty >= retries) throw cause ?: IOException("live stream ended")
             runCatching { upstream.close() }
             val attempt = failures + empty
@@ -113,7 +120,7 @@ class LiveTsDataSource(private val upstream: DataSource, private val retries: In
                 if (got[i] == needle[matched]) matched++
                 if (matched == needle.size) {
                     failures = 0
-                    if (i + 1 < size + n) empty = 0 else empty++
+                    if (i + 1 < size + n) { empty = 0; wholeRepeats = 0 } else { empty++; if (i + 1L == total) wholeRepeats++ else wholeRepeats = 0 }
                     log("joined: skipped ${i + 1} bytes already played")
                     return got.copyOfRange(i + 1, size + n)
                 }
@@ -125,6 +132,7 @@ class LiveTsDataSource(private val upstream: DataSource, private val retries: In
     }
 
     private fun remember(b: ByteArray, off: Int, n: Int) {
+        total += n
         if (n >= TAIL) { System.arraycopy(b, off + n - TAIL, tail, 0, TAIL); tailLen = TAIL; return }
         val keep = minOf(tailLen, TAIL - n)
         System.arraycopy(tail, tailLen - keep, tail, 0, keep)

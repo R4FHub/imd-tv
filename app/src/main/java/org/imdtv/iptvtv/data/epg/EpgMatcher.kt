@@ -35,7 +35,7 @@ private fun keysOf(name: String, playlist: Boolean): Pair<String?, List<String>?
     val wordsKey = if (CAMEL.containsMatchIn(name)) org.imdtv.iptvtv.data.logos.logoKey(name.replace(CAMEL, " "), dropCountry = playlist)?.key else key
     return key?.replace("-", "")?.takeIf { it.isNotEmpty() } to wordsKey?.split('-')?.filter { it.isNotEmpty() }?.takeIf { it.size >= 2 }
 }
-private val CAMEL = Regex("""(?<=\p{Ll})(?=\p{Lu})""")
+private val CAMEL = Regex("""(?<=[a-z])(?=[A-Z])""") // ASCII: channel names' camel case ("SkySp")
 
 /**
  * Guides shorten words ("SkySp Action" for Sky Sports Action, user 18 Dec): as many words, the first the same, and each other

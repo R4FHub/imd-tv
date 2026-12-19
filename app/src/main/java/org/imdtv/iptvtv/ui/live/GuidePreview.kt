@@ -230,8 +230,12 @@ fun Hero(ch: ChannelEntity?, name: String, progs: List<GuideProgramme>, now: Lon
 @Composable
 fun heroProgrammes(vm: LiveViewModel, ch: ChannelEntity?, programmes: Map<Long, List<GuideProgramme>>, listed: List<ChannelEntity>): List<GuideProgramme> {
     val outside = ch != null && listed.none { it.id == ch.id }
-    val own = androidx.compose.runtime.produceState(emptyList<GuideProgramme>(), ch?.id, outside) {
-        value = if (outside && ch != null) vm.windowProgrammes(ch) else emptyList()
+    val own = androidx.compose.runtime.produceState<List<GuideProgramme>?>(null, ch?.id, outside) {
+        value = if (outside && ch != null) vm.windowProgrammes(ch) else null
     }.value
-    return if (outside) own else programmes[ch?.id].orEmpty()
+    val now = if (outside) own else programmes[ch?.id]
+    // #226: while a category change reloads them, keep showing this channel's last programmes (no "no guide information" flash).
+    val last = androidx.compose.runtime.remember { arrayOfNulls<Pair<Long, List<GuideProgramme>>>(1) }
+    if (ch != null && !now.isNullOrEmpty()) last[0] = ch.id to now
+    return now?.takeIf { it.isNotEmpty() } ?: last[0]?.takeIf { it.first == ch?.id }?.second.orEmpty()
 }

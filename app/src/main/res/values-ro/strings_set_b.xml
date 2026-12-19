@@ -487,4 +487,6 @@
     <string name="set_b_vod_recent_expl">O categorie cu cele mai noi filme și seriale (după data din listă) după Continuă vizionarea</string>
     <string name="set_b_catch_up_category">Categoria Catch-up</string>
     <string name="set_b_catch_up_category_expl">Catch-up în lista de categorii a televiziunii live (catch-up din ghid funcționează în continuare)</string>
+    <string name="set_b_left_hold_catch_up">Ține apăsat Stânga pentru catch-up</string>
+    <string name="set_b_left_hold_catch_up_expl">Stânga în ghid deschide mereu categoriile; ține apăsat Stânga pentru a merge înapoi în timp pe canalele cu catch-up</string>
 </resources>

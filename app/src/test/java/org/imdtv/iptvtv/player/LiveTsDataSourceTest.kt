@@ -66,7 +66,7 @@ class LiveTsDataSourceTest {
     /** Live pause reads ahead of the player, so it meets the provider's end again and again before there is more. */
     @Test
     fun reconnectsWithNothingNewDontEndAPatientStream() {
-        val same = List(5) { part(0, 100_000) }
+        val same = listOf(part(0, 100_000)) + List(4) { part(20_000, 100_000) } // the provider's buffer, not the stream from its start
         assertEquals(400_000, drain(LiveTsDataSource(Fake(same + listOf(part(0, 400_000))), retries = 6, log = {}), 400_000).size)
         assertEquals(100_000, drain(LiveTsDataSource(Fake(same + listOf(part(0, 400_000))), log = {}), 400_000).size)
     }
@@ -76,6 +76,14 @@ class LiveTsDataSourceTest {
         // Every connection ends as soon as it has passed on its little bit more.
         val src = LiveTsDataSource(Fake((1..8).map { part(0, it * 50_000) }), log = {})
         assertArrayEquals(video, drain(src, video.size))
+    }
+
+    /** #234: a dead channel served as the same short file on every connection ends, so a merged channel can move on. */
+    @Test
+    fun theSameFileOnEveryConnectionEnds() {
+        val fake = Fake(List(10) { part(0, 100_000) } + listOf(part(0, 400_000)))
+        assertEquals(100_000, drain(LiveTsDataSource(fake, retries = 8, log = {}), 400_000).size)
+        assertTrue(fake.opens <= 4)
     }
 
     @Test
