@@ -84,13 +84,14 @@ private const val MAG_AGENT = "Mozilla/5.0 (QtEmbedded; U; Linux; C) AppleWebKit
 
 /** One portal session: finds the endpoint, handshakes, and handshakes again once when the token stops working. */
 class StalkerClient(
-    portalUrl: String,
+    private val portalUrl: String,
     private val login: StalkerLogin,
     private val http: OkHttpClient,
     userAgent: String?,
     private val json: Json = Json { ignoreUnknownKeys = true; isLenient = true },
 ) {
-    val base = portalBase(portalUrl)
+    /** Where the portal is: the typed address, or where that one forwards to (see [handshake]). */
+    @Volatile var base = portalBase(portalUrl); private set
     val agent = userAgent ?: MAG_AGENT
     private val mutex = Mutex()
     private var endpoint: String? = null
@@ -122,6 +123,27 @@ class StalkerClient(
 
     private suspend fun handshake(): Pair<String, String> {
         if (base.toHttpUrlOrNull() == null) throw StalkerException("Enter the portal address, e.g. http://portal.example.com/c/", R.string.set_b_st_enter_address)
+        return try { handshakeAt(base) } catch (e: StalkerException) {
+            if (e.resId != R.string.set_b_st_none_found) throw e
+            val to = forwardedTo() ?: throw e
+            base = to
+            handshakeAt(to)
+        }
+    }
+
+    /**
+     * The portal root a web forwarder sends [portalUrl] to, when that is somewhere else: forwarders answer every path with
+     * the real portal's start page, so only its final address tells where the portal is (email 18 Dec).
+     */
+    private suspend fun forwardedTo(): String? = withContext(Dispatchers.IO) {
+        try {
+            val end = http.newCall(Request.Builder().url(portalUrl.trim()).header("User-Agent", agent).build()).execute().use { it.request.url }
+            val page = end.newBuilder().query(null).fragment(null).apply { if ('.' in end.pathSegments.last()) setPathSegment(end.pathSize - 1, "") }.build()
+            portalBase(page.toString()).takeIf { it != base }
+        } catch (e: IOException) { null } catch (e: IllegalArgumentException) { null }
+    }
+
+    private suspend fun handshakeAt(base: String): Pair<String, String> {
         var last: Exception? = null
         for (path in listOf("/portal.php", "/server/load.php", "/stalker_portal/server/load.php")) {
             val ep = base + path
@@ -143,7 +165,11 @@ class StalkerClient(
                 "device_id" to id, "device_id2" to (login.deviceId2 ?: id), "signature" to "", "auth_second_step" to "1", "hw_version" to "1.7-BD-00", "not_valid_token" to "0"))
         } catch (e: Expired) { throw StalkerException("The portal didn't accept this MAC address", R.string.set_b_st_mac) }
         val o = js as? JsonObject ?: throw StalkerException("The portal didn't accept this MAC address", R.string.set_b_st_mac)
-        (o.str("block_msg") ?: o.str("msg").takeIf { o.str("id") == null })?.let { throw StalkerException("Portal: $it", R.string.set_b_st_portal_says, listOf(it)) }
+        (o.str("block_msg") ?: o.str("msg").takeIf { o.str("id") == null })?.let { raw ->
+            val it = raw.replace(Regex("<[^>]*>"), " ").replace(Regex("\\s+"), " ").trim()
+            // Refused with no serial typed: many portals tie the MAC to one, and the form has the fields.
+            throw StalkerException("Portal: $it", if (login.serial == null) R.string.set_b_st_portal_says_ids else R.string.set_b_st_portal_says, listOf(it))
+        }
     }
 
     private suspend fun request(ep: String, tok: String?, params: List<Pair<String, String>>): JsonElement = request(ep, tok, params, ::readJs)
@@ -184,7 +210,7 @@ class StalkerClient(
             val wait = http.newCall(req).execute().use { resp ->
                 if (resp.code == 401 || resp.code == 403) throw Expired()
                 // 429 = "too many requests" (#161): back off and ask again instead of failing the whole import
-                if (resp.code == 429 && attempt < RATE_LIMIT_RETRIES) rateLimitWait(resp.header("Retry-After"), attempt)
+                if (resp.code == 429 && attempt < RATE_LIMIT_RETRIES) slowDown(rateLimitWait(resp.header("Retry-After"), attempt))
                 else {
                     if (!resp.isSuccessful) throw IOException("HTTP ${resp.code}")
                     return@withContext read(resp.body!!)
@@ -195,9 +221,25 @@ class StalkerClient(
         error("unreachable: the last attempt returns or throws")
     }
 
-    /** Every row of a paged `get_ordered_list`, four pages at a time. */
+    private val pace = Mutex()
+    /** Milliseconds between list pages once the portal has said "too many requests"; 0 = as fast as they come. */
+    @Volatile private var gap = 0L
+    @Volatile private var pausedUntil = 0L
+
+    /** A 429 slows every list page down from then on, not only the one refused: the others kept hitting the limit until one ran out of tries (emails 17 and 18 Dec). */
+    @Synchronized private fun slowDown(wait: Long): Long {
+        val now = System.currentTimeMillis()
+        if (now >= pausedUntil) gap = (gap * 2).coerceIn(250, 2000) // once per pause, however many pages were refused together
+        pausedUntil = maxOf(pausedUntil, now + wait)
+        return pausedUntil - now
+    }
+
+    /** Every row of a paged `get_ordered_list`, four pages at a time (one by one after a 429). */
     suspend fun paged(vararg params: Pair<String, String>): List<JsonObject> {
-        suspend fun page(p: Int) = call(*params, "action" to "get_ordered_list", "p" to "$p") as? JsonObject
+        suspend fun page(p: Int): JsonObject? {
+            if (gap > 0) pace.withLock { kotlinx.coroutines.delay(maxOf(gap, pausedUntil - System.currentTimeMillis())) }
+            return call(*params, "action" to "get_ordered_list", "p" to "$p") as? JsonObject
+        }
         val first = page(1) ?: return emptyList()
         val rows = first.rows().toMutableList()
         val perPage = first.str("max_page_items")?.toIntOrNull()?.takeIf { it > 0 } ?: rows.size.takeIf { it > 0 } ?: return rows
@@ -243,6 +285,8 @@ private fun JsonElement.list(): List<JsonObject> = when (this) {
 class StalkerSource(
     private val providerId: Long,
     private val client: StalkerClient,
+    /** Movies switched off for this playlist: the film pages are then read only if its series are in them. */
+    private val moviesOff: Boolean = false,
 ) : PlaylistSource {
 
     private fun logo(s: String?): String? = when {
@@ -325,19 +369,24 @@ class StalkerSource(
     private suspend fun <T> optional(block: suspend () -> List<T>): List<T> =
         try { block() } catch (e: StalkerException) { throw e } catch (e: Exception) { emptyList() }
 
-    override suspend fun seriesCategories() =
-        optional { categories(client.call("type" to "series", "action" to "get_categories"), Kind.SERIES) } + vod().seriesCategories
+    private suspend fun ownSeriesCategories() = optional { categories(client.call("type" to "series", "action" to "get_categories"), Kind.SERIES) }
+
+    /** Series mixed into the film pages; with Movies off and a series module, not worth reading every film for. */
+    private suspend fun vodForSeries(own: List<Category>): Vod? = if (moviesOff && own.isNotEmpty()) null else vod()
+
+    override suspend fun seriesCategories() = ownSeriesCategories().let { it + vodForSeries(it)?.seriesCategories.orEmpty() }
 
     override suspend fun series(): List<Series> {
+        val cats = ownSeriesCategories()
         val own = optional {
-            categories(client.call("type" to "series", "action" to "get_categories"), Kind.SERIES).flatMap { c ->
+            cats.flatMap { c ->
                 client.paged("type" to "series", "category" to c.remoteId).mapNotNull { r ->
                     val id = r.str("id") ?: return@mapNotNull null
                     Series(id, c.remoteId, r.str("name") ?: id, logo(r.str("screenshot_uri")), r.str("year")?.let(::yearOf), r.str("rating_imdb")?.toDoubleOrNull())
                 }
             }
         }
-        return own + vod().series
+        return own + vodForSeries(cats)?.series.orEmpty()
     }
 
     override suspend fun seriesDetail(id: String): SeriesDetail {

@@ -54,7 +54,7 @@ class AppContainer(context: Context) {
             p.url, p.username.orEmpty(), p.password.orEmpty(), p.streamFormat, http, json, p.userAgent,
         )
         ProviderType.M3U -> M3uSource(p.url, p.epgOverrideUrls, http, p.userAgent)
-        ProviderType.STALKER -> org.imdtv.iptvtv.data.source.StalkerSource(p.id, stalkerLinks.client(p))
+        ProviderType.STALKER -> org.imdtv.iptvtv.data.source.StalkerSource(p.id, stalkerLinks.client(p), moviesOff = !p.loads(org.imdtv.iptvtv.data.model.Kind.MOVIE))
         ProviderType.PLEX -> org.imdtv.iptvtv.data.source.PlexSource(p.url, p.password.orEmpty(), plexClientId,
             p.skipLibraries.split(',').filter { it.isNotEmpty() }.toSet(), http, json)
         ProviderType.JELLYFIN, ProviderType.EMBY -> org.imdtv.iptvtv.data.source.JellyfinSource(p.url, p.password.orEmpty(), p.username.orEmpty(), jellyfinHeader,
