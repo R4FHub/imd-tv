@@ -489,4 +489,6 @@
     <string name="set_b_catch_up_category_expl">Catch-up în lista de categorii a televiziunii live (catch-up din ghid funcționează în continuare)</string>
     <string name="set_b_left_hold_catch_up">Ține apăsat Stânga pentru catch-up</string>
     <string name="set_b_left_hold_catch_up_expl">Stânga în ghid deschide mereu categoriile; ține apăsat Stânga pentru a merge înapoi în timp pe canalele cu catch-up</string>
+    <string name="set_b_wrap_list">Listă de canale circulară</string>
+    <string name="set_b_wrap_list_expl">Sus pe primul canal merge la ultimul, iar Jos pe ultimul merge la primul</string>
 </resources>

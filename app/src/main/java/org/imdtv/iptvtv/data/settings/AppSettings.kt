@@ -428,6 +428,8 @@ data class AppSettings(
     val updateSpeed: UpdateSpeed = UpdateSpeed.LOW,
     /** #230: Left in the guide always opens the categories; holding it goes back in time on a catch-up channel. */
     val leftHoldCatchUp: Boolean = false,
+    /** Guide: a fresh Up on the first channel goes to the last, Down on the last to the first. Off: Up there still reaches the top menu. */
+    val wrapChannelList: Boolean = false,
 ) {
     /** The per-theme appearance: colour, mode, guide rows, header size, preview fade. */
     fun look() = listOf(themeColour.name, themeDark, guideRows, headerSize.name, previewFade).joinToString(";")

@@ -489,4 +489,6 @@
     <string name="set_b_catch_up_category_expl">Catch-up në listën e kategorive të TV live (catch-up nga udhëzuesi vazhdon të funksionojë)</string>
     <string name="set_b_left_hold_catch_up">Mbaj Majtas për catch-up</string>
     <string name="set_b_left_hold_catch_up_expl">Majtas në guidë hap gjithmonë kategoritë; mbaj Majtas për të shkuar pas në kohë te kanalet me catch-up</string>
+    <string name="set_b_wrap_list">Lista e kanaleve rrethore</string>
+    <string name="set_b_wrap_list_expl">Lart te kanali i parë shkon te i fundit, dhe Poshtë te i fundit shkon te i pari</string>
 </resources>

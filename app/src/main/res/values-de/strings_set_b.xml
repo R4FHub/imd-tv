@@ -489,4 +489,6 @@
     <string name="set_b_catch_up_category_expl">Catch-up in der Kategorienliste für Live-TV (Catch-up aus dem TV-Programm funktioniert weiterhin)</string>
     <string name="set_b_left_hold_catch_up">Links halten für Catch-up</string>
     <string name="set_b_left_hold_catch_up_expl">Links im Guide öffnet immer die Kategorien; Links halten, um bei Catch-up-Sendern zurückzuspringen</string>
+    <string name="set_b_wrap_list">Kanalliste umlaufend</string>
+    <string name="set_b_wrap_list_expl">Hoch auf dem ersten Kanal springt zum letzten, Runter auf dem letzten zum ersten</string>
 </resources>

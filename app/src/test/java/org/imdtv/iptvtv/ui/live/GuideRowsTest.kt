@@ -33,4 +33,10 @@ class GuideRowsTest {
         assertEquals((22f - 4) / 17.5f, GLASS_GRID.copy(rowHeight = 22.dp).forGuide(false, 1.2f).textScale, .001f)
         assertEquals(.88f, GLASS_GRID.forGuide(false, .88f).textScale, 0f)
     }
+
+    @Test fun wrapGoesRoundOnlyAtTheEnds() {
+        val up = androidx.compose.ui.input.key.Key.DirectionUp; val down = androidx.compose.ui.input.key.Key.DirectionDown
+        assertEquals(4, wrapRow(0, 5, up)); assertEquals(0, wrapRow(4, 5, down))
+        assertEquals(null, wrapRow(0, 5, down)); assertEquals(null, wrapRow(2, 5, up)); assertEquals(null, wrapRow(0, 1, up))
+    }
 }

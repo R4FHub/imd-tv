@@ -489,4 +489,6 @@
     <string name="set_b_catch_up_category_expl">Catch-up na liście kategorii telewizji na żywo (catch-up z przewodnika nadal działa)</string>
     <string name="set_b_left_hold_catch_up">Przytrzymaj Lewo dla catch-up</string>
     <string name="set_b_left_hold_catch_up_expl">Lewo w przewodniku zawsze otwiera kategorie; przytrzymaj Lewo, aby cofnąć się w czasie na kanałach z catch-up</string>
+    <string name="set_b_wrap_list">Zapętlona lista kanałów</string>
+    <string name="set_b_wrap_list_expl">W górę na pierwszym kanale przechodzi do ostatniego, a W dół na ostatnim do pierwszego</string>
 </resources>

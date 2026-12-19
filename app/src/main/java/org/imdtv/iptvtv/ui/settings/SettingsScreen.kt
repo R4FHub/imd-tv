@@ -305,6 +305,7 @@ fun SettingsScreen(vm: SettingsViewModel, onAddPlaylist: () -> Unit, onEditPlayl
                             vm.update { it.copy(lastChannelOnStart = on) }
                         }
                         SettingsHeading(R.string.set_h_tv_guide)
+                        SwitchRow(stringResource(R.string.set_b_wrap_list), stringResource(R.string.set_b_wrap_list_expl), s.wrapChannelList) { on -> vm.update { it.copy(wrapChannelList = on) } }
                         ChoiceRow(stringResource(R.string.set_b_guide_timeout), stringResource(R.string.set_b_guide_timeout_expl), listOf(0, 1, 2, 5, 10, 30), s.guideTimeoutMin,
                             { if (it == 0) stringResource(R.string.set_b_off) else stringResource(R.string.set_b_minutes, it) }, default = 0) { v -> vm.update { it.copy(guideTimeoutMin = v) } }
                     }

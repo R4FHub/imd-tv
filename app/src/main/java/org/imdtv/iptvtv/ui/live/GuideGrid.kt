@@ -155,6 +155,14 @@ private val CELL = RoundedCornerShape(4.dp)
 private val SEPARATOR = Color(0x40FFFFFF)
 private val FOCUS_BORDER = Color(0xCCFFFFFF)
 
+/** Wrap Around the Channel List: the row [key] goes to from row [i] at an end of [count] rows; null = an ordinary move. */
+internal fun wrapRow(i: Int, count: Int, key: Key): Int? = when {
+    count < 2 -> null
+    key == Key.DirectionUp && i == 0 -> count - 1
+    key == Key.DirectionDown && i == count - 1 -> 0
+    else -> null
+}
+
 /** Header (Today + times), the channel rows and the now line. Left at the window start calls [onLeftAtStart];
  *  with [onUpAtTop], Up on the first row calls it instead of moving focus. */
 @Composable
@@ -281,6 +289,11 @@ fun GuideGrid(
                                     return@onPreviewKeyEvent true
                                 }
                                 if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+                                if (vm.settings.value.wrapChannelList) wrapRow(i, channels.size, e.key)?.let { j ->
+                                    // Held, the list stops at its end; a fresh press goes round.
+                                    if (e.nativeKeyEvent.repeatCount == 0) { state.focusIndex = j; scope.launch { state.list.scrollToItem(j); state.refocus() } }
+                                    return@onPreviewKeyEvent true
+                                }
                                 when (e.key) {
                                     Key.DirectionUp -> if (i == 0 && onUpAtTop != null) { onUpAtTop(); true } else false
                                     // A screen of rows at a time, focus keeping its place on screen (issue #10).

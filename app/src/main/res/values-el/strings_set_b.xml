@@ -489,4 +489,6 @@
     <string name="set_b_catch_up_category_expl">Το Catch-up στη λίστα κατηγοριών της ζωντανής τηλεόρασης (το catch-up από τον οδηγό εξακολουθεί να λειτουργεί)</string>
     <string name="set_b_left_hold_catch_up">Κρατήστε Αριστερά για Catch-up</string>
     <string name="set_b_left_hold_catch_up_expl">Το Αριστερά στον οδηγό ανοίγει πάντα τις κατηγορίες· κρατήστε Αριστερά για να πάτε πίσω στο χρόνο σε κανάλια catch-up</string>
+    <string name="set_b_wrap_list">Κυκλική λίστα καναλιών</string>
+    <string name="set_b_wrap_list_expl">Πάνω στο πρώτο κανάλι πάει στο τελευταίο και Κάτω στο τελευταίο πάει στο πρώτο</string>
 </resources>

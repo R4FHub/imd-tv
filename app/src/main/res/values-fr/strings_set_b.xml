@@ -489,4 +489,6 @@
     <string name="set_b_catch_up_category_expl">Le replay dans la liste des catégories du direct (le replay depuis le guide fonctionne toujours)</string>
     <string name="set_b_left_hold_catch_up">Maintenir Gauche pour le replay</string>
     <string name="set_b_left_hold_catch_up_expl">Gauche dans le guide ouvre toujours les catégories ; maintenez Gauche pour remonter le temps sur les chaînes avec replay</string>
+    <string name="set_b_wrap_list">Liste des chaînes en boucle</string>
+    <string name="set_b_wrap_list_expl">Haut sur la première chaîne va à la dernière, et Bas sur la dernière va à la première</string>
 </resources>

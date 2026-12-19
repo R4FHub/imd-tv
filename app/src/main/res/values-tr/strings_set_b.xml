@@ -489,4 +489,6 @@
     <string name="set_b_catch_up_category_expl">Canlı TV kategori listesinde Catch-up (rehberden catch-up çalışmaya devam eder)</string>
     <string name="set_b_left_hold_catch_up">Catch-up için Sol tuşu basılı tut</string>
     <string name="set_b_left_hold_catch_up_expl">Rehberde Sol her zaman kategorileri açar; catch-up kanallarında geriye gitmek için Sol tuşu basılı tutun</string>
+    <string name="set_b_wrap_list">Kanal listesi başa dönsün</string>
+    <string name="set_b_wrap_list_expl">İlk kanalda Yukarı sona, son kanalda Aşağı ilk kanala gider</string>
 </resources>

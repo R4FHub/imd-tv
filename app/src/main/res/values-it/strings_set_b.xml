@@ -489,4 +489,6 @@
     <string name="set_b_catch_up_category_expl">Catch-up nell\'elenco delle categorie della TV in diretta (il catch-up dalla guida continua a funzionare)</string>
     <string name="set_b_left_hold_catch_up">Tieni premuto Sinistra per il catch-up</string>
     <string name="set_b_left_hold_catch_up_expl">Sinistra nella guida apre sempre le categorie; tieni premuto Sinistra per tornare indietro sui canali con catch-up</string>
+    <string name="set_b_wrap_list">Elenco canali circolare</string>
+    <string name="set_b_wrap_list_expl">Su sul primo canale va all\'ultimo, e Giù sull\'ultimo va al primo</string>
 </resources>

@@ -490,4 +490,6 @@
     <string name="set_b_catch_up_category_expl">Catch-up in the live category list (catch-up from the guide still works)</string>
     <string name="set_b_left_hold_catch_up">Hold Left for Catch-up</string>
     <string name="set_b_left_hold_catch_up_expl">Left in the guide always opens the categories; hold Left to go back in time on catch-up channels</string>
+    <string name="set_b_wrap_list">Wrap Around the Channel List</string>
+    <string name="set_b_wrap_list_expl">Up on the first channel goes to the last, and Down on the last goes to the first</string>
 </resources>
