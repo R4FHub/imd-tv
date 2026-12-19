@@ -203,4 +203,5 @@
     <string name="live_menu_timed">Regjistro në një orë të caktuar</string>
     <string name="live_menu_timed_start">Fillo regjistrimin në</string>
     <string name="live_menu_timed_length">Nga %1$s, regjistro për</string>
+    <string name="live_reminder_switching">Kalon në %1$s</string>
 </resources>

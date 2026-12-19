@@ -494,4 +494,6 @@
     <string name="set_b_content_load">Charger</string>
     <string name="set_b_st_portal_says_ids">Portail : %1$s\nIl faut peut-être aussi le numéro de série et l\'ID de l\'appareil. Copiez-les depuis l\'application ou le boîtier où le portail fonctionne.</string>
     <string name="set_b_partly_loaded">Les chaînes sont là, mais tout n\'a pas été chargé : %1$s. Un nouvel essai aura lieu à la prochaine mise à jour. Si l\'échec persiste, désactivez Films ou Séries sur la page de la playlist dans les Paramètres.</string>
+    <string name="set_b_reminder_switch">Changer de chaîne aux rappels</string>
+    <string name="set_b_reminder_switch_expl">Quand un programme avec rappel commence sans réponse de votre part, sa chaîne s\'ouvre toute seule. Seulement si l\'app est ouverte</string>
 </resources>

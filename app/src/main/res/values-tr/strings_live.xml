@@ -203,4 +203,5 @@
     <string name="live_menu_timed">Belirli bir saatte kaydet</string>
     <string name="live_menu_timed_start">Kayıt başlangıcı</string>
     <string name="live_menu_timed_length">%1$s itibarıyla kayıt süresi</string>
+    <string name="live_reminder_switching">%1$s itibarıyla geçilir</string>
 </resources>

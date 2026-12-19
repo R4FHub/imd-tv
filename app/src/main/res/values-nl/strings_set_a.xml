@@ -446,4 +446,6 @@
     <string name="set_a_auto_guide_country">Land</string>
     <string name="set_a_auto_guide_country_expl">Alleen zenders van dit land in de automatische gids</string>
     <string name="set_a_auto_guide_all">Alle landen</string>
+    <string name="home_row_soon">Begint binnenkort</string>
+    <string name="home_row_tonight">Vanavond</string>
 </resources>

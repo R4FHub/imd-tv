@@ -446,4 +446,6 @@
     <string name="set_a_auto_guide_country">Paese</string>
     <string name="set_a_auto_guide_country_expl">Solo i canali di questo paese nella guida automatica</string>
     <string name="set_a_auto_guide_all">Tutti i paesi</string>
+    <string name="home_row_soon">Tra poco</string>
+    <string name="home_row_tonight">Stasera</string>
 </resources>

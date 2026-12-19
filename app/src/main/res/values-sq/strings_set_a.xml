@@ -447,4 +447,6 @@
     <string name="set_a_auto_guide_country">Vendi</string>
     <string name="set_a_auto_guide_country_expl">Vetëm kanalet e këtij vendi në guidën automatike</string>
     <string name="set_a_auto_guide_all">Të gjitha vendet</string>
+    <string name="home_row_soon">Fillon së shpejti</string>
+    <string name="home_row_tonight">Sonte</string>
 </resources>

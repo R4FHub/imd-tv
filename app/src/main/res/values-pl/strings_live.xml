@@ -203,4 +203,5 @@
     <string name="live_menu_timed">Nagraj o ustalonej godzinie</string>
     <string name="live_menu_timed_start">Rozpocznij nagrywanie o</string>
     <string name="live_menu_timed_length">Od %1$s nagrywaj przez</string>
+    <string name="live_reminder_switching">Przełączy o %1$s</string>
 </resources>

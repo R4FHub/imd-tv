@@ -495,4 +495,6 @@
     <string name="set_b_content_load">Load</string>
     <string name="set_b_st_portal_says_ids">Portal: %1$s\nIt may also need this box\'s serial number and device ID. Copy them from the app or box where the portal works.</string>
     <string name="set_b_partly_loaded">The channels are in, but not everything loaded: %1$s. It\'s tried again at the next playlist update. If it keeps failing, switch Movies or Series off on the playlist\'s page in Settings.</string>
+    <string name="set_b_reminder_switch">Switch Channel on Reminders</string>
+    <string name="set_b_reminder_switch_expl">When a programme you set a reminder for starts and you haven\'t answered, its channel opens by itself. Only while the app is open</string>
 </resources>

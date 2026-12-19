@@ -446,4 +446,6 @@
     <string name="set_a_auto_guide_country">Χώρα</string>
     <string name="set_a_auto_guide_country_expl">Μόνο τα κανάλια αυτής της χώρας στον αυτόματο οδηγό</string>
     <string name="set_a_auto_guide_all">Όλες οι χώρες</string>
+    <string name="home_row_soon">Ξεκινούν σύντομα</string>
+    <string name="home_row_tonight">Απόψε</string>
 </resources>

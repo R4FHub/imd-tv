@@ -203,4 +203,5 @@
     <string name="live_menu_timed">Εγγραφή σε συγκεκριμένη ώρα</string>
     <string name="live_menu_timed_start">Έναρξη εγγραφής στις</string>
     <string name="live_menu_timed_length">Από τις %1$s, διάρκεια εγγραφής</string>
+    <string name="live_reminder_switching">Αλλαγή σε αυτό στις %1$s</string>
 </resources>

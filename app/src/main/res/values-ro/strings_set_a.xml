@@ -457,4 +457,6 @@
     <string name="set_a_auto_guide_country">Țară</string>
     <string name="set_a_auto_guide_country_expl">Doar canalele acestei țări în ghidul automat</string>
     <string name="set_a_auto_guide_all">Toate țările</string>
+    <string name="home_row_soon">Începe în curând</string>
+    <string name="home_row_tonight">Diseară</string>
 </resources>

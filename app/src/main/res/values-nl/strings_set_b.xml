@@ -494,4 +494,6 @@
     <string name="set_b_content_load">Laden</string>
     <string name="set_b_st_portal_says_ids">Portal: %1$s\nMogelijk zijn ook het serienummer en apparaat-ID nodig. Neem ze over uit de app of box waar de portal werkt.</string>
     <string name="set_b_partly_loaded">De zenders zijn geladen, maar niet alles: %1$s. Bij de volgende update wordt het opnieuw geprobeerd. Blijft het mislukken, zet dan Films of Series uit op de pagina van de playlist in Instellingen.</string>
+    <string name="set_b_reminder_switch">Bij herinnering van zender wisselen</string>
+    <string name="set_b_reminder_switch_expl">Begint een programma met herinnering en heb je niet geantwoord, dan opent de zender vanzelf. Alleen als de app open is</string>
 </resources>

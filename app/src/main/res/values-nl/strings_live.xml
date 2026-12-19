@@ -203,4 +203,5 @@
     <string name="live_menu_timed">Op een vaste tijd opnemen</string>
     <string name="live_menu_timed_start">Opname begint om</string>
     <string name="live_menu_timed_length">Vanaf %1$s, opnemen gedurende</string>
+    <string name="live_reminder_switching">Schakelt om %1$s over</string>
 </resources>

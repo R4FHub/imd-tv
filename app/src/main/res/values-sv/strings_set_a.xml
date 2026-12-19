@@ -446,4 +446,6 @@
     <string name="set_a_auto_guide_country">Land</string>
     <string name="set_a_auto_guide_country_expl">Bara det här landets kanaler i den automatiska guiden</string>
     <string name="set_a_auto_guide_all">Alla länder</string>
+    <string name="home_row_soon">Börjar snart</string>
+    <string name="home_row_tonight">Ikväll</string>
 </resources>

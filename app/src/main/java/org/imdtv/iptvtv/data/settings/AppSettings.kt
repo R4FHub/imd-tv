@@ -120,11 +120,12 @@ enum class LogoSize(@StringRes val labelRes: Int, val scale: Float) { MEDIUM(R.s
 enum class TopMenuStyle(@StringRes val labelRes: Int) { ICON_NAME(R.string.set_a_top_style_icon_name), NAME(R.string.set_a_top_style_name), ICON(R.string.set_a_top_style_icon) }
 /** Home's rows, in their order on the page: key and title. */
 val HOME_ROWS = listOf("movies" to R.string.home_row_movies, "series" to R.string.home_row_series, "favourites" to R.string.home_row_favourites,
+    "soon" to R.string.home_row_soon, "tonight" to R.string.home_row_tonight,
     "sport" to R.string.home_row_sport, "recent" to R.string.home_row_recent, "multiview" to R.string.home_row_multiview)
 
 /** Home's content rows top to bottom: the saved order ([AppSettings.homeOrder]), unknown keys dropped and any missing row added at the end. */
 fun homeRowOrder(saved: List<String>): List<String> {
-    val all = listOf("sport", "favourites", "recent", "movies", "series") // the default: sport first, then favourites and recently watched
+    val all = listOf("sport", "favourites", "soon", "tonight", "recent", "movies", "series") // the default: sport first, then favourites and recently watched
     return saved.filter { it in all }.distinct() + all.filter { it !in saved }
 }
 
@@ -434,6 +435,8 @@ data class AppSettings(
     val leftHoldCatchUp: Boolean = false,
     /** Guide: a fresh Up on the first channel goes to the last, Down on the last to the first. Off: Up there still reaches the top menu. */
     val wrapChannelList: Boolean = false,
+    /** A reminder nobody answered switches to its channel when the programme starts. */
+    val reminderSwitch: Boolean = false,
 ) {
     /** The per-theme appearance: colour, mode, guide rows, header size, preview fade. */
     fun look() = listOf(themeColour.name, themeDark, guideRows, headerSize.name, previewFade).joinToString(";")

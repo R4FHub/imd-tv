@@ -494,4 +494,6 @@
     <string name="set_b_content_load">Încarcă</string>
     <string name="set_b_st_portal_says_ids">Portal: %1$s\nPoate fi nevoie și de numărul de serie și ID-ul dispozitivului. Copiază-le din aplicația sau boxul unde portalul funcționează.</string>
     <string name="set_b_partly_loaded">Canalele sunt încărcate, dar nu totul: %1$s. Se reîncearcă la următoarea actualizare. Dacă tot eșuează, dezactivează Filme sau Seriale pe pagina listei din Setări.</string>
+    <string name="set_b_reminder_switch">Schimbă canalul la mementouri</string>
+    <string name="set_b_reminder_switch_expl">Când începe un program cu memento și nu ai răspuns, canalul se deschide singur. Doar cu aplicația deschisă</string>
 </resources>

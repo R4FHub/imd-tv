@@ -468,4 +468,6 @@
     <string name="set_a_auto_guide_country">Kraj</string>
     <string name="set_a_auto_guide_country_expl">Tylko kanały z tego kraju w automatycznym przewodniku</string>
     <string name="set_a_auto_guide_all">Wszystkie kraje</string>
+    <string name="home_row_soon">Wkrótce</string>
+    <string name="home_row_tonight">Dziś wieczorem</string>
 </resources>

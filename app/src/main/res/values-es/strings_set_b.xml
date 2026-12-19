@@ -494,4 +494,6 @@
     <string name="set_b_content_load">Cargar</string>
     <string name="set_b_st_portal_says_ids">Portal: %1$s\nPuede que también necesite el número de serie y el ID de dispositivo. Cópialos de la app o el equipo donde funciona el portal.</string>
     <string name="set_b_partly_loaded">Los canales están, pero no se cargó todo: %1$s. Se volverá a intentar en la próxima actualización. Si sigue fallando, desactiva Películas o Series en la página de la lista en Ajustes.</string>
+    <string name="set_b_reminder_switch">Cambiar de canal con los recordatorios</string>
+    <string name="set_b_reminder_switch_expl">Cuando empieza un programa con recordatorio y no has respondido, su canal se abre solo. Solo con la app abierta</string>
 </resources>

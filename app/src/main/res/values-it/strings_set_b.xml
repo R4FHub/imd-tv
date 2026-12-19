@@ -494,4 +494,6 @@
     <string name="set_b_content_load">Carica</string>
     <string name="set_b_st_portal_says_ids">Portale: %1$s\nPotrebbero servire anche il numero di serie e l\'ID dispositivo. Copiali dall\'app o dal box in cui il portale funziona.</string>
     <string name="set_b_partly_loaded">I canali ci sono, ma non tutto è stato caricato: %1$s. Si riproverà al prossimo aggiornamento. Se continua a non riuscire, disattiva Film o Serie nella pagina della playlist nelle Impostazioni.</string>
+    <string name="set_b_reminder_switch">Cambia canale ai promemoria</string>
+    <string name="set_b_reminder_switch_expl">Quando inizia un programma con promemoria e non hai risposto, il suo canale si apre da solo. Solo con l\'app aperta</string>
 </resources>

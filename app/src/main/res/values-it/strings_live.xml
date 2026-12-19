@@ -203,4 +203,5 @@
     <string name="live_menu_timed">Registra a un orario fisso</string>
     <string name="live_menu_timed_start">Inizia a registrare alle</string>
     <string name="live_menu_timed_length">Dalle %1$s, registra per</string>
+    <string name="live_reminder_switching">Passa al canale alle %1$s</string>
 </resources>

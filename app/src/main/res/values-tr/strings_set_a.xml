@@ -446,4 +446,6 @@
     <string name="set_a_auto_guide_country">Ülke</string>
     <string name="set_a_auto_guide_country_expl">Otomatik rehberde yalnızca bu ülkenin kanalları</string>
     <string name="set_a_auto_guide_all">Tüm ülkeler</string>
+    <string name="home_row_soon">Birazdan başlıyor</string>
+    <string name="home_row_tonight">Bu akşam</string>
 </resources>

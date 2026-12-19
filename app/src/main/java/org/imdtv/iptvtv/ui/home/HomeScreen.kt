@@ -57,6 +57,8 @@ import org.imdtv.iptvtv.ui.ChannelLogo
 import org.imdtv.iptvtv.ui.FocusBox
 import org.imdtv.iptvtv.ui.live.LiveViewModel
 import org.imdtv.iptvtv.ui.live.Preview
+import org.imdtv.iptvtv.data.search.GuideHit
+import org.imdtv.iptvtv.ui.clockTime
 import org.imdtv.iptvtv.ui.live.PreviewEdge
 import org.imdtv.iptvtv.ui.live.backgroundBitmap
 import org.imdtv.iptvtv.ui.theme.LocalGlassBackdrop
@@ -68,6 +70,7 @@ import org.imdtv.iptvtv.ui.vod.detailKey
 import org.imdtv.iptvtv.ui.vod.VodViewModel
 import org.imdtv.iptvtv.ui.vod.progressFraction
 
+private const val HOUR = 3_600_000L
 private val NOT_EVENT = Regex("""(?i)\b(highlights?|hlts|review|replay|rewind|classics?|preview|reaction)\b""")
 private val LIVE_MARK = Regex("""(?i)^\W*live\b|\blive\s*[:|-]""")
 private val FIXTURE = Regex("""(?i)\S\s+(?:v|vs\.?|versus)\s+\S""")
@@ -89,11 +92,20 @@ internal fun isSportEvent(p: GuideProgramme, playing: List<org.imdtv.iptvtv.data
 /** The programme on [ch] at [now], from now-and-next [progs]. */
 internal fun onNow(progs: Map<Long, List<GuideProgramme>>, ch: ChannelEntity, now: Long) = progs[ch.id]?.firstOrNull { it.start <= now && now < it.stop }
 
+/** Each of [channels]' first programme of 20 minutes or more starting from [from] until [until], soonest first. */
+internal fun startingIn(progs: Map<Long, List<GuideProgramme>>, channels: List<ChannelEntity>, from: Long, until: Long): List<GuideHit> =
+    channels.distinctBy { it.id }.mapNotNull { ch -> progs[ch.id]?.firstOrNull { it.start in from until until && it.stop - it.start >= 20 * 60_000L && !it.fromName }?.let { GuideHit(ch, it) } }
+        .sortedBy { it.p.start }.take(20)
+
+/** This evening, 7 pm to midnight where the TV is. */
+internal fun evening(now: Long, zone: java.time.ZoneId = java.time.ZoneId.systemDefault()): Pair<Long, Long> =
+    java.time.Instant.ofEpochMilli(now).atZone(zone).toLocalDate().let { d -> d.atTime(19, 0).atZone(zone).toInstant().toEpochMilli() to d.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli() }
+
 /** How far through [p] [now] is, 0..1. */
 internal fun progressOf(p: GuideProgramme, now: Long): Float = if (p.stop <= p.start) 0f else ((now - p.start).toFloat() / (p.stop - p.start)).coerceIn(0f, 1f)
 
-/** A Home row: its settings key, title and cards (channels, games on a channel, or posters). */
-private class HomeRow(val key: String, val title: Int, val channels: List<Pair<ChannelEntity, GuideProgramme?>> = emptyList(), val posters: List<VodItem> = emptyList())
+/** A Home row: its settings key, title and cards (channels, games on a channel, or posters). [later]: the programmes haven't started. */
+private class HomeRow(val key: String, val title: Int, val channels: List<Pair<ChannelEntity, GuideProgramme?>> = emptyList(), val posters: List<VodItem> = emptyList(), val later: Boolean = false)
 
 /**
  * 1.3 Home (Celestial Glass, Liquid Glass): the guide's own preview top right with the highlighted channel's programme beside it,
@@ -132,9 +144,16 @@ fun HomeScreen(live: LiveViewModel, vod: VodViewModel, sports: org.imdtv.iptvtv.
         series?.takeIf { it.isNotEmpty() && "series" !in hidden }?.let { HomeRow("series", R.string.home_row_series, posters = it) },
         favourites.takeIf { it.isNotEmpty() && "favourites" !in hidden }?.let { l -> HomeRow("favourites", R.string.home_row_favourites, l.map { it to onNow(progs, it, now) }) },
         sport.takeIf { it.isNotEmpty() }?.let { l -> HomeRow("sport", R.string.home_row_sport, l) },
+        // From the guide already loaded for these two rows' channels.
+        startingIn(progs, favourites + recents, now + 1, now + HOUR).takeIf { it.isNotEmpty() && "soon" !in hidden }?.let { l -> HomeRow("soon", R.string.home_row_soon, l.map { it.ch to it.p }, later = true) },
+        evening(now).let { (from, until) -> startingIn(progs, favourites + recents, maxOf(from, now + HOUR), until) }.takeIf { it.isNotEmpty() && "tonight" !in hidden }
+            ?.let { l -> HomeRow("tonight", R.string.home_row_tonight, l.map { it.ch to it.p }, later = true) },
         recents.takeIf { it.isNotEmpty() && "recent" !in hidden }?.let { l -> HomeRow("recent", R.string.home_row_recent, l.map { it to onNow(progs, it, now) }) },
     ).let { built -> val order = org.imdtv.iptvtv.data.settings.homeRowOrder(settings.homeOrder); built.sortedBy { order.indexOf(it.key) } }
     val multi = "multiview" !in hidden
+    // OK on a programme still to come offers Record and Remind me, as in the guide.
+    val menus = remember(live) { org.imdtv.iptvtv.ui.live.GuideState(live, 0, androidx.compose.foundation.lazy.LazyListState(), false, previews = false) }
+    org.imdtv.iptvtv.ui.live.GuideMenus(live, menus)
 
     // What the top shows: the card highlighted, else the channel in the preview.
     var hero by remember { mutableStateOf<Any?>(null) }
@@ -194,8 +213,11 @@ fun HomeScreen(live: LiveViewModel, vod: VodViewModel, sports: org.imdtv.iptvtv.
                                 onFocused = { hero = item }, onClick = { live.homeKey = keyOf(r, i); onOpen(item) })
                         } else items(r.channels.size, key = { r.channels[it].first.id }) { i ->
                             val (ch, p) = r.channels[i]
-                            ChannelCard(ch, p, now, ch.displayName(strip), logoSource, if (keyOf(r, i) == target) Modifier.focusRequester(first) else Modifier,
-                                onFocused = { hero = ch }) { live.homeKey = keyOf(r, i); onFullScreen(ch) }
+                            ChannelCard(ch, p, now, (if (r.later && p != null) clockTime(p.start) + " · " else "") + ch.displayName(strip), logoSource, if (keyOf(r, i) == target) Modifier.focusRequester(first) else Modifier,
+                                onFocused = { hero = if (r.later && p != null) GuideHit(ch, p) else ch }) {
+                                live.homeKey = keyOf(r, i)
+                                if (r.later && p != null) menus.menu = org.imdtv.iptvtv.ui.live.GuideMenu.Programme(ch, p) else onFullScreen(ch)
+                            }
                         }
                     }
                 }
@@ -236,6 +258,11 @@ private fun HomeHero(hero: Any?, ch: ChannelEntity?, progs: Map<Long, List<Guide
                 Text(hero.name, fontSize = 26.sp, fontWeight = FontWeight.Medium, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 details[hero.detailKey]?.plot?.let { Text(it, fontSize = 13.sp, lineHeight = 18.sp, color = Color.White.copy(alpha = .85f), maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 10.dp)) }
             }
+            hero is GuideHit -> {
+                Text(clockTime(hero.p.start) + " · " + hero.ch.displayName(strip), fontSize = 14.sp, color = LocalTheme.current.colors.muted, maxLines = 1)
+                Text(hero.p.title, fontSize = 26.sp, fontWeight = FontWeight.Medium, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                hero.p.desc?.let { Text(it, fontSize = 13.sp, lineHeight = 18.sp, color = Color.White.copy(alpha = .85f), maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 8.dp)) }
+            }
             ch != null -> {
                 val p = onNow(progs, ch, now)
                 Text(ch.displayName(strip), fontSize = 14.sp, color = LocalTheme.current.colors.muted, maxLines = 1)
@@ -266,7 +293,7 @@ private fun ChannelCard(ch: ChannelEntity, p: GuideProgramme?, now: Long, name: 
             }
             Text(p?.title ?: name, fontSize = 13.sp, fontWeight = FontWeight.Medium, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
             Text(name, fontSize = 11.sp, color = LocalTheme.current.colors.muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            p?.let {
+            p?.takeIf { it.start <= now }?.let {
                 Box(Modifier.padding(top = 4.dp).fillMaxWidth().height(3.dp).clip(RoundedCornerShape(2.dp)).background(Color(0x33FFFFFF))) {
                     Box(Modifier.fillMaxWidth(progressOf(it, now)).fillMaxHeight().background(Color.White))
                 }

@@ -494,4 +494,6 @@
     <string name="set_b_content_load">Ngarko</string>
     <string name="set_b_st_portal_says_ids">Portali: %1$s\nMund të duhen edhe numri serial dhe ID-ja e pajisjes. Kopjoji nga aplikacioni ose pajisja ku portali funksionon.</string>
     <string name="set_b_partly_loaded">Kanalet u ngarkuan, por jo gjithçka: %1$s. Do të provohet sërish në përditësimin tjetër. Nëse dështon përsëri, çaktivizo Filmat ose Serialet në faqen e listës te Cilësimet.</string>
+    <string name="set_b_reminder_switch">Ndërro kanalin te kujtesat</string>
+    <string name="set_b_reminder_switch_expl">Kur fillon një program me kujtesë dhe s\'je përgjigjur, kanali hapet vetë. Vetëm kur aplikacioni është i hapur</string>
 </resources>

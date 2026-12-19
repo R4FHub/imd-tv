@@ -450,4 +450,6 @@
     <string name="set_a_auto_guide_country">Country</string>
     <string name="set_a_auto_guide_country_expl">Only this country\'s channels in the automatic guide</string>
     <string name="set_a_auto_guide_all">All countries</string>
+    <string name="home_row_soon">Starting Soon</string>
+    <string name="home_row_tonight">Tonight</string>
 </resources>

@@ -203,4 +203,5 @@
     <string name="live_menu_timed">Gravar a uma hora definida</string>
     <string name="live_menu_timed_start">Começar a gravar às</string>
     <string name="live_menu_timed_length">A partir das %1$s, gravar durante</string>
+    <string name="live_reminder_switching">Muda às %1$s</string>
 </resources>

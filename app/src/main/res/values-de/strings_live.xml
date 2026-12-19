@@ -203,4 +203,5 @@
     <string name="live_menu_timed">Zu fester Zeit aufnehmen</string>
     <string name="live_menu_timed_start">Aufnahme beginnt um</string>
     <string name="live_menu_timed_length">Ab %1$s aufnehmen für</string>
+    <string name="live_reminder_switching">Schaltet um %1$s um</string>
 </resources>

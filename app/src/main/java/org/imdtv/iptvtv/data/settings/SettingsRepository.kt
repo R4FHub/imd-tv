@@ -105,6 +105,7 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
     private val updateSpeed = stringPreferencesKey("update_speed")
     private val leftHoldCatchUp = booleanPreferencesKey("left_hold_catch_up")
     private val wrapChannelList = booleanPreferencesKey("wrap_channel_list")
+    private val reminderSwitch = booleanPreferencesKey("reminder_switch")
     private val epgOnPlaylist = booleanPreferencesKey("epg_update_on_playlist_change")
     private val daysToKeep = intPreferencesKey("epg_days_to_keep")
     private val pastDays = intPreferencesKey("epg_past_days")
@@ -257,6 +258,7 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
             updateSpeed = UpdateSpeed.entries.find { it.name == this[updateSpeed] } ?: d.updateSpeed,
             leftHoldCatchUp = this[leftHoldCatchUp] ?: d.leftHoldCatchUp,
             wrapChannelList = this[wrapChannelList] ?: d.wrapChannelList,
+            reminderSwitch = this[reminderSwitch] ?: d.reminderSwitch,
             epgUpdateOnPlaylistChange = this[epgOnPlaylist] ?: d.epgUpdateOnPlaylistChange,
             epgDaysToKeep = this[daysToKeep] ?: d.epgDaysToKeep,
             epgPastDays = this[pastDays] ?: d.epgPastDays,
@@ -391,6 +393,7 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
         this[updateSpeed] = s.updateSpeed.name
         this[leftHoldCatchUp] = s.leftHoldCatchUp
         this[wrapChannelList] = s.wrapChannelList
+        this[reminderSwitch] = s.reminderSwitch
         this[epgOnPlaylist] = s.epgUpdateOnPlaylistChange
         this[daysToKeep] = s.epgDaysToKeep
         this[pastDays] = s.epgPastDays

@@ -203,4 +203,5 @@
     <string name="live_menu_timed">Enregistrer à une heure précise</string>
     <string name="live_menu_timed_start">Commencer l’enregistrement à</string>
     <string name="live_menu_timed_length">À partir de %1$s, enregistrer pendant</string>
+    <string name="live_reminder_switching">Bascule à %1$s</string>
 </resources>

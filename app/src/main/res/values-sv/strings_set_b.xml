@@ -494,4 +494,6 @@
     <string name="set_b_content_load">Läs in</string>
     <string name="set_b_st_portal_says_ids">Portal: %1$s\nDen kan också behöva serienummer och enhets-ID. Kopiera dem från appen eller boxen där portalen fungerar.</string>
     <string name="set_b_partly_loaded">Kanalerna är inlästa, men inte allt: %1$s. Ett nytt försök görs vid nästa uppdatering. Om det fortsätter att misslyckas, stäng av Filmer eller Serier på spellistans sida i Inställningar.</string>
+    <string name="set_b_reminder_switch">Byt kanal vid påminnelser</string>
+    <string name="set_b_reminder_switch_expl">När ett program med påminnelse börjar och du inte svarat öppnas kanalen av sig själv. Bara när appen är öppen</string>
 </resources>

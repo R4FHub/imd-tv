@@ -1,6 +1,7 @@
 package org.imdtv.iptvtv.ui.live
 
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusRequester
@@ -38,9 +39,17 @@ fun ReminderPrompt(vm: LiveViewModel, onWatch: (org.imdtv.iptvtv.data.db.Channel
     androidx.compose.runtime.LaunchedEffect(r) { kotlinx.coroutines.delay((r.programmeStart + REMIND_LATE - System.currentTimeMillis()).coerceAtLeast(0)); vm.answerReminder(r) }
     if (looked.first != r) return
     val c = looked.second
+    // Left unanswered, it switches at the start; only while the app is on screen, and not when it was opened after the start.
+    val auto = vm.settings.collectAsState().value.reminderSwitch && c != null && remember(r) { System.currentTimeMillis() < r.programmeStart }
+    val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
+    if (auto && c != null) androidx.compose.runtime.LaunchedEffect(r) {
+        kotlinx.coroutines.delay((r.programmeStart - System.currentTimeMillis()).coerceAtLeast(0))
+        if (lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) { vm.answerReminder(r); onWatch(c) }
+    }
     org.imdtv.iptvtv.ui.MenuFrame(stringResource(R.string.live_reminder_title), onDismiss = { vm.answerReminder(r) }) { first ->
         Text(stringResource(R.string.live_reminder_body, r.title, org.imdtv.iptvtv.ui.clockTime(r.programmeStart), c?.displayName(vm.strip.value).orEmpty()),
             fontSize = 15.sp, color = Color.White, modifier = Modifier.padding(bottom = 10.dp))
+        if (auto) Text(stringResource(R.string.live_reminder_switching, org.imdtv.iptvtv.ui.clockTime(r.programmeStart)), fontSize = 13.sp, color = Color.White, modifier = Modifier.padding(bottom = 10.dp))
         if (c != null) org.imdtv.iptvtv.ui.MenuItem(stringResource(R.string.set_b_watch), Modifier.focusRequester(first)) { vm.answerReminder(r); onWatch(c) }
         org.imdtv.iptvtv.ui.MenuItem(stringResource(R.string.live_reminder_dismiss), if (c == null) Modifier.focusRequester(first) else Modifier) { vm.answerReminder(r) }
     }

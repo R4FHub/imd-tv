@@ -200,4 +200,5 @@
     <string name="live_menu_timed">Record at a set time</string>
     <string name="live_menu_timed_start">Start recording at</string>
     <string name="live_menu_timed_length">From %1$s, record for</string>
+    <string name="live_reminder_switching">Switches to it at %1$s</string>
 </resources>

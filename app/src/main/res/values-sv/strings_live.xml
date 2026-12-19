@@ -203,4 +203,5 @@
     <string name="live_menu_timed">Spela in en bestämd tid</string>
     <string name="live_menu_timed_start">Börja spela in kl.</string>
     <string name="live_menu_timed_length">Från %1$s, spela in i</string>
+    <string name="live_reminder_switching">Byter kl. %1$s</string>
 </resources>

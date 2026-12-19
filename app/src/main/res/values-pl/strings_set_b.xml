@@ -494,4 +494,6 @@
     <string name="set_b_content_load">Wczytaj</string>
     <string name="set_b_st_portal_says_ids">Portal: %1$s\nMoże też wymagać numeru seryjnego i ID urządzenia. Skopiuj je z aplikacji lub dekodera, w którym portal działa.</string>
     <string name="set_b_partly_loaded">Kanały są wczytane, ale nie wszystko się udało: %1$s. Kolejna próba przy następnej aktualizacji. Jeśli nadal się nie udaje, wyłącz Filmy lub Seriale na stronie playlisty w Ustawieniach.</string>
+    <string name="set_b_reminder_switch">Przełączaj kanał przy przypomnieniu</string>
+    <string name="set_b_reminder_switch_expl">Gdy zaczyna się program z przypomnieniem, a ty nie odpowiesz, jego kanał otworzy się sam. Tylko przy otwartej aplikacji</string>
 </resources>
