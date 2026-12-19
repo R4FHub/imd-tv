@@ -325,7 +325,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     var resumeLive: () -> Unit = {}
 
     /** A blank [name] keeps the automatic one: the URL's host. */
-    fun save(type: ProviderType, url: String, username: String, password: String, epgUrls: String, userAgent: String, editing: ProviderEntity? = null, name: String = "") {
+    fun save(type: ProviderType, url: String, username: String, password: String, epgUrls: String, userAgent: String, editing: ProviderEntity? = null, name: String = "", contentOff: String = "") {
         val trimmed = url.trim().trimEnd('/')
         if (Uri.parse(trimmed).host.isNullOrEmpty()) {
             form.value = FormState(error = str(R.string.set_b_enter_full_url))
@@ -347,19 +347,29 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             username = login, password = pass,
             userAgent = agent, streamFormat = StreamFormat.TS,
             epgOverrideUrls = epgUrls.split('\n', ',', ' ').map { it.trim() }.filter { it.isNotEmpty() },
-            lastSync = null,
+            lastSync = null, contentOff = contentOff,
         )
         startImport(FormState(busy = true, load = LoadState.of(), name = entity.name, m3u = type == ProviderType.M3U)) { show ->
             var id: Long? = null
             try {
                 id = withContext(NonCancellable) { c.providerRepository.add(entity) } // cancelled inside, it would be added with no id to undo
-                val r = c.providerRepository.syncNow(id, onStage = { s -> show { it.copy(load = it.load?.after(s, System.currentTimeMillis())) } })
+                var missing: String? = null
+                val r = try { c.providerRepository.syncNow(id, onStage = { s -> show { it.copy(load = it.load?.after(s, System.currentTimeMillis())) } }) }
+                catch (e: Exception) {
+                    currentCoroutineContext().ensureActive()
+                    // The channels are in and only movies or series failed (a huge or rate-limited portal): keep them rather than throw it all away.
+                    val channels = c.db.channelDao().count(id)
+                    if (channels == 0) throw e
+                    android.util.Log.w("AppViewModel", "Add ${type.name} playlist: only partly loaded", e)
+                    missing = str(R.string.set_b_partly_loaded, e.uiText(getApplication()) ?: e::class.simpleName ?: "")
+                    org.imdtv.iptvtv.data.repo.SyncResult(0, channels, 0, 0, 0)
+                }
                 val countries = c.db.categoryDao().countryCounts(id)
                 currentCoroutineContext().ensureActive() // cancelled at the very end: removed, not half kept
                 c.providerRepository.setActive(id)
                 hasProvider = true
                 EpgRefreshWorker.runNow(getApplication())
-                show { it.copy(busy = false, load = null, result = r, countries = countries, providerId = id) }
+                show { it.copy(busy = false, load = null, result = r, countries = countries, providerId = id, notice = missing) }
                 if (countries.size < 2) chooseCountries(null)
             } catch (e: Exception) {
                 // Cancelled or failed: don't leave a half-added provider behind; the user will retry with corrected details.

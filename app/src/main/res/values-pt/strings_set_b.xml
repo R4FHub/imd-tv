@@ -491,4 +491,7 @@
     <string name="set_b_left_hold_catch_up_expl">Esquerda no guia abre sempre as categorias; mantenha Esquerda para recuar no tempo em canais com catch-up</string>
     <string name="set_b_wrap_list">Lista de canais circular</string>
     <string name="set_b_wrap_list_expl">Cima no primeiro canal vai para o último, e Baixo no último vai para o primeiro</string>
+    <string name="set_b_content_load">Carregar</string>
+    <string name="set_b_st_portal_says_ids">Portal: %1$s\nTalvez também precise do número de série e do ID do dispositivo. Copie-os da app ou box onde o portal funciona.</string>
+    <string name="set_b_partly_loaded">Os canais estão prontos, mas nem tudo carregou: %1$s. Nova tentativa na próxima atualização. Se continuar a falhar, desligue Filmes ou Séries na página da lista nas Definições.</string>
 </resources>

@@ -491,4 +491,7 @@
     <string name="set_b_left_hold_catch_up_expl">Links in de gids opent altijd de categorieën; houd Links ingedrukt om terug te gaan in de tijd op zenders met terugkijken</string>
     <string name="set_b_wrap_list">Zenderlijst rondlopen</string>
     <string name="set_b_wrap_list_expl">Omhoog op de eerste zender gaat naar de laatste, en Omlaag op de laatste naar de eerste</string>
+    <string name="set_b_content_load">Laden</string>
+    <string name="set_b_st_portal_says_ids">Portal: %1$s\nMogelijk zijn ook het serienummer en apparaat-ID nodig. Neem ze over uit de app of box waar de portal werkt.</string>
+    <string name="set_b_partly_loaded">De zenders zijn geladen, maar niet alles: %1$s. Bij de volgende update wordt het opnieuw geprobeerd. Blijft het mislukken, zet dan Films of Series uit op de pagina van de playlist in Instellingen.</string>
 </resources>

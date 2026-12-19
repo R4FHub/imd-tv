@@ -142,6 +142,8 @@ data class PopularRow(val id: Long, val name: String, val country: String?)
 
 @Dao
 abstract class ChannelDao {
+    @Query("SELECT COUNT(*) FROM channel WHERE providerId = :providerId") abstract suspend fun count(providerId: Long): Int
+
     /** Channels shown (not hidden, nor in a hidden category): the guide import stores programmes for these only. */
     @Query("""SELECT ch.* FROM channel ch LEFT JOIN category c ON c.id = ch.categoryId
               WHERE ch.providerId = :providerId AND ch.hidden = 0 AND (c.id IS NULL OR c.hidden = 0)""")

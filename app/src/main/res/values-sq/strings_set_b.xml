@@ -491,4 +491,7 @@
     <string name="set_b_left_hold_catch_up_expl">Majtas në guidë hap gjithmonë kategoritë; mbaj Majtas për të shkuar pas në kohë te kanalet me catch-up</string>
     <string name="set_b_wrap_list">Lista e kanaleve rrethore</string>
     <string name="set_b_wrap_list_expl">Lart te kanali i parë shkon te i fundit, dhe Poshtë te i fundit shkon te i pari</string>
+    <string name="set_b_content_load">Ngarko</string>
+    <string name="set_b_st_portal_says_ids">Portali: %1$s\nMund të duhen edhe numri serial dhe ID-ja e pajisjes. Kopjoji nga aplikacioni ose pajisja ku portali funksionon.</string>
+    <string name="set_b_partly_loaded">Kanalet u ngarkuan, por jo gjithçka: %1$s. Do të provohet sërish në përditësimin tjetër. Nëse dështon përsëri, çaktivizo Filmat ose Serialet në faqen e listës te Cilësimet.</string>
 </resources>

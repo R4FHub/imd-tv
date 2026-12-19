@@ -40,6 +40,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
+import org.imdtv.iptvtv.data.model.Kind
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -83,6 +86,8 @@ private fun ProviderForm(vm: AppViewModel, settingsVm: org.imdtv.iptvtv.ui.setti
     var agent by rememberSaveable { mutableStateOf(editing?.userAgent.orEmpty()) }
 
     var name by rememberSaveable { mutableStateOf(editing?.name.orEmpty()) }
+    /** Adding: the kinds not to load (as [ProviderEntity.contentOff]); later they're switches on the playlist's page. */
+    var contentOff by rememberSaveable { mutableStateOf("") }
     var sendLogs by remember { mutableStateOf(false) }
     val firstRun = editing == null && vm.stack.collectAsState().value.size == 1
     var page by rememberSaveable { mutableStateOf(if (firstRun) SetupPage.WELCOME else SetupPage.FORM) }
@@ -198,15 +203,16 @@ private fun ProviderForm(vm: AppViewModel, settingsVm: org.imdtv.iptvtv.ui.setti
                 FormField(stringResource(R.string.set_b_user_agent), agent) { agent = it }
                 org.imdtv.iptvtv.ui.settings.EditRow(stringResource(R.string.set_b_name_optional), stringResource(R.string.set_b_name_expl),
                     // Down goes to Save: the nearest-below search picked "Refresh guide now".
-                    modifier = Modifier.focusProperties { down = save },
+                    modifier = if (editing == null) Modifier else Modifier.focusProperties { down = save },
                     value = name.ifBlank { stringResource(R.string.set_b_automatic) }, initial = name, saveLabel = stringResource(R.string.set_b_confirm)) { name = it } // "Save" here read as the form's Save (user, 2026-11-15)
+                if (editing == null) ContentRow(contentOff, save) { contentOff = it }
                 FormButton(stringResource(R.string.set_b_save), Modifier.fillMaxWidth().focusRequester(save)) {
                     val secret = if (type == ProviderType.STALKER) org.imdtv.iptvtv.data.source.StalkerLogin(user, pass, deviceId, deviceId2, model).packed().orEmpty() else pass
-                    vm.save(type, url, user, secret, epg, agent, editing, name)
+                    vm.save(type, url, user, secret, epg, agent, editing, name, contentOff)
                 }
                 // Below Save, not above it: a line above pushed Save off the bottom of the Stalker form.
                 state.error?.let {
-                    Text(it, color = Color(0xFFFF8A80), fontSize = 13.sp, maxLines = 3)
+                    Text(it, color = Color(0xFFFF8A80), fontSize = 13.sp, maxLines = 5)
                     FormButton(stringResource(R.string.set_b_send_logs), Modifier.fillMaxWidth().padding(top = 4.dp)) { sendLogs = true }
                 }
             }
@@ -216,6 +222,28 @@ private fun ProviderForm(vm: AppViewModel, settingsVm: org.imdtv.iptvtv.ui.setti
             }
         }
     }
+}
+
+/** What to load from the new playlist: Live TV, Movies, Series. The last one on stays on. */
+@Composable
+private fun ContentRow(off: String, save: FocusRequester, onChange: (String) -> Unit) = Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+    Text(stringResource(R.string.set_b_content_load), color = LocalTheme.current.colors.muted, fontSize = 14.sp, modifier = Modifier.width(170.dp))
+    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        listOf(Kind.LIVE to R.string.set_a_kind_live, Kind.MOVIE to R.string.set_a_kind_movies, Kind.SERIES to R.string.set_a_kind_series).forEach { (k, label) ->
+            val on = k.name !in off.split(',')
+            org.imdtv.iptvtv.ui.FocusBox({ onChange(toggleKind(off, k)) }, Modifier.focusProperties { down = save }.semantics { selected = on }) { f ->
+                Text((if (on) "✓ " else "") + stringResource(label), fontSize = 14.sp, color = if (f) Color.Black else if (on) Color.White else LocalTheme.current.colors.muted,
+                    modifier = Modifier.background(if (f) Color.White else if (on) Color(0x33FFFFFF) else Color(0x14FFFFFF), RoundedCornerShape(16.dp)).padding(horizontal = 14.dp, vertical = 8.dp))
+            }
+        }
+    }
+}
+
+/** [off] (as [ProviderEntity.contentOff]) with [k] switched; unchanged when that would leave nothing to load. */
+internal fun toggleKind(off: String, k: Kind): String {
+    val set = off.split(',').filter { it.isNotEmpty() }.toSet()
+    val next = if (k.name in set) set - k.name else set + k.name
+    return if (next.size == Kind.entries.size) off else next.joinToString(",")
 }
 
 /** A [Field] with its label on the left, so the form fits one screen. */

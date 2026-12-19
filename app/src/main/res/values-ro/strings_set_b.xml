@@ -491,4 +491,7 @@
     <string name="set_b_left_hold_catch_up_expl">Stânga în ghid deschide mereu categoriile; ține apăsat Stânga pentru a merge înapoi în timp pe canalele cu catch-up</string>
     <string name="set_b_wrap_list">Listă de canale circulară</string>
     <string name="set_b_wrap_list_expl">Sus pe primul canal merge la ultimul, iar Jos pe ultimul merge la primul</string>
+    <string name="set_b_content_load">Încarcă</string>
+    <string name="set_b_st_portal_says_ids">Portal: %1$s\nPoate fi nevoie și de numărul de serie și ID-ul dispozitivului. Copiază-le din aplicația sau boxul unde portalul funcționează.</string>
+    <string name="set_b_partly_loaded">Canalele sunt încărcate, dar nu totul: %1$s. Se reîncearcă la următoarea actualizare. Dacă tot eșuează, dezactivează Filme sau Seriale pe pagina listei din Setări.</string>
 </resources>

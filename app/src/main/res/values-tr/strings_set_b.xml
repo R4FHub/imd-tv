@@ -491,4 +491,7 @@
     <string name="set_b_left_hold_catch_up_expl">Rehberde Sol her zaman kategorileri açar; catch-up kanallarında geriye gitmek için Sol tuşu basılı tutun</string>
     <string name="set_b_wrap_list">Kanal listesi başa dönsün</string>
     <string name="set_b_wrap_list_expl">İlk kanalda Yukarı sona, son kanalda Aşağı ilk kanala gider</string>
+    <string name="set_b_content_load">Yükle</string>
+    <string name="set_b_st_portal_says_ids">Portal: %1$s\nSeri numarası ve cihaz kimliği de gerekebilir. Bunları portalın çalıştığı uygulama veya kutudan kopyalayın.</string>
+    <string name="set_b_partly_loaded">Kanallar yüklendi ama her şey yüklenemedi: %1$s. Bir sonraki güncellemede yeniden denenir. Başarısız olmaya devam ederse Ayarlar\'da listenin sayfasından Filmler veya Diziler\'i kapatın.</string>
 </resources>

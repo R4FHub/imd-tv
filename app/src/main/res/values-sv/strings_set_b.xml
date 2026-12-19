@@ -491,4 +491,7 @@
     <string name="set_b_left_hold_catch_up_expl">Vänster i guiden öppnar alltid kategorierna; håll Vänster för att gå bakåt i tiden på kanaler med catch-up</string>
     <string name="set_b_wrap_list">Kanallistan går runt</string>
     <string name="set_b_wrap_list_expl">Upp på första kanalen går till den sista, och Ned på den sista går till den första</string>
+    <string name="set_b_content_load">Läs in</string>
+    <string name="set_b_st_portal_says_ids">Portal: %1$s\nDen kan också behöva serienummer och enhets-ID. Kopiera dem från appen eller boxen där portalen fungerar.</string>
+    <string name="set_b_partly_loaded">Kanalerna är inlästa, men inte allt: %1$s. Ett nytt försök görs vid nästa uppdatering. Om det fortsätter att misslyckas, stäng av Filmer eller Serier på spellistans sida i Inställningar.</string>
 </resources>

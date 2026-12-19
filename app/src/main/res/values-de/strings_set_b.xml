@@ -491,4 +491,7 @@
     <string name="set_b_left_hold_catch_up_expl">Links im Guide öffnet immer die Kategorien; Links halten, um bei Catch-up-Sendern zurückzuspringen</string>
     <string name="set_b_wrap_list">Kanalliste umlaufend</string>
     <string name="set_b_wrap_list_expl">Hoch auf dem ersten Kanal springt zum letzten, Runter auf dem letzten zum ersten</string>
+    <string name="set_b_content_load">Laden</string>
+    <string name="set_b_st_portal_says_ids">Portal: %1$s\nEventuell braucht es auch Seriennummer und Geräte-ID. Übernimm sie aus der App oder Box, in der das Portal funktioniert.</string>
+    <string name="set_b_partly_loaded">Die Kanäle sind da, aber nicht alles wurde geladen: %1$s. Beim nächsten Playlist-Update wird es erneut versucht. Klappt es weiterhin nicht, schalte Filme oder Serien auf der Seite der Playlist in den Einstellungen aus.</string>
 </resources>
