@@ -56,6 +56,48 @@ class LiveTsDataSourceTest {
         assertArrayEquals(video, drain(src, video.size))
     }
 
+    /** Packets [from] until [to] of a stream with a clock (PCR) every 10 packets, 0.1 s apart; [seed] = other bytes, same times. */
+    private fun ts(from: Int, to: Int, seed: Int = 1, pid: Int = 0x100): ByteArray = ByteArrayOutputStream().also { o ->
+        for (i in from until to) {
+            val p = Random(seed * 100_000 + i).nextBytes(188)
+            p[0] = 0x47; p[1] = (pid shr 8).toByte(); p[2] = pid.toByte(); p[3] = 0x10
+            if (i % 10 == 0) {
+                val t = (1L shl 33) - 900_000 + i * 900L and (1L shl 33) - 1 // the clock starts again at 0 on the way (packet 1000)
+                p[3] = 0x30; p[4] = 7; p[5] = 0x10
+                for (k in 0..3) p[6 + k] = (t shr 25 - 8 * k).toByte()
+                p[10] = (t shl 7).toByte()
+            }
+            o.write(p)
+        }
+    }.toByteArray()
+
+    /** 19 Dec: new video was held back for up to 6 s (the picture stopped) while a repeat was looked for that wasn't there. */
+    @Test
+    fun aConnectionThatRepeatsNothingIsPassedOnAtOnce() {
+        for (next in listOf(ts(1_100, 9_000), ts(500, 9_000, pid = 0x200))) {
+            var read = 0
+            val fake = Fake(listOf(ts(0, 900), next))
+            val counted = object : DataSource by fake { override fun read(buffer: ByteArray, offset: Int, length: Int) = fake.read(buffer, offset, length).also { read += maxOf(it, 0) } }
+            val src = LiveTsDataSource(counted, log = {})
+            src.open(DataSpec(Uri.parse("http://x/live/1.ts")))
+            val buf = ByteArray(10_000); var got = 0
+            while (got <= 900 * 188) got += src.read(buf, 0, buf.size)
+            assertTrue("held back ${read - 900 * 188} bytes", read - 900 * 188 < 50_000)
+        }
+    }
+
+    @Test
+    fun aRepeatWithOtherBytesIsSkippedByItsClock() {
+        val src = LiveTsDataSource(Fake(listOf(ts(0, 900), ts(500, 3_000, seed = 2))), log = {})
+        assertArrayEquals(ts(0, 900) + ts(900, 3_000, seed = 2), drain(src, 3_000 * 188))
+    }
+
+    @Test
+    fun aRepeatWithTheSameBytesStillJoinsExactly() {
+        val src = LiveTsDataSource(Fake(listOf(ts(0, 905), ts(500, 1_203), ts(700, 3_000))), log = {})
+        assertArrayEquals(ts(0, 3_000), drain(src, 3_000 * 188))
+    }
+
     @Test
     fun withoutAJoinPointTheNewDataIsPassedOnAsItCame() {
         val other = Random(2).nextBytes(50_000)

@@ -37,10 +37,25 @@ internal fun safeText(text: String) = text.replace(Regex("""\S*/\S*"""), "<link>
 /** MPEG-TS has the sync byte 0x47 every 188 bytes. */
 internal fun looksLikeTs(b: ByteArray, n: Int) = n > 0 && b[0] == 0x47.toByte() || (0 until minOf(188, n - 188)).any { b[it] == 0x47.toByte() && b[it + 188] == 0x47.toByte() }
 
+/** The clock (PCR, 90 kHz) of the TS packet at [i]; null = it carries none. */
+private fun pcr(b: ByteArray, i: Int): Long? =
+    if (b[i + 3].toInt() and 0x20 == 0 || b[i + 4].toInt() and 0xFF < 7 || b[i + 5].toInt() and 0x10 == 0) null
+    else (0..3).fold(0L) { t, k -> t shl 8 or (b[i + 6 + k].toLong() and 0xFF) } shl 1 or (b[i + 10].toLong() shr 7 and 1)
+
+private fun pid(b: ByteArray, i: Int) = b[i + 1].toInt() and 0x1F shl 8 or (b[i + 2].toInt() and 0xFF)
+
+/** Where the first whole TS packet in [from], [to) starts; -1 = none to be sure of. */
+private fun firstPacket(b: ByteArray, from: Int, to: Int) =
+    (from until minOf(from + 188, to - 376)).firstOrNull { b[it] == SYNC && b[it + 188] == SYNC && b[it + 376] == SYNC } ?: -1
+
+private const val SYNC = 0x47.toByte()
+
 class LiveTsDataSource(private val upstream: DataSource, private val retries: Int = 4, private val log: (String) -> Unit = { Log.i(TAG, it) }) : DataSource {
     private var spec: DataSpec? = null
     private val tail = ByteArray(TAIL)
     private var tailLen = 0
+    private var clock = -1L // the last PCR passed on, and its PID
+    private var clockPid = -1
     private var pending = ByteArray(0)
     private var pendingPos = 0
     private var failures = 0
@@ -53,7 +68,7 @@ class LiveTsDataSource(private val upstream: DataSource, private val retries: In
     override fun addTransferListener(transferListener: TransferListener) = upstream.addTransferListener(transferListener)
 
     override fun open(dataSpec: DataSpec): Long {
-        closed = false; tailLen = 0; pending = ByteArray(0); pendingPos = 0; failures = 0; empty = 0; total = 0; wholeRepeats = 0; first = true
+        closed = false; clock = -1; tailLen = 0; pending = ByteArray(0); pendingPos = 0; failures = 0; empty = 0; total = 0; wholeRepeats = 0; first = true
         spec = dataSpec
         upstream.open(dataSpec)
         return C.LENGTH_UNSET.toLong() // live: a Content-Length the server sends is not the end of the stream
@@ -119,7 +134,8 @@ class LiveTsDataSource(private val upstream: DataSource, private val retries: In
 
     /**
      * Reads the new connection until [needle] (the last bytes passed on) is found and returns what follows it. Gives up
-     * after [WINDOW] bytes or [WINDOW_MS] and returns everything read: better a repeat than a gap.
+     * after [WINDOW] bytes or [WINDOW_MS] and returns everything read: better a repeat than a gap. The stream's own clock
+     * ends the search sooner: a connection that starts after what was passed on, or on another clock, repeats nothing.
      */
     private fun align(needle: ByteArray): ByteArray {
         if (needle.size < MIN_NEEDLE) return ByteArray(0)
@@ -134,6 +150,11 @@ class LiveTsDataSource(private val upstream: DataSource, private val retries: In
         var size = 0
         var matched = 0
         val until = System.currentTimeMillis() + WINDOW_MS
+        val last = clock
+        var packet = -1 // the next packet whose clock is looked at
+        var lost = 0 // where to look for the next packet from, when that isn't known
+        var started = false // a clock was seen: this connection repeats something
+        var newer = -1 // the first packet after what was passed on
         while (size < WINDOW && System.currentTimeMillis() < until) {
             if (got.size - size < CHUNK) got = got.copyOf(got.size * 2)
             if (closed) throw IOException("closed")
@@ -150,6 +171,25 @@ class LiveTsDataSource(private val upstream: DataSource, private val retries: In
                 }
             }
             size += n
+            if (last < 0) continue
+            if (packet < 0) { packet = firstPacket(got, lost, size); if (packet < 0) lost = maxOf(lost, size - 564) }
+            while (packet >= 0 && packet + 188 <= size) {
+                val at = packet
+                if (got[at] != SYNC) { lost = at; packet = -1; break } // the bytes are still compared
+                packet += 188
+                val t = pcr(got, at) ?: continue
+                val ahead = (t - last and PCR_MASK).let { if (it > PCR_MASK / 2) it - PCR_MASK - 1 else it }
+                if (!started && (pid(got, at) != clockPid || ahead > 0 || ahead < -MAX_REPEAT)) {
+                    log("nothing repeated (clock ${ahead / 90} ms on): passing on $size bytes")
+                    return got.copyOf(size)
+                }
+                started = true
+                if (ahead > 0 && newer < 0) newer = at
+                if (ahead > JOIN_SLACK) {
+                    log("joined by the clock: skipped $newer bytes already played")
+                    return got.copyOfRange(newer, size)
+                }
+            }
         }
         log("join point not found in $size bytes: passing them on")
         return got.copyOf(size)
@@ -157,6 +197,8 @@ class LiveTsDataSource(private val upstream: DataSource, private val retries: In
 
     private fun remember(b: ByteArray, off: Int, n: Int) {
         total += n
+        val p = firstPacket(b, off, off + n)
+        if (p >= 0) for (i in off + n - 188 - (off + n - p) % 188 downTo p step 188) if (b[i] == SYNC) { clock = pcr(b, i) ?: continue; clockPid = pid(b, i); break }
         if (n >= TAIL) { System.arraycopy(b, off + n - TAIL, tail, 0, TAIL); tailLen = TAIL; return }
         val keep = minOf(tailLen, TAIL - n)
         System.arraycopy(tail, tailLen - keep, tail, 0, keep)
@@ -181,5 +223,8 @@ class LiveTsDataSource(private val upstream: DataSource, private val retries: In
         private const val CHUNK = 64 * 1024
         private const val WINDOW = 48 shl 20
         private const val WINDOW_MS = 6_000L
+        private const val PCR_MASK = (1L shl 33) - 1
+        private const val MAX_REPEAT = 120 * 90_000L // further back is another clock, not a repeat
+        private const val JOIN_SLACK = 90_000L // the last clock seen can be a little older than the last byte
     }
 }
