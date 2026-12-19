@@ -42,7 +42,7 @@ class SharedCapture(private val capture: StreamCapture, private val clock: () ->
                 if (clock() >= t.deadline) end(t, CaptureEnd.Finished)
                 else try { t.w.write(data, len) } catch (e: Exception) { end(t, (e as? WriteFailed)?.end ?: CaptureEnd.WriteError(e.message ?: "write error")) }
             }
-            if (taps.isEmpty()) throw IOException("no recording left")
+            if (taps.isEmpty()) throw WriteFailed(CaptureEnd.Finished) // not an error: one joining right now connects again
         }
         private fun end(t: Tap, e: CaptureEnd) { taps -= t; t.end.complete(e) }
 

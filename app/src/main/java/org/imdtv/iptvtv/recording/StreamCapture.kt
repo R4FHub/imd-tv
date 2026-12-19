@@ -189,6 +189,8 @@ internal class CaptureWriter(private val out: OutputStream, private val freeByte
         }
         try {
             out.write(buf, 0, n)
+        } catch (e: WriteFailed) {
+            throw e
         } catch (e: Exception) { // smbj reports a refused write as a RuntimeException (SMBApiException), not an IOException
             val m = e.message.orEmpty()
             Log.w(TAG, "write failed: $e")
