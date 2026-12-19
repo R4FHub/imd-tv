@@ -121,6 +121,50 @@ class LiveTsDataSourceTest {
         assertTrue(up.opens > 1)
     }
 
+    /** 19 Dec: switching while the old channel reconnected left it reconnecting, so the login's one connection was taken (409). */
+    @Test
+    fun aChannelLeftWhileItReconnectsOpensNothingMore() {
+        var opens = 0
+        val up = object : DataSource by Fake(emptyList()) {
+            override fun open(dataSpec: DataSpec): Long { if (++opens == 2) throw java.io.InterruptedIOException("thread interrupted"); return 0 }
+            private var sent = false
+            override fun read(buffer: ByteArray, offset: Int, length: Int) = if (sent) C.RESULT_END_OF_INPUT else { sent = true; part(0, 8_000).copyInto(buffer, offset); 8_000 }
+        }
+        assertEquals(8_000, drain(LiveTsDataSource(up, log = {}), 100_000).size)
+        assertEquals(2, opens)
+    }
+
+    @Test
+    fun aReadTimeoutStillReconnects() {
+        var opens = 0
+        val up = object : DataSource by Fake(emptyList()) {
+            private var pos = 0
+            override fun open(dataSpec: DataSpec): Long { opens++; pos = 0; return 0 }
+            override fun read(buffer: ByteArray, offset: Int, length: Int): Int {
+                if (pos >= opens * 8_000) throw java.net.SocketTimeoutException()
+                return part(pos, pos + 8_000).copyInto(buffer, offset).let { pos += 8_000; 8_000 }
+            }
+        }
+        assertArrayEquals(part(0, 16_000), drain(LiveTsDataSource(up, log = {}), 16_000))
+    }
+
+    @Test
+    fun aChannelLeftWhileItsNewConnectionOpensReadsNoneOfIt() {
+        lateinit var src: LiveTsDataSource
+        var opens = 0; var readsAfterClose = 0
+        val up = object : DataSource by Fake(emptyList()) {
+            private var sent = false
+            override fun open(dataSpec: DataSpec): Long { if (++opens == 2) src.close(); return 0 }
+            override fun read(buffer: ByteArray, offset: Int, length: Int): Int {
+                if (opens == 2) { readsAfterClose++; return C.RESULT_END_OF_INPUT }
+                return if (sent) C.RESULT_END_OF_INPUT else { sent = true; part(0, 8_000).copyInto(buffer, offset); 8_000 }
+            }
+        }
+        src = LiveTsDataSource(up, log = {})
+        drain(src, 100_000)
+        assertEquals(0, readsAfterClose)
+    }
+
     @Test
     fun theHlsFormOfALink() {
         assertEquals("http://h/live/u/p/7.m3u8", m3u8Link("http://h/live/u/p/7.ts"))

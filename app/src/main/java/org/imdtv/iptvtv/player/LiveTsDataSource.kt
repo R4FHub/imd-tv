@@ -77,7 +77,7 @@ class LiveTsDataSource(private val upstream: DataSource, private val retries: In
                 }
                 null
             } catch (e: IOException) {
-                if (closed) throw e
+                if (closed || e.stopped()) throw e
                 e
             }
             // Reconnecting to a short text went on for ever (Reddit, 19 Dec). It all fits in [tail], the last bytes passed on.
@@ -102,15 +102,20 @@ class LiveTsDataSource(private val upstream: DataSource, private val retries: In
             if (attempt > 1) Thread.sleep((500L * (attempt - 1)).coerceAtMost(3_000L))
             try {
                 upstream.open(spec.buildUpon().setPosition(0).setLength(C.LENGTH_UNSET.toLong()).build())
+                if (closed) { runCatching { upstream.close() }; throw IOException("closed") } // close() came before there was a connection to close
                 pending = align(needle); pendingPos = 0
                 log("reconnected after ${cause?.javaClass?.simpleName ?: "end of stream"} (attempt $attempt, ${pending.size} new)")
                 return
             } catch (e: IOException) {
-                if (closed) throw e
+                if (closed || e.stopped()) throw e
                 log("reconnect failed: $e")
             }
         }
     }
+
+    /** The thread was interrupted: the channel was left. Reconnecting would hold the login's only connection (409 for the next one). */
+    private fun IOException.stopped() = this is java.io.InterruptedIOException && this !is java.net.SocketTimeoutException ||
+        cause.let { it is java.io.InterruptedIOException && it !is java.net.SocketTimeoutException }
 
     /**
      * Reads the new connection until [needle] (the last bytes passed on) is found and returns what follows it. Gives up
@@ -131,6 +136,7 @@ class LiveTsDataSource(private val upstream: DataSource, private val retries: In
         val until = System.currentTimeMillis() + WINDOW_MS
         while (size < WINDOW && System.currentTimeMillis() < until) {
             if (got.size - size < CHUNK) got = got.copyOf(got.size * 2)
+            if (closed) throw IOException("closed")
             val n = upstream.read(got, size, CHUNK)
             if (n == C.RESULT_END_OF_INPUT) break
             for (i in size until size + n) {
