@@ -66,4 +66,15 @@
     <string name="pl_cancel_expl">Det som har lästs in hittills tas bort.</string>
     <string name="pl_keep_loading">Fortsätt läsa in</string>
     <string name="pl_yes_cancel">Ja, avbryt</string>
+    <string name="pl_theme_title">Välj ett tema</string>
+    <string name="pl_theme_expl">Så här ser appen ut. Tryck på OK på ett tema för att använda det; du kan ändra det när som helst under Inställningar › Utseende.</string>
+    <string name="pl_theme_desc_celestial_glass">Standardtemat. En djupblå guide med kanallogotyper, programinfo överst och kanalen som spelas upp till höger.</string>
+    <string name="pl_theme_desc_celestial_q">En meny och liveförhandsvisning till vänster, programinfo överst och guiden under.</string>
+    <string name="pl_theme_desc_celestial_plus">En guide med kategoriflikar överst och en skarp gul markering.</string>
+    <string name="pl_theme_desc_celestial_retro">En klassisk guide över hela bredden, enkel och lätt att läsa.</string>
+    <string name="pl_theme_desc_tv_friend">En sidomeny, förhandsvisningen uppe till vänster och guiden under, med kategorier till vänster.</string>
+    <string name="pl_theme_desc_teletext">Blockiga teletextsidor, med guiden och en färgad Fastext-rad.</string>
+    <string name="pl_theme_desc_liquid_glass">Matta glaspaneler över mjuka, färgglada former.</string>
+    <string name="pl_theme_desc_xcube">Sidor staplade som kort mot en klargrön bakgrund; bläddra mellan dem från sidan.</string>
+    <string name="pl_theme_desc_gamestation">En vågig bakgrund i konsolstil, med kanalmappar och en förhandsvisning.</string>
 </resources>

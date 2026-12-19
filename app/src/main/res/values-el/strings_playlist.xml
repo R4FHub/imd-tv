@@ -66,4 +66,15 @@
     <string name="pl_cancel_expl">Ό,τι έχει φορτωθεί μέχρι τώρα αφαιρείται.</string>
     <string name="pl_keep_loading">Συνέχεια φόρτωσης</string>
     <string name="pl_yes_cancel">Ναι, ακύρωση</string>
+    <string name="pl_theme_title">Επιλέξτε θέμα</string>
+    <string name="pl_theme_expl">Πώς φαίνεται η εφαρμογή. Πατήστε OK σε ένα θέμα για να το χρησιμοποιήσετε· μπορείτε να το αλλάξετε όποτε θέλετε στις Ρυθμίσεις › Εμφάνιση.</string>
+    <string name="pl_theme_desc_celestial_glass">Το προεπιλεγμένο. Ένας βαθυμπλε οδηγός με λογότυπα καναλιών, λεπτομέρειες προγράμματος στην κορυφή και το κανάλι που παίζει πάνω δεξιά.</string>
+    <string name="pl_theme_desc_celestial_q">Ένα μενού και ζωντανή προεπισκόπηση στα αριστερά, πληροφορίες προγράμματος στην κορυφή και ο οδηγός από κάτω.</string>
+    <string name="pl_theme_desc_celestial_plus">Ένας οδηγός με καρτέλες κατηγοριών στην κορυφή και έντονο κίτρινο φωτισμό επιλογής.</string>
+    <string name="pl_theme_desc_celestial_retro">Ένας κλασικός οδηγός πλήρους πλάτους, απλός και εύκολος στην ανάγνωση.</string>
+    <string name="pl_theme_desc_tv_friend">Ένα πλαϊνό μενού, η προεπισκόπηση πάνω αριστερά και ο οδηγός από κάτω, με κατηγορίες στα αριστερά.</string>
+    <string name="pl_theme_desc_teletext">Σελίδες τηλετύπου με μπλοκ γράμματα, με τον οδηγό και μια έγχρωμη γραμμή Fastext.</string>
+    <string name="pl_theme_desc_liquid_glass">Θολές γυάλινες επιφάνειες πάνω σε μαλακά, πολύχρωμα σχήματα.</string>
+    <string name="pl_theme_desc_xcube">Σελίδες στοιβαγμένες σαν κάρτες σε έντονο πράσινο φόντο· μετακινηθείτε ανάμεσά τους από το πλάι.</string>
+    <string name="pl_theme_desc_gamestation">Φόντο με κυματισμούς σε στυλ κονσόλας, με φακέλους καναλιών και προεπισκόπηση.</string>
 </resources>

@@ -66,4 +66,15 @@
     <string name="pl_cancel_expl">Wat tot nu toe is geladen, wordt verwijderd.</string>
     <string name="pl_keep_loading">Doorgaan met laden</string>
     <string name="pl_yes_cancel">Ja, annuleren</string>
+    <string name="pl_theme_title">Kies een thema</string>
+    <string name="pl_theme_expl">Hoe de app eruitziet. Druk op OK op een thema om het te gebruiken; je kunt het altijd wijzigen onder Instellingen › Weergave.</string>
+    <string name="pl_theme_desc_celestial_glass">Het standaardthema. Een diepblauwe gids met zenderlogo\'s, programmadetails bovenaan en de zender die speelt rechtsboven.</string>
+    <string name="pl_theme_desc_celestial_q">Een menu en live voorbeeld links, programma-info bovenaan en de gids eronder.</string>
+    <string name="pl_theme_desc_celestial_plus">Een gids met categorietabs bovenaan en een felgele markering.</string>
+    <string name="pl_theme_desc_celestial_retro">Een klassieke gids over de volle breedte, eenvoudig en prettig om te lezen.</string>
+    <string name="pl_theme_desc_tv_friend">Een zijmenu, het voorbeeld linksboven en de gids eronder, met categorieën links.</string>
+    <string name="pl_theme_desc_teletext">Blokkerige teletekstpagina\'s, met de gids en een gekleurde Fastext-balk.</string>
+    <string name="pl_theme_desc_liquid_glass">Matte glazen panelen over zachte, kleurrijke vormen.</string>
+    <string name="pl_theme_desc_xcube">Pagina\'s als kaarten op elkaar op een felgroene achtergrond; blader er zijdelings tussendoor.</string>
+    <string name="pl_theme_desc_gamestation">Een golvende achtergrond in consolestijl, met zendermappen en een voorbeeld.</string>
 </resources>

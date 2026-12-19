@@ -66,4 +66,15 @@
     <string name="pl_cancel_expl">Ajo që është ngarkuar deri tani hiqet.</string>
     <string name="pl_keep_loading">Vazhdo ngarkimin</string>
     <string name="pl_yes_cancel">Po, anulo</string>
+    <string name="pl_theme_title">Zgjidhni një temë</string>
+    <string name="pl_theme_expl">Si duket aplikacioni. Shtypni OK mbi një temë për ta përdorur; mund ta ndryshoni kur të doni te Cilësimet › Pamja.</string>
+    <string name="pl_theme_desc_celestial_glass">Parazgjedhja. Një udhëzues blu i thellë me logot e kanaleve, detajet e programit lart dhe kanalin që po luhet lart djathtas.</string>
+    <string name="pl_theme_desc_celestial_q">Një menu dhe pamje paraprake e drejtpërdrejtë majtas, informacion për programin lart dhe udhëzuesi më poshtë.</string>
+    <string name="pl_theme_desc_celestial_plus">Një udhëzues me skeda kategorish lart dhe një theks të verdhë të ndritshëm.</string>
+    <string name="pl_theme_desc_celestial_retro">Një udhëzues klasik në gjithë gjerësinë, i thjeshtë dhe i lehtë për t\'u lexuar.</string>
+    <string name="pl_theme_desc_tv_friend">Një menu anësor, pamja paraprake lart majtas dhe udhëzuesi më poshtë, me kategoritë majtas.</string>
+    <string name="pl_theme_desc_teletext">Faqe teletekst me blloqe, me udhëzuesin dhe një rresht të ngjyrosur Fastext.</string>
+    <string name="pl_theme_desc_liquid_glass">Panele xhami të mat mbi forma të buta e me ngjyra.</string>
+    <string name="pl_theme_desc_xcube">Faqe të grumbulluara si karta mbi një sfond jeshil të ndritshëm; kaloni nga njëra te tjetra anash.</string>
+    <string name="pl_theme_desc_gamestation">Sfond valësh në stilin e konsolës, me dosje kanalesh dhe një pamje paraprake.</string>
 </resources>

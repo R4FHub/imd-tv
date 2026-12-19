@@ -66,4 +66,15 @@
     <string name="pl_cancel_expl">To, co już wczytano, zostanie usunięte.</string>
     <string name="pl_keep_loading">Wczytuj dalej</string>
     <string name="pl_yes_cancel">Tak, anuluj</string>
+    <string name="pl_theme_title">Wybierz motyw</string>
+    <string name="pl_theme_expl">Wygląd aplikacji. Naciśnij OK na motywie, aby go użyć; zmienisz go w dowolnym momencie w Ustawienia › Wygląd.</string>
+    <string name="pl_theme_desc_celestial_glass">Domyślny. Głęboko niebieski przewodnik z logo kanałów, szczegółami programu u góry i odtwarzanym kanałem w prawym górnym rogu.</string>
+    <string name="pl_theme_desc_celestial_q">Menu i podgląd na żywo po lewej, informacje o programie u góry i przewodnik poniżej.</string>
+    <string name="pl_theme_desc_celestial_plus">Przewodnik z kartami kategorii u góry i jaskrawym żółtym podświetleniem.</string>
+    <string name="pl_theme_desc_celestial_retro">Klasyczny przewodnik na całą szerokość, prosty i łatwy do czytania.</string>
+    <string name="pl_theme_desc_tv_friend">Boczne menu, podgląd w lewym górnym rogu i przewodnik poniżej, z kategoriami po lewej.</string>
+    <string name="pl_theme_desc_teletext">Blokowe strony teletekstu z przewodnikiem i kolorowym paskiem Fastext.</string>
+    <string name="pl_theme_desc_liquid_glass">Matowe szklane panele na miękkich, kolorowych kształtach.</string>
+    <string name="pl_theme_desc_xcube">Strony ułożone jak karty na jasnozielonym tle; przełączaj je bocznie.</string>
+    <string name="pl_theme_desc_gamestation">Faliste tło w stylu konsoli, z folderami kanałów i podglądem.</string>
 </resources>

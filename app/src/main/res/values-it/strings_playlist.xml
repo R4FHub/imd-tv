@@ -66,4 +66,15 @@
     <string name="pl_cancel_expl">Ciò che è stato caricato finora viene rimosso.</string>
     <string name="pl_keep_loading">Continua a caricare</string>
     <string name="pl_yes_cancel">Sì, annulla</string>
+    <string name="pl_theme_title">Scegli un tema</string>
+    <string name="pl_theme_expl">Com\'è l\'aspetto dell\'app. Premi OK su un tema per usarlo; puoi cambiarlo in qualsiasi momento in Impostazioni › Aspetto.</string>
+    <string name="pl_theme_desc_celestial_glass">Il predefinito. Una guida blu intenso con i loghi dei canali, i dettagli del programma in alto e il canale in riproduzione in alto a destra.</string>
+    <string name="pl_theme_desc_celestial_q">Un menu e un\'anteprima dal vivo a sinistra, le info sul programma in alto e la guida sotto.</string>
+    <string name="pl_theme_desc_celestial_plus">Una guida con schede delle categorie in alto e un evidenziatore giallo brillante.</string>
+    <string name="pl_theme_desc_celestial_retro">Una guida classica a tutta larghezza, semplice e facile da leggere.</string>
+    <string name="pl_theme_desc_tv_friend">Un menu laterale, l\'anteprima in alto a sinistra e la guida sotto, con le categorie a sinistra.</string>
+    <string name="pl_theme_desc_teletext">Pagine teletext a blocchi, con la guida e una riga colorata Fastext.</string>
+    <string name="pl_theme_desc_liquid_glass">Pannelli di vetro smerigliato su forme morbide e colorate.</string>
+    <string name="pl_theme_desc_xcube">Pagine impilate come carte su uno sfondo verde brillante; scorri tra di esse dal lato.</string>
+    <string name="pl_theme_desc_gamestation">Uno sfondo ondulato in stile console, con cartelle dei canali e un\'anteprima.</string>
 </resources>

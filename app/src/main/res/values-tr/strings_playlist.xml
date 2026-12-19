@@ -66,4 +66,15 @@
     <string name="pl_cancel_expl">Şimdiye kadar yüklenenler kaldırılır.</string>
     <string name="pl_keep_loading">Yüklemeye devam et</string>
     <string name="pl_yes_cancel">Evet, iptal et</string>
+    <string name="pl_theme_title">Bir tema seçin</string>
+    <string name="pl_theme_expl">Uygulamanın görünümü. Kullanmak için bir temada Tamam\'a basın; istediğiniz zaman Ayarlar › Görünüm kısmından değiştirebilirsiniz.</string>
+    <string name="pl_theme_desc_celestial_glass">Varsayılan tema. Kanal logolarının olduğu koyu mavi bir rehber; üstte program ayrıntıları ve sağ üstte oynatılan kanal.</string>
+    <string name="pl_theme_desc_celestial_q">Solda menü ve canlı önizleme, üstte program bilgisi ve altta rehber.</string>
+    <string name="pl_theme_desc_celestial_plus">Üstte kategori sekmeleri ve parlak sarı vurgulu bir rehber.</string>
+    <string name="pl_theme_desc_celestial_retro">Tam genişlikte klasik bir rehber; sade ve okuması kolay.</string>
+    <string name="pl_theme_desc_tv_friend">Yan menü, sol üstte önizleme ve altta rehber; kategoriler solda.</string>
+    <string name="pl_theme_desc_teletext">Blok blok teletekst sayfaları; rehber ve renkli bir Fastext şeridi.</string>
+    <string name="pl_theme_desc_liquid_glass">Yumuşak, renkli şekillerin üzerinde buzlu cam paneller.</string>
+    <string name="pl_theme_desc_xcube">Parlak yeşil bir arka plan üzerinde kart gibi yığılmış sayfalar; yandan kaydırarak geçin.</string>
+    <string name="pl_theme_desc_gamestation">Konsol tarzı dalgalı bir arka plan; kanal klasörleri ve bir önizleme ile.</string>
 </resources>

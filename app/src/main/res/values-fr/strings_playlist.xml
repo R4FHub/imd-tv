@@ -66,4 +66,15 @@
     <string name="pl_cancel_expl">Ce qui a déjà été chargé est supprimé.</string>
     <string name="pl_keep_loading">Continuer le chargement</string>
     <string name="pl_yes_cancel">Oui, annuler</string>
+    <string name="pl_theme_title">Choisissez un thème</string>
+    <string name="pl_theme_expl">L\'apparence de l\'app. Appuyez sur OK sur un thème pour l\'utiliser ; vous pourrez le changer à tout moment dans Réglages › Apparence.</string>
+    <string name="pl_theme_desc_celestial_glass">Le thème par défaut. Un guide bleu nuit avec les logos des chaînes, les détails des programmes en haut et la chaîne en cours en haut à droite.</string>
+    <string name="pl_theme_desc_celestial_q">Un menu et un aperçu en direct à gauche, les infos du programme en haut et le guide en dessous.</string>
+    <string name="pl_theme_desc_celestial_plus">Un guide avec des onglets de catégories en haut et une surbrillance jaune vif.</string>
+    <string name="pl_theme_desc_celestial_retro">Un guide classique pleine largeur, simple et facile à lire.</string>
+    <string name="pl_theme_desc_tv_friend">Un menu latéral, l\'aperçu en haut à gauche et le guide en dessous, avec les catégories à gauche.</string>
+    <string name="pl_theme_desc_teletext">Pages télétexte en gros blocs, avec le guide et une ligne Fastext colorée.</string>
+    <string name="pl_theme_desc_liquid_glass">Panneaux de verre dépoli sur des formes douces et colorées.</string>
+    <string name="pl_theme_desc_xcube">Pages empilées comme des cartes sur un fond vert vif ; passez de l\'une à l\'autre par le côté.</string>
+    <string name="pl_theme_desc_gamestation">Un fond de vagues façon console, avec des dossiers de chaînes et un aperçu.</string>
 </resources>
