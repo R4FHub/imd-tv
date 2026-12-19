@@ -238,6 +238,12 @@ class StalkerSourceTest {
         try { links.resolve(StalkerLink(8, "itv", "x").toString()); fail() } catch (e: StalkerException) { assertEquals("This playlist was removed", e.message) }
     }
 
+    @Test fun aLinkWithoutItsStreamNumberGetsTheChannels() {
+        val cmd = "ffmpeg http://p/play/live.php?mac=00:1A&stream=25211&extension=ts"
+        assertEquals("http://p/play/live.php?mac=00:1A&stream=25211&play_token=x", withStreamId("http://p/play/live.php?mac=00:1A&stream=&play_token=x", cmd))
+        assertEquals("http://p/a?stream=7&t=x", withStreamId("http://p/a?stream=7&t=x", cmd)); assertEquals("http://p/a?stream=", withStreamId("http://p/a?stream=", "ffmpeg http://p/1"))
+    }
+
     @Test fun helpers() {
         assertEquals("http://p.example.com", portalBase("http://p.example.com/c/"))
         assertEquals("http://p.example.com", portalBase("http://p.example.com/stalker_portal/c/"))

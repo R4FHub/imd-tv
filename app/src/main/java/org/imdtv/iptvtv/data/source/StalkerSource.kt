@@ -80,6 +80,13 @@ private val STREAM_URL = Regex("""(?:^|\s)((?:https?|rtmp|rtsp|udp)://\S+)""")
 /** `ffmpeg http://…` / `auto http://…` → the URL; null if there is none. */
 internal fun cmdUrl(cmd: String?): String? = cmd?.let { STREAM_URL.find(it.trim())?.groupValues?.get(1) }
 
+private val EMPTY_STREAM = Regex("""([?&]stream=)(?=&|$)""")
+/** Some portals' create_link answers with the stream number left out (`…live.php?mac=…&stream=&…`), which their server refuses: it's in the channel's own [cmd]. */
+internal fun withStreamId(url: String, cmd: String): String {
+    val id = Regex("""[?&]stream=([^&\s]+)""").find(cmd)?.groupValues?.get(1) ?: return url
+    return EMPTY_STREAM.replace(url) { it.groupValues[1] + id }
+}
+
 private const val MAG_AGENT = "Mozilla/5.0 (QtEmbedded; U; Linux; C) AppleWebKit/533.3 (KHTML, like Gecko) MAG200 stbapp ver: 2 rev: 250 Safari/533.3"
 
 /** One portal session: finds the endpoint, handshakes, and handshakes again once when the token stops working. */
@@ -259,9 +266,9 @@ class StalkerClient(
         val js = try {
             call("type" to link.module, "action" to "create_link", "cmd" to link.cmd, "series" to (link.series?.toString() ?: ""),
                 "forced_storage" to "undefined", "disable_ad" to "0", "download" to "0")
-        } catch (e: StalkerException) { throw e } catch (e: IOException) { null }
+        } catch (e: StalkerException) { throw e } catch (e: IOException) { android.util.Log.w("Stalker", "create_link failed: ${e.message}"); null }
         val fallback = cmdUrl(link.cmd)?.takeIf { "localhost" !in it } // some portals' cmd is already the stream
-        return cmdUrl((js as? JsonObject)?.str("cmd")) ?: fallback ?: throw StalkerException("The portal didn't give a stream link for this item", R.string.set_b_st_no_link)
+        return cmdUrl((js as? JsonObject)?.str("cmd"))?.let { withStreamId(it, link.cmd) } ?: fallback ?: throw StalkerException("The portal didn't give a stream link for this item", R.string.set_b_st_no_link)
     }
 }
 
