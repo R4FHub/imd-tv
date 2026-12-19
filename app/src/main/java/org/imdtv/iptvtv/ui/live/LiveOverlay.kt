@@ -1,5 +1,7 @@
 package org.imdtv.iptvtv.ui.live
 
+import kotlinx.coroutines.flow.drop
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.runtime.setValue
@@ -69,7 +71,7 @@ import org.imdtv.iptvtv.ui.clockTime
 @Composable
 fun LiveOverlay(vm: LiveViewModel, showClock: Boolean, onGuide: () -> Unit, onPick: (ChannelEntity) -> Unit, onMenuOpen: (Boolean) -> Unit = {}) {
     // 1.3: the glass themes' own controls (user's notes, 18 Dec: private/BRIEF-2026-12-18-glass-player-osd.md).
-    if (LocalTheme.current.id == ThemeId.CELESTIAL_GLASS || LocalTheme.current.id == ThemeId.LIQUID_GLASS) return GlassLiveOverlay(vm, showClock, onMenuOpen)
+    if (LocalTheme.current.id == ThemeId.CELESTIAL_GLASS || LocalTheme.current.id == ThemeId.LIQUID_GLASS) return GlassLiveOverlay(vm, showClock, onPick, onMenuOpen)
     val entry by vm.entry.collectAsState()
     val now by vm.now.collectAsState()
     val focused by vm.focused.collectAsState()
@@ -197,10 +199,11 @@ fun LiveOverlay(vm: LiveViewModel, showClock: Boolean, onGuide: () -> Unit, onPi
 /**
  * 1.3 glass themes: channel logo and big title, the badges (resolution, FPS, audio), a timeline with its start and time left,
  * then a centred row of round buttons: Record and Stop (only with recording on), rewind / pause / fast-forward (live pause),
- * the Settings cog and Multi-Watch; the focused button's name under the row, ● LIVE at the bottom right while it shows.
+ * the Settings cog and Multi-Watch; under them an arrow to the recent channels (#204, OK slides the controls up over their cards);
+ * the focused button's name under the row, ● LIVE at the bottom right while it shows.
  */
 @Composable
-private fun GlassLiveOverlay(vm: LiveViewModel, showClock: Boolean, onMenuOpen: (Boolean) -> Unit) {
+private fun GlassLiveOverlay(vm: LiveViewModel, showClock: Boolean, onPick: (ChannelEntity) -> Unit, onMenuOpen: (Boolean) -> Unit) {
     val now by vm.now.collectAsState()
     val focused by vm.focused.collectAsState()
     val channels by vm.channels.collectAsState()
@@ -226,12 +229,20 @@ private fun GlassLiveOverlay(vm: LiveViewModel, showClock: Boolean, onMenuOpen: 
     val start = remember { FocusRequester() }
     LaunchedEffect(Unit) { withFrameNanos { }; runCatching { start.requestFocus() } }
     var label by remember { androidx.compose.runtime.mutableStateOf("") }
+    val recents = if (vm.settings.collectAsState().value.showOverlayRecents) vm.recents.collectAsState().value else emptyList()
+    var recentsOpen by remember { androidx.compose.runtime.mutableStateOf(false) }
+    val arrow = remember { FocusRequester() }
+    val firstCard = remember { FocusRequester() }
+    androidx.activity.compose.BackHandler(enabled = recentsOpen) { recentsOpen = false }
+    LaunchedEffect(Unit) {
+        androidx.compose.runtime.snapshotFlow { recentsOpen }.drop(1).collect { open -> withFrameNanos { }; runCatching { (if (open) firstCard else arrow).requestFocus() } }
+    }
 
     Box(Modifier.fillMaxSize()) {
-        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(.4f to Color.Transparent, .72f to Color(0xB3000000), 1f to Color(0xE6000000))))
+        Box(Modifier.fillMaxSize().background(Brush.verticalGradient((if (recentsOpen) .2f else .4f) to Color.Transparent, (if (recentsOpen) .55f else .72f) to Color(0xB3000000), 1f to Color(0xE6000000))))
         if (showClock) Text(clockTime(now), fontSize = 20.sp, fontWeight = FontWeight.SemiBold, color = Color.White,
             modifier = Modifier.align(Alignment.TopEnd).padding(end = 48.dp, top = 26.dp))
-        Column(Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(start = 48.dp, end = 48.dp, bottom = 18.dp)) {
+        Column(Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(bottom = 18.dp)) { Column(Modifier.fillMaxWidth().padding(horizontal = 48.dp)) {
             org.imdtv.iptvtv.ui.HeaderLogo(ch, logoSource, 64.dp, 40.dp, fontSize = 14.sp)
             Text(cur?.title ?: ch.displayName(strip), fontSize = 30.sp * org.imdtv.iptvtv.ui.LocalTitleScale.current, fontWeight = FontWeight.SemiBold, color = Color.White,
                 maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
@@ -274,6 +285,27 @@ private fun GlassLiveOverlay(vm: LiveViewModel, showClock: Boolean, onMenuOpen: 
                 RoundButton(stringResource(R.string.multi_add), { label = it }, onClick = { vm.multiWatch.tryEmit(ch) }) { f -> OsdIcon(R.drawable.ic_multiwatch, f) }
             }
             Text(label, fontSize = 13.sp, color = Color.White, modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 6.dp))
+        }
+            if (recents.isNotEmpty() && !recentsOpen) FocusBox(onClick = { recentsOpen = true }, onFocused = { label = "" },
+                modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 4.dp).focusRequester(arrow)) { f ->
+                Column(Modifier.clip(RoundedCornerShape(10.dp)).background(if (f) Color.White else Color.Transparent).padding(horizontal = 14.dp, vertical = 3.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    androidx.compose.foundation.Canvas(Modifier.size(16.dp, 8.dp)) {
+                        val c = if (f) Color.Black else Color.White
+                        drawLine(c, Offset(0f, 0f), Offset(size.width / 2, size.height), 2.dp.toPx()); drawLine(c, Offset(size.width / 2, size.height), Offset(size.width, 0f), 2.dp.toPx())
+                    }
+                    Text(stringResource(R.string.q_home_channels), fontSize = 12.sp, color = if (f) Color.Black else Color.White, modifier = Modifier.padding(top = 2.dp))
+                }
+            }
+            androidx.compose.animation.AnimatedVisibility(recentsOpen, enter = androidx.compose.animation.expandVertically() + androidx.compose.animation.fadeIn(),
+                exit = androidx.compose.animation.shrinkVertically() + androidx.compose.animation.fadeOut()) {
+                LazyRow(Modifier.padding(top = 10.dp).height(ROW_HEIGHT), horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 48.dp)) {
+                    items(recents, key = { it.id }) { r ->
+                        val rp = recentProgs[r.id].orEmpty().firstOrNull { it.start <= now && now < it.stop }
+                        OverlayCard(onClick = { onPick(r) }, if (r.id == recents.first().id) Modifier.focusRequester(firstCard) else Modifier) { f -> RecentCard(r, r.displayName(strip), rp, f, logoSource) }
+                    }
+                }
+            }
         }
         // ● LIVE only while the controls show (user, 18 Dec); behind live it says how far.
         val behind = shift?.second
