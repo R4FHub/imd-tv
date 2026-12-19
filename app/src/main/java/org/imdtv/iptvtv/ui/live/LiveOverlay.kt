@@ -307,9 +307,9 @@ private fun GlassLiveOverlay(vm: LiveViewModel, showClock: Boolean, onPick: (Cha
                 }
             }
         }
-        // ● LIVE only while the controls show (user, 18 Dec); behind live it says how far.
+        // ● LIVE only while the controls show (user, 18 Dec); behind live it says how far. The open cards take its place.
         val behind = shift?.second
-        Row(Modifier.align(Alignment.BottomEnd).padding(end = 48.dp, bottom = 22.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (!recentsOpen) Row(Modifier.align(Alignment.BottomEnd).padding(end = 48.dp, bottom = 22.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(8.dp).clip(androidx.compose.foundation.shape.CircleShape).background(Color(0xFFE5332A)))
             Text("  " + if (behind == null || (!shift.first && behind < org.imdtv.iptvtv.ui.SHIFT_LIVE)) stringResource(R.string.live_badge_live) else org.imdtv.iptvtv.ui.shiftLabel(behind),
                 fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
