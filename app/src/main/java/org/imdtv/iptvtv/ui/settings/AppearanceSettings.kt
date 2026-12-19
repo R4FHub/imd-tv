@@ -223,20 +223,22 @@ fun DateTimeRows(vm: SettingsViewModel, first: FocusRequester) {
     SwitchRow(stringResource(R.string.set_a_overlay_recents), stringResource(R.string.set_a_overlay_recents_expl), s.showOverlayRecents) { on -> vm.update { it.copy(showOverlayRecents = on) } }
 }
 
-/** A picture of [t]'s guide beside the theme list. */
+/** A picture of [t]'s guide: beside the theme list here, and on first run's theme page. */
+internal fun themePreviewRes(t: ThemeId) = when (t) {
+    ThemeId.CELESTIAL_GLASS -> R.drawable.theme_preview_celestial_glass
+    ThemeId.CELESTIAL_PLUS -> R.drawable.theme_preview_celestial_plus
+    ThemeId.CELESTIAL_RETRO -> R.drawable.theme_preview_celestial_retro
+    ThemeId.TV_FRIEND -> R.drawable.theme_preview_tv_friend
+    ThemeId.LIQUID_GLASS -> R.drawable.theme_preview_liquid_glass
+    ThemeId.XCUBE_180 -> R.drawable.theme_preview_xcube_180
+    ThemeId.GAMESTATION -> R.drawable.theme_preview_gamestation
+    ThemeId.TELETEXT -> R.drawable.theme_preview_teletext
+    ThemeId.CELESTIAL_Q -> R.drawable.theme_preview_celestial_q
+}
+
 @Composable
 private fun ThemePreview(t: ThemeId) = androidx.compose.foundation.Image(
-    androidx.compose.ui.res.painterResource(when (t) {
-        ThemeId.CELESTIAL_GLASS -> R.drawable.theme_preview_celestial_glass
-        ThemeId.CELESTIAL_PLUS -> R.drawable.theme_preview_celestial_plus
-        ThemeId.CELESTIAL_RETRO -> R.drawable.theme_preview_celestial_retro
-        ThemeId.TV_FRIEND -> R.drawable.theme_preview_tv_friend
-        ThemeId.LIQUID_GLASS -> R.drawable.theme_preview_liquid_glass
-        ThemeId.XCUBE_180 -> R.drawable.theme_preview_xcube_180
-        ThemeId.GAMESTATION -> R.drawable.theme_preview_gamestation
-        ThemeId.TELETEXT -> R.drawable.theme_preview_teletext
-        ThemeId.CELESTIAL_Q -> R.drawable.theme_preview_celestial_q
-    }),
+    androidx.compose.ui.res.painterResource(themePreviewRes(t)),
     contentDescription = null,
     modifier = androidx.compose.ui.Modifier.width(480.dp).height(270.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(12.dp)),
 )

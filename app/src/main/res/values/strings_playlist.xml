@@ -67,4 +67,15 @@
     <string name="pl_cancel_expl">What has loaded so far is removed.</string>
     <string name="pl_keep_loading">Keep loading</string>
     <string name="pl_yes_cancel">Yes, cancel</string>
+    <string name="pl_theme_title">Choose a theme</string>
+    <string name="pl_theme_expl">How the app looks. Press OK on one to use it; you can change it any time in Settings › Appearance.</string>
+    <string name="pl_theme_desc_celestial_glass">The default. A deep blue guide with channel logos, programme details at the top and the channel playing top right.</string>
+    <string name="pl_theme_desc_celestial_q">A menu and live preview down the left, programme info at the top and the guide below.</string>
+    <string name="pl_theme_desc_celestial_plus">A guide with category tabs across the top and a bright yellow highlight.</string>
+    <string name="pl_theme_desc_celestial_retro">A classic full-width guide grid, simple and easy to read.</string>
+    <string name="pl_theme_desc_tv_friend">A side menu, the preview top left and the guide below, with categories down the left.</string>
+    <string name="pl_theme_desc_teletext">Blocky teletext pages, with the guide and a coloured Fastext row.</string>
+    <string name="pl_theme_desc_liquid_glass">Frosted glass panels over soft, colourful shapes.</string>
+    <string name="pl_theme_desc_xcube">Pages stacked like cards on a bright green background; flick between them from the side.</string>
+    <string name="pl_theme_desc_gamestation">A console-style wave background, with channel folders and a preview.</string>
 </resources>

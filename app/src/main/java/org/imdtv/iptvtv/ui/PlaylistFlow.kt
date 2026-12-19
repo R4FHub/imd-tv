@@ -203,6 +203,49 @@ private fun LoadLine(label: String, value: String?, running: Boolean, done: Bool
 @Composable
 private fun count(n: Int): String = String.format(LocalConfiguration.current.locales[0], "%,d", n)
 
+/** One line on each theme for first run's theme page. */
+private fun themeDescRes(t: org.imdtv.iptvtv.data.settings.ThemeId) = when (t) {
+    org.imdtv.iptvtv.data.settings.ThemeId.CELESTIAL_GLASS -> R.string.pl_theme_desc_celestial_glass
+    org.imdtv.iptvtv.data.settings.ThemeId.CELESTIAL_Q -> R.string.pl_theme_desc_celestial_q
+    org.imdtv.iptvtv.data.settings.ThemeId.CELESTIAL_PLUS -> R.string.pl_theme_desc_celestial_plus
+    org.imdtv.iptvtv.data.settings.ThemeId.CELESTIAL_RETRO -> R.string.pl_theme_desc_celestial_retro
+    org.imdtv.iptvtv.data.settings.ThemeId.TV_FRIEND -> R.string.pl_theme_desc_tv_friend
+    org.imdtv.iptvtv.data.settings.ThemeId.TELETEXT -> R.string.pl_theme_desc_teletext
+    org.imdtv.iptvtv.data.settings.ThemeId.LIQUID_GLASS -> R.string.pl_theme_desc_liquid_glass
+    org.imdtv.iptvtv.data.settings.ThemeId.XCUBE_180 -> R.string.pl_theme_desc_xcube
+    org.imdtv.iptvtv.data.settings.ThemeId.GAMESTATION -> R.string.pl_theme_desc_gamestation
+}
+
+/** First run, after the playlist loads and before favourites: every theme with its picture and a line on it. OK picks it; Back keeps [current]. */
+@Composable
+fun ThemePickScreen(current: org.imdtv.iptvtv.data.settings.ThemeId, onPick: (org.imdtv.iptvtv.data.settings.ThemeId) -> Unit, onDone: () -> Unit) {
+    val c = LocalTheme.current.colors
+    val first = remember { FocusRequester() }
+    LaunchedEffect(Unit) { for (i in 0 until 10) { withFrameNanos { }; if (runCatching { first.requestFocus() }.isSuccess) break } }
+    BackHandler { onDone() }
+    Column(Modifier.fillMaxSize().padding(vertical = 24.dp)) {
+        Column(Modifier.padding(horizontal = 48.dp).heightIn(min = 64.dp)) { Heading(stringResource(R.string.pl_theme_title), stringResource(R.string.pl_theme_expl)) }
+        LazyColumn(Modifier.weight(1f).padding(top = 10.dp), contentPadding = PaddingValues(start = 48.dp, end = 48.dp, bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            items(org.imdtv.iptvtv.data.settings.ThemeId.entries, key = { it.name }) { t ->
+                val on = t == current
+                val shape = RoundedCornerShape(12.dp)
+                FocusBox(onClick = { onPick(t); onDone() }, modifier = if (on) Modifier.focusRequester(first) else Modifier) { f ->
+                    Row(Modifier.fillMaxWidth().clip(shape).background(if (f) Color(0x33FFFFFF) else Color(0x14FFFFFF))
+                        .border(if (f) 3.dp else 1.5.dp, if (f) c.focus else if (on) c.accent else Color.Transparent, shape).padding(8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                        androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(org.imdtv.iptvtv.ui.settings.themePreviewRes(t)), null,
+                            Modifier.width(192.dp).height(108.dp).clip(RoundedCornerShape(8.dp)), contentScale = ContentScale.Crop)
+                        Column(Modifier.weight(1f)) {
+                            Text(stringResource(t.labelRes) + if (on) "  ✓" else "", fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
+                            Text(stringResource(themeDescRes(t)), fontSize = 14.sp, color = c.muted, maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
 /** Well-known channels of the new playlist, by country and category; [onDone] gets the chosen channels. Back goes to Continue, then on. */
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable

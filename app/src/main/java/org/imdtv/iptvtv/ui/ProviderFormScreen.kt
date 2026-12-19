@@ -91,6 +91,7 @@ private fun ProviderForm(vm: AppViewModel, settingsVm: org.imdtv.iptvtv.ui.setti
     var sendLogs by remember { mutableStateOf(false) }
     val firstRun = editing == null && vm.stack.collectAsState().value.size == 1
     var page by rememberSaveable { mutableStateOf(if (firstRun) SetupPage.WELCOME else SetupPage.FORM) }
+    var themeDone by rememberSaveable { mutableStateOf(false) }
     // Where the form's focus starts: Save once there is something to send again or to correct, else its first row.
     var toSave by remember { mutableStateOf(false) }
     val start = remember { FocusRequester() }
@@ -149,6 +150,11 @@ private fun ProviderForm(vm: AppViewModel, settingsVm: org.imdtv.iptvtv.ui.setti
             return
         }
         state.countries != null -> { CountriesScreen(state, vm::chooseCountries); return }
+        // First run, before favourites (or the summary when there are none): pick a theme.
+        firstRun && state.job == FormJob.ADD && !themeDone && (state.popular != null || state.result != null) -> {
+            ThemePickScreen(settingsVm.settings.collectAsState().value.theme, onPick = { t -> settingsVm.update { it.withTheme(t) } }, onDone = { themeDone = true })
+            return
+        }
         state.popular != null -> { FavouritesScreen(state, vm::pickFavourites); return }
         state.result != null -> {
             if (state.job == FormJob.RESTORE) LaunchedEffect(Unit) { settingsVm.cancelRestore() } // its logins are done with
