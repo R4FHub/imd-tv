@@ -8,6 +8,7 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.DataSourceException
 import androidx.media3.datasource.DataSpec
+import androidx.media3.datasource.HttpDataSource
 import androidx.media3.datasource.TransferListener
 import java.io.File
 import java.io.IOException
@@ -41,7 +42,7 @@ class Timeshift(internal val files: ShiftFiles, private val upstream: DataSource
         var out: ShiftFiles.Writer? = null
         var failed = IOException("live stream ended")
         try {
-            upstream.open(spec)
+            openUpstream()
             val buf = ByteArray(64 * 1024)
             while (!closed) {
                 val n = upstream.read(buf, 0, buf.size)
@@ -75,6 +76,20 @@ class Timeshift(internal val files: ShiftFiles, private val upstream: DataSource
     }, "timeshift").apply { isDaemon = true }
 
     fun start() = apply { pump.start() }
+
+    /** A provider that still counts the last channel's connection refuses the new one (409, 5xx) for a moment: ask again soon. */
+    private fun openUpstream() {
+        for (wait in REFUSED_WAIT_MS) {
+            try { upstream.open(spec); return } catch (e: HttpDataSource.InvalidResponseCodeException) {
+                if (closed || e.responseCode != 409 && e.responseCode < 500) throw e
+                android.util.Log.i(LiveTsDataSource.TAG, "refused (${e.responseCode}), asking again in $wait ms")
+            }
+            runCatching { upstream.close() }
+            Thread.sleep(wait)
+            if (closed) throw IOException("closed")
+        }
+        upstream.open(spec)
+    }
 
     /** Drops whole files from the front while what follows them still covers the limit. */
     private fun evict(now: Long) {
@@ -129,7 +144,7 @@ class Timeshift(internal val files: ShiftFiles, private val upstream: DataSource
         return pump
     }
 
-    private companion object { const val MARK_MS = 500L }
+    private companion object { const val MARK_MS = 500L; val REFUSED_WAIT_MS = longArrayOf(300, 600, 1_000) }
 }
 
 /**

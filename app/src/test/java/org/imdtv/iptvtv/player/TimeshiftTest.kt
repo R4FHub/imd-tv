@@ -113,6 +113,41 @@ class TimeshiftTest {
         t.close()
     }
 
+    /** Answers [codes] one after the other, then plays. */
+    private class Refusing(vararg codes: Int, private val feed: Feed = Feed()) : DataSource by feed {
+        val left = LinkedBlockingQueue(codes.toList()); @Volatile var opens = 0
+        override fun open(s: DataSpec): Long {
+            opens++
+            left.poll()?.let { throw androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException(it, null, null, emptyMap(), s, ByteArray(0)) }
+            feed.pieces += ByteArray(50)
+            return 0
+        }
+    }
+    private fun shift(d: DataSource) = Timeshift(LocalShiftFiles(tmp.root.resolve("a")), d, spec, 60_000, 1_000, segmentBytes = 100, clock = { now }).start()
+
+    /** 19 Dec: a refused channel was asked for once, then not again for over 4 s. */
+    @Test fun aRefusedChannelIsAskedForAgain() {
+        val d = Refusing(409, 500); val t = shift(d)
+        source(t, 0).take(50)
+        assertEquals(3, d.opens)
+        t.close()
+    }
+
+    @Test fun aMissingChannelIsNotAskedForAgain() {
+        val d = Refusing(404); val t = shift(d)
+        assertThrows(androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException::class.java) { source(t, 0) }
+        assertEquals(1, d.opens)
+        t.close()
+    }
+
+    @Test fun aRefusedChannelThatWasLeftIsNotAskedForAgain() {
+        val d = Refusing(409, 409, 409, 409); val t = shift(d)
+        while (d.opens == 0) Thread.sleep(5)
+        t.close().join(2_000)
+        val n = d.opens; Thread.sleep(700)
+        assertEquals(n, d.opens)
+    }
+
     @Test fun room() {
         assertEquals(321L shl 20, shiftRoom(642L shl 20))
         assertEquals(0L, shiftRoom(370L shl 20))
