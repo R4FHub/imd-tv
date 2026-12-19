@@ -228,6 +228,7 @@ class PlayerManager(private val context: Context) {
                 Log.i(TAG, "state ${arrayOf("?", "IDLE", "BUFFERING", "READY", "ENDED")[state]} ${tail(url)}")
                 if (state == Player.STATE_READY) retries = 0
                 _buffering.value = state == Player.STATE_BUFFERING
+                holdGuide(state == Player.STATE_BUFFERING || state == Player.STATE_READY)
                 if (state == Player.STATE_ENDED && vod) url?.let { _ended.tryEmit(it) }
             }
 
@@ -810,7 +811,9 @@ class PlayerManager(private val context: Context) {
     var beforeStop: () -> Unit = {}
 
     /** #65: a Multi-Watch tile's player goes with its tile. */
-    fun release() { stop(); scope.cancel(); player.release() }
+    fun release() { stop(); scope.cancel(); player.release(); holdGuide(false) }
+    private var holdsGuide = false
+    private fun holdGuide(on: Boolean) { if (on != holdsGuide) { holdsGuide = on; org.imdtv.iptvtv.data.epg.guidePlayer(if (on) 1 else -1) } }
 
     /** #65: the stream [toBackground] saved isn't wanted back (Multi-Watch closed by picking another channel). */
     fun forgetResume() { resume = null }
