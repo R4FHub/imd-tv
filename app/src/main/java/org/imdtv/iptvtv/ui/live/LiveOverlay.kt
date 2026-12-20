@@ -237,12 +237,31 @@ private fun GlassLiveOverlay(vm: LiveViewModel, showClock: Boolean, onPick: (Cha
     LaunchedEffect(Unit) {
         androidx.compose.runtime.snapshotFlow { recentsOpen }.drop(1).collect { open -> withFrameNanos { }; runCatching { (if (open) firstCard else start).requestFocus() } }
     }
+    // Up guide (user, 20 Dec): Up onto the pill above the logo swaps the info for the category's channels with now and next.
+    var guideOpen by remember { androidx.compose.runtime.mutableStateOf(false) }
+    val guideRow = remember { FocusRequester() }
+    androidx.activity.compose.BackHandler(enabled = guideOpen) { guideOpen = false }
+    LaunchedEffect(Unit) {
+        androidx.compose.runtime.snapshotFlow { guideOpen }.drop(1).collect { open -> withFrameNanos { }; runCatching { (if (open) guideRow else start).requestFocus() } }
+    }
 
     Box(Modifier.fillMaxSize()) {
-        Box(Modifier.fillMaxSize().background(Brush.verticalGradient((if (recentsOpen) .2f else .4f) to Color.Transparent, (if (recentsOpen) .55f else .72f) to Color(0xB3000000), 1f to Color(0xE6000000))))
+        Box(Modifier.fillMaxSize().background(Brush.verticalGradient((if (recentsOpen || guideOpen) .2f else .4f) to Color.Transparent, (if (recentsOpen || guideOpen) .55f else .72f) to Color(0xB3000000), 1f to Color(0xE6000000))))
         if (showClock) Text(clockTime(now), fontSize = 20.sp, fontWeight = FontWeight.SemiBold, color = Color.White,
             modifier = Modifier.align(Alignment.TopEnd).padding(end = 48.dp, top = 26.dp))
-        Column(Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(bottom = 18.dp)) { Column(Modifier.fillMaxWidth().padding(horizontal = 48.dp)) {
+        Column(Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(bottom = 18.dp)) {
+            if (channels.isNotEmpty() && !guideOpen && !recentsOpen) FocusBox(onClick = { guideOpen = true }, onFocused = { label = ""; guideOpen = true },
+                modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 4.dp)) { f ->
+                Column(Modifier.clip(RoundedCornerShape(10.dp)).background(if (f) Color.White else Color.Transparent).padding(horizontal = 14.dp, vertical = 3.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    androidx.compose.foundation.Canvas(Modifier.size(16.dp, 8.dp)) {
+                        val c = if (f) Color.Black else Color.White
+                        drawLine(c, Offset(0f, size.height), Offset(size.width / 2, 0f), 2.dp.toPx()); drawLine(c, Offset(size.width / 2, 0f), Offset(size.width, size.height), 2.dp.toPx())
+                    }
+                    Text(stringResource(R.string.live_tv_guide), fontSize = 12.sp, color = if (f) Color.Black else Color.White, modifier = Modifier.padding(top = 2.dp))
+                }
+            }
+            if (guideOpen) UpGuide(channels, ch.id, now, programmes, recentProgs, strip, logoSource, guideRow, onPick)
+            else Column(Modifier.fillMaxWidth().padding(horizontal = 48.dp)) {
             org.imdtv.iptvtv.ui.HeaderLogo(ch, logoSource, 64.dp, 40.dp, fontSize = 14.sp)
             Text(cur?.title ?: ch.displayName(strip), fontSize = 30.sp * org.imdtv.iptvtv.ui.LocalTitleScale.current, fontWeight = FontWeight.SemiBold, color = Color.White,
                 maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
@@ -288,7 +307,7 @@ private fun GlassLiveOverlay(vm: LiveViewModel, showClock: Boolean, onPick: (Cha
             }
             Text(label, fontSize = 13.sp, color = Color.White, modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 6.dp))
         }
-            if (recents.isNotEmpty() && !recentsOpen) FocusBox(onClick = { recentsOpen = true }, onFocused = { label = ""; recentsOpen = true },
+            if (recents.isNotEmpty() && !recentsOpen && !guideOpen) FocusBox(onClick = { recentsOpen = true }, onFocused = { label = ""; recentsOpen = true },
                 modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 4.dp)) { f ->
                 Column(Modifier.clip(RoundedCornerShape(10.dp)).background(if (f) Color.White else Color.Transparent).padding(horizontal = 14.dp, vertical = 3.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     androidx.compose.foundation.Canvas(Modifier.size(16.dp, 8.dp)) {
@@ -313,13 +332,55 @@ private fun GlassLiveOverlay(vm: LiveViewModel, showClock: Boolean, onPick: (Cha
         }
         // ● LIVE only while the controls show (user, 18 Dec); behind live it says how far. The open cards take its place.
         val behind = shift?.second
-        if (!recentsOpen) Row(Modifier.align(Alignment.BottomEnd).padding(end = 48.dp, bottom = 22.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (!recentsOpen && !guideOpen) Row(Modifier.align(Alignment.BottomEnd).padding(end = 48.dp, bottom = 22.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(8.dp).clip(androidx.compose.foundation.shape.CircleShape).background(Color(0xFFE5332A)))
             Text("  " + if (behind == null || (!shift.first && behind < org.imdtv.iptvtv.ui.SHIFT_LIVE)) stringResource(R.string.live_badge_live) else org.imdtv.iptvtv.ui.shiftLabel(behind),
                 fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
         }
     }
 }
+
+/** The Up guide: about five rows of [channels], opened on the one playing ([playing]; else the first); Up/Down stop at the ends. */
+@Composable
+private fun UpGuide(channels: List<ChannelEntity>, playing: Long, now: Long, programmes: Map<Long, List<GuideProgramme>>, recentProgs: Map<Long, List<GuideProgramme>>,
+                    strip: List<String>, logoSource: List<LogoKind>, first: FocusRequester, onPick: (ChannelEntity) -> Unit) {
+    val at = channels.indexOfFirst { it.id == playing }.coerceAtLeast(0)
+    val list = androidx.compose.foundation.lazy.rememberLazyListState(initialFirstVisibleItemIndex = (at - 2).coerceAtLeast(0))
+    androidx.compose.foundation.lazy.LazyColumn(Modifier.fillMaxWidth().height(UP_ROW * 5), state = list,
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 48.dp)) {
+        items(channels.size, key = { channels[it].id }) { i ->
+            val c = channels[i]
+            val (cur, next) = nowNext(programmes[c.id] ?: recentProgs[c.id].orEmpty(), now)
+            val edges = Modifier.focusProperties {
+                if (i == 0) up = FocusRequester.Cancel
+                if (i == channels.lastIndex) down = FocusRequester.Cancel
+            }
+            FocusBox(onClick = { onPick(c) }, modifier = (if (i == at) Modifier.focusRequester(first) else Modifier).then(edges).fillMaxWidth().height(UP_ROW).padding(vertical = 2.dp)) { f ->
+                val fg = if (f) Color.Black else Color.White
+                Row(Modifier.fillMaxSize().clip(RoundedCornerShape(6.dp)).background(if (f) Color.White else Color(0x1FFFFFFF)).padding(horizontal = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    Text(if (c.id == playing) "▶" else "", fontSize = 11.sp, color = fg, modifier = Modifier.width(16.dp))
+                    Box(Modifier.size(44.dp, 26.dp), contentAlignment = Alignment.Center) { ChannelLogo(c, logoSource, Modifier.fillMaxSize(), fontSize = 11.sp) }
+                    Spacer(Modifier.width(10.dp))
+                    Column(Modifier.weight(1f)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(c.displayName(strip), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = fg, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 260.dp))
+                            Text("   " + (cur?.title ?: stringResource(R.string.live_no_guide_info)), fontSize = 13.sp, color = fg, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                        Row(Modifier.padding(top = 3.dp), verticalAlignment = Alignment.CenterVertically) {
+                            if (cur != null) Box(Modifier.width(120.dp).height(3.dp).clip(RoundedCornerShape(2.dp)).background(fg.copy(alpha = .25f))) {
+                                Box(Modifier.fillMaxHeight().fillMaxWidth(((now - cur.start).toFloat() / (cur.stop - cur.start)).coerceIn(0f, 1f)).background(if (f) Color.Black else LocalTheme.current.colors.focus))
+                            }
+                            if (next != null) Text((if (cur != null) "   " else "") + clockTime(next.start) + "  " + next.title, fontSize = 11.sp, color = fg.copy(alpha = .7f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+private val UP_ROW = 52.dp
 
 @Composable
 private fun OsdIcon(icon: Int, focused: Boolean) =
@@ -377,6 +438,14 @@ private fun ShiftSeekBar(player: org.imdtv.iptvtv.player.PlayerManager, modifier
 }
 
 /** Where the picture is along what live pause kept: 0 = the oldest kept, 1 = live. */
+/** Up guide: the programme on at [now] and the one after it; name-as-guide entries (no real times) count as neither. */
+internal fun nowNext(progs: List<GuideProgramme>, now: Long): Pair<GuideProgramme?, GuideProgramme?> {
+    val real = progs.filter { !it.fromName }
+    val cur = real.firstOrNull { it.start <= now && now < it.stop }
+    val from = cur?.stop ?: now
+    return cur to real.filter { it.start >= from }.minByOrNull { it.start }
+}
+
 internal fun shiftBarFraction(behind: Long, most: Long): Float = if (most <= 0) 1f else (1f - behind.toFloat() / most).coerceIn(0f, 1f)
 internal const val SEEK_STEP_MS = 30_000L
 
