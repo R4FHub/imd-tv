@@ -25,10 +25,11 @@ class StartStackTest {
         assertEquals(true, opensWithLogo(startStack(true, AppSettings(lastLiveChannelId = null), true)))
     }
 
-    @Test fun glassThemesOpenOnHome() {
+    @Test fun themesWithAHomePageOpenOnIt() {
         val glass = AppSettings(theme = ThemeId.CELESTIAL_GLASS, lastChannelOnStart = false)
         assertEquals(listOf(Screen.Home), startStack(true, glass, true))
         assertEquals(listOf(Screen.Home), startStack(true, glass.copy(theme = ThemeId.LIQUID_GLASS), true))
+        assertEquals(listOf(Screen.Home), startStack(true, glass.copy(theme = ThemeId.TV_FRIEND), true))
         assertEquals(listOf(Screen.Live), startStack(true, glass.copy(theme = ThemeId.TELETEXT), true))
         assertEquals(listOf(Screen.Live, Screen.Player("", live = true)), startStack(true, glass.copy(lastChannelOnStart = true, lastLiveChannelId = 5), true))
         assertEquals(true, opensWithLogo(listOf(Screen.Home)))

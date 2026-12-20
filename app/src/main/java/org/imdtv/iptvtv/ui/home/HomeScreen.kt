@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -108,7 +109,7 @@ internal fun progressOf(p: GuideProgramme, now: Long): Float = if (p.stop <= p.s
 private class HomeRow(val key: String, val title: Int, val channels: List<Pair<ChannelEntity, GuideProgramme?>> = emptyList(), val posters: List<VodItem> = emptyList(), val later: Boolean = false)
 
 /**
- * 1.3 Home (Celestial Glass, Liquid Glass): the guide's own preview top right with the highlighted channel's programme beside it,
+ * 1.3 Home (Celestial Glass, Liquid Glass, TV Friend): the guide's own preview top right with the highlighted channel's programme beside it,
  * then rows of what to watch: Continue Watching, favourites and sport on now, recent channels, Multi-Watch.
  */
 @Composable
@@ -185,28 +186,31 @@ fun HomeScreen(live: LiveViewModel, vod: VodViewModel, sports: org.imdtv.iptvtv.
 
     val backdrop = LocalGlassBackdrop.current
     val colors = LocalTheme.current.colors
+    // TV Friend: a flat page, already moved clear of its side menu.
+    val friend = LocalTheme.current.id == org.imdtv.iptvtv.data.settings.ThemeId.TV_FRIEND
+    val start = if (friend) 8.dp else 24.dp
     var screen by remember { mutableStateOf(Size.Zero) }
-    Box(Modifier.fillMaxSize().onPreviewKeyEvent { if (it.type == androidx.compose.ui.input.key.KeyEventType.KeyDown) touched = true; false }.onSizeChanged { screen = Size(it.width.toFloat(), it.height.toFloat()) }.drawWithCache {
+    Box(Modifier.fillMaxSize().onPreviewKeyEvent { if (it.type == androidx.compose.ui.input.key.KeyEventType.KeyDown) touched = true; false }.onSizeChanged { screen = Size(it.width.toFloat(), it.height.toFloat()) }.then(if (friend) Modifier else Modifier.drawWithCache {
         val img = backdrop?.sharp ?: backgroundBitmap(colors, this, size, Offset.Zero, size)
         onDrawBehind { drawImage(img) }
-    }) {
+    })) {
         // The guide's preview: faded into the page in Celestial Glass, framed in Liquid Glass.
-        Preview(live, visible = previewingId != null, screen = screen, edge = if (backdrop != null) PreviewEdge.RIM else PreviewEdge.FADE,
+        Preview(live, visible = previewingId != null, screen = screen, edge = if (backdrop != null) PreviewEdge.RIM else PreviewEdge.FADE, flatBg = colors.bg.first().takeIf { friend },
             modifier = Modifier.align(Alignment.TopEnd).then(if (backdrop != null) Modifier.padding(top = 80.dp, end = 30.dp).size(352.dp, 198.dp) else Modifier.size(530.dp, 300.dp)))
-        Box(Modifier.padding(start = 24.dp, top = 22.dp)) { nav() }
-        HomeHero(hero, heroCh, progs + sportNow.orEmpty(), now, strip, vod, Modifier.padding(start = 24.dp, top = 84.dp).width(520.dp))
+        Box(Modifier.padding(start = start, top = 22.dp).offset(x = if (friend) (-14).dp else 0.dp)) { nav() } // the clock's own inset, so it lines up with the text below
+        HomeHero(hero, heroCh, progs + sportNow.orEmpty(), now, strip, vod, Modifier.padding(start = start, top = 84.dp).width(if (friend) 456.dp else 520.dp))
 
         LazyColumn(Modifier.padding(top = 260.dp).fillMaxSize(), col, contentPadding = PaddingValues(bottom = 120.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             if (settled && rows.isEmpty()) item("empty") {
-                Text(stringResource(R.string.q_home_empty), fontSize = 14.sp, color = Color.White, modifier = Modifier.padding(start = 24.dp, top = 8.dp, end = 40.dp))
+                Text(stringResource(R.string.q_home_empty), fontSize = 14.sp, color = Color.White, modifier = Modifier.padding(start = start, top = 8.dp, end = 40.dp))
             }
             if (settled) rows.forEach { r ->
                 item(r.key) {
-                    RowTitle(stringResource(r.title))
+                    RowTitle(stringResource(r.title), start)
                     val size = maxOf(r.channels.size, r.posters.size)
-                    val start = (0 until size).firstOrNull { keyOf(r, it) == target } ?: 0
-                    LazyRow(state = rememberLazyListState(start), horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        contentPadding = PaddingValues(start = 24.dp, end = 48.dp, top = 6.dp, bottom = 6.dp)) {
+                    val firstCard = (0 until size).firstOrNull { keyOf(r, it) == target } ?: 0
+                    LazyRow(state = rememberLazyListState(firstCard), horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        contentPadding = PaddingValues(start = start, end = 48.dp, top = 6.dp, bottom = 6.dp)) {
                         if (r.posters.isNotEmpty()) items(r.posters.size, key = { r.posters[it].id }) { i ->
                             val item = r.posters[i]
                             Poster(item, if (keyOf(r, i) == target) Modifier.focusRequester(first) else Modifier, progress = progressFraction(item, progress), height = 150.dp,
@@ -223,9 +227,9 @@ fun HomeScreen(live: LiveViewModel, vod: VodViewModel, sports: org.imdtv.iptvtv.
                 }
             }
             if (multi && settled) item("multiview") {
-                RowTitle(stringResource(R.string.home_row_multiview))
+                RowTitle(stringResource(R.string.home_row_multiview), start)
                 FocusBox(onClick = { live.homeKey = "multiview"; onMultiWatch() }, onFocused = { hero = null },
-                    modifier = Modifier.padding(start = 24.dp, top = 6.dp, bottom = 6.dp).then(if (target == "multiview") Modifier.focusRequester(first) else Modifier)) { f ->
+                    modifier = Modifier.padding(start = start, top = 6.dp, bottom = 6.dp).then(if (target == "multiview") Modifier.focusRequester(first) else Modifier)) { f ->
                     Row2(f) {
                         Icon(painterResource(R.drawable.ic_multiwatch), contentDescription = null, tint = if (f) Color.Black else Color.White, modifier = Modifier.size(22.dp))
                         Text("  " + stringResource(R.string.home_multiview_card), fontSize = 14.sp, fontWeight = FontWeight.Medium, color = if (f) Color.Black else Color.White)
@@ -245,8 +249,8 @@ private fun Row2(focused: Boolean, content: @Composable () -> Unit) =
     ) { content() }
 
 @Composable
-private fun RowTitle(text: String) =
-    Text(text, fontSize = 15.sp, fontWeight = FontWeight.Medium, color = Color.White, maxLines = 1, modifier = Modifier.padding(start = 24.dp, top = 10.dp))
+private fun RowTitle(text: String, start: androidx.compose.ui.unit.Dp) =
+    Text(text, fontSize = 15.sp, fontWeight = FontWeight.Medium, color = Color.White, maxLines = 1, modifier = Modifier.padding(start = start, top = 10.dp))
 
 /** The top left: channel, programme, time left and two lines of description; or a movie or series' name and plot. */
 @Composable

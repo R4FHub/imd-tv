@@ -139,7 +139,7 @@ fun TopNav(selected: Tab, onSelect: (Tab) -> Unit, modifier: Modifier = Modifier
 fun SideNav(selected: Tab, onSelect: (Tab) -> Unit, modifier: Modifier = Modifier, selectedFocus: FocusRequester? = null, tabs: List<Tab> = visibleTabs(false)) {
     androidx.compose.foundation.layout.Column(
         modifier.focusProperties { enter = { selectedFocus ?: FocusRequester.Default } }.focusGroup(),
-        verticalArrangement = Arrangement.spacedBy(14.dp), horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(10.dp), horizontalAlignment = Alignment.CenterHorizontally, // 8 icons clear the logo above
     ) {
         val c = LocalTheme.current.colors
         tabs.forEachIndexed { i, t ->

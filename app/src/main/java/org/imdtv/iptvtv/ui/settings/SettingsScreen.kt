@@ -75,8 +75,8 @@ enum class SettingsGroup(val title: String, @StringRes val labelRes: Int) {
     BACKUP("Backup & sync", R.string.set_b_group_backup), ABOUT("About", R.string.set_b_group_about),
 }
 
-/** The groups listed: Home only in the glass themes, which have a Home tab. */
-fun settingsGroups(glass: Boolean) = SettingsGroup.entries.filter { glass || it != SettingsGroup.HOME }
+/** The groups listed: Home only in the themes with a Home page. */
+fun settingsGroups(home: Boolean) = SettingsGroup.entries.filter { home || it != SettingsGroup.HOME }
 
 @OptIn(ExperimentalComposeUiApi::class)
 /** Left: groups. Right: the focused group's rows. Back in the rows returns to the groups; Back there pops the screen. */
@@ -209,7 +209,7 @@ fun SettingsScreen(vm: SettingsViewModel, onAddPlaylist: () -> Unit, onEditPlayl
         Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(32.dp)) {
             // Scrolls: Xcube's short frame clipped the last group (About).
             Column(Modifier.width(260.dp).glass().padding(if (LocalGlassBackdrop.current != null) 12.dp else 0.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                settingsGroups(s.glass()).forEach { g ->
+                settingsGroups(s.theme.hasHome).forEach { g ->
                     FocusBox(
                         onClick = { runCatching { rowsFocus.requestFocus() } },
                         modifier = if (g == group) Modifier.focusRequester(groupFocus) else Modifier,

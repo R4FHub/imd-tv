@@ -98,7 +98,7 @@ enum class PreviewEdge { FADE, NONE, RIM }
 
 @Composable
 fun Preview(vm: LiveViewModel, visible: Boolean, screen: Size, modifier: Modifier, edge: PreviewEdge = PreviewEdge.FADE,
-            /** RIM on a flat page (TV Friend): its colour for the corners, so they don't show as a lighter square. */ flatBg: Color? = null,
+            /** A flat page's colour (TV Friend), for the corners or the fade: the gradient would show as a lighter square. */ flatBg: Color? = null,
             /** The LIVE tag's distance from the top and right edges (the defaults suit the big Glass preview). */ liveTop: androidx.compose.ui.unit.Dp = 62.dp, liveEnd: androidx.compose.ui.unit.Dp = 45.dp) {
     var origin by remember { mutableStateOf(Offset.Zero) }
     val colors = LocalTheme.current.colors
@@ -137,16 +137,16 @@ fun Preview(vm: LiveViewModel, visible: Boolean, screen: Size, modifier: Modifie
         }.border(1.dp, Brush.linearGradient(listOf(Color(0xB3FFFFFF), Color(0x26FFFFFF))), RoundedCornerShape(16.dp)))
         if (edge == PreviewEdge.FADE) Box(Modifier.fillMaxSize().drawWithCache {
             if (screen == Size.Zero) return@drawWithCache onDrawBehind {} // not measured yet: it would all be drawn twice
-            val (left, bottom) = keptBitmaps(listOf("fade", colors, size, origin, screen)) {
-                val bg = drawBackground(colors, this, size, origin, screen)
+            val (left, bottom) = keptBitmaps(listOfNotNull("fade", colors, size, origin, screen, flatBg)) {
+                val bg = if (flatBg == null) drawBackground(colors, this, size, origin, screen) else null
                 val left = ImageBitmap(size.width.toInt(), size.height.toInt())
                 CanvasDrawScope().draw(this, layoutDirection, androidx.compose.ui.graphics.Canvas(left), size) {
-                    drawImage(bg)
+                    if (bg != null) drawImage(bg) else drawRect(flatBg!!)
                     drawRect(Brush.horizontalGradient(0f to Color.Black, .45f to Color.Transparent), blendMode = BlendMode.DstIn)
                 }
                 val bottom = ImageBitmap(size.width.toInt(), size.height.toInt())
                 CanvasDrawScope().draw(this, layoutDirection, androidx.compose.ui.graphics.Canvas(bottom), size) {
-                    drawImage(bg)
+                    if (bg != null) drawImage(bg) else drawRect(flatBg!!)
                     drawRect(Brush.verticalGradient(.6f to Color.Transparent, 1f to Color.Black), blendMode = BlendMode.DstIn)
                 }
                 listOf(left, bottom)

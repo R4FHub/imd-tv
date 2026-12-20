@@ -46,6 +46,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.graphics.Color
@@ -261,7 +262,7 @@ class MainActivity : ComponentActivity() {
                     app.selectTab(t)
                 }
                 // TV Friend keeps its menu down the left on every tabbed page; the top line keeps only the clock and ping.
-                val friendSide = settings.theme == ThemeId.TV_FRIEND && (top == Screen.Vod || top == Screen.Search || top == Screen.Recordings || top == Screen.Sports)
+                val friendSide = settings.theme == ThemeId.TV_FRIEND && (top == Screen.Home || top == Screen.Vod || top == Screen.Search || top == Screen.Recordings || top == Screen.Sports)
                 // Celestial Q: its left column (menu, clock, ping) beside every tabbed page.
                 val qSide = settings.theme == ThemeId.CELESTIAL_Q && (top == Screen.Vod || top == Screen.Search || top == Screen.Recordings || top == Screen.Sports)
                 val navScope = androidx.compose.runtime.rememberCoroutineScope()
@@ -404,7 +405,7 @@ class MainActivity : ComponentActivity() {
                             ThemeId.CELESTIAL_PLUS -> PlusGuideScreen(live, nav, full, pingMs)
                             ThemeId.TELETEXT -> org.imdtv.iptvtv.ui.teletext.TeletextGuideScreen(live, nav, full, menuFocus)
                             ThemeId.TV_FRIEND -> org.imdtv.iptvtv.ui.tvfriend.TvFriendGuideScreen(live, { m ->
-                                org.imdtv.iptvtv.ui.SideNav(tab, selectTab, m.onFocusChanged { menuFocused = it.hasFocus }.autoHide(settings.autoHideMenu, menuFocused), menuFocus, org.imdtv.iptvtv.ui.visibleTabs(settings.recordingOn, settings.sportsTab))
+                                org.imdtv.iptvtv.ui.SideNav(tab, selectTab, m.onFocusChanged { menuFocused = it.hasFocus }.autoHide(settings.autoHideMenu, menuFocused), menuFocus, listOf(Tab.HOME) + org.imdtv.iptvtv.ui.visibleTabs(settings.recordingOn, settings.sportsTab))
                             }, full, menuFocus, pingMs, menuHidden = settings.autoHideMenu && !menuFocused)
                             ThemeId.CELESTIAL_Q -> org.imdtv.iptvtv.ui.celestialq.QLiveScreen(live, vod, qNav, full, app::open)
                             ThemeId.CELESTIAL_RETRO -> if (live.retroGuideOpen) RetroGuideScreen(live, full) else retroMenu(Tab.LIVE)
@@ -437,8 +438,8 @@ class MainActivity : ComponentActivity() {
                         }, onOpen = app::open)
                         Screen.MultiWatch -> MultiWatchHost()
                         is Screen.Player -> Unit // drawn over the screens, below
-                        // Home is the glass themes' own; another theme picked while on it goes to Live.
-                        Screen.Home -> if (glassBar) org.imdtv.iptvtv.ui.home.HomeScreen(live, vod, sportsVm, nav, full, app::open, onMultiWatch = app::openMultiWatch)
+                        // A theme without a Home page, picked while on it, goes to Live.
+                        Screen.Home -> if (settings.theme.hasHome) org.imdtv.iptvtv.ui.home.HomeScreen(live, vod, sportsVm, nav, full, app::open, onMultiWatch = app::openMultiWatch)
                             else androidx.compose.runtime.LaunchedEffect(Unit) { selectTab(Tab.LIVE) }
                     } }
                     }
@@ -450,10 +451,15 @@ class MainActivity : ComponentActivity() {
                     else if (friendSide) Box(Modifier.fillMaxSize().background(LocalTheme.current.colors.bg.first())) {
                         // Menu hidden until used: the page slides left into its space, and back when the menu is used (user, 15 Dec).
                         val friendStart by androidx.compose.animation.core.animateDpAsState(if (settings.autoHideMenu && !menuFocused) org.imdtv.iptvtv.ui.tvfriend.HIDDEN_START else 80.dp, org.imdtv.iptvtv.ui.tvfriend.FRIEND_SLIDE, label = "friendStart")
-                        Box(Modifier.padding(start = friendStart)) { screens(null) }
+                        // Left with nothing further left goes to the menu: hidden, it lies under the page, where focus search can't find it.
+                        val focus = androidx.compose.ui.platform.LocalFocusManager.current
+                        Box(Modifier.padding(start = friendStart).onKeyEvent { e ->
+                            if (e.key != Key.DirectionLeft || e.type != KeyEventType.KeyDown) false
+                            else { if (!focus.moveFocus(androidx.compose.ui.focus.FocusDirection.Left)) runCatching { menuFocus.requestFocus() }; true }
+                        }) { screens(null) }
                         org.imdtv.iptvtv.ui.tvfriend.FriendLogo(Modifier.autoHide(settings.autoHideMenu, menuFocused))
                         org.imdtv.iptvtv.ui.SideNav(tab, selectTab, Modifier.align(Alignment.CenterStart).padding(start = 28.dp).onFocusChanged { menuFocused = it.hasFocus }.autoHide(settings.autoHideMenu, menuFocused),
-                            menuFocus, org.imdtv.iptvtv.ui.visibleTabs(settings.recordingOn, settings.sportsTab))
+                            menuFocus, listOf(Tab.HOME) + org.imdtv.iptvtv.ui.visibleTabs(settings.recordingOn, settings.sportsTab))
                     } else screens(null)
                     // keyed: live → catch-up (Restart) swaps one Player for another here, and PlayerScreen's live-only state calls must not be reused
                     (top as? Screen.Player ?: leaving)?.let { p -> androidx.compose.runtime.key(p) {

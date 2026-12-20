@@ -75,7 +75,7 @@ fun rootBack(top: Screen, menuFocused: Boolean, hintShowing: Boolean, confirmExi
 fun startStack(hasProvider: Boolean, s: AppSettings, lastChannelExists: Boolean): List<Screen> = when {
     !hasProvider -> listOf(Screen.Setup())
     s.lastChannelOnStart && s.lastLiveChannelId != null && lastChannelExists -> listOf(Screen.Live, Screen.Player("", live = true))
-    s.theme == org.imdtv.iptvtv.data.settings.ThemeId.CELESTIAL_GLASS || s.theme == org.imdtv.iptvtv.data.settings.ThemeId.LIQUID_GLASS -> listOf(Screen.Home)
+    s.theme.hasHome -> listOf(Screen.Home)
     else -> listOf(Screen.Live)
 }
 

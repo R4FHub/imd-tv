@@ -150,7 +150,7 @@ fun XmbScreen(
         if (s.total > s.items.size) stringResource(R.string.vod_search_count_of, s.items.size, s.total) else "${s.total}"
     }
     val items: List<String> = when (x.column) {
-        XmbColumn.SETTINGS -> org.imdtv.iptvtv.ui.settings.settingsGroups(glass = false).map { androidx.compose.ui.res.stringResource(it.labelRes) }
+        XmbColumn.SETTINGS -> org.imdtv.iptvtv.ui.settings.settingsGroups(home = false).map { androidx.compose.ui.res.stringResource(it.labelRes) }
         XmbColumn.LIVE -> rail.orEmpty().map { it.entry.titleText() }
         XmbColumn.RECORDINGS -> recordings.map { r -> listOf(r.title, recordingStatus(app, r)).filter { it.isNotEmpty() }.joinToString(" · ") }
         XmbColumn.SEARCH -> listOf(if (query.isEmpty()) searchPlaceholder else searchLabel) + searchSections.mapIndexed { i, t ->
@@ -211,7 +211,7 @@ fun XmbScreen(
 
     val click = {
         when {
-            !inFolder && x.column == XmbColumn.SETTINGS -> org.imdtv.iptvtv.ui.settings.settingsGroups(glass = false).getOrNull(x.item)?.let(onSettings)
+            !inFolder && x.column == XmbColumn.SETTINGS -> org.imdtv.iptvtv.ui.settings.settingsGroups(home = false).getOrNull(x.item)?.let(onSettings)
             !inFolder && x.column == XmbColumn.RECORDINGS -> recordingMenu = recordings.getOrNull(x.item)
             !inFolder && x.column == XmbColumn.SEARCH && x.item == 0 -> { editing = true }
             onVodBar -> { editing = true }

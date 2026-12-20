@@ -15,6 +15,8 @@ enum class ThemeId(val label: String, @StringRes val labelRes: Int) {
     ;
     // shortcut: the 1.2 themes, hard-coded; empty it (or swap in the next release's) when they're no longer new.
     val isNew get() = this == TV_FRIEND || this == TELETEXT || this == CELESTIAL_Q
+    /** Has a Home page, and opens on it. */
+    val hasHome get() = this == CELESTIAL_GLASS || this == LIQUID_GLASS || this == TV_FRIEND
 }
 
 /** A stored theme name this build doesn't know (old SKY_GLASS/MIDNIGHT…, or a newer build's theme) reads as the default. */
