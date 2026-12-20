@@ -59,8 +59,26 @@ import org.imdtv.iptvtv.data.repo.GuideProgramme
 import org.imdtv.iptvtv.ui.clockTime
 import org.imdtv.iptvtv.ui.duration
 
+private val kept = ArrayDeque<Pair<List<Any>, java.lang.ref.SoftReference<List<ImageBitmap>>>>()
+
+/** [make]'s pictures, kept for the next time the same [key] is asked for: drawing the gradients again froze the guide for
+ *  about half a second on each return from full screen (Thomson, 20 Dec). Main thread only; never draw on the result. */
+internal fun keptBitmaps(key: List<Any>, make: () -> List<ImageBitmap>): List<ImageBitmap> {
+    val old = kept.firstOrNull { it.first == key }
+    val made = old?.second?.get() ?: make()
+    kept.remove(old)
+    kept.addFirst(key to java.lang.ref.SoftReference(made))
+    while (kept.size > KEPT) kept.removeLast()
+    return made
+}
+private const val KEPT = 3 // a full-screen one is 8 MB
+
 /** Draws the guide background as it appears at [origin] of a [screen]-sized backdrop, into a bitmap of [size]. */
-internal fun backgroundBitmap(colors: ThemeColors, density: androidx.compose.ui.unit.Density, size: Size, origin: Offset, screenSize: Size): ImageBitmap {
+internal fun backgroundBitmap(colors: ThemeColors, density: androidx.compose.ui.unit.Density, size: Size, origin: Offset, screenSize: Size): ImageBitmap =
+    if (origin != Offset.Zero) drawBackground(colors, density, size, origin, screenSize)
+    else keptBitmaps(listOf("background", colors, size, screenSize)) { listOf(drawBackground(colors, density, size, origin, screenSize)) }[0]
+
+private fun drawBackground(colors: ThemeColors, density: androidx.compose.ui.unit.Density, size: Size, origin: Offset, screenSize: Size): ImageBitmap {
     val screen = if (screenSize.width > 0f && screenSize.height > 0f) screenSize else size // not measured yet on the first frame
     val img = ImageBitmap(size.width.toInt().coerceAtLeast(1), size.height.toInt().coerceAtLeast(1))
     CanvasDrawScope().draw(density, androidx.compose.ui.unit.LayoutDirection.Ltr, androidx.compose.ui.graphics.Canvas(img), size) {
@@ -118,16 +136,20 @@ fun Preview(vm: LiveViewModel, visible: Boolean, screen: Size, modifier: Modifie
             onDrawBehind { drawImage(corners) }
         }.border(1.dp, Brush.linearGradient(listOf(Color(0xB3FFFFFF), Color(0x26FFFFFF))), RoundedCornerShape(16.dp)))
         if (edge == PreviewEdge.FADE) Box(Modifier.fillMaxSize().drawWithCache {
-            val bg = backgroundBitmap(colors, this, size, origin, screen)
-            val left = ImageBitmap(size.width.toInt(), size.height.toInt())
-            CanvasDrawScope().draw(this, layoutDirection, androidx.compose.ui.graphics.Canvas(left), size) {
-                drawImage(bg)
-                drawRect(Brush.horizontalGradient(0f to Color.Black, .45f to Color.Transparent), blendMode = BlendMode.DstIn)
-            }
-            val bottom = ImageBitmap(size.width.toInt(), size.height.toInt())
-            CanvasDrawScope().draw(this, layoutDirection, androidx.compose.ui.graphics.Canvas(bottom), size) {
-                drawImage(bg)
-                drawRect(Brush.verticalGradient(.6f to Color.Transparent, 1f to Color.Black), blendMode = BlendMode.DstIn)
+            if (screen == Size.Zero) return@drawWithCache onDrawBehind {} // not measured yet: it would all be drawn twice
+            val (left, bottom) = keptBitmaps(listOf("fade", colors, size, origin, screen)) {
+                val bg = drawBackground(colors, this, size, origin, screen)
+                val left = ImageBitmap(size.width.toInt(), size.height.toInt())
+                CanvasDrawScope().draw(this, layoutDirection, androidx.compose.ui.graphics.Canvas(left), size) {
+                    drawImage(bg)
+                    drawRect(Brush.horizontalGradient(0f to Color.Black, .45f to Color.Transparent), blendMode = BlendMode.DstIn)
+                }
+                val bottom = ImageBitmap(size.width.toInt(), size.height.toInt())
+                CanvasDrawScope().draw(this, layoutDirection, androidx.compose.ui.graphics.Canvas(bottom), size) {
+                    drawImage(bg)
+                    drawRect(Brush.verticalGradient(.6f to Color.Transparent, 1f to Color.Black), blendMode = BlendMode.DstIn)
+                }
+                listOf(left, bottom)
             }
             onDrawBehind { drawImage(left); drawImage(bottom) }
         })
