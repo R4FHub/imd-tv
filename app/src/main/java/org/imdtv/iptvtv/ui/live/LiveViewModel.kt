@@ -196,8 +196,7 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
             if (provider.value == null) return@mapLatest emptyMap()
             // In the past, Left needs the programme before the window too.
             val from = minOf(w, System.currentTimeMillis()) - if (past) 6 * 3_600_000L else 0
-            // By playlist: Favourites hold other playlists' channels too, each with its own guide sources.
-            ch.groupBy { it.providerId }.map { (p, list) -> guide.programmes(p, list, from, w + WINDOW) }.fold(emptyMap<Long, List<GuideProgramme>>()) { a, b -> a + b }
+            guide.programmes(ch, from, w + WINDOW)
         }
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
 
@@ -401,7 +400,7 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
 
     /** [ch]'s programmes over the guide window, for a hero showing a channel outside the listed category (#186). */
     suspend fun windowProgrammes(ch: ChannelEntity): List<org.imdtv.iptvtv.data.repo.GuideProgramme> =
-        guide.programmes(ch.providerId, listOf(ch), minOf(windowStart.value, System.currentTimeMillis()), windowStart.value + WINDOW)[ch.id].orEmpty()
+        guide.programmes(listOf(ch), minOf(windowStart.value, System.currentTimeMillis()), windowStart.value + WINDOW)[ch.id].orEmpty()
 
     // --- Catch-up (Xtream) ---
 
@@ -409,7 +408,7 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
     suspend fun catchUpProgrammes(ch: ChannelEntity): List<org.imdtv.iptvtv.data.repo.GuideProgramme> {
         val days = ch.archiveDays?.takeIf { org.imdtv.iptvtv.ui.catchUpOn } ?: return emptyList()
         val now = System.currentTimeMillis()
-        return guide.programmes(ch.providerId, listOf(ch), now - days * 86_400_000L, now)[ch.id].orEmpty()
+        return guide.programmes(listOf(ch), now - days * 86_400_000L, now)[ch.id].orEmpty()
             .filter { it.start <= now }.sortedByDescending { it.start }
     }
 
@@ -435,7 +434,7 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
     fun jumpBack(ch: ChannelEntity, fromStart: Boolean = false) {
         viewModelScope.launch {
             val now = System.currentTimeMillis()
-            val p = guide.programmes(ch.providerId, listOf(ch), now, now + 1)[ch.id].orEmpty().firstOrNull { it.start <= now && now < it.stop } ?: return@launch
+            val p = guide.programmes(listOf(ch), now, now + 1)[ch.id].orEmpty().firstOrNull { it.start <= now && now < it.stop } ?: return@launch
             playCatchUp(ch, p, if (fromStart) 0 else (now - 30_000 - p.start).coerceAtLeast(0))
         }
     }
@@ -446,7 +445,7 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
             previewed.value?.takeIf { it.hasCatchUp }?.let { ch ->
                 viewModelScope.launch {
                     val at = System.currentTimeMillis() - behind - 30_000
-                    catchUpTarget(guide.programmes(ch.providerId, listOf(ch), at, at + 1)[ch.id].orEmpty(), at)?.let { (p, off) -> playCatchUp(ch, p, off) }
+                    catchUpTarget(guide.programmes(listOf(ch), at, at + 1)[ch.id].orEmpty(), at)?.let { (p, off) -> playCatchUp(ch, p, off) }
                 }
             }
         }
@@ -467,7 +466,7 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
         return s.parentalLocked(ch.parentalLock || ch.categoryId?.let { c.db.categoryDao().get(it) }?.parentalLock == true, on?.ageRating)
     }
     private suspend fun onNow(ch: ChannelEntity): GuideProgramme? = System.currentTimeMillis().let { now ->
-        guide.programmes(ch.providerId, listOf(ch), now, now + 1)[ch.id].orEmpty().firstOrNull { it.start <= now && now < it.stop }
+        guide.programmes(listOf(ch), now, now + 1)[ch.id].orEmpty().firstOrNull { it.start <= now && now < it.stop }
     }
     /** The channel and programme start last let through: a new programme on the same channel is checked again. */
     private var allowedOn: Pair<Long, Long?>? = null
@@ -577,7 +576,7 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
     /** Now and next for the overlay's Recents cards, which may be outside the selected category. */
     val recentProgrammes: StateFlow<Map<Long, List<GuideProgramme>>> =
         combine(recents, now, c.db.epgDao().observeGuideVersion()) { r, n, _ -> r to n }
-            .mapLatest { (r, n) -> provider.value?.let { guide.programmes(it.id, r, n, n + 12 * 3_600_000L) }.orEmpty() } // now and next
+            .mapLatest { (r, n) -> guide.programmes(r, n, n + 12 * 3_600_000L) } // now and next
             .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
 
     /** Home: the favourite live channels of the active playlist. */
@@ -591,13 +590,13 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
     /** What's on now on [homeSportChannels] (a minute's window: 300 channels' 12 hours took ~2.5 s); null until first worked out. */
     val homeSportNow: StateFlow<Map<Long, List<GuideProgramme>>?> =
         combine(homeSportChannels, now, c.db.epgDao().observeGuideVersion()) { l, n, _ -> l to n }
-            .mapLatest { (list, n) -> provider.value?.let { guide.programmes(it.id, list, n, n + 60_000L) }.orEmpty() }
+            .mapLatest { (list, n) -> guide.programmes(list, n, n + 60_000L) }
             .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     /** Home: now and next for its favourite and recent channels, refreshed with the guide. */
     val homeProgrammes: StateFlow<Map<Long, List<GuideProgramme>>> =
         combine(recents, favouriteChannels, now, c.db.epgDao().observeGuideVersion()) { r, f, n, _ -> (f + r).distinctBy { it.id } to n }
-            .mapLatest { (list, n) -> provider.value?.let { guide.programmes(it.id, list, n, n + 12 * 3_600_000L) }.orEmpty()
+            .mapLatest { (list, n) -> guide.programmes(list, n, n + 12 * 3_600_000L)
                 // For Send logs: whether the guide gives Home's cards pictures (user, 18 Dec: none showed).
                 .also { m -> m.values.mapNotNull { l -> l.firstOrNull { it.start <= n && n < it.stop } }.let { on -> android.util.Log.i("Home", "${list.size} channels, ${on.size} on now, ${on.count { it.icon != null }} with a picture") } } }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
@@ -608,7 +607,7 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
     /** Now and next for [list] (Multi-Watch's tiles and panel). */
     suspend fun programmesNow(list: List<ChannelEntity>): Map<Long, List<GuideProgramme>> {
         val n = System.currentTimeMillis()
-        return provider.value?.let { guide.programmes(it.id, list, n, n + 12 * 3_600_000L) }.orEmpty()
+        return guide.programmes(list, n, n + 12 * 3_600_000L)
     }
 
     /** Home: the card opened last, so Back lands on it (as Celestial Q's [qHomeKey]). */
@@ -887,7 +886,7 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
     /** Now and the next programmes (up to 8, next 24 h) for "Record a later programme…". */
     suspend fun upcoming(ch: ChannelEntity): List<GuideProgramme> {
         val t = System.currentTimeMillis()
-        return guide.programmes(ch.providerId, listOf(ch), t, t + 24 * 3_600_000L)[ch.id].orEmpty().take(8)
+        return guide.programmes(listOf(ch), t, t + 24 * 3_600_000L)[ch.id].orEmpty().take(8)
     }
 
     fun recordNow(ch: ChannelEntity) {

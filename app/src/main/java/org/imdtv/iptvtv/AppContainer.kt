@@ -217,7 +217,7 @@ class AppContainer(context: Context) {
                 search.guide(r.providerId, strip(r.providerId), r.text, System.currentTimeMillis(), cap = 5_000) { id, cat ->
                     (r.anyChannel || id == r.channelId) && (cats.isEmpty() || cat in cats) }
             },
-            programmes = { ch, from, to -> guide.programmes(ch.providerId, listOf(ch), from, to)[ch.id].orEmpty() },
+            programmes = { ch, from, to -> guide.programmes(listOf(ch), from, to)[ch.id].orEmpty() },
             nameOf = { ch -> ch.displayName(strip(ch.providerId)) })
     }
 

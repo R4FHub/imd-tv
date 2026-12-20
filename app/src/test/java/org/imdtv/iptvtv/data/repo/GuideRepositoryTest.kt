@@ -45,7 +45,7 @@ class GuideRepositoryTest {
         prog(s, "x", 120, 180, "Next")
         prog(s, "x", 300, 360, "Later")
 
-        val rows = GuideRepository(db).programmes(p, listOf(a, b), from = 60 * min, to = 240 * min)
+        val rows = GuideRepository(db).programmes(listOf(a, b), from = 60 * min, to = 240 * min)
 
         assertEquals(listOf("Now", "Next"), rows[a.id]!!.map { it.title })
         assertEquals(emptyList<GuideProgramme>(), rows[b.id] ?: emptyList<GuideProgramme>())
@@ -59,10 +59,28 @@ class GuideRepositoryTest {
         db.epgDao().upsertLinks(listOf(EpgLinkEntity(a.id, s, "x", manual = false), EpgLinkEntity(b.id, s, "x", manual = false)))
         prog(s, "x", 600, 660, "Show")
 
-        val rows = GuideRepository(db).programmes(p, listOf(a, b), from = 0, to = 2000 * min)
+        val rows = GuideRepository(db).programmes(listOf(a, b), from = 0, to = 2000 * min)
 
         assertEquals(630 * min, rows[a.id]!!.single().start)
         assertEquals(540 * min, rows[b.id]!!.single().start)
         assertEquals(600 * min, rows[b.id]!!.single().stop)
+    }
+
+    @Test
+    fun anotherPlaylistsChannelUsesItsOwnGuide() = runTest { // Home's favourites, Multi-Watch: channels of several playlists in one list
+        val other = db.insertTestProvider()
+        val s = db.epgDao().insertSource(EpgSourceEntity(providerId = p, url = "u", priority = 0))
+        val s2 = db.epgDao().insertSource(EpgSourceEntity(providerId = other, url = "u2", priority = 0))
+        val a = channel("a")
+        db.channelDao().upsert(listOf(a.copy(id = 0, providerId = other, remoteId = "o")))
+        val o = db.channelDao().byProvider(other).single()
+        db.epgDao().upsertLinks(listOf(EpgLinkEntity(a.id, s, "x", manual = false), EpgLinkEntity(o.id, s2, "y", manual = false)))
+        prog(s, "x", 0, 60, "Mine")
+        prog(s2, "y", 0, 60, "Theirs")
+
+        val rows = GuideRepository(db).programmes(listOf(a, o), from = 0, to = 60 * min)
+
+        assertEquals("Mine", rows[a.id]?.single()?.title)
+        assertEquals("Theirs", rows[o.id]?.single()?.title)
     }
 }

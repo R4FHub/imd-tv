@@ -44,9 +44,10 @@ class GuideRepository(private val db: AppDatabase,
                       /** A channel without guide data shown with its name as the programme, or null for none. */
                       private val nameGuide: suspend (ChannelEntity) -> String? = { null }) {
     /** Programmes overlapping [from, to) per channel id, in start order. Unlinked channels are absent. */
-    suspend fun programmes(providerId: Long, channels: List<ChannelEntity>, from: Long, to: Long): Map<Long, List<GuideProgramme>> {
+    suspend fun programmes(channels: List<ChannelEntity>, from: Long, to: Long): Map<Long, List<GuideProgramme>> {
         val links = channels.map { it.id }.chunked(SQL_CHUNK).flatMap { db.epgDao().linksFor(it) }.associateBy { it.channelId }
-        val sources = db.epgDao().sources(providerId).associateBy { it.id }
+        // Each channel's own playlist: Favourites hold other playlists' channels too.
+        val sources = channels.map { it.providerId }.distinct().flatMap { db.epgDao().sources(it) }.associateBy { it.id }
         val offsets = channels.mapNotNull { c ->
             val l = links[c.id] ?: return@mapNotNull null
             val s = sources[l.sourceId] ?: return@mapNotNull null
