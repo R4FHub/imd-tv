@@ -16,6 +16,9 @@ class UpdaterTest {
         assertFalse(isNewer("v0.1", "0.1.0"))
         assertFalse(isNewer("v0.0.9", "0.1.0"))
         assertFalse(isNewer("v0.2.0-beta", "0.2.0"))
+        assertTrue(isNewer("v1.3.0", "1.3.0-beta1"))
+        assertFalse(isNewer("v1.2.1", "1.3.0-beta1"))
+        assertFalse(isNewer("v1.3.0-beta1", "1.3.0-beta1"))
     }
 
     @Test fun notes() {

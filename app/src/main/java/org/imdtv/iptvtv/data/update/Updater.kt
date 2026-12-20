@@ -46,7 +46,7 @@ fun isNewer(tag: String, current: String): Boolean {
         val x = a.getOrElse(i) { 0 }; val y = b.getOrElse(i) { 0 }
         if (x != y) return x > y
     }
-    return false
+    return '-' in current && '-' !in tag // a beta ("1.3.0-beta1") is offered the finished 1.3.0
 }
 
 /**
