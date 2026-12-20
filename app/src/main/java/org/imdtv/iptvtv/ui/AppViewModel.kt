@@ -208,7 +208,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** A finished (or stopped) recording, from where it was left. */
     fun playRecording(r: org.imdtv.iptvtv.recording.RecordingEntity) {
         val location = r.location ?: return
-        player.playRecording(location, r.positionMs)
+        if (r.serverId == null) player.playRecording(location, r.positionMs)
+        else viewModelScope.launch { player.playRecording(location, r.positionMs, org.imdtv.iptvtv.recording.recordingHeaders(r, c.db.providerDao().get(r.providerId)?.password)) }
         push(Screen.Player(r.title, live = false, recordingId = r.id))
     }
 

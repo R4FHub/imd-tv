@@ -104,7 +104,7 @@ fun recordingReason(context: Context, reason: String): String {
 /** The row last focused, kept across the screen being rebuilt (full-screen playback and back). */
 private var lastRow: Long? = null
 
-private fun RecordingEntity.playable() = location != null && (status == RecStatus.DONE || status == RecStatus.STOPPED)
+internal fun RecordingEntity.playable() = location != null && (status == RecStatus.DONE || status == RecStatus.STOPPED)
 
 /** What a recording's menu offers: [all] = every action (Gamestation's OK), else the hold-OK menu. */
 @Composable

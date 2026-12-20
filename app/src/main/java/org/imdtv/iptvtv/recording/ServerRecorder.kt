@@ -19,6 +19,10 @@ class ServerRecordError(override val resId: Int, override val args: List<Any> = 
  * Recordings of a keyed Dispatcharr playlist's channels are made by the Dispatcharr server. Each one is mirrored in a
  * [RecordingEntity] with [RecordingEntity.serverId], which nothing local records, arms or counts.
  */
+/** What playing [r] sends: a server recording's file needs the playlist's API key. */
+fun recordingHeaders(r: RecordingEntity, key: String?): Map<String, String> =
+    if (r.serverId != null && !key.isNullOrBlank()) mapOf("X-API-Key" to key) else emptyMap()
+
 /** A Dispatcharr recording's status (custom_properties.status) here, with the reason shown; null = cancelled, treat as gone. */
 fun serverStatus(s: String?, end: Long, now: Long): Pair<RecStatus, Int?>? = when (s) {
     null, "scheduled" -> (if (end > now) RecStatus.SCHEDULED else RecStatus.MISSED) to null

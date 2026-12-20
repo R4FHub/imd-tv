@@ -821,7 +821,11 @@ class PlayerManager(private val context: Context) {
     var smbSettings: () -> org.imdtv.iptvtv.recording.SmbSettings = { org.imdtv.iptvtv.recording.SmbSettings("", "", "", "", "") }
 
     /** A recording (file path or smb://) from [startMs]; no guard: it uses no provider connection. */
-    fun playRecording(location: String, startMs: Long) {
+    /** The server recording playing ([url], its headers), so a reload sends them again. */
+    private var serverRecording: Pair<String, Map<String, String>>? = null
+
+    /** A recording: a file here, on the SMB share, or (with [headers]) a Dispatcharr server's http(s) file. */
+    fun playRecording(location: String, startMs: Long, headers: Map<String, String> = emptyMap()) {
         fallback = null; clipMs = 0; channelDelayMs = null
         handler.removeCallbacks(retry)
         resolving?.cancel()
@@ -837,16 +841,25 @@ class PlayerManager(private val context: Context) {
         closeShift()
         resetFormats()
         val smb = location.startsWith("smb://")
-        val factory: androidx.media3.datasource.DataSource.Factory =
-            if (smb) androidx.media3.datasource.DataSource.Factory { org.imdtv.iptvtv.recording.SmbDataSource(smbSettings) } else DefaultDataSource.Factory(context)
-        val uri = if (smb) android.net.Uri.parse(location) else android.net.Uri.fromFile(java.io.File(location))
+        val web = location.startsWith("http://") || location.startsWith("https://")
+        serverRecording = if (web) location to headers else null
+        val factory: androidx.media3.datasource.DataSource.Factory = when {
+            smb -> androidx.media3.datasource.DataSource.Factory { org.imdtv.iptvtv.recording.SmbDataSource(smbSettings) }
+            // No redirects across http/https; the key header is never put in the URL.
+            // shortcut: a same-protocol redirect to another host would still carry the key (Dispatcharr serves the file itself); upgrade to an OkHttp data source with redirects off if it ever redirects.
+            web -> androidx.media3.datasource.DefaultHttpDataSource.Factory().setDefaultRequestProperties(headers).setAllowCrossProtocolRedirects(false)
+            else -> DefaultDataSource.Factory(context)
+        }
+        val uri = if (smb || web) android.net.Uri.parse(location) else android.net.Uri.fromFile(java.io.File(location))
         player.setMediaSource(androidx.media3.exoplayer.source.ProgressiveMediaSource.Factory(factory).createMediaSource(MediaItem.fromUri(uri)))
         player.prepare()
         if (startMs > 0) player.seekTo(startMs)
     }
 
     private fun reload(u: String, userAgent: String?, login: Login?, vod: Boolean, drm: Drm?, positionMs: Long?) {
-        if (org.imdtv.iptvtv.recording.isRecordingLocation(u)) playRecording(u, positionMs ?: 0)
+        val server = serverRecording?.takeIf { it.first == u }
+        if (server != null) playRecording(u, positionMs ?: 0, server.second)
+        else if (org.imdtv.iptvtv.recording.isRecordingLocation(u)) playRecording(u, positionMs ?: 0)
         else play(u, userAgent, login, vod, drm, startMs = positionMs ?: 0)
     }
 
