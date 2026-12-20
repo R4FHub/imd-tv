@@ -45,7 +45,8 @@ class ServerRecorderTest {
     private val base get() = server.url("/").toString().trimEnd('/')
     private fun ok(body: String) = server.enqueue(MockResponse().setBody(body))
     private fun code(c: Int) = server.enqueue(MockResponse().setResponseCode(c))
-    private val recorder by lazy { ServerRecorder(db) { p -> p.password?.let { DispatcharrApi(p.url, it, OkHttpClient(), Json { ignoreUnknownKeys = true }) } } }
+    private val recorder by lazy { ServerRecorder(db, { p -> p.password?.let { DispatcharrApi(p.url, it, OkHttpClient(), Json { ignoreUnknownKeys = true }) } },
+        androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()::getString) }
 
     private fun TestScope.repo() = RecordingRepository(db, settings = { AppSettings(recordingOn = true) }, arm = { armed += it.id }, disarm = {},
         limitOf = { null }, storedLimit = { null }, activeProviderId = { null }, startService = { started += it }, stopService = {}, stopPlayer = {},
@@ -123,12 +124,88 @@ class ServerRecorderTest {
     @Test fun seriesPickMakesServerRule() = runTest {
         val r = repo(); val ch = channel()
         val rules = RecordRules(db, r, recordingOn = { true }, airings = { emptyList() }, programmes = { _, _, _ -> emptyList() }, nameOf = { it.name })
-        ok("""[{"id":12,"uuid":"abc-uuid"}]"""); ok("{}"); ok("{}")
+        ok("""[{"id":12,"uuid":"abc-uuid"}]"""); ok("{}"); ok("{}"); ok("[]") // the last: the sync after the rule
         rules.save(RecordRuleEntity(providerId = ch.providerId, text = "Match", keyword = false, channelId = ch.id, anyChannel = false))
         server.takeRequest()
         assertEquals("/api/channels/series-rules/", server.takeRequest().path)
         assertEquals("/api/channels/series-rules/evaluate/", server.takeRequest().path)
         assertTrue(db.recordRuleDao().all().single().server)
         assertTrue(rows().isEmpty() && armed.isEmpty())
+    }
+
+    // ---- Mirror sync (Task 5) ----
+    private fun rec(id: Int, channel: Int, status: String?, start: Long = now + 60 * MIN) =
+        """{"id":$id,"channel":$channel,"start_time":"${java.time.Instant.ofEpochMilli(start)}","end_time":"${java.time.Instant.ofEpochMilli(start + 30 * MIN)}",
+            "custom_properties":{${status?.let { "\"status\":\"$it\"," } ?: ""}"program":{"title":"Match","description":"Final"}}}"""
+    private suspend fun provider() = db.providerDao().all().single()
+
+    @Test fun statusMapping() {
+        val t = 1000L
+        assertEquals(RecStatus.SCHEDULED to null, serverStatus(null, t + 1, t))
+        assertEquals(RecStatus.SCHEDULED to null, serverStatus("scheduled", t + 1, t))
+        assertEquals(RecStatus.RECORDING to null, serverStatus("recording", t + 1, t))
+        assertEquals(RecStatus.DONE to null, serverStatus("completed", t - 1, t))
+        assertEquals(RecStatus.STOPPED to org.imdtv.iptvtv.R.string.dis_stopped_server, serverStatus("interrupted", t - 1, t))
+        assertEquals(RecStatus.FAILED to org.imdtv.iptvtv.R.string.dis_failed_server, serverStatus("error", t - 1, t))
+        assertEquals(RecStatus.SKIPPED to null, serverStatus("skipped", t + 1, t))
+        assertNull(serverStatus("cancelled", t + 1, t))
+    }
+
+    @Test fun syncAddsServerMadeRecordings() = runTest {
+        channel()
+        ok("[${rec(7, 99, "completed", now - 120 * MIN)}]"); ok("""[{"id":12,"uuid":"abc-uuid"}]""")
+        recorder.sync(provider())
+        val row = rows().single()
+        assertEquals(7, row.serverId); assertNull(row.channelId); assertEquals(RecStatus.DONE, row.status)
+        assertEquals("Match", row.title); assertEquals("$base/api/channels/recordings/7/file/", row.location)
+    }
+
+    @Test fun syncMatchesItsChannel() = runTest {
+        val ch = channel()
+        ok("[${rec(7, 12, "scheduled")}]"); ok("""[{"id":12,"uuid":"abc-uuid"}]""")
+        recorder.sync(provider())
+        rows().single().let { assertEquals(ch.id, it.channelId); assertEquals("News 24", it.channelName) }
+    }
+
+    @Test fun syncUpdatesStatus() = runTest {
+        channel()
+        ok("[${rec(7, 12, "scheduled")}]"); ok("""[{"id":12,"uuid":"abc-uuid"}]""")
+        recorder.sync(provider())
+        ok("[${rec(7, 12, "recording")}]")
+        recorder.sync(provider())
+        assertEquals(RecStatus.RECORDING, rows().single().status)
+    }
+
+    @Test fun goneRecordingIsMarked() = runTest {
+        channel()
+        ok("[${rec(7, 12, "completed", now - 120 * MIN)}]"); ok("""[{"id":12,"uuid":"abc-uuid"}]""")
+        recorder.sync(provider())
+        ok("[]")
+        recorder.sync(provider())
+        rows().single().let {
+            assertEquals(RecStatus.STOPPED, it.status); assertNull(it.location)
+            assertEquals("That recording is no longer on the server", it.statusReason)
+        }
+    }
+
+    @Test fun unreachableServerKeepsMirrors() = runTest {
+        channel()
+        ok("[${rec(7, 12, "scheduled")}]"); ok("""[{"id":12,"uuid":"abc-uuid"}]""")
+        recorder.sync(provider())
+        val before = rows()
+        server.shutdown()
+        recorder.sync(provider())
+        assertEquals(before, rows())
+    }
+
+    @Test fun removingTheKeyDropsMirrors() = runTest {
+        channel()
+        ok("[${rec(7, 12, "scheduled")}]"); ok("""[{"id":12,"uuid":"abc-uuid"}]""")
+        recorder.sync(provider())
+        val p = provider().copy(password = null)
+        db.providerDao().update(p)
+        val calls = server.requestCount
+        recorder.sync(p)
+        assertTrue(rows().isEmpty()); assertEquals(calls, server.requestCount)
     }
 }

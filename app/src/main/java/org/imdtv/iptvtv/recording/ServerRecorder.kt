@@ -19,7 +19,20 @@ class ServerRecordError(override val resId: Int, override val args: List<Any> = 
  * Recordings of a keyed Dispatcharr playlist's channels are made by the Dispatcharr server. Each one is mirrored in a
  * [RecordingEntity] with [RecordingEntity.serverId], which nothing local records, arms or counts.
  */
-class ServerRecorder(private val db: AppDatabase, private val apiFor: (ProviderEntity) -> DispatcharrApi?) {
+/** A Dispatcharr recording's status (custom_properties.status) here, with the reason shown; null = cancelled, treat as gone. */
+fun serverStatus(s: String?, end: Long, now: Long): Pair<RecStatus, Int?>? = when (s) {
+    null, "scheduled" -> (if (end > now) RecStatus.SCHEDULED else RecStatus.MISSED) to null
+    "recording" -> RecStatus.RECORDING to null
+    "completed" -> RecStatus.DONE to null
+    "interrupted" -> RecStatus.STOPPED to R.string.dis_stopped_server
+    "error" -> RecStatus.FAILED to R.string.dis_failed_server
+    "skipped" -> RecStatus.SKIPPED to null
+    "cancelled" -> null
+    else -> (if (end > now) RecStatus.SCHEDULED else RecStatus.DONE) to null
+}
+
+class ServerRecorder(private val db: AppDatabase, private val apiFor: (ProviderEntity) -> DispatcharrApi?,
+                     private val text: (Int) -> String = { "" }, private val now: () -> Long = System::currentTimeMillis) {
     private val dao = db.recordingDao()
     /** A key the server refused, or a user without recording rights, by playlist: its channels record on the box. Memory only. */
     private val refused = ConcurrentHashMap<Long, DispatcharrAccess>()
@@ -57,7 +70,7 @@ class ServerRecorder(private val db: AppDatabase, private val apiFor: (ProviderE
         val p = keyed(ch.providerId)?.takeIf { !refused.containsKey(it.id) } ?: return null
         return onServer(p) { api ->
             val id = api.record(channelId(p, api, ch), row.scheduledStart, row.scheduledEnd)
-            val started = row.scheduledStart <= System.currentTimeMillis()
+            val started = row.scheduledStart <= now()
             row.copy(serverId = id, location = api.fileUrl(id), status = if (started) RecStatus.RECORDING else RecStatus.SCHEDULED,
                 actualStart = if (started) row.scheduledStart else null).let { it.copy(id = dao.insert(it)) }
         }
@@ -73,6 +86,44 @@ class ServerRecorder(private val db: AppDatabase, private val apiFor: (ProviderE
         val p = keyed(rule.providerId) ?: return
         val ch = rule.channelId?.let { db.channelDao().get(it) } ?: return
         onServer(p) { it.removeSeriesRule(ch.tvgId.orEmpty(), rule.text) }
+    }
+
+    /** Every Dispatcharr playlist's mirrors made again from its server; those of deleted playlists go. */
+    suspend fun syncAll() {
+        dao.dropOrphanServerRows()
+        db.providerDao().all().filter { it.type == ProviderType.DISPATCHARR }.forEach { runCatching { sync(it) } }
+    }
+
+    /**
+     * [p]'s mirrors made to match its server's recordings, including ones made in Dispatcharr's own page. No key: they go
+     * (nothing is deleted on the server). The server out of reach: they stay as they were.
+     */
+    suspend fun sync(p: ProviderEntity) {
+        val mine = dao.serverRows(p.id)
+        val api = p.takeIf { it.type == ProviderType.DISPATCHARR && !it.password.isNullOrBlank() }?.let(apiFor)
+        if (api == null) { mine.forEach { dao.delete(it.id) }; return }
+        val listed = try { api.recordings() } catch (e: IOException) { return }
+        val uuidOf = try { (ids[p.id] ?: api.channelIds().also { ids[p.id] = it }).entries.associate { it.value to it.key } } catch (e: IOException) { emptyMap() }
+        val channels = db.channelDao().byProvider(p.id).associateBy { it.streamUrl.trimEnd('/').substringAfterLast('/') }
+        val byId = mine.associateBy { it.serverId }
+        val t = now()
+        val kept = HashSet<Int>()
+        for (s in listed) {
+            val (status, reason) = serverStatus(s.status, s.end, t) ?: continue
+            kept += s.id
+            val old = byId[s.id]
+            val ch = uuidOf[s.channelId]?.let(channels::get)
+            val row = (old ?: RecordingEntity(providerId = p.id, channelId = ch?.id, channelName = ch?.customName ?: ch?.name ?: s.channelName ?: "Dispatcharr",
+                channelLogo = ch?.customLogo ?: ch?.logo, title = s.title ?: "Recording", description = s.description,
+                scheduledStart = s.start, scheduledEnd = s.end, programmeStart = null, serverId = s.id))
+                .copy(scheduledStart = s.start, scheduledEnd = s.end, status = status, statusReason = reason?.let(text), location = api.fileUrl(s.id),
+                    actualStart = if (status == RecStatus.SCHEDULED) null else old?.actualStart ?: s.start)
+            if (old == null) dao.insert(row) else if (row != old) dao.update(row)
+        }
+        val gone = text(R.string.dis_gone)
+        mine.filter { it.serverId !in kept && it.statusReason != gone }.forEach {
+            dao.update(it.copy(status = RecStatus.STOPPED, statusReason = gone, location = null))
+        }
     }
 
     /** Cancel or delete: gone on the server, then here. A failed call keeps the row and says why (thrown). */

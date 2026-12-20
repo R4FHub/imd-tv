@@ -62,6 +62,7 @@ interface RecordingDao {
     /** The box's own recordings only (server mirrors are left out): every local recording path reads this. */
     @Query("SELECT * FROM recording WHERE status IN (:s) AND serverId IS NULL") suspend fun withStatus(vararg s: RecStatus): List<RecordingEntity>
     @Query("SELECT * FROM recording WHERE providerId = :providerId AND serverId IS NOT NULL") suspend fun serverRows(providerId: Long): List<RecordingEntity>
+    @Query("DELETE FROM recording WHERE serverId IS NOT NULL AND providerId NOT IN (SELECT id FROM provider)") suspend fun dropOrphanServerRows()
     @Query("SELECT * FROM recording WHERE channelId = :channelId AND status IN (:statuses) ORDER BY scheduledStart")
     suspend fun onChannel(channelId: Long, statuses: List<RecStatus>): List<RecordingEntity>
     @Query("UPDATE recording SET positionMs = :ms WHERE id = :id") suspend fun setPosition(id: Long, ms: Long)

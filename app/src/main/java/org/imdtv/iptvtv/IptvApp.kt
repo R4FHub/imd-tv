@@ -28,6 +28,7 @@ class IptvApp : Application(), coil.ImageLoaderFactory {
             runCatching { container.recordingScheduler.rearm { container.recordings.running.value.keys } }
                 .onFailure { android.util.Log.e("IptvApp", "Setting recording alarms failed", it) }
             runCatching { container.recordRules.apply() }.onFailure { android.util.Log.e("IptvApp", "Recording rules failed", it) }
+            runCatching { container.recordings.server?.syncAll() }.onFailure { android.util.Log.e("IptvApp", "Dispatcharr recordings failed", it) }
         }
     }
 

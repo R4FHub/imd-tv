@@ -132,7 +132,10 @@ class RecordRules(
         }
         apply()
         val id = r.id.takeIf { it != 0L } ?: dao.all().last().id
-        val n = db.recordingDao().withStatus(RecStatus.SCHEDULED).count { it.ruleId == id }
+        val n = if (r.server) {
+            db.providerDao().get(r.providerId)?.let { runCatching { server?.sync(it) } }
+            db.recordingDao().serverRows(r.providerId).count { it.status == RecStatus.SCHEDULED && norm(it.title) == norm(r.text) }
+        } else db.recordingDao().withStatus(RecStatus.SCHEDULED).count { it.ruleId == id }
         recordings.prompt.value = Prompt.Notice("${r.text}: $n scheduled", res = org.imdtv.iptvtv.R.string.vod_rule_saved, args = listOf(r.text, n))
     }
 

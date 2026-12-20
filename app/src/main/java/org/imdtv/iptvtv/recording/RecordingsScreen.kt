@@ -189,6 +189,7 @@ fun rememberRecordingRows(): List<RecordingEntity>? {
 fun RecordingsScreen(nav: (@Composable () -> Unit)?, onPlay: (RecordingEntity) -> Unit, firstModifier: Modifier = Modifier, textColor: Color = Color.White) {
     val c = (LocalContext.current.applicationContext as IptvApp).container
     val rows = rememberRecordingRows()
+    androidx.compose.runtime.LaunchedEffect(Unit) { c.background.launch { c.recordings.server?.syncAll() } } // Dispatcharr's own list, fresh
     val colors = LocalTheme.current.colors
     var menu by remember { mutableStateOf<Pair<RecordingEntity, Boolean>?>(null) }
     var rules by remember { mutableStateOf(false) }

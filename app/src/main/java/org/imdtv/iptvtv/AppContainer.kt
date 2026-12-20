@@ -95,6 +95,9 @@ class AppContainer(context: Context) {
                 try { if (LogoKind.OPEN_SOURCE in settings.settings.first().logoOrder) logos.refreshBuiltin(id) } catch (e: Exception) {
                     if (e is kotlinx.coroutines.CancellationException) throw e; failed("tv-logos match", e)
                 }
+                // A Dispatcharr playlist's channels (or key) may have changed: its server recordings are matched again.
+                try { db.providerDao().get(id)?.takeIf { it.type == ProviderType.DISPATCHARR }?.let { recordings.server?.forgetChannels(id); recordings.server?.sync(it) } }
+                catch (e: Exception) { if (e is kotlinx.coroutines.CancellationException) throw e; failed("Dispatcharr recordings", e) }
                 try { logos.pruneCustom() } catch (e: Exception) { if (e is kotlinx.coroutines.CancellationException) throw e; failed("logo clean-up", e) }
             }
         })
@@ -203,8 +206,8 @@ class AppContainer(context: Context) {
             stopService = { org.imdtv.iptvtv.recording.RecordingService.stop(appContext, it) },
             stopPlayer = { main.post { if (player.isInitialized()) playerManager.stop() } },
             watching = ::isWatching, scope = background,
-            server = org.imdtv.iptvtv.recording.ServerRecorder(db) { p ->
-                p.password?.takeIf { it.isNotBlank() }?.let { org.imdtv.iptvtv.data.source.DispatcharrApi(p.url, it, http, json) } },
+            server = org.imdtv.iptvtv.recording.ServerRecorder(db, { p ->
+                p.password?.takeIf { it.isNotBlank() }?.let { org.imdtv.iptvtv.data.source.DispatcharrApi(p.url, it, http, json) } }, appContext::getString),
         )
     }
 
