@@ -145,7 +145,7 @@ class PlayerManager(private val context: Context) {
         player = build(wantedDecoder, wantedBufferSeconds).also { it.addListener(listener); it.addAnalyticsListener(diagnostics); it.setVideoFrameMetadataListener(fpsMeter); applySubtitles(it) }
         audioDecoder = wantedDecoder
         bufferSeconds = wantedBufferSeconds
-        view?.let { PlayerView.switchTargetView(player, null, it) }
+        view?.let { show(null, it) }
         old.release()
         Log.i(TAG, "audio decoder $audioDecoder, buffer ${bufferSeconds}s")
     }
@@ -828,16 +828,28 @@ class PlayerManager(private val context: Context) {
         // frame came, and full screen stayed black until a key (2 Dec). A size change asks for that frame.
         view.videoSurfaceView?.addOnLayoutChangeListener { v, l, t, r, b, ol, ot, or, ob -> if (r - l != or - ol || b - t != ob - ot) v.post(v::invalidate) }
         attachedAt = android.os.SystemClock.elapsedRealtime()
-        PlayerView.switchTargetView(player, this.view, view)
+        show(this.view, view)
         this.view?.keepScreenOn = false
         this.view = view
         view.keepScreenOn = player.isPlaying
+    }
+
+    private var moving: MovableSurface? = null
+    private fun show(old: PlayerView?, new: PlayerView) {
+        val target = new.videoSurfaceView as? android.view.SurfaceView
+        if (!MovableSurface.needed || target == null) return PlayerView.switchTargetView(player, old, new)
+        val m = moving ?: MovableSurface().also { moving = it }
+        new.player = KeepsSurface(player)
+        old?.player = null
+        m.moveTo(target)
+        player.setVideoSurface(m.surface) // also when it's the same one: the new view then hears of the picture and opens
     }
 
     fun detach(view: PlayerView) {
         Log.i(TAG, "detach ${view.hashCode()} (current ${this.view?.hashCode()})")
         if (this.view !== view) return
         view.player = null
+        if (moving != null) player.clearVideoSurface()
         view.keepScreenOn = false
         this.view = null
     }
@@ -872,7 +884,7 @@ class PlayerManager(private val context: Context) {
     var beforeStop: () -> Unit = {}
 
     /** #65: a Multi-Watch tile's player goes with its tile. */
-    fun release() { stop(); scope.cancel(); player.release(); holdGuide(false) }
+    fun release() { stop(); scope.cancel(); player.release(); moving?.release(); moving = null; holdGuide(false) }
     private var holdsGuide = false
     private fun holdGuide(on: Boolean) { if (on != holdsGuide) { holdsGuide = on; org.imdtv.iptvtv.data.epg.guidePlayer(if (on) 1 else -1) } }
 
