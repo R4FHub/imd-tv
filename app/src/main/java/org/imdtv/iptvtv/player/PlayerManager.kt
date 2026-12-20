@@ -523,7 +523,8 @@ class PlayerManager(private val context: Context) {
             val shown = player.videoDecoderCounters?.renderedOutputBufferCount
             val surface = (view?.videoSurfaceView as? android.view.SurfaceView)?.holder?.surface?.isValid == true
             if (shown == null || player.videoFormat == null || !surface || player.playbackState != Player.STATE_READY) return frames.reset()
-            if (frames.update(shown.toLong(), android.os.SystemClock.elapsedRealtime())) {
+            // Once this load has shown a picture it has started: a still picture then gets the freeze limit, not the start one.
+            if (frames.update(shown.toLong(), android.os.SystemClock.elapsedRealtime(), started = lastFrame != null)) {
                 Log.w(TAG, "no new picture for ${STALL_MS / 1000} s with sound playing, reloading ${tail(url)}")
                 frames.reset(); stall.reset()
                 start()
@@ -989,12 +990,12 @@ class StallClock(private val startMs: Long, private val playingMs: Long) {
     private var loaded = 0L
     private var startLimit = startMs
     fun reset(startMs: Long = this.startMs) { pos = Long.MIN_VALUE; played = false; loaded = 0; startLimit = startMs }
-    fun update(positionMs: Long, nowMs: Long, loadedMs: Long = 0): Boolean {
+    fun update(positionMs: Long, nowMs: Long, loadedMs: Long = 0, started: Boolean = false): Boolean {
         val filling = loadedMs > loaded
         loaded = loadedMs
         if (positionMs != pos) { played = pos != Long.MIN_VALUE; pos = positionMs; since = nowMs; return false }
         if (filling) { since = nowMs; return false }
-        if (nowMs - since < if (played) playingMs else startLimit) return false
+        if (nowMs - since < if (played || started) playingMs else startLimit) return false
         since = nowMs
         return true
     }

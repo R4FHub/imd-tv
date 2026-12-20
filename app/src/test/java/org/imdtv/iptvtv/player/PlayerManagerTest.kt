@@ -337,4 +337,13 @@ class PlayerManagerTest {
         assertFalse(c.update(500, 24_000, loadedMs = 5_000))
         assertTrue(c.update(500, 29_000, loadedMs = 5_000)) // full and still not playing
     }
+
+    /** 20 Dec (Dispatcharr on a Shield): one picture, then none for 12 s with the sound playing, before the reload. */
+    @Test
+    fun aPictureAlreadyShownGetsTheFreezeLimit() {
+        val c = StallClock(startMs = 12_000, playingMs = 5_000)
+        assertFalse(c.update(1, 0, started = true))
+        assertFalse(c.update(1, 4_000, started = true))
+        assertTrue(c.update(1, 5_000, started = true))
+    }
 }

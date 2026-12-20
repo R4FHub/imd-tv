@@ -571,6 +571,7 @@ class MainActivity : ComponentActivity() {
         if (crashScreen) return
         // TV boxes keep the app alive for days: check on every return to it, at most once an hour.
         lifecycleScope.launch { (application as IptvApp).container.updater.check() }
+        lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) { org.imdtv.iptvtv.data.support.LogCollector.keepRunning(applicationContext) }
         (application as IptvApp).container.sync.onForeground()
         org.imdtv.iptvtv.work.EpgRefreshWorker.runOverdue(this)
         // shortcut: "a while" = 2 min, so a quick trip to the box's home screen keeps the guide; tune if testers want otherwise.

@@ -23,6 +23,7 @@ suspend fun runRecording(id: Long, db: AppDatabase, store: RecordingStore, captu
     val dao = db.recordingDao()
     val row = dao.get(id) ?: return RecStatus.FAILED
     suspend fun finish(status: RecStatus, reason: String?, location: String?, bytes: Long): RecStatus {
+        Log.i(TAG, "recording $id ended: $status ${reason.orEmpty()}, $bytes bytes")
         // The row may have been deleted meanwhile; then there's nothing to write.
         dao.get(id)?.let { dao.update(it.copy(status = status, statusReason = reason, actualEnd = now(), location = location, bytes = bytes)) }
         return status
@@ -49,6 +50,7 @@ suspend fun runRecording(id: Long, db: AppDatabase, store: RecordingStore, captu
     }
     val out = Counting(raw)
     dao.update(row.copy(status = RecStatus.RECORDING, actualStart = now(), storage = store.kind, location = location))
+    Log.i(TAG, "recording $id started: channel ${ch.id}, ${if (past) "catch-up" else "until ${java.util.Date(row.scheduledEnd)}"}")
     // Details beside the file are extra: a recording never fails over them.
     if (!resume) runCatching { store.writeInfo(location, infoText(row)) }.onFailure { Log.w(TAG, "no info file: $it") }
     suspend fun done(status: RecStatus, reason: String?): RecStatus {
