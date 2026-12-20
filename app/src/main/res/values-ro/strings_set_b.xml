@@ -420,8 +420,6 @@
     <string name="set_b_group_system">Aplicație</string>
     <string name="set_b_media_servers_expl">Plex, Jellyfin, Emby, Stremio și foldere de rețea</string>
     <string name="set_b_playlists_expl">Adaugă, actualizează și gestionează playlisturile</string>
-    <string name="set_b_watching_full">În timpul vizionării pe tot ecranul</string>
-    <string name="set_b_watching_full_expl">Ce face fiecare săgeată în TV live pe tot ecranul</string>
     <string name="set_a_update_servers_every">Actualizează serverele media la fiecare</string>
     <string name="set_a_update_servers_every_expl">Cât de des fiecare server media își descarcă din nou filmele și serialele în fundal</string>
     <string name="set_a_use_server">Folosește acest server media</string>

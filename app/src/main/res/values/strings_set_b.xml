@@ -420,8 +420,6 @@
     <string name="set_b_group_system">App</string>
     <string name="set_b_media_servers_expl">Plex, Jellyfin, Emby, Stremio and network folders</string>
     <string name="set_b_playlists_expl">Add, update and manage your playlists</string>
-    <string name="set_b_watching_full">While Watching Full Screen</string>
-    <string name="set_b_watching_full_expl">What each arrow does on full screen live TV</string>
     <string name="set_a_update_servers_every">Update Media Servers Every</string>
     <string name="set_a_update_servers_every_expl">How often every media server downloads its films and series again in the background</string>
     <string name="set_a_use_server">Use this media server</string>

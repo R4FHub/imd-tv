@@ -420,8 +420,6 @@
     <string name="set_b_group_system">Aplikacja</string>
     <string name="set_b_media_servers_expl">Plex, Jellyfin, Emby, Stremio i foldery sieciowe</string>
     <string name="set_b_playlists_expl">Dodawaj, aktualizuj i zarządzaj playlistami</string>
-    <string name="set_b_watching_full">Podczas oglądania na pełnym ekranie</string>
-    <string name="set_b_watching_full_expl">Co robi każda strzałka w telewizji na żywo na pełnym ekranie</string>
     <string name="set_a_update_servers_every">Aktualizuj serwery multimediów co</string>
     <string name="set_a_update_servers_every_expl">Jak często każdy serwer multimediów ponownie pobiera swoje filmy i seriale w tle</string>
     <string name="set_a_use_server">Użyj tego serwera multimediów</string>

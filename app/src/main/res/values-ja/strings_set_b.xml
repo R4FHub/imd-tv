@@ -420,8 +420,6 @@
     <string name="set_b_group_system">アプリ</string>
     <string name="set_b_media_servers_expl">Plex、Jellyfin、Emby、Stremio、ネットワークフォルダ</string>
     <string name="set_b_playlists_expl">プレイリストの追加、更新、管理</string>
-    <string name="set_b_watching_full">全画面で視聴中</string>
-    <string name="set_b_watching_full_expl">全画面のライブTVでの各方向キーの動作</string>
     <string name="set_a_update_servers_every">メディアサーバーの更新間隔</string>
     <string name="set_a_update_servers_every_expl">バックグラウンドで各メディアサーバーの映画とシリーズを再ダウンロードする頻度</string>
     <string name="set_a_use_server">このメディアサーバーを使用</string>

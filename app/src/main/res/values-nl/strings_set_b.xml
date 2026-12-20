@@ -420,8 +420,6 @@
     <string name="set_b_group_system">App</string>
     <string name="set_b_media_servers_expl">Plex, Jellyfin, Emby, Stremio en netwerkmappen</string>
     <string name="set_b_playlists_expl">Voeg je afspeellijsten toe, werk ze bij en beheer ze</string>
-    <string name="set_b_watching_full">Tijdens kijken op volledig scherm</string>
-    <string name="set_b_watching_full_expl">Wat elke pijltoets doet bij live TV op volledig scherm</string>
     <string name="set_a_update_servers_every">Mediaservers bijwerken elke</string>
     <string name="set_a_update_servers_every_expl">Hoe vaak elke mediaserver zijn films en series op de achtergrond opnieuw downloadt</string>
     <string name="set_a_use_server">Deze mediaserver gebruiken</string>

@@ -420,8 +420,6 @@
     <string name="set_b_group_system">Uygulama</string>
     <string name="set_b_media_servers_expl">Plex, Jellyfin, Emby, Stremio ve ağ klasörleri</string>
     <string name="set_b_playlists_expl">Oynatma listelerinizi ekleyin, güncelleyin ve yönetin</string>
-    <string name="set_b_watching_full">Tam ekran izlerken</string>
-    <string name="set_b_watching_full_expl">Tam ekran canlı TV\'de her okun ne yaptığı</string>
     <string name="set_a_update_servers_every">Medya sunucularını şu sıklıkla güncelle</string>
     <string name="set_a_update_servers_every_expl">Her medya sunucusunun film ve dizilerini arka planda ne sıklıkla yeniden indirdiği</string>
     <string name="set_a_use_server">Bu medya sunucusunu kullan</string>

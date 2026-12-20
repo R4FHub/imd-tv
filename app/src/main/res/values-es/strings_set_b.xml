@@ -420,8 +420,6 @@
     <string name="set_b_group_system">App</string>
     <string name="set_b_media_servers_expl">Plex, Jellyfin, Emby, Stremio y carpetas de red</string>
     <string name="set_b_playlists_expl">Añade, actualiza y gestiona tus listas</string>
-    <string name="set_b_watching_full">Al ver en pantalla completa</string>
-    <string name="set_b_watching_full_expl">Qué hace cada flecha en la TV en directo a pantalla completa</string>
     <string name="set_a_update_servers_every">Actualizar servidores multimedia cada</string>
     <string name="set_a_update_servers_every_expl">Con qué frecuencia cada servidor multimedia vuelve a descargar sus películas y series en segundo plano</string>
     <string name="set_a_use_server">Usar este servidor multimedia</string>

@@ -420,8 +420,6 @@
     <string name="set_b_group_system">Aplikacioni</string>
     <string name="set_b_media_servers_expl">Plex, Jellyfin, Emby, Stremio dhe dosje rrjeti</string>
     <string name="set_b_playlists_expl">Shto, përditëso dhe menaxho listat e tua</string>
-    <string name="set_b_watching_full">Gjatë shikimit në ekran të plotë</string>
-    <string name="set_b_watching_full_expl">Çfarë bën çdo shigjetë në TV live në ekran të plotë</string>
     <string name="set_a_update_servers_every">Përditëso serverët e mediave çdo</string>
     <string name="set_a_update_servers_every_expl">Sa shpesh çdo server mediash shkarkon sërish filmat dhe serialet e tij në sfond</string>
     <string name="set_a_use_server">Përdor këtë server mediash</string>

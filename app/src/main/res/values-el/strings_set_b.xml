@@ -420,8 +420,6 @@
     <string name="set_b_group_system">Εφαρμογή</string>
     <string name="set_b_media_servers_expl">Plex, Jellyfin, Emby, Stremio και φάκελοι δικτύου</string>
     <string name="set_b_playlists_expl">Προσθήκη, ενημέρωση και διαχείριση των playlist</string>
-    <string name="set_b_watching_full">Κατά την προβολή σε πλήρη οθόνη</string>
-    <string name="set_b_watching_full_expl">Τι κάνει κάθε βέλος στο ζωντανό TV σε πλήρη οθόνη</string>
     <string name="set_a_update_servers_every">Ενημέρωση διακομιστών πολυμέσων κάθε</string>
     <string name="set_a_update_servers_every_expl">Πόσο συχνά κάθε διακομιστής πολυμέσων κατεβάζει ξανά τις ταινίες και τις σειρές του στο παρασκήνιο</string>
     <string name="set_a_use_server">Χρήση αυτού του διακομιστή πολυμέσων</string>

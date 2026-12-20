@@ -349,8 +349,7 @@ fun SettingsScreen(vm: SettingsViewModel, onAddPlaylist: () -> Unit, onEditPlayl
                     SettingsGroup.APPEARANCE -> PageRows(listOf(ChannelPage.APPEARANCE_APP, ChannelPage.APPEARANCE_LIVE, ChannelPage.APPEARANCE_VOD), vm, rowsFocus, openers) { park(); page = it }
                     SettingsGroup.REMOTE -> {
                         SettingsHeading(R.string.set_h_full_screen, top = false)
-                        val watching = ChannelPage.WATCHING
-                        SettingRow(stringResource(watching.titleRes), stringResource(watching.explanationRes), "›", first.focusRequester(openers.getValue(watching))) { park(); page = watching }
+                        WatchingRows(vm, rowsFocus)
                         SettingsHeading(R.string.set_h_tv_guide)
                         ChoiceRow(stringResource(R.string.set_b_back_guide), stringResource(R.string.set_b_back_guide_expl),
                             listOf(0, 1, 2), if (s.backToFullScreen) 2 else if (s.backToCategories) 1 else 0,
@@ -547,7 +546,7 @@ private fun StartOnBootRow(on: Boolean, modifier: Modifier = Modifier, onToggle:
     }
 }
 
-/** Remote control › While watching full screen: each arrow's own action (#21). A saved old "Change channel with" pair shows here as the arrows' actions. */
+/** Remote control › Full screen: each arrow's own action (#21). A saved old "Change channel with" pair shows here as the arrows' actions. */
 @Composable
 fun WatchingRows(vm: SettingsViewModel, first: FocusRequester) {
     val s by vm.settings.collectAsState()
