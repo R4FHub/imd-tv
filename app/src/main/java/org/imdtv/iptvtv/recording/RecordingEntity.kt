@@ -43,6 +43,8 @@ data class RecordingEntity(
     /** Made by this rule (#219), and which episode it took it for. */
     val ruleId: Long? = null,
     val episodeKey: String? = null,
+    /** Made and kept by the Dispatcharr server (its recording id): this row only mirrors it, nothing local records, arms or counts it. */
+    val serverId: Int? = null,
 )
 
 @Dao
@@ -57,7 +59,9 @@ interface RecordingDao {
         CASE WHEN status IN ('RECORDING','SCHEDULED') THEN scheduledStart ELSE -COALESCE(actualStart, scheduledStart) END""")
     fun observeAll(): Flow<List<RecordingEntity>>
 
-    @Query("SELECT * FROM recording WHERE status IN (:s)") suspend fun withStatus(vararg s: RecStatus): List<RecordingEntity>
+    /** The box's own recordings only (server mirrors are left out): every local recording path reads this. */
+    @Query("SELECT * FROM recording WHERE status IN (:s) AND serverId IS NULL") suspend fun withStatus(vararg s: RecStatus): List<RecordingEntity>
+    @Query("SELECT * FROM recording WHERE providerId = :providerId AND serverId IS NOT NULL") suspend fun serverRows(providerId: Long): List<RecordingEntity>
     @Query("SELECT * FROM recording WHERE channelId = :channelId AND status IN (:statuses) ORDER BY scheduledStart")
     suspend fun onChannel(channelId: Long, statuses: List<RecStatus>): List<RecordingEntity>
     @Query("UPDATE recording SET positionMs = :ms WHERE id = :id") suspend fun setPosition(id: Long, ms: Long)

@@ -32,6 +32,8 @@ data class RecordRuleEntity(
     val anyChannel: Boolean,
     /** Category ids, comma-separated; empty = all. */
     val categoryIds: String = "",
+    /** Kept as a series rule on the Dispatcharr server, which makes its recordings: never scheduled on this box. */
+    @androidx.room.ColumnInfo(defaultValue = "0") val server: Boolean = false,
 ) {
     val categories: Set<Long> get() = categoryIds.split(',').mapNotNullTo(HashSet()) { it.toLongOrNull() }
 }
@@ -136,7 +138,7 @@ class RecordRules(
     suspend fun apply() = lock.withLock {
         if (!recordingOn()) return
         followGuide()
-        dao.all().forEach { schedule(it) }
+        dao.all().filterNot { it.server }.forEach { schedule(it) } // server rules: Dispatcharr schedules them
     }
 
     private suspend fun schedule(rule: RecordRuleEntity) {

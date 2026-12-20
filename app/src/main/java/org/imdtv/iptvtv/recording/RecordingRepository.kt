@@ -112,7 +112,7 @@ class RecordingRepository(
         -1L in overLimit(waiting + planned(ch, "", p, settings()).copy(id = -1), storedLimit)
 
     /** The waiting or running recordings that don't fit their login's stream limit. */
-    fun over(rows: List<RecordingEntity>): Set<Long> = overLimit(rows.filter { it.status == RecStatus.SCHEDULED || it.status == RecStatus.RECORDING }, storedLimit)
+    fun over(rows: List<RecordingEntity>): Set<Long> = overLimit(rows.filter { it.serverId == null && (it.status == RecStatus.SCHEDULED || it.status == RecStatus.RECORDING) }, storedLimit)
 
     /** The guide moved [r]'s programme to [p]'s times. */
     suspend fun move(r: RecordingEntity, p: GuideProgramme) {
@@ -123,7 +123,7 @@ class RecordingRepository(
     /** New times for a waiting recording (a start gone by = now); an end before the start is ignored. */
     suspend fun retime(r: RecordingEntity, start: Long, end: Long) {
         val from = maxOf(start, now())
-        if (dao.get(r.id)?.status != RecStatus.SCHEDULED || end <= from) return
+        if (dao.get(r.id)?.takeIf { it.serverId == null }?.status != RecStatus.SCHEDULED || end <= from) return
         val new = r.copy(scheduledStart = from, scheduledEnd = end)
         dao.update(new); disarm(r.id); arm(new)
     }
@@ -171,7 +171,7 @@ class RecordingRepository(
 
     /** One minute before a scheduled start (decision 8). */
     suspend fun onWarn(id: Long) {
-        val r = dao.get(id)?.takeIf { it.status == RecStatus.SCHEDULED } ?: return
+        val r = dao.get(id)?.takeIf { it.status == RecStatus.SCHEDULED && it.serverId == null } ?: return
         if (!settings().recordingOn) return
         val (inUse, canFree) = inUseFor(r)
         if (gate(limitFor(r.providerId), inUse, canFree) == Gate.ASK) prompt.value = Prompt.StartsSoon(id, r.title, r.channelName, r.scheduledStart)
@@ -185,7 +185,7 @@ class RecordingRepository(
     /** A scheduled start: record, skip or fail, by the answer at the warning and the connection limit. */
     suspend fun onStart(id: Long) {
         if (id in running.value) return // the alarm and the app's start-up re-arm can both start it
-        val r = dao.get(id)?.takeIf { it.status == RecStatus.SCHEDULED } ?: return
+        val r = dao.get(id)?.takeIf { it.status == RecStatus.SCHEDULED && it.serverId == null } ?: return
         if ((prompt.value as? Prompt.StartsSoon)?.id == id) prompt.value = null
         fun end(status: RecStatus, reason: String) = scope.launch { dao.update(r.copy(status = status, statusReason = reason)) }
         if (r.skipAsked) { dao.update(r.copy(status = RecStatus.SKIPPED, statusReason = "Skipped — you were watching")); return }

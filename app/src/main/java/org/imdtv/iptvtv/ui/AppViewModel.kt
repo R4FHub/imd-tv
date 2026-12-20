@@ -91,6 +91,8 @@ data class FormState(
     val countries: List<org.imdtv.iptvtv.data.db.CountryCount>? = null,
     val popular: List<org.imdtv.iptvtv.data.catalogue.PopularCountry>? = null, val favourites: Int = 0,
     val job: FormJob = FormJob.ADD, val notice: String? = null, val name: String = "", val m3u: Boolean = false, val guide: Boolean = true, val providerId: Long? = null,
+    /** The Dispatcharr key check failed ([error] says why): the form offers Save anyway. */
+    val keyAnyway: Boolean = false,
 )
 
 /** Navigation stack, provider setup form and the shared player. */
@@ -325,8 +327,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     var resumeLive: () -> Unit = {}
 
     /** A blank [name] keeps the automatic one: the URL's host. */
-    fun save(type: ProviderType, url: String, username: String, password: String, epgUrls: String, userAgent: String, editing: ProviderEntity? = null, name: String = "", contentOff: String = "") {
-        val trimmed = url.trim().trimEnd('/')
+    fun save(type: ProviderType, url: String, username: String, password: String, epgUrls: String, userAgent: String, editing: ProviderEntity? = null, name: String = "", contentOff: String = "",
+             keyChecked: Boolean = false) {
+        val dispatcharr = type == ProviderType.DISPATCHARR
+        val trimmed = if (dispatcharr) org.imdtv.iptvtv.data.source.dispatcharrBase(url) else url.trim().trimEnd('/')
         if (Uri.parse(trimmed).host.isNullOrEmpty()) {
             form.value = FormState(error = str(R.string.set_b_enter_full_url))
             return
@@ -335,7 +339,21 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             form.value = FormState(error = str(R.string.set_b_enter_mac_pairs))
             return
         }
-        val login = username.trim().ifEmpty { null }?.let { if (type == ProviderType.STALKER) it.uppercase() else it }
+        val key = password.trim()
+        if (dispatcharr && !keyChecked && key.isNotEmpty() && key != editing?.password) {
+            // A new or changed key is tried once before saving; what was typed stays in the form if it fails.
+            viewModelScope.launch {
+                val access = org.imdtv.iptvtv.data.source.DispatcharrApi(trimmed, key, c.http, c.json).check()
+                if (access == org.imdtv.iptvtv.data.source.DispatcharrAccess.OK) save(type, url, username, key, epgUrls, userAgent, editing, name, contentOff, keyChecked = true)
+                else form.value = FormState(keyAnyway = true, error = str(when (access) {
+                    org.imdtv.iptvtv.data.source.DispatcharrAccess.KEY_REFUSED -> R.string.dis_key_refused
+                    org.imdtv.iptvtv.data.source.DispatcharrAccess.NO_RECORDINGS -> R.string.dis_no_recordings
+                    else -> R.string.dis_unreachable
+                }))
+            }
+            return
+        }
+        val login = if (dispatcharr) null else username.trim().ifEmpty { null }?.let { if (type == ProviderType.STALKER) it.uppercase() else it }
         val pass = password.ifEmpty { null }
         val agent = userAgent.trim().ifEmpty { null }
         if (editing != null) {

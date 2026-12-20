@@ -225,6 +225,10 @@ private fun ProviderForm(vm: AppViewModel, settingsVm: org.imdtv.iptvtv.ui.setti
                 // Below Save, not above it: a line above pushed Save off the bottom of the Stalker form.
                 state.error?.let {
                     Text(it, color = Color(0xFFFF8A80), fontSize = 13.sp, maxLines = 5)
+                    // Saved without the new key: the playlist works, its recordings stay on this box.
+                    if (state.keyAnyway) FormButton(stringResource(R.string.dis_save_anyway), Modifier.fillMaxWidth().padding(top = 4.dp)) {
+                        vm.save(type, url, user, editing?.password.orEmpty(), epg, agent, editing, name, contentOff, keyChecked = true)
+                    }
                     FormButton(stringResource(R.string.set_b_send_logs), Modifier.fillMaxWidth().padding(top = 4.dp)) { sendLogs = true }
                 }
             }

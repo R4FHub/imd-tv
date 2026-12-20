@@ -169,4 +169,15 @@ class MigrationTest {
             assertEquals(listOf("News", null, null), row("SELECT title, ruleId, episodeKey FROM recording"))
         }
     }
+
+    @Test fun v32ToV33AddsServerColumns() {
+        helper.createDatabase(DB, 32).use { db ->
+            db.execSQL("INSERT INTO recording (id,providerId,channelName,title,scheduledStart,scheduledEnd,status,bytes,positionMs,skipAsked) VALUES (1,1,'BBC','News',1,2,'DONE',5,0,0)")
+            db.execSQL("INSERT INTO record_rule (id,providerId,text,keyword,channelId,anyChannel,categoryIds) VALUES (1,1,'News',0,1,0,'')")
+        }
+        helper.runMigrationsAndValidate(DB, 33, true).use { db ->
+            db.query("SELECT serverId FROM recording").use { c -> c.moveToFirst(); assertTrue(c.isNull(0)) }
+            db.query("SELECT server FROM record_rule").use { c -> c.moveToFirst(); assertEquals(0, c.getInt(0)) }
+        }
+    }
 }
