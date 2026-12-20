@@ -347,7 +347,7 @@ private fun QHome(live: LiveViewModel, vod: VodViewModel, nav: QNav, onOpen: (Vo
             if (h is VodItem) Box { HomeBackdrop(details[h.detailKey]?.backdrop ?: h.poster) }
             Column(Modifier.padding(start = 20.dp, top = 40.dp).width(420.dp)) {
                 title?.let { Text(it, fontSize = 24.sp, fontWeight = FontWeight.Medium, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis) }
-                desc?.let { Text(it, fontSize = 13.sp, lineHeight = 18.sp, color = Color.White, maxLines = 4, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 14.dp)) }
+                desc?.let { org.imdtv.iptvtv.ui.ScrollingText(it, fontSize = 13.sp, lineHeight = 18.sp, color = Color.White, maxLines = 4, modifier = Modifier.padding(top = 14.dp)) }
             }
             val rows = listOfNotNull(
                 movies?.takeIf { it.isNotEmpty() }?.let { R.string.q_home_movies to it },
