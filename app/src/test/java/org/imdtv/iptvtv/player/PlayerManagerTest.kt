@@ -259,6 +259,29 @@ class PlayerManagerTest {
         assertEquals("no reconnecting after leaving the channel", before, attempts())
     }
 
+    /** Media3 1.5's subtitle renderer keeps a network error for good and never lets the player start again (Blaze, 20 Dec). */
+    @Test
+    fun withSubtitlesOnALostLiveChannelIsTriedAgainInAFreshPlayer() {
+        val looper = org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper())
+        fun afterAnError(): Boolean {
+            val before = manager.player
+            manager.player.volume = 0f // a silent Multi-Watch tile stays silent
+            manager.streamError(lost(java.net.UnknownHostException("x")))
+            looper.idleFor(java.time.Duration.ofSeconds(1))
+            assertEquals(0f, manager.player.volume); assertTrue(manager.player.playWhenReady)
+            assertEquals("http://x/1.m3u8", manager.player.currentMediaItem?.localConfiguration?.uri.toString())
+            return manager.player !== before
+        }
+        manager.setSubtitles(false, null, liveOn = false)
+        manager.play("http://x/1.m3u8", null)
+        assertFalse(afterAnError())
+        manager.stop()
+        manager.setSubtitles(false, null, liveOn = true)
+        manager.play("http://x/1.m3u8", null)
+        assertTrue(afterAnError())
+        assertFalse(TEXT in manager.player.trackSelectionParameters.disabledTrackTypes)
+    }
+
     @Test
     fun aMergedChannelMovesOnBeforeWaitingForTheConnection() = retrying({ throw java.net.ConnectException() }) { _, shown, wait ->
         var asked = 0

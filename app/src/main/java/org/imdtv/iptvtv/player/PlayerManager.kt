@@ -137,12 +137,20 @@ class PlayerManager(private val context: Context) {
         if (u != null) { this.url = null; reload(u, userAgent, login, vod, drm, null) } else applyDecoder()
     }
 
+    /** Media3 1.5's subtitle renderer never forgets a network error, and from then on can keep the player buffering for good,
+     *  on every channel: after an error or a stall with subtitles on, the next stream or live retry gets a new player.
+     *  shortcut: a film's own retries keep the old one (it would lose its place), drop all this once Media3 clears TextRenderer.streamError. */
+    private var stale = false
+    private fun markStale() { stale = C.TRACK_TYPE_TEXT !in player.trackSelectionParameters.disabledTrackTypes }
+
     /** Swaps in a player built for [wantedDecoder], keeping the listener and the attached view. */
     private fun applyDecoder() {
-        if (wantedDecoder == audioDecoder && wantedBufferSeconds == bufferSeconds) return
+        if (!stale && wantedDecoder == audioDecoder && wantedBufferSeconds == bufferSeconds) return
+        stale = false
         val old = player
         old.removeListener(listener)
-        player = build(wantedDecoder, wantedBufferSeconds).also { it.addListener(listener); it.addAnalyticsListener(diagnostics); it.setVideoFrameMetadataListener(fpsMeter); applySubtitles(it) }
+        player = build(wantedDecoder, wantedBufferSeconds).also { it.addListener(listener); it.addAnalyticsListener(diagnostics); it.setVideoFrameMetadataListener(fpsMeter)
+            it.trackSelectionParameters = old.trackSelectionParameters; it.volume = old.volume; it.playWhenReady = old.playWhenReady }
         audioDecoder = wantedDecoder
         bufferSeconds = wantedBufferSeconds
         view?.let { show(null, it) }
@@ -213,7 +221,7 @@ class PlayerManager(private val context: Context) {
     private var userAgent: String? = null
     private var retries = 0
     // A portal link is usually good for one connection: a retry asks the portal again.
-    private val retry = Runnable { if (shift != null || url?.let(::isStalkerLink) == true) start() else player.prepare() } // preparing again would replay the buffer
+    private val retry = Runnable { if (stale && !vod || shift != null || url?.let(::isStalkerLink) == true) start() else player.prepare() } // preparing again would replay the buffer
 
     /** Turns a saved `stalker://` link into a playable one (set by the app container); may throw with a message for the user. */
     var resolveLink: suspend (String) -> String = { it }
@@ -268,6 +276,7 @@ class PlayerManager(private val context: Context) {
 
     @androidx.annotation.VisibleForTesting
     internal fun streamError(error: PlaybackException) {
+        markStale()
         Log.w(TAG, "error ${error.errorCodeName} ${tail(url)} (retry ${minOf(retries + 1, MAX_RETRIES)}/$MAX_RETRIES)", error)
         fallback?.let { f -> fallback = null; Log.i(TAG, "trying the other link form"); return play(f, userAgent, login, vod, drm, guarded = false) }
         // A .ts address that sends text instead of video: a playlist plays as HLS, else the link's .m3u8 form is tried, once.
@@ -500,7 +509,9 @@ class PlayerManager(private val context: Context) {
             if (stall.update(player.currentPosition, android.os.SystemClock.elapsedRealtime(), loaded)) {
                 Log.w(TAG, "stalled in ${arrayOf("?", "IDLE", "BUFFERING", "READY", "ENDED")[player.playbackState]}, reloading ${tail(url)}: at ${player.currentPosition} ms, ${player.totalBufferedDuration} ms loaded, " +
                     "${player.currentLiveOffset} ms behind live, loading ${player.isLoading}, sound in ${player.audioDecoderCounters?.queuedInputBufferCount} out ${player.audioDecoderCounters?.renderedOutputBufferCount}, " +
-                    "pictures in ${player.videoDecoderCounters?.queuedInputBufferCount} out ${player.videoDecoderCounters?.renderedOutputBufferCount}")
+                    "pictures in ${player.videoDecoderCounters?.queuedInputBufferCount} out ${player.videoDecoderCounters?.renderedOutputBufferCount}, not ready: " +
+                    (0 until player.rendererCount).map(player::getRenderer).filter { it.state != Renderer.STATE_DISABLED && runCatching { !it.isReady }.getOrDefault(true) }.joinToString { it.name })
+                markStale()
                 if (startedAt > 0) quickHost = null // not so quick after all, until it starts a channel quickly again
                 stall.reset() // the reconnect gets the start limit, or a slow provider would be reloaded in a loop
                 start()
@@ -562,6 +573,7 @@ class PlayerManager(private val context: Context) {
         val liveTs = !asHls && !vod && spec == null && android.net.Uri.parse(req.url).lastPathSegment?.endsWith(".ts", ignoreCase = true) == true
         closeShift()
         closeLive()
+        if (!vod) applyDecoder()
         val last = closing
         fun afterLast(f: androidx.media3.datasource.DataSource.Factory) = if (last == null) f else androidx.media3.datasource.DataSource.Factory { AfterClose(f.createDataSource(), last) }
         // Stalker portals' usual link (live.php?…&extension=ts) is one too, for live pause only.
