@@ -227,7 +227,11 @@ class PlayerManager(private val context: Context) {
     private val listener = object : Player.Listener {
             override fun onPlaybackStateChanged(state: Int) {
                 Log.i(TAG, "state ${arrayOf("?", "IDLE", "BUFFERING", "READY", "ENDED")[state]} ${tail(url)}")
-                if (state == Player.STATE_READY) { retries = 0; hlsPlayed = hlsForm != HlsForm.NONE }
+                if (state == Player.STATE_READY) {
+                    retries = 0; hlsPlayed = hlsForm != HlsForm.NONE
+                    if (!vod && startedAt > 0 && android.os.SystemClock.elapsedRealtime() - startedAt < QUICK_MS) quickHost = host(url)
+                    startedAt = 0
+                }
                 _buffering.value = state == Player.STATE_BUFFERING
                 holdGuide(state == Player.STATE_BUFFERING || state == Player.STATE_READY)
                 if (state == Player.STATE_ENDED && vod) url?.let { _ended.tryEmit(it) }
@@ -458,13 +462,18 @@ class PlayerManager(private val context: Context) {
         Log.i(TAG, "play ${tail(url)}${if (vod) " (vod)" else ""}${drm?.let { " drm=${it.type}" }.orEmpty()}" +
             if (vod && sideSubs.isNotEmpty()) " + ${sideSubs.size} subtitle files ${sideSubs.joinToString { "${it.language}/${it.mime}" }}" else "")
         start()
-        stall.reset()
+        stall.reset(if (quickHost != null && host(url) == quickHost) QUICK_STALL_MS else START_STALL_MS)
         frames.reset()
         handler.removeCallbacks(watchdog)
         if (!vod) handler.postDelayed(watchdog, WATCH_MS)
     }
 
     private val stall = StallClock(START_STALL_MS, STALL_MS)
+    /** The provider that last started a channel within [QUICK_MS]. One that does sometimes leaves a request unanswered, and
+     *  asking again plays at once (20 Dec: 15 s lost): it gets [QUICK_STALL_MS] for a new channel's first try. */
+    private var quickHost: String? = null
+    private var startedAt = 0L // of the load under way; 0 once it plays
+    private fun host(u: String?) = u?.let { android.net.Uri.parse(it).host }
     // A live stream can freeze with no error (picture and sound stop); loading it again is what fixed it by hand.
     private val watchdog = object : Runnable {
         override fun run() {
@@ -478,6 +487,7 @@ class PlayerManager(private val context: Context) {
             val loaded = if (player.playbackState == Player.STATE_BUFFERING) player.totalBufferedDuration.coerceAtMost(bufferMs(bufferSeconds).second.toLong()) else 0
             if (stall.update(player.currentPosition, android.os.SystemClock.elapsedRealtime(), loaded)) {
                 Log.w(TAG, "stalled in ${arrayOf("?", "IDLE", "BUFFERING", "READY", "ENDED")[player.playbackState]}, reloading ${tail(url)}")
+                if (startedAt > 0) quickHost = null // not so quick after all, until it starts a channel quickly again
                 stall.reset() // the reconnect gets the start limit, or a slow provider would be reloaded in a loop
                 start()
                 return
@@ -500,6 +510,7 @@ class PlayerManager(private val context: Context) {
     /** Loads the current [url]; a portal link is resolved first, and dropped if another stream was asked for meanwhile. */
     private fun start() {
         val url = url ?: return
+        startedAt = android.os.SystemClock.elapsedRealtime()
         resolving?.cancel()
         if (!isStalkerLink(url)) return load(url)
         closeShift()
@@ -895,6 +906,9 @@ class PlayerManager(private val context: Context) {
         const val STALL_MS = 5_000L
         /** A stream that never started: longer than a slow provider's connect. */
         const val START_STALL_MS = 12_000L
+        const val QUICK_MS = 3_000L
+        /** Longer than live pause's own retries of a refused channel. */
+        const val QUICK_STALL_MS = 4_000L
         const val TAG = "IptvPlayer"
         /** Last path segment only: Xtream URLs carry the username and password. */
         fun tail(url: String?) = url?.substringBefore('|')?.substringAfterLast('/') // headers may hold tokens too
@@ -931,13 +945,14 @@ class StallClock(private val startMs: Long, private val playingMs: Long) {
     private var since = 0L
     private var played = false
     private var loaded = 0L
-    fun reset() { pos = Long.MIN_VALUE; played = false; loaded = 0 }
+    private var startLimit = startMs
+    fun reset(startMs: Long = this.startMs) { pos = Long.MIN_VALUE; played = false; loaded = 0; startLimit = startMs }
     fun update(positionMs: Long, nowMs: Long, loadedMs: Long = 0): Boolean {
         val filling = loadedMs > loaded
         loaded = loadedMs
         if (positionMs != pos) { played = pos != Long.MIN_VALUE; pos = positionMs; since = nowMs; return false }
         if (filling) { since = nowMs; return false }
-        if (nowMs - since < if (played) playingMs else startMs) return false
+        if (nowMs - since < if (played) playingMs else startLimit) return false
         since = nowMs
         return true
     }

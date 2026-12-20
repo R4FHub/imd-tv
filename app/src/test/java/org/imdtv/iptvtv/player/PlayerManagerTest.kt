@@ -240,6 +240,14 @@ class PlayerManagerTest {
         assertFalse(audioOnly(tracks())) // nothing known yet
     }
 
+    @Test fun aQuickProvidersFirstTryIsGivenUpSooner() {
+        val c = StallClock(startMs = 12_000, playingMs = 5_000)
+        c.reset(4_000)
+        assertFalse(c.update(0, 2_000)); assertFalse(c.update(0, 4_000)); assertTrue(c.update(0, 6_000))
+        c.reset() // the reload gets the full start limit again
+        assertFalse(c.update(0, 8_000)); assertFalse(c.update(0, 18_000)); assertTrue(c.update(0, 20_000))
+    }
+
     @Test
     fun stallClockWaitsLongerForAStartThanForAFreeze() {
         val c = StallClock(startMs = 12_000, playingMs = 5_000)
