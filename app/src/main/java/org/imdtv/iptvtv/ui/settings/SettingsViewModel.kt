@@ -466,6 +466,7 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
         it.type.name == p.type && when (it.type) {
             org.imdtv.iptvtv.data.db.ProviderType.XTREAM, org.imdtv.iptvtv.data.db.ProviderType.STALKER -> it.url == p.url && !it.username.isNullOrBlank()
             org.imdtv.iptvtv.data.db.ProviderType.M3U -> org.imdtv.iptvtv.data.security.m3uBackupUrl(it.url) == p.url // same playlist, login in its address
+            org.imdtv.iptvtv.data.db.ProviderType.DISPATCHARR -> it.url == p.url // the key is optional
             org.imdtv.iptvtv.data.db.ProviderType.PLEX, org.imdtv.iptvtv.data.db.ProviderType.JELLYFIN, org.imdtv.iptvtv.data.db.ProviderType.STREMIO, org.imdtv.iptvtv.data.db.ProviderType.EMBY, org.imdtv.iptvtv.data.db.ProviderType.SMB -> it.url == p.url && !it.password.isNullOrBlank()
         }
     }

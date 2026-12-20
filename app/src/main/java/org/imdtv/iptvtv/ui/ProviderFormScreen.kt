@@ -104,11 +104,13 @@ private fun ProviderForm(vm: AppViewModel, settingsVm: org.imdtv.iptvtv.ui.setti
         val keep = stringResource(R.string.set_b_phone_blank_keeps)
         fun f(key: String, label: String, value: String, secret: Boolean, vararg t: ProviderType) =
             org.imdtv.iptvtv.data.support.PhoneField(key, if (secret && edit) "$label ($keep)" else label, value, secret, t.map { it.name }.toSet())
-        val x = ProviderType.XTREAM; val m = ProviderType.M3U; val st = ProviderType.STALKER
+        val x = ProviderType.XTREAM; val m = ProviderType.M3U; val st = ProviderType.STALKER; val d = ProviderType.DISPATCHARR
         val fields = listOf(
             f("xurl", stringResource(R.string.set_b_server_url), url.takeIf { type == x }.orEmpty(), false, x),
             f("murl", stringResource(R.string.set_b_playlist_url), url.takeIf { type == m }.orEmpty(), edit, m), // an M3U address often holds the login
             f("surl", stringResource(R.string.set_b_portal_url), url.takeIf { type == st }.orEmpty(), false, st),
+            f("durl", stringResource(R.string.set_b_server_url), url.takeIf { type == d }.orEmpty(), false, d),
+            f("dkey", stringResource(R.string.dis_api_key), "", true, d),
             f("user", stringResource(R.string.set_b_username), user.takeIf { type == x }.orEmpty(), false, x),
             f("pass", stringResource(R.string.set_b_password), "", true, x),
             f("mac", stringResource(R.string.set_b_mac_form), "", true, st),
@@ -131,6 +133,7 @@ private fun ProviderForm(vm: AppViewModel, settingsVm: org.imdtv.iptvtv.ui.setti
                 when (type) {
                     ProviderType.XTREAM -> { url = get("xurl"); user = get("user"); pass = secret("pass", pass) }
                     ProviderType.M3U -> { url = secret("murl", url); epg = get("epg") }
+                    ProviderType.DISPATCHARR -> { url = get("durl"); pass = secret("dkey", pass) }
                     ProviderType.PLEX, ProviderType.JELLYFIN, ProviderType.STREMIO, ProviderType.EMBY, ProviderType.SMB -> Unit // added under Media servers, never by this form
                     ProviderType.STALKER -> { url = get("surl"); user = secret("mac", user); pass = secret("serial", pass)
                         deviceId = secret("deviceId", deviceId); deviceId2 = secret("deviceId2", deviceId2); model = get("model") }
@@ -191,7 +194,7 @@ private fun ProviderForm(vm: AppViewModel, settingsVm: org.imdtv.iptvtv.ui.setti
                         }
                     }
                 }
-                FormField(stringResource(when (type) { ProviderType.XTREAM -> R.string.set_b_server_url; ProviderType.M3U -> R.string.set_b_playlist_url; ProviderType.PLEX, ProviderType.JELLYFIN, ProviderType.STREMIO, ProviderType.EMBY, ProviderType.SMB -> R.string.set_b_server_url; ProviderType.STALKER -> R.string.set_b_portal_url }),
+                FormField(stringResource(when (type) { ProviderType.XTREAM, ProviderType.DISPATCHARR -> R.string.set_b_server_url; ProviderType.M3U -> R.string.set_b_playlist_url; ProviderType.PLEX, ProviderType.JELLYFIN, ProviderType.STREMIO, ProviderType.EMBY, ProviderType.SMB -> R.string.set_b_server_url; ProviderType.STALKER -> R.string.set_b_portal_url }),
                     url, KeyboardType.Uri, modifier = if (editing != null) Modifier.focusRequester(start) else Modifier) { url = it }
                 if (type == ProviderType.STALKER) {
                     FormField(stringResource(R.string.set_b_mac_form), user, KeyboardType.Password) { user = it }
@@ -203,6 +206,9 @@ private fun ProviderForm(vm: AppViewModel, settingsVm: org.imdtv.iptvtv.ui.setti
                     // The password keyboard has the number row many providers' usernames need.
                     FormField(stringResource(R.string.set_b_username), user, KeyboardType.Password) { user = it }
                     FormField(stringResource(R.string.set_b_password), pass, KeyboardType.Password, secret = true) { pass = it }
+                } else if (type == ProviderType.DISPATCHARR) {
+                    FormField(stringResource(R.string.dis_api_key), pass, KeyboardType.Password, secret = true) { pass = it }
+                    Text(stringResource(R.string.dis_key_hint), color = LocalTheme.current.colors.muted, fontSize = 13.sp, modifier = Modifier.padding(start = 170.dp))
                 } else if (editing == null) {
                     FormField(stringResource(R.string.set_b_epg_urls), epg, KeyboardType.Uri) { epg = it }
                 }
@@ -323,4 +329,4 @@ private fun typeName(t: ProviderType) = if (t == ProviderType.M3U) t.name else t
 private enum class SetupPage { WELCOME, FORM, RESTORE, FOLLOWER }
 
 /** The types this form adds (Plex and Jellyfin are added under Settings › Media servers). */
-private val FORM_TYPES = listOf(ProviderType.XTREAM, ProviderType.M3U, ProviderType.STALKER)
+private val FORM_TYPES = listOf(ProviderType.XTREAM, ProviderType.M3U, ProviderType.DISPATCHARR, ProviderType.STALKER)
