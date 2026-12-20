@@ -498,7 +498,9 @@ class PlayerManager(private val context: Context) {
             // Only up to what playing again waits for: a full buffer that doesn't play is a freeze.
             val loaded = if (player.playbackState == Player.STATE_BUFFERING) player.totalBufferedDuration.coerceAtMost(bufferMs(bufferSeconds).second.toLong()) else 0
             if (stall.update(player.currentPosition, android.os.SystemClock.elapsedRealtime(), loaded)) {
-                Log.w(TAG, "stalled in ${arrayOf("?", "IDLE", "BUFFERING", "READY", "ENDED")[player.playbackState]}, reloading ${tail(url)}")
+                Log.w(TAG, "stalled in ${arrayOf("?", "IDLE", "BUFFERING", "READY", "ENDED")[player.playbackState]}, reloading ${tail(url)}: at ${player.currentPosition} ms, ${player.totalBufferedDuration} ms loaded, " +
+                    "${player.currentLiveOffset} ms behind live, loading ${player.isLoading}, sound in ${player.audioDecoderCounters?.queuedInputBufferCount} out ${player.audioDecoderCounters?.renderedOutputBufferCount}, " +
+                    "pictures in ${player.videoDecoderCounters?.queuedInputBufferCount} out ${player.videoDecoderCounters?.renderedOutputBufferCount}")
                 if (startedAt > 0) quickHost = null // not so quick after all, until it starts a channel quickly again
                 stall.reset() // the reconnect gets the start limit, or a slow provider would be reloaded in a loop
                 start()

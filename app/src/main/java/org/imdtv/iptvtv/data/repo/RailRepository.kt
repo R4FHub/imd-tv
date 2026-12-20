@@ -56,7 +56,7 @@ class RailRepository(private val db: AppDatabase, /** #190 Favourites per playli
     fun rail(providerId: Long, globalGroups: Boolean = false): Flow<List<RailItem>> = combine(
         db.providerDao().observe(providerId).map { parseStripList(it?.categoryStrip.orEmpty()) }.distinctUntilChanged(),
         railRaw(providerId, globalGroups),
-    ) { strip, items -> if (strip.isEmpty()) items else items.map { i -> (i.entry as? RailEntry.Provider)?.let { RailItem(RailEntry.Provider(it.category.cleaned(strip)), i.count) } ?: i } }
+    ) { strip, items -> items.map { i -> (i.entry as? RailEntry.Provider)?.let { RailItem(RailEntry.Provider(it.category.cleaned(strip)), i.count) } ?: i } }
 
     private fun railRaw(providerId: Long, globalGroups: Boolean): Flow<List<RailItem>> = combine(
         combine(favourites(providerId), db.recentDao().observe(providerId), db.channelDao().observeCatchUpCount(providerId).distinctUntilChanged(), ::Triple),

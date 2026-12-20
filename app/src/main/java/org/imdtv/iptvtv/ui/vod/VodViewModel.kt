@@ -389,6 +389,9 @@ class VodViewModel(private val app: Application) : AndroidViewModel(app) {
     }
 
     val parentalOn: StateFlow<Boolean> = c.settings.settings.map { it.parentalOn }.stateIn(viewModelScope, SharingStarted.Eagerly, false)
+    /** Empty = the provider's name again. */
+    fun renameCategory(cat: CategoryEntity, name: String) { viewModelScope.launch { c.db.categoryDao().setCustomName(cat.id, name.trim().ifEmpty { null }) } }
+
     /** Hold OK on a category in the rail › Enable / Disable Parental Lock; unlocking takes the PIN. */
     fun setParentalLock(cat: CategoryEntity, on: Boolean) {
         viewModelScope.launch { if (on || c.parental.askPin()) c.db.categoryDao().setParentalLock(cat.id, on) }

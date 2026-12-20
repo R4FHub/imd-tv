@@ -257,13 +257,19 @@ fun VodHomeScreen(vm: VodViewModel, nav: @Composable () -> Unit, onOpen: (VodIte
                 } } }
             }
         }
-        var lockMenu by remember { mutableStateOf<CategoryEntity?>(null) }
-        lockMenu?.let { cat -> org.imdtv.iptvtv.ui.ContextMenu(cat.name, listOf(
-            stringResource(if (cat.parentalLock) R.string.live_menu_parental_off else R.string.live_menu_parental_on) to { vm.setParentalLock(cat, !cat.parentalLock); lockMenu = null })) { lockMenu = null } }
+        var catMenu by remember { mutableStateOf<CategoryEntity?>(null) }
+        var renaming by remember { mutableStateOf<CategoryEntity?>(null) }
+        val parentalOn by vm.parentalOn.collectAsState()
+        catMenu?.let { cat -> org.imdtv.iptvtv.ui.ContextMenu(cat.name, listOfNotNull(
+            stringResource(R.string.live_menu_rename) to { renaming = cat; catMenu = null },
+            if (!parentalOn) null else
+                stringResource(if (cat.parentalLock) R.string.live_menu_parental_off else R.string.live_menu_parental_on) to { vm.setParentalLock(cat, !cat.parentalLock); catMenu = null })) { catMenu = null } }
+        renaming?.let { cat -> org.imdtv.iptvtv.ui.TextPrompt(stringResource(R.string.set_a_rename_title, cat.name), cat.name, stringResource(R.string.live_menu_rename_hint),
+            onSave = { vm.renameCategory(cat, it); renaming = null }) { renaming = null } }
         val expanded by vm.expandedPlaylists.collectAsState()
         val activeTitle = vm.activeProvider.collectAsState().value?.railTitle()
         val rail = @Composable { inColumn: Boolean ->
-            VodRail(cats, gridCat?.id, railFocus, onLongPress = { c -> if (vm.parentalOn.value) lockMenu = c },
+            VodRail(cats, gridCat?.id, railFocus, onLongPress = { c -> catMenu = c },
                 onPick = { vm.gridCategory.value = it; railOpen = false },
                 // Celestial Q: Left/Back fold the list back into the menu, as in its guide.
                 onClose = { if (inColumn) toMenu = true; railOpen = false; refocus++ },

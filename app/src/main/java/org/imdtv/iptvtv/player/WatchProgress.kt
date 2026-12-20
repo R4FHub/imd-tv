@@ -62,6 +62,9 @@ class WatchProgress(private val player: PlayerManager, private val dao: Progress
     private data class Watching(val providerId: Long, val kind: Kind, val itemId: Long, val episode: String, val url: String)
     private var watching: Watching? = null
     private var ticker: Job? = null
+    /** The last write, to wait for before the history is sent to the sync master. */
+    var saved: Job? = null
+        private set
 
     init { player.beforeStop = ::save }
 
@@ -83,6 +86,6 @@ class WatchProgress(private val player: PlayerManager, private val dao: Progress
         val done = p.playbackState == Player.STATE_ENDED || isWatched(pos, dur)
         if (!done && pos < MIN_PROGRESS_MS) return
         val row = ProgressEntity(w.providerId, w.kind, w.itemId, if (done) 0 else pos, dur, System.currentTimeMillis(), done, w.episode)
-        scope.launch { dao.upsert(row); report(row) }
+        saved = scope.launch { dao.upsert(row); report(row) }
     }
 }

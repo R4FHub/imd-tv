@@ -173,6 +173,8 @@ private fun QColumn(nav: QNav, live: LiveViewModel, preview: @Composable (Modifi
         Column(Modifier.align(Alignment.TopEnd).padding(start = Q_IN + 48.dp, top = 14.dp, end = 14.dp), horizontalAlignment = Alignment.End) {
             if (settings.showDateTime) Text(clockTime(now), fontSize = 16.sp, fontWeight = FontWeight.Medium, color = Color.White, maxLines = 1)
             nav.pingMs?.let { Text(if (it < 0) stringResource(R.string.live_ping_offline) else stringResource(R.string.q_ping, it), fontSize = 11.sp, color = colors.muted, maxLines = 1) }
+            if (settings.playlistInGuide) live.playlistName.collectAsState().value?.let {
+                Text(it, fontSize = 11.sp, color = colors.muted, maxLines = 1, overflow = TextOverflow.Ellipsis) }
         }
         val box = Modifier.padding(start = Q_IN, top = Q_PREVIEW_TOP).size(Q_PREVIEW_W, Q_PREVIEW_H)
         Box(box.background(Color(0x40000000)), contentAlignment = Alignment.Center) {

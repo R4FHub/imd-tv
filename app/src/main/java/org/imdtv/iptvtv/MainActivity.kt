@@ -554,6 +554,7 @@ class MainActivity : ComponentActivity() {
         if (crashScreen) return
         // Don't keep streaming (or holding the provider's connection) after the user leaves the app.
         app.player.toBackground()
+        (application as IptvApp).container.let { it.sync.onBackground(it.watchProgress.saved) }
         stoppedAt = android.os.SystemClock.elapsedRealtime()
         if (app.stack.value.last() != Screen.MultiWatch) app.dropTiles() // tiles kept while picking a channel (#138) stop too
         (application as IptvApp).container.parental.relock() // "Until the app closes"

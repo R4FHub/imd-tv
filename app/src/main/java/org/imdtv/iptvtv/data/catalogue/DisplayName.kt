@@ -80,8 +80,9 @@ fun ChannelEntity.displayName(strip: List<String>) =
 /** Provider divider rows such as "#### SKY CINEMA HD/4K ####" (two to five hashes in practice): any name starting with #. */
 fun isHeaderChannel(name: String): Boolean = name.trimStart().startsWith('#')
 
-/** Category name clean-up: the channel clean-up rules on a category name; never empty. Country detection and search use the raw name. */
-fun categoryName(c: CategoryEntity, strip: List<String>): String = displayName(c.name, null, strip).ifEmpty { "Uncategorised" }
+/** A category's name as shown: the user's own, else the provider's through the channel clean-up rules; never empty. Country detection and search use the raw name. */
+fun categoryName(c: CategoryEntity, strip: List<String>): String = displayName(c.name, c.customName, strip).ifEmpty { "Uncategorised" }
 
 /** A display copy with the cleaned name (never written back: category writes re-read their rows). */
-fun CategoryEntity.cleaned(strip: List<String>): CategoryEntity = if (strip.isEmpty()) this else copy(name = categoryName(this, strip))
+fun CategoryEntity.cleaned(strip: List<String>): CategoryEntity =
+    if (strip.isEmpty() && customName.isNullOrBlank()) this else copy(name = categoryName(this, strip))

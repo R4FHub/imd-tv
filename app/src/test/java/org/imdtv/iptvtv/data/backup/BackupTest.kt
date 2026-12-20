@@ -29,6 +29,8 @@ import org.imdtv.iptvtv.data.repo.ProviderRepository
 import org.imdtv.iptvtv.data.repo.channel
 import org.imdtv.iptvtv.data.repo.live
 import org.imdtv.iptvtv.data.settings.HeaderSize
+import org.imdtv.iptvtv.data.sync.decodeHistory
+import org.imdtv.iptvtv.data.sync.encodeHistory
 import org.imdtv.iptvtv.data.settings.PlayerClock
 import org.imdtv.iptvtv.data.settings.SettingsRepository
 import org.imdtv.iptvtv.data.settings.ThemeId
@@ -508,6 +510,124 @@ class BackupTest {
         assertFalse(b.backup.mirror(themed) {}.guideChanged)
         val reordered = snap.copy(backup = snap.backup.copy(settings = snap.backup.settings.copy(guideKinds = snap.backup.settings.guideKinds!!.reversed())))
         assertTrue(b.backup.mirror(reordered) {}.guideChanged)
+    }
+
+    /** A follower and its master: what was watched goes both ways, and the newer position stands on both. */
+    @Test fun watchHistoryGoesBothWaysAndTheNewerOneStands() = runTest {
+        val master = env(); val p = master.customise()
+        val follower = env(); follower.backup.mirror(master.backup.syncSnapshot()) {}
+        val q = follower.db.providerDao().all().single().id
+        suspend fun Env.channelId(p: Long, remote: String) = db.channelDao().byProvider(p).single { it.remoteId == remote }.id
+        suspend fun Env.film(p: Long) = db.progressDao().all(p).single { it.kind == Kind.MOVIE }
+        suspend fun Env.recents(p: Long) = db.recentDao().observe(p).first().map { it.remoteId }
+
+        // Watched further on the follower, and two channels there; the master watched one later, and an episode.
+        follower.db.progressDao().upsert(follower.film(q).copy(positionMs = 200_000, updatedAt = 100))
+        follower.db.recentDao().record(q, follower.channelId(q, "3"), 100)
+        follower.db.recentDao().record(q, follower.channelId(q, "1"), 110)
+        master.db.recentDao().record(p, master.channelId(p, "1"), 50)
+        master.db.recentDao().record(p, master.channelId(p, "2"), 120)
+        master.db.progressDao().upsert(master.db.progressDao().all(p).single { it.episode == "e2" }.copy(positionMs = 60_000, updatedAt = 130))
+
+        master.backup.mergeHistory(decodeHistory(encodeHistory(follower.backup.history(0))))
+        follower.backup.mergeHistory(decodeHistory(encodeHistory(master.backup.history(0))))
+
+        for ((e, id) in listOf(master to p, follower to q)) {
+            assertEquals(200_000L, e.film(id).positionMs)
+            assertEquals(60_000L, e.db.progressDao().all(id).single { it.episode == "e2" }.positionMs)
+            assertEquals(listOf("2", "1", "3"), e.recents(id))
+        }
+        // An older master's snapshot (it knows nothing of history) no longer puts an old position back.
+        follower.db.progressDao().upsert(follower.film(q).copy(positionMs = 300_000, updatedAt = 200))
+        follower.backup.mirror(master.backup.syncSnapshot()) {}
+        assertEquals(300_000L, follower.film(q).positionMs)
+        // Only what is new since the last exchange is sent, so a title removed on the master isn't brought back by the follower.
+        assertEquals(listOf(300_000L), follower.backup.history(150).flatMap { it.progress }.map { it.positionMs })
+        // Watching alone leaves the rest of the snapshot as it was: no full copy on the follower.
+        assertTrue(master.backup.syncSnapshot(withProgress = false).backup.playlists.all { it.progress.isEmpty() })
+    }
+
+    /** Two boxes over HTTP: paired, then a film watched on the follower is on the master as soon as the follower leaves the app. */
+    @Test fun aFollowerSendsItsHistoryWhenTheAppIsLeft() = kotlinx.coroutines.runBlocking {
+        val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO + kotlinx.coroutines.SupervisorJob())
+        val context = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+        suspend fun until(what: String, ok: suspend () -> Boolean) = try { kotlinx.coroutines.withTimeout(15_000) { while (!ok()) kotlinx.coroutines.delay(20) } }
+            catch (e: kotlinx.coroutines.TimeoutCancellationException) { throw AssertionError("never: $what") }
+        fun box(): Pair<Env, org.imdtv.iptvtv.data.sync.SyncManager> {
+            val db = inMemoryDb().also { dbs += it }
+            val prefs = PreferenceDataStoreFactory.create(scope = scope) { java.io.File(tmp.newFolder(), "s.preferences_pb") }
+            val providers = ProviderRepository(db, CatalogueSync(db), { catalogue }, prefs)
+            val settings = SettingsRepository(prefs)
+            val env = Env(db, providers, settings, BackupRepository(db, settings, providers))
+            return env to org.imdtv.iptvtv.data.sync.SyncManager(context, prefs, env.backup, {}, scope, lan = { java.net.InetAddress.getLoopbackAddress() })
+        }
+        try {
+            val (master, m) = box(); val p = master.customise()
+            val (follower, f) = box()
+            m.setRole(org.imdtv.iptvtv.data.sync.SyncRole.MASTER); m.start(); until("serving") { m.served != null }
+            f.setRole(org.imdtv.iptvtv.data.sync.SyncRole.FOLLOWER)
+            assertTrue(f.hello(m.served!!)); until("code") { m.pairing.value != null }
+            assertTrue(f.pair(m.served!!, m.pairing.value!!.code, pullNow = false))
+            f.pull()
+            assertEquals(null, f.problem.value)
+            val q = follower.db.providerDao().all().single().id
+            assertEquals("positions come with the history, not the snapshot", 3, follower.db.progressDao().all(q).size)
+
+            val film = follower.db.progressDao().all(q).single { it.kind == Kind.MOVIE }
+            val now = System.currentTimeMillis()
+            follower.db.progressDao().upsert(film.copy(positionMs = 1_234_000, updatedAt = now))
+            follower.db.recentDao().record(q, follower.db.channelDao().byProvider(q).single { it.remoteId == "3" }.id, now)
+            f.onBackground(null)
+            until("the master has the film") { master.db.progressDao().all(p).single { it.kind == Kind.MOVIE }.positionMs == 1_234_000L }
+            until("the master has the channel") { master.db.recentDao().observe(p).first().map { it.remoteId } == listOf("3") }
+
+            // Watched on the master: the next pull brings it, though nothing else changed.
+            master.db.progressDao().upsert(master.db.progressDao().all(p).single { it.kind == Kind.MOVIE }.copy(positionMs = 2_000_000, updatedAt = now + 1_000))
+            f.pull()
+            assertEquals(2_000_000L, follower.db.progressDao().all(q).single { it.kind == Kind.MOVIE }.positionMs)
+
+            // Removed on the follower: it stays removed, until it's watched again on the master.
+            val old = follower.db.progressDao().all(q).single { it.kind == Kind.MOVIE }
+            follower.db.progressDao().delete(q, old.kind, old.itemId, old.episode); follower.db.recentDao().deleteAll()
+            f.pull()
+            assertTrue(follower.db.progressDao().all(q).none { it.kind == Kind.MOVIE })
+            assertTrue(follower.db.recentDao().all(q).isEmpty())
+            master.db.progressDao().upsert(master.db.progressDao().all(p).single { it.kind == Kind.MOVIE }.copy(positionMs = 2_500_000, updatedAt = now + 2_000))
+            f.pull()
+            assertEquals(2_500_000L, follower.db.progressDao().all(q).single { it.kind == Kind.MOVIE }.positionMs)
+            m.setRole(org.imdtv.iptvtv.data.sync.SyncRole.OFF); until("stopped") { m.served == null }
+        } finally { scope.coroutineContext[kotlinx.coroutines.Job]!!.cancel() }
+    }
+
+    @Test fun aRenamedCategoryKeepsItsNameThroughARefreshABackupAndASync() = runTest {
+        val a = env(); val p = a.customise()
+        val cat = a.db.categoryDao().allKinds(p).first { it.kind == Kind.LIVE && !it.hidden }
+        suspend fun Env.shown() = categoryDaoRow(cat.remoteId).let { org.imdtv.iptvtv.data.catalogue.categoryName(it, emptyList()) }
+        a.db.categoryDao().setCustomName(cat.id, "Mine")
+        a.providers.syncNow(p)
+        assertEquals("Mine", a.shown())
+        assertEquals("the provider's name stays, for languages and hide rules", cat.name, a.categoryDaoRow(cat.remoteId).name)
+        val rail = org.imdtv.iptvtv.data.repo.RailRepository(a.db).rail(p).first()
+        assertTrue("$rail", rail.any { it.entry.title == "Mine" })
+
+        val b = env(); b.backup.restore(decodeBackup(encodeBackup(a.backup.create())), mapOf(0 to ("alice-user" to "s3cret-pw")), { false }, { it.message.orEmpty() })
+        assertEquals("Mine", b.shown())
+
+        val f = env(); f.backup.mirror(a.backup.syncSnapshot()) {}
+        assertEquals("Mine", f.shown())
+        a.db.categoryDao().setCustomName(cat.id, null) // an empty name: the provider's again, here and on the follower
+        f.backup.mirror(a.backup.syncSnapshot()) {}
+        assertEquals(cat.name, a.shown()); assertEquals(cat.name, f.shown())
+    }
+    private suspend fun Env.categoryDaoRow(remoteId: String) =
+        db.providerDao().all().flatMap { db.categoryDao().allKinds(it.id) }.single { it.kind == Kind.LIVE && it.remoteId == remoteId }
+
+    @Test fun historyOfAnotherLoginOrAnUnknownPlaylistIsLeftOut() = runTest {
+        val a = env(); a.customise()
+        val b = env()
+        b.providers.add(xtream().copy(username = "bob-user")).also { b.providers.syncNow(it) }
+        b.backup.mergeHistory(a.backup.history(0))
+        assertTrue(b.db.progressDao().all(b.db.providerDao().all().single().id).isEmpty())
     }
 
     /** #159: three logins on one Xtream server stayed one playlist after a restore or a sync. */

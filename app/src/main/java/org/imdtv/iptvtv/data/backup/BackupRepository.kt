@@ -1,5 +1,7 @@
 package org.imdtv.iptvtv.data.backup
 
+import org.imdtv.iptvtv.data.sync.SHistory
+import org.imdtv.iptvtv.data.sync.SRecent
 import org.imdtv.iptvtv.data.repo.SyncStage
 import org.imdtv.iptvtv.data.security.Login
 import org.imdtv.iptvtv.data.security.m3uBackupUrl
@@ -43,7 +45,7 @@ class BackupRepository(
         settings = BSettings.of(settings.settings.first()),
     )
 
-    private suspend fun export(p: ProviderEntity): BPlaylist {
+    private suspend fun export(p: ProviderEntity, withProgress: Boolean = true): BPlaylist {
         val own = providers.ownEpgUrls(p)
         val m3u = m3uLogin(p.url)
         val login = listOfNotNull(p.username, p.password, m3u?.username, m3u?.password).filter { it.isNotBlank() }
@@ -69,7 +71,7 @@ class BackupRepository(
             // Never a login in a backup: an M3U address carrying one keeps placeholders, filled in on restore.
             name = p.name, type = p.type.name, url = if (p.type == ProviderType.M3U) m3uBackupUrl(p.url) else p.url, userAgent = p.userAgent, streamFormat = p.streamFormat.name,
             nameStrip = p.nameStrip, epgSources = sources,
-            categories = db.categoryDao().allKinds(p.id).map { BCategory(it.kind.name, it.remoteId, it.hidden, it.sortOrder, it.pinned, it.sortBy.name, it.parentalLock) },
+            categories = db.categoryDao().allKinds(p.id).map { BCategory(it.kind.name, it.remoteId, it.hidden, it.sortOrder, it.pinned, it.sortBy.name, it.parentalLock, it.customName) },
             groups = db.customGroupDao().observe(p.id).first().map { BGroup(it.name, it.sortOrder, db.customGroupDao().memberRemoteIds(it.id), it.placement.name, it.sortBy.name) },
             favourites = favourites, categoryStrip = p.categoryStrip, channelOrder = channelOrder, contentOff = p.contentOff, enabled = p.enabled, channelNumbers = channelNumbers, lockedChannels = chans.filter { it.parentalLock }.map { it.remoteId },
             hiddenChannels = chans.filter { it.hidden }.map { it.remoteId },
@@ -77,14 +79,70 @@ class BackupRepository(
                 .map { BChannelEdit(it.remoteId, it.customName, it.epgOffsetMinutes, webLogo(it.customLogo)) },
             guideLinks = guideLinks(p, own, login, remoteOf),
             merges = chans.filter { !it.mergedAuto }.mapNotNull { c -> c.mergedInto?.let(remoteOf::get)?.let { BMerge(c.remoteId, it) } }, mergeOn = p.mergeOn, catchUpOffsetMinutes = p.catchUpOffsetMinutes,
-            progress = db.progressDao().all(p.id).let { rows ->
-                val movies = rows.filter { it.kind == Kind.MOVIE }.map { it.itemId }.distinct().chunked(900).flatMap { db.movieDao().byIds(it) }.associate { it.id to it.remoteId }
-                val series = rows.filter { it.kind == Kind.SERIES }.map { it.itemId }.distinct().chunked(900).flatMap { db.seriesDao().byIds(it) }.associate { it.id to it.remoteId }
-                rows.mapNotNull { r -> (if (r.kind == Kind.MOVIE) movies else series)[r.itemId]?.let {
-                    BProgress(r.kind.name, it, r.episode, r.positionMs, r.durationMs, r.updatedAt, r.completed) } }
-            },
+            progress = if (withProgress) progress(p.id) else emptyList(),
         )
     }
+
+    /** Where movies and episodes were left, after [since]. */
+    private suspend fun progress(id: Long, since: Long = Long.MIN_VALUE): List<BProgress> {
+        val rows = db.progressDao().all(id).filter { it.updatedAt > since }
+        val movies = rows.filter { it.kind == Kind.MOVIE }.map { it.itemId }.distinct().chunked(900).flatMap { db.movieDao().byIds(it) }.associate { it.id to it.remoteId }
+        val series = rows.filter { it.kind == Kind.SERIES }.map { it.itemId }.distinct().chunked(900).flatMap { db.seriesDao().byIds(it) }.associate { it.id to it.remoteId }
+        return rows.mapNotNull { r -> (if (r.kind == Kind.MOVIE) movies else series)[r.itemId]?.let {
+            BProgress(r.kind.name, it, r.episode, r.positionMs, r.durationMs, r.updatedAt, r.completed) } }
+    }
+
+    /** What was watched here after [since] (0 = all), for the other box of a sync pair. */
+    suspend fun history(since: Long): List<SHistory> = db.providerDao().all().mapNotNull { p ->
+        val recent = db.recentDao().all(p.id).filter { it.watchedAt > since }
+        val remote = if (recent.isEmpty()) emptyMap() else db.channelDao().remoteIds(p.id).associate { it.id to it.remoteId }
+        SHistory(p.type.name, if (p.type == ProviderType.M3U) m3uBackupUrl(p.url) else p.url, loginOf(p), progress(p.id, since),
+            recent.mapNotNull { r -> remote[r.channelId]?.let { SRecent(it, r.watchedAt) } }).takeIf { it.progress.isNotEmpty() || it.recents.isNotEmpty() }
+    }
+
+    /** Adds the other box's history: the newer of two positions stands; playlists, titles and channels not here are left out.
+     *  [seen]: what earlier calls returned; those entries aren't added again, so one removed on this box stays removed. */
+    suspend fun mergeHistory(list: List<SHistory>, seen: Set<String> = emptySet()): Set<String> {
+        val known = HashSet<String>()
+        list.forEach { h ->
+            val id = db.providerDao().all().find { it.type.name == h.type && (if (it.type == ProviderType.M3U) m3uBackupUrl(it.url) else it.url) == h.url && loginOf(it) == h.username }?.id ?: return@forEach
+            val playlist = "${h.type} ${h.url} ${h.username}"
+            fun key(b: BProgress) = "$playlist ${b.kind} ${b.remoteId} ${b.episode} ${b.updatedAt}"
+            fun key(r: SRecent) = "$playlist ${r.channel} ${r.at}"
+            db.withTransaction {
+                suspend fun ids(kind: Kind, f: suspend (Long, List<String>) -> List<org.imdtv.iptvtv.data.db.RemoteRow>) =
+                    h.progress.filter { it.kind == kind.name }.map { it.remoteId }.distinct().chunked(900).flatMap { f(id, it) }.associate { it.remoteId to it.id }
+                val movies = ids(Kind.MOVIE, db.movieDao()::idsFor)
+                val series = ids(Kind.SERIES, db.seriesDao()::idsFor)
+                fun item(kind: String, remote: String) = (if (kind == Kind.MOVIE.name) movies else series)[remote]
+                putProgress(id, h.progress.filter { key(it) !in seen }, newerOnly = true) { kind, remote -> item(kind.name, remote) }
+                h.progress.filter { item(it.kind, it.remoteId) != null }.mapTo(known, ::key)
+                if (h.recents.isNotEmpty()) {
+                    val channels = db.channelDao().remoteIds(id).associate { it.remoteId to it.id }
+                    val mine = db.recentDao().all(id).associate { it.channelId to it.watchedAt }
+                    h.recents.forEach { r -> channels[r.channel]?.let {
+                        known += key(r)
+                        if (key(r) !in seen && r.at > (mine[it] ?: Long.MIN_VALUE)) db.recentDao().record(id, it, r.at)
+                    } }
+                }
+            }
+        }
+        return known
+    }
+
+    /** How many of [rows] have their title here. [newerOnly]: a position saved later on this box stays. */
+    private suspend fun putProgress(id: Long, rows: List<BProgress>, newerOnly: Boolean, itemId: suspend (Kind, String) -> Long?): Int {
+        val mine = if (newerOnly) db.progressDao().all(id).associate { Triple(it.kind, it.itemId, it.episode) to it.updatedAt } else emptyMap()
+        return rows.count { bp ->
+            val kind = Kind.entries.find { it.name == bp.kind && it != Kind.LIVE } ?: return@count false
+            val item = itemId(kind, bp.remoteId) ?: return@count false
+            if (bp.updatedAt > (mine[Triple(kind, item, bp.episode)] ?: Long.MIN_VALUE))
+                db.progressDao().upsert(org.imdtv.iptvtv.data.db.ProgressEntity(id, kind, item, bp.positionMs, bp.durationMs, bp.updatedAt, bp.completed, bp.episode))
+            true
+        }
+    }
+
+    private fun loginOf(p: ProviderEntity) = if (p.type == ProviderType.M3U) m3uLogin(p.url)?.username else p.username
 
     private fun webLogo(logo: String?) = logo?.takeIf { it.startsWith("http://") || it.startsWith("https://") }
 
@@ -136,11 +194,11 @@ class BackupRepository(
     }
 
     /** The backup plus each playlist's login (M3U: the one in its address), for a sync follower. */
-    suspend fun syncSnapshot(): org.imdtv.iptvtv.data.sync.SyncSnapshot {
+    suspend fun syncSnapshot(withProgress: Boolean = true): org.imdtv.iptvtv.data.sync.SyncSnapshot {
         val all = db.providerDao().all()
         val active = providers.activeProviderId.first()
         return org.imdtv.iptvtv.data.sync.SyncSnapshot(
-            Backup(playlists = all.map { export(it) }, settings = BSettings.of(settings.settings.first())),
+            Backup(playlists = all.map { export(it, withProgress) }, settings = BSettings.of(settings.settings.first())),
             all.map { p ->
                 if (p.type == ProviderType.M3U) m3uLogin(p.url)?.let { org.imdtv.iptvtv.data.sync.SLogin(it.username, it.password) }
                 else p.username?.let { org.imdtv.iptvtv.data.sync.SLogin(it, p.password.orEmpty()) }
@@ -184,7 +242,6 @@ class BackupRepository(
         val format = StreamFormat.entries.find { it.name == b.streamFormat } ?: StreamFormat.TS
         val same = db.providerDao().all().filter { it.type == type && (it.url == b.url || m3uBackupUrl(it.url) == b.url) }
         // #159: one server can hold several logins. Given one, only that login's playlist is the same; else the same name, else the first.
-        val loginOf = { p: ProviderEntity -> if (type == ProviderType.M3U) m3uLogin(p.url)?.username else p.username }
         val existing = if (username != null) same.find { loginOf(it) == username } else same.find { it.name == b.name } ?: same.firstOrNull()
         // M3U: the login goes back into the address (it never had separate fields); Xtream keeps it in its fields.
         val m3uLogin = if (type == ProviderType.M3U && username != null && password != null) Login(username, password) else null
@@ -214,7 +271,7 @@ class BackupRepository(
                 db.epgDao().deleteManualLinks(id)
                 // shortcut: a logo the master drops stays on followers (theirs may be a file on that box), clear it by hand there.
             }
-            applyUserData(id, b)
+            applyUserData(id, b, mirror)
         }
     }
 
@@ -231,12 +288,12 @@ class BackupRepository(
         }
     }
 
-    private suspend fun applyUserData(id: Long, b: BPlaylist): RestoreResult {
+    private suspend fun applyUserData(id: Long, b: BPlaylist, mirror: Boolean): RestoreResult {
         var applied = 0
         var skipped = 0
         val cats = db.categoryDao().allKinds(id).associateBy { it.kind.name to it.remoteId }
         db.categoryDao().update(b.categories.mapNotNull { bc ->
-            cats[bc.kind to bc.remoteId]?.copy(hidden = bc.hidden, sortOrder = bc.sortOrder, pinned = bc.pinned, parentalLock = bc.parentalLock,
+            cats[bc.kind to bc.remoteId]?.copy(hidden = bc.hidden, sortOrder = bc.sortOrder, pinned = bc.pinned, parentalLock = bc.parentalLock, customName = bc.customName,
                 // A backup from before Sort by: a category with a saved channel order was manual.
                 sortBy = org.imdtv.iptvtv.data.db.SortBy.entries.find { it.name == bc.sortBy }
                     ?: if (b.channelOrder.any { it.category == bc.remoteId } && bc.kind == Kind.LIVE.name) org.imdtv.iptvtv.data.db.SortBy.MANUAL else org.imdtv.iptvtv.data.db.SortBy.PLAYLIST)
@@ -310,14 +367,8 @@ class BackupRepository(
         }
 
         if (b.progress.isNotEmpty()) {
-            b.progress.forEach { bp ->
-                val kind = Kind.entries.find { it.name == bp.kind }
-                val item = when (kind) { Kind.MOVIE -> movies()[bp.remoteId]; Kind.SERIES -> series()[bp.remoteId]; else -> null }
-                if (kind != null && item != null) {
-                    db.progressDao().upsert(org.imdtv.iptvtv.data.db.ProgressEntity(id, kind, item, bp.positionMs, bp.durationMs, bp.updatedAt, bp.completed, bp.episode))
-                    applied++
-                } else skipped++
-            }
+            val found = putProgress(id, b.progress, newerOnly = mirror) { kind, remote -> (if (kind == Kind.MOVIE) movies() else series())[remote] }
+            applied += found; skipped += b.progress.size - found
         }
         return RestoreResult(applied, skipped)
     }

@@ -801,7 +801,7 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
             val list = c.db.channelDao().withGuide(ch.providerId).filter { useful(keys[it.id]) }
             // Every guide of this playlist (its own, open-source, yours), so a name the matcher missed can be searched (#19).
             val sources = c.db.epgDao().sources(ch.providerId)
-            DonorPool(ch.id, list, guideSiblings(ch, list), c.db.categoryDao().allKinds(ch.providerId).associate { it.id to it.name },
+            DonorPool(ch.id, list, guideSiblings(ch, list), c.db.categoryDao().allKinds(ch.providerId).associate { it.id to (it.customName ?: it.name) },
                 sources.flatMap { c.db.epgDao().channels(it.id) }.filter { useful(ProgrammeEntity.key(it.sourceId, it.xmltvId)) },
                 sources.associate { it.id to org.imdtv.iptvtv.ui.settings.sourceLabel(it) }, sources.associate { it.id to it.offsetMinutes }, keys)
         }.also { donorPool = it }
@@ -961,6 +961,8 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
         if (on) org.imdtv.iptvtv.data.repo.ChannelMerge.merge(c.db, member, head) else org.imdtv.iptvtv.data.repo.ChannelMerge.unmergeOne(c.db, member)
     fun unmerge(head: ChannelEntity) { viewModelScope.launch { org.imdtv.iptvtv.data.repo.ChannelMerge.unmerge(c.db, head) } }
 
+    /** Empty = the provider's name again. */
+    fun renameCategory(cat: CategoryEntity, name: String) { viewModelScope.launch { c.db.categoryDao().setCustomName(cat.id, name.trim().ifEmpty { null }) } }
     fun hideCategory(cat: CategoryEntity) { viewModelScope.launch { c.db.categoryDao().setHidden(cat.id, true) } }
 
     /** Moves [delta] places among the categories the rail shows, so a step never vanishes behind a hidden one. */

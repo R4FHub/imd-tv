@@ -122,6 +122,9 @@ private fun Clock(vm: LiveViewModel, pingMs: Int?, showCategory: Boolean, modifi
             Text("  |  ${e.titleText()}", fontSize = 13.sp, color = muted, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f, fill = false))
         }
+        if (vm.settings.collectAsState().value.playlistInGuide) vm.playlistName.collectAsState().value?.let {
+            Text("  |  $it", fontSize = 13.sp, color = muted, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f, fill = false)) }
         pingMs?.let { Text("  |  ${org.imdtv.iptvtv.ui.pingLabel(it)}", fontSize = 13.sp, color = muted, maxLines = 1, softWrap = false) }
         val waiting = vm.guideWaiting.collectAsState().value
         waiting?.let { Text(org.imdtv.iptvtv.ui.live.guideWaitText(it), fontSize = 13.sp, color = muted, maxLines = 1, softWrap = false) }

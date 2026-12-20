@@ -83,6 +83,7 @@ abstract class CategoryDao {
     abstract suspend fun byRemoteIds(providerId: Long, kind: Kind): List<CategoryEntity>
 
     @Query("SELECT * FROM category WHERE id = :id") abstract suspend fun get(id: Long): CategoryEntity?
+    @Query("UPDATE category SET customName = :name WHERE id = :id") abstract suspend fun setCustomName(id: Long, name: String?)
     @Query("UPDATE category SET parentalLock = :on WHERE id = :id") abstract suspend fun setParentalLock(id: Long, on: Boolean)
     @Upsert abstract suspend fun upsert(list: List<CategoryEntity>)
     @Update abstract suspend fun update(c: CategoryEntity)
@@ -674,6 +675,8 @@ abstract class RecentDao {
             WHERE r.providerId = :providerId AND ch.hidden = 0 AND ch.mergedInto IS NULL ORDER BY r.watchedAt DESC LIMIT :cap)"""
     )
     protected abstract suspend fun trim(providerId: Long, cap: Int)
+
+    @Query("SELECT * FROM recent_channel WHERE providerId = :providerId") abstract suspend fun all(providerId: Long): List<RecentChannelEntity>
 
     /** Records a watch; a re-watch moves the channel to the front, and only the newest [RECENT_CAP] are kept. */
     @Transaction

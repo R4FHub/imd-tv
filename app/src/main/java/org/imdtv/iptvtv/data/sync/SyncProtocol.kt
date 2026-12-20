@@ -36,8 +36,10 @@ enum class SyncPath(val method: String, val path: String) {
     HELLO("POST", "/imd-tv/sync/v1/hello"),
     /** Follower sends X-Code (+ X-Name); the answer body is "<followerId> <key hex>". */
     PAIR("POST", "/imd-tv/sync/v1/pair"),
-    /** Follower sends X-Follower and X-Hash (its last); 304 when unchanged, else the sealed snapshot. */
+    /** Follower sends X-Follower and X-Hash (its last); 304 when unchanged, else the sealed snapshot. With X-History (it uses [HISTORY]), without watch positions. */
     SNAPSHOT("GET", "/imd-tv/sync/v1/snapshot"),
+    /** Follower sends X-Follower and, sealed, what was watched there since the last time; the answer is the master's whole history, sealed. Masters before 1.3 answer 404. */
+    HISTORY("POST", "/imd-tv/sync/v1/history"),
 }
 
 /** [headers] keys are lower case. */

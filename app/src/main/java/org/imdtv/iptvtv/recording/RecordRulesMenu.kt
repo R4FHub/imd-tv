@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import org.imdtv.iptvtv.IptvApp
 import org.imdtv.iptvtv.R
+import org.imdtv.iptvtv.data.catalogue.cleaned
 import org.imdtv.iptvtv.data.db.CategoryEntity
 import org.imdtv.iptvtv.data.model.Kind
 import org.imdtv.iptvtv.ui.ContextMenu
@@ -75,7 +76,7 @@ private fun CategoryPicker(rule: RecordRuleEntity, onDone: (Set<Long>) -> Unit) 
         // Lazy inside the menu's own scroll: a playlist can have a thousand categories.
         LazyColumn(Modifier.heightIn(max = 320.dp)) {
             itemsIndexed(list, key = { _, x -> x.id }) { _, x ->
-                MenuItem(mark(x.id in picked) + x.name, Modifier) { picked = if (x.id in picked) picked - x.id else picked + x.id }
+                MenuItem(mark(x.id in picked) + x.cleaned(emptyList()).name, Modifier) { picked = if (x.id in picked) picked - x.id else picked + x.id }
             }
         }
     }

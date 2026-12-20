@@ -34,6 +34,7 @@ internal sealed interface GuideMenu {
     /** Category menu › Copy channels to (#104): one of your categories, or a new one. */
     data class CopyTo(val cat: CategoryEntity) : GuideMenu
     data class CopyToNew(val cat: CategoryEntity) : GuideMenu
+    data class RenameCategory(val cat: CategoryEntity) : GuideMenu
     data class Rename(val ch: ChannelEntity) : GuideMenu
     data class ChangeNumber(val ch: ChannelEntity) : GuideMenu
     /** [n] is shown by [holder]: Confirm gives it to [ch] and moves [holder] to [to]. */
@@ -321,6 +322,7 @@ fun GuideMenus(vm: LiveViewModel, state: GuideState) {
             val at = provider.indexOf(key)
             ContextMenu(stringResource(R.string.live_menu_category_title, m.cat.name.ifEmpty { stringResource(R.string.live_uncategorised) }, at + 1, provider.size), listOf(
                 stringResource(R.string.live_menu_move) to { state.railMove = RailMove(e, at); state.menu = null },
+                stringResource(R.string.live_menu_rename) to { state.menu = GuideMenu.RenameCategory(m.cat) },
                 stringResource(R.string.live_menu_hide) to { vm.hideCategory(m.cat); state.menu = null; state.railOpen = false; state.refocus() },
                 stringResource(R.string.live_menu_sort_by) to { state.menu = GuideMenu.Sort(e) },
                 stringResource(R.string.live_menu_copy_to) to { state.menu = GuideMenu.CopyTo(m.cat) },
@@ -329,6 +331,8 @@ fun GuideMenus(vm: LiveViewModel, state: GuideState) {
                     vm.setParentalLock(m.cat, !m.cat.parentalLock); state.menu = null; state.railFocusKey = key }), 0,
                 setOf(stringResource(R.string.live_menu_copy_to))) { state.menu = null; state.railFocusKey = key }
         }
+        is GuideMenu.RenameCategory -> TextPrompt(stringResource(R.string.set_a_rename_title, m.cat.name), m.cat.name, stringResource(R.string.live_menu_rename_hint),
+            onSave = { vm.renameCategory(m.cat, it); state.menu = null; state.railFocusKey = RailEntry.Provider(m.cat).key }) { state.menu = null; state.railFocusKey = RailEntry.Provider(m.cat).key }
         is GuideMenu.CopyTo -> ContextMenu(stringResource(R.string.live_menu_copy_to_title, m.cat.name.ifEmpty { stringResource(R.string.live_uncategorised) }),
             groups.map { g -> g.name to { vm.copyCategory(m.cat, g.id); state.menu = null; state.railFocusKey = RailEntry.Provider(m.cat).key } } +
                 (stringResource(R.string.live_menu_new_category_item) to { state.menu = GuideMenu.CopyToNew(m.cat) })) { state.menu = null; state.railFocusKey = RailEntry.Provider(m.cat).key }

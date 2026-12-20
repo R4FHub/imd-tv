@@ -248,7 +248,7 @@ fun CategoryRail(vm: LiveViewModel, state: GuideState, menu: androidx.compose.ui
     }) { picking = false }
     Box(modifier) {
         Rail(rail.orEmpty(), entry?.key, state.railFocus, state.railMove,
-            keepKey = when (val m = state.menu) { is GuideMenu.Category -> "c${m.cat.id}"; is GuideMenu.CopyTo -> "c${m.cat.id}"; is GuideMenu.CopyToNew -> "c${m.cat.id}"; is GuideMenu.Group -> "g${m.g.id}"; else -> null },
+            keepKey = when (val m = state.menu) { is GuideMenu.Category -> "c${m.cat.id}"; is GuideMenu.CopyTo -> "c${m.cat.id}"; is GuideMenu.CopyToNew -> "c${m.cat.id}"; is GuideMenu.RenameCategory -> "c${m.cat.id}"; is GuideMenu.Group -> "g${m.g.id}"; else -> null },
             focusKey = state.railFocusKey,
             onFocusKeyDone = { state.railFocusKey = null },
             onPick = { vm.select(it); state.railOpen = false },

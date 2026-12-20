@@ -146,7 +146,7 @@ class MigrationTest {
         }
     }
 
-    @Test fun v28ToV31KeepsWhatTheUserSetUp() {
+    @Test fun v28ToV32KeepsWhatTheUserSetUp() {
         helper.createDatabase(DB, 28).use { db ->
             db.execSQL("INSERT INTO provider (id,name,type,url,username,password,streamFormat,epgOverrideUrls) VALUES (1,'p','XTREAM','http://x','u','pw','TS','')")
             db.execSQL("INSERT INTO category (id,providerId,kind,remoteId,name,sortOrder,hidden,locked,pinned) VALUES (1,1,'LIVE','a','News',0,1,0,1)")
@@ -157,10 +157,10 @@ class MigrationTest {
             db.execSQL("INSERT INTO progress (providerId,kind,itemId,positionMs,durationMs,updatedAt,completed) VALUES (1,'MOVIE',7,1234,9999,1,0)")
             db.execSQL("INSERT INTO recording (id,providerId,channelName,title,scheduledStart,scheduledEnd,status,bytes,positionMs,skipAsked) VALUES (1,1,'BBC','News',1,2,'DONE',5,0,0)")
         }
-        helper.runMigrationsAndValidate(DB, 31, true, AppDatabase.MIGRATION_11_14).use { db ->
+        helper.runMigrationsAndValidate(DB, 32, true, AppDatabase.MIGRATION_11_14).use { db ->
             fun row(sql: String) = db.query(sql).use { c -> assertEquals(sql, 1, c.count); c.moveToFirst(); (0 until c.columnCount).map { c.getString(it) } }
             assertEquals(listOf("p", "u", "pw"), row("SELECT name, username, password FROM provider"))
-            assertEquals(listOf("News", "1", "1"), row("SELECT name, hidden, pinned FROM category"))
+            assertEquals(listOf("News", "1", "1", null), row("SELECT name, hidden, pinned, customName FROM category"))
             assertEquals(listOf("BBC", "1"), row("SELECT name, categoryId FROM channel"))
             assertEquals(listOf("1", "3"), row("SELECT itemId, sortOrder FROM favourite"))
             assertEquals(listOf("BBC", null), row("SELECT displayName, genre FROM epg_channel"))

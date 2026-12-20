@@ -78,6 +78,8 @@ data class CategoryEntity(
     @ColumnInfo(defaultValue = "PLAYLIST") val sortBy: SortBy = SortBy.PLAYLIST,
     /** Parental controls: everything in it needs the PIN (hold OK on it › Enable Parental Lock). */
     @ColumnInfo(defaultValue = "0") val parentalLock: Boolean = false,
+    /** The user's name for it (hold OK on it › Rename); [name] stays the provider's. */
+    val customName: String? = null,
 )
 
 @Entity(

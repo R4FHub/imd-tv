@@ -28,6 +28,7 @@ class SyncProtocolTest {
         assertNull(parseSyncRequest("POST /imd-tv/sync/v1/snapshot HTTP/1.1\r\n\r\n"))
         assertNull(parseSyncRequest("GET /imd-tv/sync/v1/snapshot\r\n\r\n"))
         assertNull(parseSyncRequest("garbage"))
+        assertEquals(SyncPath.HISTORY, parseSyncRequest("POST /imd-tv/sync/v1/history HTTP/1.1\r\nX-Follower: abc\r\n\r\n")!!.path)
         assertEquals(SyncPath.PAIR, parseSyncRequest("POST /imd-tv/sync/v1/pair HTTP/1.0\r\nX-Code: 1\r\n\r\n")!!.path)
     }
 

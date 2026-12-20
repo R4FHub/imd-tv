@@ -92,7 +92,7 @@ data class BChannelNumber(val channel: String, val number: Int)
 data class BEpgSource(val url: String?, val name: String?, val priority: Int, val offsetMinutes: Int)
 
 @Serializable
-data class BCategory(val kind: String, val remoteId: String, val hidden: Boolean, val sortOrder: Int, val pinned: Boolean, val sortBy: String? = null, val parentalLock: Boolean = false)
+data class BCategory(val kind: String, val remoteId: String, val hidden: Boolean, val sortOrder: Int, val pinned: Boolean, val sortBy: String? = null, val parentalLock: Boolean = false, val customName: String? = null)
 
 /** [channels] are channel remoteIds in group order. */
 @Serializable

@@ -50,7 +50,8 @@ data class FollowerBox(val id: String, val name: String, val key: String, val la
 
 @Serializable
 data class MasterBox(val name: String, val host: String, val port: Int, val followerId: String, val key: String,
-                     val lastSynced: Long? = null, val lastHash: String? = null)
+                     val lastSynced: Long? = null, val lastHash: String? = null,
+                     /** When what was watched here was last sent to it (this box's clock). */ val historyAt: Long = 0)
 
 /** This box's sync role and pairings. Per box: never in a backup or a snapshot. */
 @Serializable
@@ -60,6 +61,7 @@ data class SyncState(val role: SyncRole = SyncRole.OFF, val followers: List<Foll
 data class FoundBox(val name: String, val host: String, val port: Int)
 
 private const val TAG = "IptvSync"
+private const val MAX_HISTORY = 8 shl 20
 /** Android 14's advertiser wants names unique across service types, and a TV's own services already use its name. */
 private const val SERVICE_SUFFIX = " (IMD TV)"
 /** The box name in an advertised service name. Android numbers a name it sees taken ("Box (IMD TV) (5)", from an earlier
@@ -78,6 +80,7 @@ class SyncManager(
     private val backup: BackupRepository,
     private val afterMirror: suspend (org.imdtv.iptvtv.data.backup.MirrorResult) -> Unit,
     private val scope: CoroutineScope,
+    private val lan: () -> InetAddress? = ::lanAddress,
 ) {
     private val stateKey = stringPreferencesKey("sync_state")
     val state: StateFlow<SyncState> = prefs.data.map { stored(it) }.distinctUntilChanged().stateIn(scope, SharingStarted.Eagerly, SyncState())
@@ -89,6 +92,7 @@ class SyncManager(
     val pulling = MutableStateFlow(false)
 
     private var server: Server? = null
+    @get:androidx.annotation.VisibleForTesting internal val served: FoundBox? get() = server?.let { FoundBox(boxName, it.addr.hostAddress!!, it.port) }
     private val pullLock = Mutex()
     private val nsd get() = context.getSystemService(NsdManager::class.java)
     val boxName: String get() = android.provider.Settings.Global.getString(context.contentResolver, "device_name")
@@ -115,10 +119,43 @@ class SyncManager(
     fun onForeground() {
         scope.launch {
             when (current().role) {
-                SyncRole.MASTER -> if (server?.addr != lanAddress()) { stopServer(); startServer() }
+                SyncRole.MASTER -> if (server?.addr != lan()) { stopServer(); startServer() }
                 SyncRole.FOLLOWER -> pull()
                 SyncRole.OFF -> Unit
             }
+        }
+    }
+
+    /** The app left the screen: a follower sends what was watched here, so the master has it when someone carries on there. [saving]: the position being written. */
+    fun onBackground(saving: kotlinx.coroutines.Job?) {
+        scope.launch {
+            saving?.join()
+            pullLock.withLock {
+                val m = current().master?.takeIf { current().role == SyncRole.FOLLOWER } ?: return@withLock
+                val sent = shareHistory(m, Secrets.decrypt(m.key)?.unhex() ?: return@withLock)
+                edit { s -> if (s.master?.followerId == m.followerId) s.copy(master = s.master.copy(historyAt = sent)) else s }
+            }
+        }
+    }
+
+    /** The master's history entries this follower already has (or had, and removed). */
+    private val seenFile = java.io.File(context.filesDir, "sync_seen")
+
+    /** Watch history both ways; returns the new [MasterBox.historyAt]. Quiet when it fails: what wasn't sent goes next time. */
+    private suspend fun shareHistory(m: MasterBox, key: ByteArray): Long {
+        val t0 = System.currentTimeMillis()
+        try {
+            val mine = seal(key, encodeHistory(backup.history(m.historyAt)).toByteArray())
+            val (status, body) = request(m.host, m.port, SyncPath.HISTORY, mapOf("X-Follower" to m.followerId), mine)
+            if (status != 200) return m.historyAt.also { Log.i(TAG, "Watch history not taken ($status)") } // 404: a master before 1.3
+            val seen = withContext(Dispatchers.IO) { if (seenFile.exists()) seenFile.readLines().toSet() else emptySet() }
+            val known = backup.mergeHistory(decodeHistory(String(open(key, body.first))), seen)
+            withContext(Dispatchers.IO) { seenFile.writeText(known.joinToString("\n")) }
+            Log.i(TAG, "Watch history: sent ${mine.size} B, got ${body.first.size} B in ${System.currentTimeMillis() - t0} ms")
+            return t0
+        } catch (e: CancellationException) { throw e } catch (e: Exception) {
+            Log.w(TAG, "Watch history not shared: $e")
+            return m.historyAt
         }
     }
 
@@ -131,7 +168,7 @@ class SyncManager(
 
     private fun startServer() {
         if (server != null) return
-        val addr = lanAddress() ?: return Log.w(TAG, "No LAN address; not serving").let { }
+        val addr = lan() ?: return Log.w(TAG, "No LAN address; not serving").let { }
         server = runCatching { Server(addr) }.onFailure { Log.w(TAG, "Sync server failed", it) }.getOrNull()
     }
 
@@ -139,6 +176,7 @@ class SyncManager(
 
     private inner class Server(val addr: InetAddress) {
         private val socket = ServerSocket(0, 4, addr)
+        val port get() = socket.localPort
         private val reg = object : NsdManager.RegistrationListener {
             override fun onServiceRegistered(info: NsdServiceInfo) = Log.i(TAG, "Advertised as ${info.serviceName}").let { }
             override fun onRegistrationFailed(info: NsdServiceInfo, code: Int) = Log.w(TAG, "NSD register failed $code").let { }
@@ -148,8 +186,9 @@ class SyncManager(
 
         init {
             Thread({ loop() }, "sync-server").apply { isDaemon = true }.start()
-            nsd.registerService(NsdServiceInfo().apply { serviceName = boxName + SERVICE_SUFFIX; serviceType = SYNC_SERVICE; port = socket.localPort },
-                NsdManager.PROTOCOL_DNS_SD, reg)
+            // Not advertised, a paired follower still reaches it at the address it knows.
+            runCatching { nsd.registerService(NsdServiceInfo().apply { serviceName = boxName + SERVICE_SUFFIX; serviceType = SYNC_SERVICE; port = socket.localPort },
+                NsdManager.PROTOCOL_DNS_SD, reg) }.onFailure { Log.w(TAG, "Not advertised", it) }
         }
 
         fun stop() { runCatching { nsd.unregisterService(reg) }; runCatching { socket.close() } }
@@ -192,11 +231,20 @@ class SyncManager(
                 SyncPath.SNAPSHOT -> {
                     val f = runBlocking { current() }.followers.find { it.id == r.headers["x-follower"] } ?: return reply("403 Forbidden")
                     val key = Secrets.decrypt(f.key)?.unhex() ?: return reply("403 Forbidden")
-                    val json = runBlocking { encodeSnapshot(backup.syncSnapshot()) }.toByteArray()
+                    val json = runBlocking { encodeSnapshot(backup.syncSnapshot(withProgress = "x-history" !in r.headers)) }.toByteArray()
                     val hash = sha256(json)
                     runBlocking { edit { s -> s.copy(followers = s.followers.map { if (it.id == f.id) it.copy(lastSynced = System.currentTimeMillis()) else it }) } }
                     if (hash == r.headers["x-hash"]) reply("304 Not Modified")
                     else reply("200 OK", seal(key, json), "Content-Type: application/octet-stream\r\nX-Hash: $hash\r\n")
+                }
+                SyncPath.HISTORY -> {
+                    val f = runBlocking { current() }.followers.find { it.id == r.headers["x-follower"] } ?: return reply("403 Forbidden")
+                    val key = Secrets.decrypt(f.key)?.unhex() ?: return reply("403 Forbidden")
+                    val size = r.headers["content-length"]?.toIntOrNull()?.takeIf { it in 28..MAX_HISTORY } ?: return reply("400 Bad Request")
+                    val sealed = ByteArray(size).also { java.io.DataInputStream(inp).readFully(it) }
+                    val theirs = decodeHistory(String(runCatching { open(key, sealed) }.getOrNull() ?: return reply("403 Forbidden")))
+                    val mine = runBlocking { backup.mergeHistory(theirs); encodeHistory(backup.history(0)) }
+                    reply("200 OK", seal(key, mine.toByteArray()), "Content-Type: application/octet-stream\r\n")
                 }
             }
         }
@@ -237,13 +285,13 @@ class SyncManager(
         }
     }
 
-    private suspend fun request(host: String, port: Int, path: SyncPath, headers: Map<String, String>): Pair<Int, Pair<ByteArray, String?>> =
+    private suspend fun request(host: String, port: Int, path: SyncPath, headers: Map<String, String>, body: ByteArray = ByteArray(0)): Pair<Int, Pair<ByteArray, String?>> =
         withContext(Dispatchers.IO) {
             val c = URL("http", host, port, path.path).openConnection() as HttpURLConnection
             try {
                 c.requestMethod = path.method; c.connectTimeout = 5000; c.readTimeout = 30_000; c.useCaches = false
                 headers.forEach { (k, v) -> c.setRequestProperty(k, v) }
-                if (path.method == "POST") { c.doOutput = true; c.setFixedLengthStreamingMode(0); c.outputStream.close() }
+                if (path.method == "POST") { c.doOutput = true; c.setFixedLengthStreamingMode(body.size); c.outputStream.use { it.write(body) } }
                 val code = c.responseCode
                 code to ((if (code == 200) c.inputStream.use { it.readBytes() } else ByteArray(0)) to c.getHeaderField("X-Hash"))
             } finally { c.disconnect() }
@@ -257,6 +305,7 @@ class SyncManager(
         val (status, body) = runCatching { request(m.host, m.port, SyncPath.PAIR, mapOf("X-Name" to boxName, "X-Code" to code)) }.getOrNull() ?: return false
         if (status != 200) return false
         val (id, key) = String(body.first).split(' ').takeIf { it.size == 2 } ?: return false
+        seenFile.delete()
         edit { it.copy(master = MasterBox(m.name, m.host, m.port, id, Secrets.encrypt(key)!!)) }
         problem.value = null
         if (pullNow) scope.launch { pull() }
@@ -270,7 +319,7 @@ class SyncManager(
         pulling.value = true
         try {
             val t0 = System.currentTimeMillis()
-            val headers = mapOf("X-Follower" to m.followerId, "X-Hash" to (m.lastHash?.takeIf { !force } ?: ""))
+            val headers = mapOf("X-Follower" to m.followerId, "X-Hash" to (m.lastHash?.takeIf { !force } ?: ""), "X-History" to "1")
             var at = m
             var notCopied: String? = null
             val res = runCatching { request(m.host, m.port, SyncPath.SNAPSHOT, headers) }.getOrNull()
@@ -300,6 +349,7 @@ class SyncManager(
                 403 -> return@withLock run { problem.value = context.getString(R.string.set_b_no_longer_allows, m.name) }
                 else -> return@withLock run { problem.value = context.getString(R.string.set_b_sync_failed_status, m.name, status) }
             }
+            at = at.copy(historyAt = shareHistory(at, key)) // after the mirror: titles of a new playlist are here now
             val done = at.copy(lastSynced = System.currentTimeMillis())
             edit { s -> if (s.master?.followerId == m.followerId) s.copy(master = done) else s }
             problem.value = notCopied
