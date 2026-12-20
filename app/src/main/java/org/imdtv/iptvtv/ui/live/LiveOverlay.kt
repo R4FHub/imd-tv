@@ -225,7 +225,6 @@ private fun GlassLiveOverlay(vm: LiveViewModel, showClock: Boolean, onPick: (Cha
     val menus = remember(vm) { GuideState(vm, 0, androidx.compose.foundation.lazy.LazyListState(), false, previews = false) }
     GuideMenus(vm, menus)
     val menuOpen = menus.menu != null
-    LaunchedEffect(menuOpen) { onMenuOpen(menuOpen) }
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { onMenuOpen(false) } }
     val start = remember { FocusRequester() }
     LaunchedEffect(Unit) { withFrameNanos { }; runCatching { start.requestFocus() } }
@@ -241,6 +240,8 @@ private fun GlassLiveOverlay(vm: LiveViewModel, showClock: Boolean, onPick: (Cha
     var guideOpen by remember { androidx.compose.runtime.mutableStateOf(false) }
     val guideRow = remember { FocusRequester() }
     androidx.activity.compose.BackHandler(enabled = guideOpen) { guideOpen = false }
+    // A menu or the guide holds the overlay up: no 5 s hide while choosing a channel.
+    LaunchedEffect(menuOpen, guideOpen) { onMenuOpen(menuOpen || guideOpen) }
     LaunchedEffect(Unit) {
         androidx.compose.runtime.snapshotFlow { guideOpen }.drop(1).collect { open -> withFrameNanos { }; runCatching { (if (open) guideRow else start).requestFocus() } }
     }
