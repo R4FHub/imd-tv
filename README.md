@@ -14,11 +14,12 @@ Free and open source, with no ads, accounts or tracking.
 <a href="https://github.com/majorleeevil/imd-tv/releases"><img src="https://img.shields.io/github/downloads/majorleeevil/imd-tv/total?style=flat-square&label=downloads&color=2ea44f" alt="Downloads"></a>
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-blue?style=flat-square" alt="Licence: GPL-3.0"></a>
 <img src="https://img.shields.io/badge/Android%20TV-7.1%2B-2ea44f?style=flat-square" alt="Android TV 7.1 or newer">
+<a href="https://discord.gg/NBFDxWsFPS"><img src="https://img.shields.io/badge/Discord-join-5865F2?style=flat-square&logo=discord&logoColor=white" alt="Join the IMD TV Discord"></a>
 <a href="https://ko-fi.com/majorleeevil"><img src="https://img.shields.io/badge/buy%20me%20a%20coffee-Ko--fi-ffdd00?style=flat-square&logo=kofi&logoColor=black" alt="Buy me a coffee via Ko-fi"></a>
 </p>
 
 <p align="center">
-<b><a href="#get-imd-tv">Download</a></b> · <b><a href="https://imd-tv.com">Website</a></b> · <b><a href="#everything-inside">Everything inside</a></b> · <b><a href="https://github.com/majorleeevil/imd-tv/releases/latest">What's new</a></b>
+<b><a href="#get-imd-tv">Download</a></b> · <b><a href="https://imd-tv.com">Website</a></b> · <b><a href="https://discord.gg/NBFDxWsFPS">Discord</a></b> · <b><a href="#everything-inside">Everything inside</a></b> · <b><a href="https://github.com/majorleeevil/imd-tv/releases/latest">What's new</a></b>
 </p>
 
 <h3 align="center">On your TV: install Downloader from the Play Store and enter code <code>7573990</code></h3>
@@ -509,7 +510,7 @@ Requires Android TV / Google TV **7.1 or newer**, or a Fire TV on Fire OS 6 or n
 You'll never pay for IMD TV: no subscription, no in-app purchase and no locked feature. No accounts, no ads, no analytics, and logins are encrypted on the device. If it's
 useful to you, you can [buy me a coffee](https://ko-fi.com/majorleeevil), entirely optional.
 
-Questions or problems: support@imd-tv.com or [GitHub issues](https://github.com/majorleeevil/imd-tv/issues).
+Questions or problems: join the [Discord](https://discord.gg/NBFDxWsFPS) for help and guides, email support@imd-tv.com, or open a [GitHub issue](https://github.com/majorleeevil/imd-tv/issues).
 
 ## For developers
 
