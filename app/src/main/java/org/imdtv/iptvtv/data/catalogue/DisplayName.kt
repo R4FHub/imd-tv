@@ -34,8 +34,10 @@ private val KEEP_CAPS = setOf("ITV", "STV", "UTV", "HBO", "ESPN", "AMC", "ABC", 
     "PBS", "EWTN", "BEIN", "TUDN", "NOS", "RAW", "UEFA", "FIFA", "AFC", "NCAA", "ATP", "WTA", "TNT", "TV", "HD", "SD", "UK", "US", "EU")
 private val SMALL = setOf("OF", "IN", "ON", "AT", "TO", "BY", "MY", "GO", "IS", "IT", "AN", "OR")
 
-/** #216: "SKY MOVIES ACTION" → "Sky Movies Action". Only a name with no small letters; initials (BBC, ITV, HD) stay. */
-fun capitalise(name: String): String = if (name.any { it.isLowerCase() }) name else Regex("\\p{L}+").replace(name) { m ->
+private val SIZE = Regex("\\p{L}*\\d[\\p{L}\\d]*")
+
+/** #216: "SKY MOVIES ACTION" → "Sky Movies Action". Only a name with no small letters, sizes (1080p, 50fps, x265) aside; initials (BBC, ITV, HD) stay. */
+fun capitalise(name: String): String = if (SIZE.replace(name, "").any { it.isLowerCase() }) name else Regex("\\p{L}+").replace(name) { m ->
     val w = m.value
     val initials = w.length <= 2 && w !in SMALL || w in KEEP_CAPS || w.none { it in "AEIOUYÁÉÍÓÚÀÈÌÒÙÄËÏÖÜ" }
     if (initials) w else w.first() + w.substring(1).lowercase()
