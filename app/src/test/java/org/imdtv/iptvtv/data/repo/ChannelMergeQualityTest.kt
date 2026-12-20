@@ -21,4 +21,16 @@ class ChannelMergeQualityTest {
 
     // A measured 720p beats an untagged name, but loses to a name tagged FHD that couldn't be probed.
     @Test fun measuredAndTaggedMix() = assertEquals(2L, bestByQuality(listOf(ch(1, "A"), ch(2, "A FHD")), mapOf(1L to Quality(720, 3_000_000))).id)
+
+    // Beta, 20 Dec: an untagged source (really 1080p) gets played once after the measured 720p, instead of never.
+    @Test fun unmeasuredUntaggedIsTriedOnce() {
+        val all = listOf(ch(1, "BBC One 720p"), ch(2, "BBC One"))
+        assertEquals(1L, bestByQuality(all, emptyMap()).id)
+        assertEquals(2L, bestByQuality(all, mapOf(1L to Quality(720, 0))).id)
+        assertEquals(2L, bestByQuality(all, mapOf(1L to Quality(720, 0), 2L to Quality(1080, 0))).id)
+        assertEquals(1L, bestByQuality(all, mapOf(1L to Quality(720, 0), 2L to Quality(576, 0))).id)
+    }
+
+    // A name that says worse (SD under a measured 720p) isn't tried.
+    @Test fun unmeasuredWorseTagIsSkipped() = assertEquals(1L, bestByQuality(listOf(ch(1, "A"), ch(2, "A SD")), mapOf(1L to Quality(720, 0))).id)
 }

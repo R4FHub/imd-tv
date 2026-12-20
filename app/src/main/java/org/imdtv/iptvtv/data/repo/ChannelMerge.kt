@@ -209,6 +209,12 @@ data class Quality(val height: Int, val bitrate: Int)
 /** The name's tag as a height (FHD 1080, HD 720…), 0 when it has none. */
 private fun tagHeight(name: String) = when (qualityRank(name)) { 4 -> 2160; 3 -> 1080; 2 -> 720; 0 -> 480; else -> 0 }
 
-/** Highest measured height (the name's tag where unmeasured), then bitrate; the earlier source (the head first) on a tie. */
-fun bestByQuality(all: List<ChannelEntity>, q: Map<Long, Quality>): ChannelEntity =
-    all.withIndex().maxWith(compareBy<IndexedValue<ChannelEntity>>({ q[it.value.id]?.height ?: tagHeight(it.value.name) }, { q[it.value.id]?.bitrate ?: 0 }, { -it.index })).value
+/** Highest measured height (the name's tag where unmeasured), then bitrate; the earlier source (the head first) on a tie.
+ *  An unmeasured source whose name doesn't say it is worse is played first, once, so its real height is learned: otherwise an
+ *  untagged 1080p lost to a "720p" for good, never played so never measured (beta, 20 Dec). */
+fun bestByQuality(all: List<ChannelEntity>, q: Map<Long, Quality>): ChannelEntity {
+    val height = { c: ChannelEntity -> q[c.id]?.height ?: tagHeight(c.name) }
+    val best = all.withIndex().maxWith(compareBy<IndexedValue<ChannelEntity>>({ height(it.value) }, { q[it.value.id]?.bitrate ?: 0 }, { -it.index })).value
+    if (best.id !in q) return best
+    return all.firstOrNull { it.id !in q && tagHeight(it.name).let { t -> t == 0 || t >= height(best) } } ?: best
+}
