@@ -1,6 +1,5 @@
 package org.imdtv.iptvtv.ui
 
-import android.graphics.BitmapFactory
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.animation.core.Animatable
@@ -19,28 +18,22 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.FilterQuality
-import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.geometry.lerp
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.VectorPath
+import androidx.compose.ui.graphics.vector.toPath
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.IntSize
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import org.imdtv.iptvtv.R
-import kotlin.math.roundToInt
 
 /** The logo's animation when the app opens from cold. A key or a tap skips it. */
 class Opening(play: Boolean) {
@@ -66,42 +59,36 @@ fun ComponentActivity.setContentAfterLogo(opening: Opening, content: @Composable
     }
 }
 
-/** Where everything is [ms] into the animation; lengths are in the logo's own 160x136 units. */
-internal data class OpeningFrame(val box: Float, val stand: Float, val standY: Float, val tv: Float, val tvX: Float, val imdX: Float, val sweepX: Float, val sweep: Float)
+/** Where everything is [ms] into the animation; lengths are in the wordmark's own units (art/logo.svg, 910.7 x 248.6). */
+internal data class OpeningFrame(val imd: Float, val imdX: Float, val tvX: Float, val arrowIn: Float, val arrow: Float)
 
-internal const val OPENING_MS = 2_550
+internal const val OPENING_MS = 2_600
 private val out = CubicBezierEasing(.2f, .75f, .2f, 1f)
-// The stand moves far less than TV: with TV's own easing it looked finished long before it.
-private val standOut = CubicBezierEasing(.35f, .2f, .5f, 1f)
 private val inOut = CubicBezierEasing(.42f, 0f, .58f, 1f)
 
 internal fun openingFrame(ms: Float): OpeningFrame {
     fun part(start: Int, length: Int, e: Easing) = e.transform(((ms - start) / length).coerceIn(0f, 1f))
-    val stand = part(1_000, 750, standOut)
-    val sweep = ((ms - 1_650) / 900).coerceIn(0f, 1f)
     return OpeningFrame(
-        box = part(0, 550, out), stand = stand, standY = (stand - 1) * 8.16f,
-        tv = part(1_000, 90, LinearEasing), tvX = (part(1_000, 750, out) - 1) * 57f,
-        imdX = (part(400, 750, out) - 1) * 88f,
-        sweepX = -72f + 264f * inOut.transform(sweep),
-        sweep = minOf(sweep / .15f, (1 - sweep) / .2f, 1f),
+        imd = part(0, 350, LinearEasing), imdX = (part(0, 800, out) - 1) * 420f,
+        tvX = (part(650, 700, out) - 1) * 350f,
+        arrowIn = part(1_250, 400, out), arrow = part(1_550, 750, inOut),
     )
 }
 
+/** The wordmark's shapes in drawing order: I, M, D, TV, the arrow. */
+internal fun logoParts(res: android.content.res.Resources): List<Pair<Path, Brush>> =
+    ImageVector.vectorResource(null, res, R.drawable.logo).root.filterIsInstance<VectorPath>()
+        .map { p -> p.pathData.toPath().apply { fillType = p.pathFillType } to p.fill!! }
+
 @Composable
 private fun OpeningLogo(opening: Opening) {
-    val context = LocalContext.current
-    var layers by remember { mutableStateOf<List<ImageBitmap>?>(null) }
+    val res = LocalContext.current.resources
+    val parts = remember { runCatching { logoParts(res) }.getOrNull()?.takeIf { it.size == 5 } }
     val ms = remember { Animatable(0f) }
     val fade = remember { Animatable(1f) }
     LaunchedEffect(Unit) {
-        layers = withContext(Dispatchers.IO) {
-            listOf(R.drawable.opening_box, R.drawable.opening_stand, R.drawable.opening_tv, R.drawable.opening_imd).mapNotNull {
-                BitmapFactory.decodeResource(context.resources, it, BitmapFactory.Options().apply { inScaled = false })?.asImageBitmap()
-            }
-        }
         // Never keep anyone out of the app over a picture.
-        if (layers?.size == 4) ms.animateTo(OPENING_MS.toFloat(), tween(OPENING_MS, easing = LinearEasing))
+        if (parts != null) ms.animateTo(OPENING_MS.toFloat(), tween(OPENING_MS, easing = LinearEasing))
         opening.end()
     }
     LaunchedEffect(opening.phase) {
@@ -113,37 +100,37 @@ private fun OpeningLogo(opening: Opening) {
     }
     Canvas(Modifier.fillMaxSize().graphicsLayer { alpha = fade.value }) {
         drawRect(Brush.linearGradient(0f to Color(0xFF0A1753), .55f to Color(0xFF1A39A6), 1f to Color(0xFF3459CA), end = Offset(size.width, size.height)))
-        layers?.takeIf { it.size == 4 }?.let { drawOpening(it, openingFrame(ms.value)) }
+        parts?.let { drawOpening(it, openingFrame(ms.value)) }
     }
 }
 
-/** One logo unit in pixels: 30% of the width (was 44%, too big, and upscaled the 800 px layers on a 1080p box; user 2 Dec). */
-internal fun openingUnit(size: Size) = minOf(size.width * .3f / 160, size.height * .5f / 136)
+private const val LOGO_W = 910.7387f
+private const val LOGO_H = 248.581f
+/** Where TV comes out: D's right edge, which is also T's left. */
+private const val D_RIGHT = 449.1712f
+/** The arrow's centre at rest; where it starts, in the gap of TV's V; and where it has risen out of the V. */
+private val ARROW_AT = Offset(828.75f, 124.29f)
+private val ARROW_IN_V = Offset(716f, 140f)
+private val ARROW_OUT = Offset(716f, 40f)
 
-/** [layers]: box, stand, TV, IMD, each the whole 160x136 logo. */
-internal fun DrawScope.drawOpening(layers: List<ImageBitmap>, f: OpeningFrame) {
+/** One wordmark unit in pixels: the logo is 40% of the screen's width. */
+internal fun openingUnit(size: Size) = size.width * .4f / LOGO_W
+
+/** IMD slides in from the left, TV out of the D, then a small V out of TV's V that turns and grows into the arrow. */
+internal fun DrawScope.drawOpening(parts: List<Pair<Path, Brush>>, f: OpeningFrame) {
     val u = openingUnit(size)
-    val left = (size.width - 160 * u) / 2
-    val top = (size.height - 136 * u) / 2
-    val dst = IntSize((160 * u).roundToInt(), (136 * u).roundToInt())
-    fun layer(i: Int, alpha: Float, x: Float = 0f, y: Float = 0f) = withTransform({ translate(left + x * u, top + y * u) }) {
-        drawImage(layers[i], dstOffset = IntOffset.Zero, dstSize = dst, alpha = alpha, filterQuality = FilterQuality.High) // shrunk, not upscaled: smooth edges
-    }
-    layer(0, f.box)
-    layer(1, f.stand, y = f.standY)
-    layer(2, f.tv, x = f.tvX)
-    clipRect(left = left + 4.8f * u) { layer(3, 1f, x = f.imdX) } // comes out from the inside of the box's left edge
-    if (f.sweep <= 0f) return
-    fun glass(x: Float, y: Float, w: Float, h: Float, r: Float) =
-        RoundRect(left + x * u, top + y * u, left + (x + w) * u, top + (y + h) * u, CornerRadius(r * u))
-    // One streak through the screen and the stand, never outside them.
-    clipPath(Path().apply { addRoundRect(glass(4f, 11.5f, 152f, 100f, 22f)); addRoundRect(glass(56f, 116.5f, 48f, 8f, 3.9f)) }) {
-        withTransform({ translate(left + (f.sweepX + 20.8f) * u, top + 68 * u) }) {
-            drawContext.canvas.skew(-.325f, 0f) // tan 18°
-            val w = 41.6f * u
-            val clear = Color.White.copy(alpha = 0f)
-            drawRect(Brush.horizontalGradient(listOf(clear, Color.White.copy(alpha = .42f), clear), -w / 2, w / 2),
-                topLeft = Offset(-w / 2, -96 * u), size = Size(w, 192 * u), alpha = f.sweep)
+    val left = (size.width - LOGO_W * u) / 2
+    val top = (size.height - LOGO_H * u) / 2
+    withTransform({ translate(left, top); scale(u, u, Offset.Zero) }) {
+        if (f.arrowIn > 0f) {
+            // Behind TV, so it comes out of the V. A V turned a quarter anticlockwise is the arrow.
+            val at = if (f.arrow > 0f) lerp(ARROW_OUT, ARROW_AT, f.arrow) else lerp(ARROW_IN_V, ARROW_OUT, f.arrowIn)
+            val s = if (f.arrow > 0f) .5f + .5f * f.arrow else .25f + .25f * f.arrowIn
+            withTransform({ translate(at.x - ARROW_AT.x, at.y - ARROW_AT.y); rotate(90f * (1 - f.arrow), ARROW_AT); scale(s, s, ARROW_AT) }) {
+                drawPath(parts[4].first, parts[4].second, alpha = f.arrowIn)
+            }
         }
+        withTransform({ translate(f.imdX, 0f) }) { for (i in 0..2) drawPath(parts[i].first, parts[i].second, alpha = f.imd) }
+        clipRect(left = D_RIGHT + f.imdX) { withTransform({ translate(f.imdX + f.tvX, 0f) }) { drawPath(parts[3].first, parts[3].second) } }
     }
 }
