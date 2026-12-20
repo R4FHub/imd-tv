@@ -944,7 +944,7 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             val r = c.db.recordingDao().onChannel(ch.id, listOf(org.imdtv.iptvtv.recording.RecStatus.SCHEDULED, org.imdtv.iptvtv.recording.RecStatus.RECORDING))
                 .firstOrNull { it.programmeStart == p.start } ?: return@launch
-            if (r.status == org.imdtv.iptvtv.recording.RecStatus.RECORDING) c.recordings.stop(r.id) else c.recordings.cancel(r.id)
+            if (r.status == org.imdtv.iptvtv.recording.RecStatus.RECORDING && r.serverId == null) c.recordings.stop(r.id) else c.recordings.cancel(r.id)
         }
     }
 

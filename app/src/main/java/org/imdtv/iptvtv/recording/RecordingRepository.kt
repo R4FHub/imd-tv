@@ -38,6 +38,8 @@ class RecordingRepository(
     private val watching: () -> Boolean,
     private val scope: CoroutineScope,
     private val now: () -> Long = System::currentTimeMillis,
+    /** Dispatcharr channels with a key record on the server. */
+    val server: ServerRecorder? = null,
 ) {
     private val dao = db.recordingDao()
     val prompt = MutableStateFlow<Prompt?>(null)
@@ -64,6 +66,7 @@ class RecordingRepository(
         val t = now()
         val r = row(ch, displayName, s, current?.title ?: "Live recording", current?.desc, t,
             current?.let { it.stop + s.endLateMin * MIN } ?: (t + NO_GUIDE_CAP), null).copy(episodeNum = current?.episodeNum)
+        if (onServer(ch, r, R.string.vod_rec_notice_recording, listOf(r.title))) return
         startNow(r, displayName)
     }
 
@@ -91,12 +94,25 @@ class RecordingRepository(
     }
 
     suspend fun schedule(ch: ChannelEntity, displayName: String, p: GuideProgramme) {
+        if (onServer(ch, planned(ch, displayName, p, settings()), R.string.vod_rec_notice_scheduled, listOf(p.title, dayDate(p.start), clockTime(p.start)))) return
         learnLimit(ch.providerId)
         val r = add(ch, displayName, p)
         val over = r.id in overLimit(dao.withStatus(RecStatus.SCHEDULED, RecStatus.RECORDING), storedLimit)
         prompt.value = Prompt.Notice("Scheduled ${p.title}, ${dayDate(p.start)} ${clockTime(p.start)}", res = if (over) R.string.vod_rec_notice_scheduled_over else R.string.vod_rec_notice_scheduled,
             args = listOf(p.title, dayDate(p.start), clockTime(p.start)))
     }
+
+    /** True = the Dispatcharr server took [r] (or said why it couldn't); false = record it on the box. */
+    private suspend fun onServer(ch: ChannelEntity, r: RecordingEntity, res: Int, args: List<Any>): Boolean {
+        val s = server?.takeIf { it.serves(ch) } ?: return false
+        return try {
+            (s.record(r, ch) != null).also { if (it) prompt.value = Prompt.Notice(r.title, res = res, args = args) }
+        } catch (e: ServerRecordError) { prompt.value = Prompt.Notice(r.title, res = e.resId); true }
+    }
+
+    /** A server recording gone on the server and here; false (with a notice) if the server couldn't. */
+    private suspend fun removeOnServer(r: RecordingEntity) = try { server?.remove(r) ?: dao.delete(r.id); true }
+        catch (e: ServerRecordError) { prompt.value = Prompt.Notice(r.title, res = e.resId); false }
 
     /** Schedules [p] without a word; [ruleId] and [episode] when a rule does it (#219). */
     suspend fun add(ch: ChannelEntity, displayName: String, p: GuideProgramme, ruleId: Long? = null, episode: String? = null): RecordingEntity {
@@ -129,7 +145,11 @@ class RecordingRepository(
     }
 
     /** A scheduled recording the user doesn't want: gone, and its rule (if any) leaves that episode alone. */
-    suspend fun cancel(id: Long) { remember(dao.get(id)); forget(id) }
+    suspend fun cancel(id: Long) {
+        val r = dao.get(id)
+        if (r?.serverId != null) { removeOnServer(r); return }
+        remember(r); forget(id)
+    }
 
     /** A scheduled recording's row and alarms. */
     suspend fun forget(id: Long) { disarm(id); dao.delete(id) }
@@ -142,6 +162,7 @@ class RecordingRepository(
     /** A finished one: its file (via [deleteFile]) and row. Running ones are stopped first by the UI (Stop recording). */
     suspend fun delete(id: Long, deleteFile: suspend (RecordingEntity) -> Unit) {
         val r = dao.get(id) ?: return
+        if (r.serverId != null) { removeOnServer(r); return } // its location is the server's, not a file here
         if (r.status == RecStatus.SCHEDULED) return cancel(id)
         if (r.location != null) runCatching { deleteFile(r) }
         remember(r)

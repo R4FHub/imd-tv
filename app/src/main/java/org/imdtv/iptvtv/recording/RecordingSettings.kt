@@ -64,6 +64,10 @@ fun RecordingGroupRows(vm: SettingsViewModel, first: Modifier) {
         if (to == RecStorage.USB && drives.isEmpty()) vm.notice(str(R.string.vod_rec_plug_usb)) else vm.update { it.copy(recordTo = to) }
     }
     if (s.recordingOn) SettingRow(stringResource(R.string.vod_rule_title), stringResource(R.string.vod_rule_expl), null) { rules = true }
+    // Where each Dispatcharr playlist's recordings are made.
+    if (s.recordingOn) vm.providers.collectAsState().value.filter { it.type == org.imdtv.iptvtv.data.db.ProviderType.DISPATCHARR }.forEach { p ->
+        SettingRow(p.name, stringResource(if (p.password.isNullOrBlank()) R.string.dis_box_records else R.string.dis_ready), null) {}
+    }
     SettingsHeading(R.string.set_h_live_pause)
     ChoiceRow(stringResource(R.string.set_b_timeshift), stringResource(R.string.set_b_timeshift_expl), listOf(0, 15, 30, 60), s.timeshiftMinutes,
         { if (it == 0) stringResource(R.string.set_b_off) else stringResource(R.string.set_b_timeshift_min, it) },

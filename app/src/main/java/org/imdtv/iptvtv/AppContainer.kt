@@ -203,6 +203,8 @@ class AppContainer(context: Context) {
             stopService = { org.imdtv.iptvtv.recording.RecordingService.stop(appContext, it) },
             stopPlayer = { main.post { if (player.isInitialized()) playerManager.stop() } },
             watching = ::isWatching, scope = background,
+            server = org.imdtv.iptvtv.recording.ServerRecorder(db) { p ->
+                p.password?.takeIf { it.isNotBlank() }?.let { org.imdtv.iptvtv.data.source.DispatcharrApi(p.url, it, http, json) } },
         )
     }
 

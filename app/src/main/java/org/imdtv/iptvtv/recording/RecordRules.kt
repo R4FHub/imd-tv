@@ -112,12 +112,18 @@ class RecordRules(
     private val nameOf: suspend (ChannelEntity) -> String,
     private val now: () -> Long = System::currentTimeMillis,
 ) {
+    private val server get() = recordings.server
     private val dao = db.recordRuleDao()
     private val lock = Mutex()
 
     fun observe(): Flow<List<RecordRuleEntity>> = dao.observe()
 
-    suspend fun save(r: RecordRuleEntity) {
+    suspend fun save(rule: RecordRuleEntity) {
+        // A series picked on a keyed Dispatcharr channel becomes the server's own series rule (keyword rules stay here).
+        val ch = rule.channelId?.takeIf { !rule.keyword }?.let { db.channelDao().get(it) }
+        val r = try {
+            if (ch != null && server?.serves(ch) == true && server?.seriesRule(ch, rule.text) == true) rule.copy(server = true) else rule
+        } catch (e: ServerRecordError) { recordings.prompt.value = Prompt.Notice(rule.text, res = e.resId); return }
         lock.withLock {
             // Changed: what it had waiting is worked out again.
             if (r.id != 0L) forgetWaiting(r.id)
@@ -130,7 +136,10 @@ class RecordRules(
         recordings.prompt.value = Prompt.Notice("${r.text}: $n scheduled", res = org.imdtv.iptvtv.R.string.vod_rule_saved, args = listOf(r.text, n))
     }
 
-    suspend fun delete(id: Long) = lock.withLock { forgetWaiting(id); dao.delete(id) }
+    suspend fun delete(id: Long) {
+        dao.all().find { it.id == id && it.server }?.let { runCatching { server?.removeSeriesRule(it) } } // the server keeps what it already scheduled
+        lock.withLock { forgetWaiting(id); dao.delete(id) }
+    }
 
     private suspend fun forgetWaiting(ruleId: Long) =
         db.recordingDao().withStatus(RecStatus.SCHEDULED).filter { it.ruleId == ruleId }.forEach { recordings.forget(it.id) }
