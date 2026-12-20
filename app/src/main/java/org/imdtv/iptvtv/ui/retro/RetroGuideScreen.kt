@@ -60,7 +60,7 @@ fun RetroGuideScreen(vm: LiveViewModel, onFullScreen: (ChannelEntity) -> Unit) {
         Column(Modifier.fillMaxSize()) {
             Row(Modifier.fillMaxWidth().height(92.dp).background(colors.panel).padding(start = 50.dp, top = 12.dp),
                 verticalAlignment = Alignment.Top) {
-                AppLogo(Modifier.size(58.dp))
+                AppLogo(Modifier.padding(top = 17.dp).height(24.dp), onLight = false) // on the navy band
                 Column(Modifier.padding(start = 18.dp)) {
                     val st = vm.settings.collectAsState().value
                     Text(listOfNotNull(vm.playlistName.collectAsState().value.takeIf { st.playlistInGuide }, clockTime(now).takeIf { st.showDateTime }, DATE.withLocale(org.imdtv.iptvtv.ui.namesLocale).format(Instant.ofEpochMilli(now).atZone(ZoneId.systemDefault())).takeIf { st.showDate }).joinToString(" "),

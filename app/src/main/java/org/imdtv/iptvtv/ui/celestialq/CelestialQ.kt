@@ -166,11 +166,11 @@ private fun QColumn(nav: QNav, live: LiveViewModel, preview: @Composable (Modifi
     Box(Modifier.width(QCOL).fillMaxHeight().background(colors.panel).drawBehind {
         drawRect(Q_DIVIDER, Offset(size.width - 1.dp.toPx(), 0f), Size(1.dp.toPx(), size.height))
     }) {
-        AppLogo(Modifier.padding(start = Q_IN, top = 16.dp).size(40.dp))
+        AppLogo(Modifier.padding(start = Q_IN, top = 16.dp).height(18.dp))
         // Own lines, right-aligned beside the logo: a long date format sat over the logo on one line with the time.
         if (settings.showDate) Text(dayDate(now), fontSize = 11.sp, color = Color.White, maxLines = 1, softWrap = false,
             modifier = Modifier.padding(start = Q_IN, top = 60.dp, end = 12.dp))
-        Column(Modifier.align(Alignment.TopEnd).padding(start = Q_IN + 48.dp, top = 14.dp, end = 14.dp), horizontalAlignment = Alignment.End) {
+        Column(Modifier.align(Alignment.TopEnd).padding(start = Q_IN + 74.dp, top = 14.dp, end = 14.dp), horizontalAlignment = Alignment.End) {
             if (settings.showDateTime) Text(clockTime(now), fontSize = 16.sp, fontWeight = FontWeight.Medium, color = Color.White, maxLines = 1)
             nav.pingMs?.let { Text(if (it < 0) stringResource(R.string.live_ping_offline) else stringResource(R.string.q_ping, it), fontSize = 11.sp, color = colors.muted, maxLines = 1) }
             if (settings.playlistInGuide) live.playlistName.collectAsState().value?.let {

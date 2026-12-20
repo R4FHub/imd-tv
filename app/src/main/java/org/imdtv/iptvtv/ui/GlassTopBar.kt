@@ -1,6 +1,5 @@
 package org.imdtv.iptvtv.ui
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
@@ -68,7 +67,7 @@ fun GlassTopBar(
             onDrawBehind { drawRect(brush, Offset(-side, -up), Size(size.width + 2 * side, size.height + up + down)) }
         },
     ) {
-        Image(painterResource(R.drawable.logo), contentDescription = stringResource(R.string.app_name), modifier = Modifier.align(Alignment.CenterStart).padding(start = 12.dp).height(42.dp))
+        AppLogo(Modifier.align(Alignment.CenterStart).padding(start = 12.dp).height(26.dp))
 
         val liquid = LocalGlassBackdrop.current != null
         var focusedTab by remember { mutableStateOf<Tab?>(null) }

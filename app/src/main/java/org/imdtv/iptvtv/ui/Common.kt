@@ -1,6 +1,7 @@
 package org.imdtv.iptvtv.ui
 
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.geometry.Offset
@@ -296,10 +297,10 @@ fun OpenOnTap(interaction: androidx.compose.foundation.interaction.InteractionSo
     }
 }
 
-/** The app's logo (res/drawable-xhdpi/logo.png, rendered from art/mark.svg). */
+/** The app's wordmark (res/drawable/logo.xml from art/logo.svg); size it by height. Dark letters on a light theme background (Celestial Retro). */
 @Composable
-fun AppLogo(modifier: Modifier = Modifier) =
-    androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(org.imdtv.iptvtv.R.drawable.logo), contentDescription = null, modifier = modifier)
+fun AppLogo(modifier: Modifier = Modifier, onLight: Boolean = (LocalTheme.current.colors.bg.firstOrNull()?.luminance() ?: 0f) > .5f) =
+    androidx.compose.foundation.Image(painterResource(if (onLight) R.drawable.logo_on_light else R.drawable.logo), contentDescription = stringResource(R.string.app_name), modifier = modifier)
 
 /** The small bottom information bar ("Press ↩ to exit application", "5 channels hidden"); the caller places and times it. */
 @Composable

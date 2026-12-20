@@ -101,11 +101,11 @@ data class LoadState(val steps: List<LoadStep>) {
 private val EDGE = PaddingValues(horizontal = 48.dp, vertical = 28.dp)
 
 /** What a heading leaves free on its right for [SetupLogo]. */
-internal val LOGO_ROOM = 80.dp
+internal val LOGO_ROOM = 112.dp
 
 /** Where Settings has it. */
 @Composable
-internal fun SetupLogo() = Box(Modifier.fillMaxSize()) { AppLogo(Modifier.align(Alignment.TopEnd).padding(top = 24.dp, end = 48.dp).size(64.dp)) }
+internal fun SetupLogo() = Box(Modifier.fillMaxSize()) { AppLogo(Modifier.align(Alignment.TopEnd).padding(top = 44.dp, end = 48.dp).height(24.dp)) }
 
 @Composable
 internal fun Heading(title: String, text: String) {
@@ -122,7 +122,7 @@ fun WelcomeScreen(phoneForm: @Composable (Modifier) -> Unit, onRemote: () -> Uni
     LaunchedEffect(Unit) { withFrameNanos { }; runCatching { first.requestFocus() } }
     Row(Modifier.fillMaxSize().padding(horizontal = 72.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(56.dp)) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            AppLogo(Modifier.size(72.dp))
+            AppLogo(Modifier.height(32.dp))
             Text(stringResource(R.string.pl_welcome), style = MaterialTheme.typography.headlineLarge, color = Color.White)
             Text(stringResource(R.string.pl_welcome_expl), fontSize = 16.sp, color = LocalTheme.current.colors.muted)
             Column(Modifier.padding(top = 10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {

@@ -1,5 +1,6 @@
 package org.imdtv.iptvtv.ui.live
 
+import androidx.compose.foundation.layout.height
 import org.imdtv.iptvtv.ui.onSwipe
 import androidx.compose.ui.res.stringResource
 import org.imdtv.iptvtv.R
@@ -152,7 +153,7 @@ internal fun Rail(
         if (!docked && !inColumn) Row(Modifier.fillMaxWidth().padding(bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.live_categories_header), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = LocalTheme.current.colors.muted, letterSpacing = 2.sp,
                 modifier = Modifier.weight(1f))
-            AppLogo(Modifier.size(60.dp))
+            AppLogo(Modifier.height(22.dp))
         }
         if (move == null && org.imdtv.iptvtv.ui.LocalRailHoldJump.current && org.imdtv.iptvtv.ui.LocalShowNavHints.current) Text(stringResource(if (org.imdtv.iptvtv.ui.LocalRailHoldSides.current) R.string.live_rail_jump_hint_sides else R.string.live_rail_jump_hint), fontSize = 11.sp, color = LocalTheme.current.colors.muted,
             modifier = Modifier.padding(bottom = 8.dp))
