@@ -99,7 +99,7 @@ enum class PreviewEdge { FADE, NONE, RIM }
 @Composable
 fun Preview(vm: LiveViewModel, visible: Boolean, screen: Size, modifier: Modifier, edge: PreviewEdge = PreviewEdge.FADE,
             /** RIM on a flat page (TV Friend): its colour for the corners, so they don't show as a lighter square. */ flatBg: Color? = null,
-            /** The LIVE tag's distance from the top and right edges (the defaults suit the big Glass preview). */ liveTop: androidx.compose.ui.unit.Dp = 52.dp, liveEnd: androidx.compose.ui.unit.Dp = 45.dp) {
+            /** The LIVE tag's distance from the top and right edges (the defaults suit the big Glass preview). */ liveTop: androidx.compose.ui.unit.Dp = 62.dp, liveEnd: androidx.compose.ui.unit.Dp = 45.dp) {
     var origin by remember { mutableStateOf(Offset.Zero) }
     val colors = LocalTheme.current.colors
     Box(modifier.size(530.dp, 300.dp).onGloballyPositioned { origin = it.positionInRoot() }) {
@@ -155,7 +155,7 @@ fun Preview(vm: LiveViewModel, visible: Boolean, screen: Size, modifier: Modifie
         })
         // Not over catch-up (#140: it keeps playing here after Back).
         if (vm.previewingId.collectAsState().value != null && vm.settings.collectAsState().value.showLiveBadge) Row(
-            Modifier.align(Alignment.TopEnd).padding(top = liveTop, end = liveEnd).clip(RoundedCornerShape(10.dp)) // below the menu row's Cloudflare ping (it sat over it)
+            Modifier.align(Alignment.TopEnd).padding(top = liveTop, end = liveEnd).clip(RoundedCornerShape(10.dp)) // below the line under the clock: playlist name, ping (it sat over it)
                 .background(Color(0x59000000)).padding(horizontal = 7.dp, vertical = 3.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
