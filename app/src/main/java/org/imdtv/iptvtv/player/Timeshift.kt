@@ -43,9 +43,10 @@ class Timeshift(internal val files: ShiftFiles, private val upstream: DataSource
         var failed = IOException("live stream ended")
         try {
             openUpstream()
-            val buf = ByteArray(64 * 1024)
+            val buf = ByteArray(maxOf(64 * 1024, files.chunk))
+            val reader = ChunkReader(upstream, files.chunk)
             while (!closed) {
-                val n = upstream.read(buf, 0, buf.size)
+                val n = reader.read(buf)
                 if (n == C.RESULT_END_OF_INPUT) break
                 var done = 0
                 while (done < n) {

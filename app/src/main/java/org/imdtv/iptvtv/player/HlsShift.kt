@@ -214,9 +214,10 @@ class HlsShift(private val files: ShiftFiles, private val http: DataSource.Facto
                 reading(DataSpec(uri, s.byteRangeOffset + seg.written, left)) { source ->
                     val out = try { files.writer(seg.name) } catch (e: IOException) { throw storage(e) }
                     out.use {
-                        val buf = ByteArray(64 * 1024)
+                        val buf = ByteArray(maxOf(64 * 1024, files.chunk))
+                        val reader = ChunkReader(source, files.chunk)
                         while (!closed) {
-                            val n = source.read(buf, 0, buf.size)
+                            val n = reader.read(buf)
                             if (n == C.RESULT_END_OF_INPUT) break
                             try { out.write(seg.written, buf, 0, n) } catch (e: IOException) { throw storage(e) }
                             synchronized(lock) { seg.written += n; lock.notifyAll() }

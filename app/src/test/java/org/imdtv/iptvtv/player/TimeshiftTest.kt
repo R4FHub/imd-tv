@@ -106,6 +106,36 @@ class TimeshiftTest {
         assertFalse(tmp.root.resolve("a").exists())
     }
 
+    /** A network share: small reads go out in one write, and nothing is lost when the stream ends in the middle of one. */
+    @Test fun smallReadsAreGatheredForANetworkShare() {
+        val writes = java.util.Collections.synchronizedList(ArrayList<Int>())
+        val local = LocalShiftFiles(tmp.root.resolve("share"))
+        val share = object : ShiftFiles by local {
+            override val chunk = 60
+            override fun writer(name: String) = local.writer(name).let { w -> object : ShiftFiles.Writer by w {
+                override fun write(pos: Long, b: ByteArray, off: Int, len: Int) { writes += len; w.write(pos, b, off, len) }
+            } }
+        }
+        val feed = Feed()
+        repeat(10) { feed.pieces += bytes(it * 10, 10) }; feed.pieces += ByteArray(0) // all there before the first read
+        val t = Timeshift(share, feed, spec, 60_000, 10_000, segmentBytes = 1_000, clock = { now }).start()
+        val s = source(t, 0)
+        assertArrayEquals(bytes(0, 100), s.take(100))
+        assertThrows(DataSourceException::class.java) { s.take(1) }
+        assertEquals(listOf(60, 40), writes.toList())
+        t.close()
+    }
+
+    @Test fun anErrorInTheMiddleOfAPieceComesAfterWhatWasRead() {
+        var reads = 0
+        val r = ChunkReader(object : DataSource by Feed() {
+            override fun read(b: ByteArray, off: Int, len: Int): Int { if (++reads == 3) throw IOException("lost"); return 10 }
+        }, 60)
+        assertEquals(20, r.read(ByteArray(100)))
+        assertEquals("lost", assertThrows(IOException::class.java) { r.read(ByteArray(100)) }.message)
+        assertEquals(3, reads)
+    }
+
     @Test fun aStreamThatNeverStartsThrowsItsOwnError() {
         val feed = Feed(); val t = shift(feed)
         feed.pieces += ByteArray(0)

@@ -22,10 +22,36 @@ interface ShiftFiles {
     fun delete(name: String)
     /** Everything this channel kept, when it closes. */
     fun deleteAll()
+    /** Bytes worth gathering for one write ([ChunkReader]); 0 = write each read as it comes. */
+    val chunk: Int get() = 0
 
     interface Writer : Closeable { fun write(pos: Long, b: ByteArray, off: Int, len: Int) }
     /** [read] fills [len] bytes, which the caller knows are written. */
     interface Reader : Closeable { fun read(pos: Long, into: ByteArray, at: Int, len: Int) }
+}
+
+/**
+ * Reads [source] in pieces of up to [chunk] bytes, waiting at most about [GATHER_MS] for more. Each write to a network share is a round
+ * trip: one for every ~10 KB read held live pause to 4 Mbit/s over Wi-Fi (19 Dec). An end or error that cuts a piece short comes next.
+ */
+internal class ChunkReader(private val source: androidx.media3.datasource.DataSource, private val chunk: Int) {
+    private var ended = false
+    private var failed: IOException? = null
+
+    fun read(into: ByteArray): Int {
+        failed?.let { throw it }
+        if (ended) return androidx.media3.common.C.RESULT_END_OF_INPUT
+        var n = source.read(into, 0, into.size)
+        val from = System.nanoTime()
+        while (n in 1 until minOf(chunk, into.size) && System.nanoTime() - from < GATHER_MS * 1_000_000) {
+            val more = try { source.read(into, n, into.size - n) } catch (e: IOException) { failed = e; break }
+            if (more == androidx.media3.common.C.RESULT_END_OF_INPUT) { ended = true; break }
+            n += more
+        }
+        return n
+    }
+
+    private companion object { const val GATHER_MS = 100L }
 }
 
 class LocalShiftFiles(private val dir: File) : ShiftFiles {
@@ -61,6 +87,7 @@ class SmbShiftFiles(private val s: SmbSettings, box: String, private val session
     private val path = base.joinToString("\\")
     private var connected: Connected? = null
     @Volatile private var gone = false
+    override val chunk get() = WRITE_CHUNK
 
     @Synchronized private fun share() = connected?.share ?: run {
         if (gone) throw IOException("closed")
@@ -131,6 +158,7 @@ class SmbShiftFiles(private val s: SmbSettings, box: String, private val session
 
     private companion object {
         const val READ_AHEAD = 512 shl 10
+        const val WRITE_CHUNK = 256 shl 10
         const val FOLDER = "IMD TV live pause"
     }
 }
