@@ -298,8 +298,11 @@ fun OpenOnTap(interaction: androidx.compose.foundation.interaction.InteractionSo
 }
 
 /** The app's wordmark (res/drawable/logo.xml from art/logo.svg); size it by height. Dark letters on a light theme background (Celestial Retro). */
+/** Themes whose user wanted the dark-letter logo on their colourful backdrop. */
+private val DARK_LETTER_THEMES = setOf(org.imdtv.iptvtv.data.settings.ThemeId.LIQUID_GLASS)
+
 @Composable
-fun AppLogo(modifier: Modifier = Modifier, onLight: Boolean = (LocalTheme.current.colors.bg.firstOrNull()?.luminance() ?: 0f) > .5f) =
+fun AppLogo(modifier: Modifier = Modifier, onLight: Boolean = LocalTheme.current.let { it.id in DARK_LETTER_THEMES || (it.colors.bg.firstOrNull()?.luminance() ?: 0f) > .5f }) =
     androidx.compose.foundation.Image(painterResource(if (onLight) R.drawable.logo_on_light else R.drawable.logo), contentDescription = stringResource(R.string.app_name), modifier = modifier)
 
 /** The small bottom information bar ("Press ↩ to exit application", "5 channels hidden"); the caller places and times it. */
