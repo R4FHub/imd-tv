@@ -276,7 +276,7 @@ class MainActivity : ComponentActivity() {
                 val nav = @androidx.compose.runtime.Composable {
                     if (glassBar) org.imdtv.iptvtv.ui.GlassTopBar(tab, onSelect = selectTab,
                         // Every page's slot has its start padding; the same at the end keeps the pill centred on the screen.
-                        Modifier.padding(end = when (top) { Screen.Vod -> 50.dp; Screen.Search, Screen.Recordings -> 0.dp; else -> 24.dp })
+                        Modifier.padding(end = when (top) { Screen.Search, Screen.Recordings -> 0.dp; else -> 24.dp })
                             .onFocusChanged { menuFocused = it.hasFocus }.autoHide(settings.autoHideMenu, menuFocused)
                             // #229: categories docked, Down from any tab (Recordings, SportsHub, Settings sit over the guide) goes into them, as #160.
                             .then(if (settings.railDocked && top == Screen.Live && tab == Tab.LIVE) Modifier.onPreviewKeyEvent { e ->

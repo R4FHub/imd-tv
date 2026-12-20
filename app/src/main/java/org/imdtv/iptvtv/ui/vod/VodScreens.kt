@@ -171,7 +171,7 @@ fun VodHomeScreen(vm: VodViewModel, nav: @Composable () -> Unit, onOpen: (VodIte
 
     Box(Modifier.fillMaxSize().themeBackground(LocalTheme.current.colors.vodBg)) {
         Backdrop(focused?.let { details[it.detailKey]?.backdrop ?: it.poster })
-        Box(Modifier.padding(start = 50.dp, top = 22.dp)) { nav() }
+        Box(Modifier.padding(start = 24.dp, top = 22.dp)) { nav() } // where Live TV's top menu starts
         // On the search bar's line: the nav's clock and ping take the top right.
         Row(Modifier.align(Alignment.TopEnd).padding(top = 66.dp, end = 50.dp), verticalAlignment = Alignment.CenterVertically) {
             if (vm.updating.collectAsState().value) {
