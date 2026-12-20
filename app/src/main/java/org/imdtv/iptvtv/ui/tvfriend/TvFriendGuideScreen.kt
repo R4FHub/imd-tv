@@ -101,7 +101,7 @@ fun TvFriendGuideScreen(vm: LiveViewModel, sideNav: @Composable (Modifier) -> Un
 /** The menu column: 28dp in, a 40dp circle, and a gap. */
 /** The app's logo in the top-left corner, above the menu (Live and the side-menu pages). */
 @Composable
-internal fun FriendLogo(modifier: Modifier = Modifier) = org.imdtv.iptvtv.ui.AppLogo(modifier.padding(start = 14.dp, top = 30.dp).height(17.dp)) // 62dp wide: inside the 80dp menu column
+internal fun FriendLogo(modifier: Modifier = Modifier) = org.imdtv.iptvtv.ui.AppLogo(modifier.padding(start = 23.dp, top = 30.dp).height(17.dp)) // 23dp in: overscan crops nearer the edge
 
 private val NAV_W = 80.dp
 /** Where the page starts with the side menu hidden. */
