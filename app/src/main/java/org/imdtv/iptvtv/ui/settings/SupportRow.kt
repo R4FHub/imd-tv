@@ -3,6 +3,7 @@ package org.imdtv.iptvtv.ui.settings
 import androidx.compose.ui.res.stringResource
 import android.graphics.Bitmap
 import android.os.Build
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.Image
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -150,7 +151,10 @@ fun PhoneFormQr(path: String, title: String, types: List<String>, type: String, 
         failed = s == null
     }
     DisposableEffect(Unit) { onDispose { server?.stop() } }
-    androidx.compose.foundation.layout.Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+    // Under the last row of a settings page it opened below the screen's edge, and nothing in it takes focus to scroll there (#199).
+    val view = remember { androidx.compose.foundation.relocation.BringIntoViewRequester() }
+    LaunchedEffect(qr != null) { if (qr != null) { androidx.compose.runtime.withFrameNanos { }; view.bringIntoView() } }
+    androidx.compose.foundation.layout.Column(modifier.bringIntoViewRequester(view), horizontalAlignment = Alignment.CenterHorizontally) {
         val img = qr
         if (img != null) Image(img, contentDescription = stringResource(R.string.set_b_use_phone), filterQuality = FilterQuality.None,
             modifier = Modifier.clip(RoundedCornerShape(8.dp)).background(Color.White).padding(10.dp).size(170.dp))
