@@ -62,7 +62,7 @@ fun ComponentActivity.setContentAfterLogo(opening: Opening, content: @Composable
 /** Where everything is [ms] into the animation; lengths are in the wordmark's own units (art/logo.svg, 910.7 x 248.6). */
 internal data class OpeningFrame(val imd: Float, val imdX: Float, val tvX: Float, val arrowIn: Float, val arrow: Float)
 
-internal const val OPENING_MS = 2_450
+internal const val OPENING_MS = 2_550
 private val out = CubicBezierEasing(.2f, .75f, .2f, 1f)
 private val inOut = CubicBezierEasing(.42f, 0f, .58f, 1f)
 
