@@ -146,12 +146,27 @@ class MigrationTest {
         }
     }
 
-    @Test fun v29ToV31KeepsRecordings() {
-        helper.createDatabase(DB, 29).use { db ->
+    @Test fun v28ToV31KeepsWhatTheUserSetUp() {
+        helper.createDatabase(DB, 28).use { db ->
+            db.execSQL("INSERT INTO provider (id,name,type,url,username,password,streamFormat,epgOverrideUrls) VALUES (1,'p','XTREAM','http://x','u','pw','TS','')")
+            db.execSQL("INSERT INTO category (id,providerId,kind,remoteId,name,sortOrder,hidden,locked,pinned) VALUES (1,1,'LIVE','a','News',0,1,0,1)")
+            db.execSQL("INSERT INTO channel (id,providerId,categoryId,remoteId,name,hidden,streamUrl) VALUES (1,1,1,'r1','BBC',0,'http://s')")
+            db.execSQL("INSERT INTO favourite (providerId,kind,itemId,addedAt,sortOrder) VALUES (1,'LIVE',1,9,3)")
+            db.execSQL("INSERT INTO epg_channel (sourceId,xmltvId,displayName,normalisedName) VALUES (1,'bbc.uk','BBC','bbc')")
+            db.execSQL("INSERT INTO epg_link (channelId,sourceId,xmltvId,manual) VALUES (1,1,'bbc.uk',1)")
+            db.execSQL("INSERT INTO progress (providerId,kind,itemId,positionMs,durationMs,updatedAt,completed) VALUES (1,'MOVIE',7,1234,9999,1,0)")
             db.execSQL("INSERT INTO recording (id,providerId,channelName,title,scheduledStart,scheduledEnd,status,bytes,positionMs,skipAsked) VALUES (1,1,'BBC','News',1,2,'DONE',5,0,0)")
         }
         helper.runMigrationsAndValidate(DB, 31, true, AppDatabase.MIGRATION_11_14).use { db ->
-            db.query("SELECT title, ruleId, episodeKey FROM recording").use { c -> c.moveToFirst(); assertEquals("News", c.getString(0)); assertTrue(c.isNull(1)); assertTrue(c.isNull(2)) }
+            fun row(sql: String) = db.query(sql).use { c -> assertEquals(sql, 1, c.count); c.moveToFirst(); (0 until c.columnCount).map { c.getString(it) } }
+            assertEquals(listOf("p", "u", "pw"), row("SELECT name, username, password FROM provider"))
+            assertEquals(listOf("News", "1", "1"), row("SELECT name, hidden, pinned FROM category"))
+            assertEquals(listOf("BBC", "1"), row("SELECT name, categoryId FROM channel"))
+            assertEquals(listOf("1", "3"), row("SELECT itemId, sortOrder FROM favourite"))
+            assertEquals(listOf("BBC", null), row("SELECT displayName, genre FROM epg_channel"))
+            assertEquals(listOf("bbc.uk", "1", null), row("SELECT xmltvId, manual, fillSourceId FROM epg_link"))
+            assertEquals(listOf("1234"), row("SELECT positionMs FROM progress"))
+            assertEquals(listOf("News", null, null), row("SELECT title, ruleId, episodeKey FROM recording"))
         }
     }
 }
