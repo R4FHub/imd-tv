@@ -62,7 +62,7 @@ fun ComponentActivity.setContentAfterLogo(opening: Opening, content: @Composable
 /** Where everything is [ms] into the animation; lengths are in the wordmark's own units (art/logo.svg, 910.7 x 248.6). */
 internal data class OpeningFrame(val imd: Float, val imdX: Float, val tvX: Float, val arrowIn: Float, val arrow: Float)
 
-internal const val OPENING_MS = 2_600
+internal const val OPENING_MS = 2_450
 private val out = CubicBezierEasing(.2f, .75f, .2f, 1f)
 private val inOut = CubicBezierEasing(.42f, 0f, .58f, 1f)
 
@@ -71,7 +71,7 @@ internal fun openingFrame(ms: Float): OpeningFrame {
     return OpeningFrame(
         imd = part(0, 350, LinearEasing), imdX = (part(0, 800, out) - 1) * 420f,
         tvX = (part(650, 700, out) - 1) * 350f,
-        arrowIn = part(1_250, 400, out), arrow = part(1_550, 750, inOut),
+        arrowIn = part(1_250, 250, out), arrow = part(1_400, 750, inOut),
     )
 }
 
@@ -83,7 +83,7 @@ internal fun logoParts(res: android.content.res.Resources): List<Pair<Path, Brus
 @Composable
 private fun OpeningLogo(opening: Opening) {
     val res = LocalContext.current.resources
-    val parts = remember { runCatching { logoParts(res) }.getOrNull()?.takeIf { it.size == 5 } }
+    val parts = remember { runCatching { logoParts(res) }.onFailure { android.util.Log.w("Opening", "no logo", it) }.getOrNull()?.takeIf { it.size == 5 } }
     val ms = remember { Animatable(0f) }
     val fade = remember { Animatable(1f) }
     LaunchedEffect(Unit) {
