@@ -213,7 +213,7 @@ class PlayerManagerTest {
         var calls = 0
         manager.resolveLink = { calls++; if (calls == 1) "http://x/1.ts" else throw java.io.IOException("portal down") }
         val got = mutableListOf<androidx.media3.common.PlaybackException>()
-        val job = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Unconfined).launch { manager.errors.collect { got += it } }
+        val job = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Unconfined).launch { manager.errors.collect { e -> e?.let { got += it } } }
         manager.play("stalker://1/itv?cmd=x", null)
         looper.idle()
         assertEquals(1, calls)
@@ -226,7 +226,47 @@ class PlayerManagerTest {
         looper.idleFor(java.time.Duration.ofSeconds(4))
         assertEquals(4, calls)
         assertEquals("portal down", got.single().message)
+        looper.idleFor(java.time.Duration.ofSeconds(60))
+        assertEquals("a portal that answers with a refusal isn't asked for ever", 4, calls)
         job.cancel()
+    }
+
+    private fun lost(cause: Throwable?) = androidx.media3.common.PlaybackException("lost", cause, androidx.media3.common.PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED)
+
+    /** Counts the attempts to open a portal channel, and collects the errors shown; [answer] is what each attempt gets. */
+    private fun retrying(answer: () -> String, test: (attempts: () -> Int, shown: List<androidx.media3.common.PlaybackException?>, wait: (Long) -> Unit) -> Unit) {
+        val looper = org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper())
+        var calls = 0
+        manager.resolveLink = { calls++; if (calls == 1) "http://x/1.ts" else answer() }
+        val shown = mutableListOf<androidx.media3.common.PlaybackException?>()
+        val job = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Unconfined).launch { manager.errors.collect { shown += it } }
+        manager.play("stalker://1/itv?cmd=x", null)
+        looper.idle()
+        test({ calls }, shown) { looper.idleFor(java.time.Duration.ofSeconds(it)) }
+        job.cancel()
+    }
+
+    @Test
+    fun noConnectionKeepsTryingUntilTheChannelIsLeft() = retrying({ throw java.io.IOException("portal", java.net.UnknownHostException("x")) }) { attempts, shown, wait ->
+        manager.streamError(lost(java.net.UnknownHostException("x")))
+        wait(60)
+        assertEquals("the error shows once", 1, shown.size)
+        val before = attempts()
+        assertTrue("$before attempts", before > 8)
+        assertEquals("stalker://1/itv?cmd=x", manager.playingUrl.value)
+        manager.stop()
+        wait(60)
+        assertEquals("no reconnecting after leaving the channel", before, attempts())
+    }
+
+    @Test
+    fun aMergedChannelMovesOnBeforeWaitingForTheConnection() = retrying({ throw java.net.ConnectException() }) { _, shown, wait ->
+        var asked = 0
+        manager.giveUp = { asked++; true }
+        repeat(4) { manager.streamError(lost(java.net.ConnectException())) } // the retries, then the last word
+        assertEquals(1, asked)
+        assertTrue(shown.isEmpty())
+        wait(0)
     }
 
     @Test

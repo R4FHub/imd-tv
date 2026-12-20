@@ -160,7 +160,7 @@ class StalkerClient(
             profile(ep, tok)
             return ep to tok
         }
-        throw if (last is IOException && last.message?.startsWith("HTTP") != true) StalkerException("Couldn't reach the portal: ${last.message}", R.string.set_b_st_unreachable, listOf(last.message ?: ""))
+        throw if (last is IOException && last.message?.startsWith("HTTP") != true) StalkerException("Couldn't reach the portal: ${last.message}", R.string.set_b_st_unreachable, listOf(last.message ?: "")).apply { initCause(last) }
             else StalkerException("No Stalker portal found at $base", R.string.set_b_st_none_found, listOf(base))
     }
 
@@ -263,12 +263,13 @@ class StalkerClient(
 
     /** create_link: the playable URL for a saved [link]. */
     suspend fun createLink(link: StalkerLink): String {
+        var lost: IOException? = null
         val js = try {
             call("type" to link.module, "action" to "create_link", "cmd" to link.cmd, "series" to (link.series?.toString() ?: ""),
                 "forced_storage" to "undefined", "disable_ad" to "0", "download" to "0")
-        } catch (e: StalkerException) { throw e } catch (e: IOException) { android.util.Log.w("Stalker", "create_link failed: ${e.message}"); null }
+        } catch (e: StalkerException) { throw e } catch (e: IOException) { android.util.Log.w("Stalker", "create_link failed: ${e.message}"); lost = e; null }
         val fallback = cmdUrl(link.cmd)?.takeIf { "localhost" !in it } // some portals' cmd is already the stream
-        return cmdUrl((js as? JsonObject)?.str("cmd"))?.let { withStreamId(it, link.cmd) } ?: fallback ?: throw StalkerException("The portal didn't give a stream link for this item", R.string.set_b_st_no_link)
+        return cmdUrl((js as? JsonObject)?.str("cmd"))?.let { withStreamId(it, link.cmd) } ?: fallback ?: throw StalkerException("The portal didn't give a stream link for this item", R.string.set_b_st_no_link).apply { lost?.let(::initCause) }
     }
 }
 

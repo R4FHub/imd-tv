@@ -171,8 +171,9 @@ class PlayerManager(private val context: Context) {
     /** The stream loaded now is a movie/episode (else live). */
     private var vod = false
 
-    private val _errors = MutableSharedFlow<PlaybackException>(extraBufferCapacity = 1)
-    val errors: SharedFlow<PlaybackException> = _errors
+    private val _errors = MutableSharedFlow<PlaybackException?>(extraBufferCapacity = 8)
+    /** Errors to show; null = it plays (again), so a shown error goes. */
+    val errors: SharedFlow<PlaybackException?> = _errors
 
     private val handler = Handler(Looper.getMainLooper())
     private var url: String? = null
@@ -228,7 +229,7 @@ class PlayerManager(private val context: Context) {
             override fun onPlaybackStateChanged(state: Int) {
                 Log.i(TAG, "state ${arrayOf("?", "IDLE", "BUFFERING", "READY", "ENDED")[state]} ${tail(url)}")
                 if (state == Player.STATE_READY) {
-                    retries = 0; hlsPlayed = hlsForm != HlsForm.NONE
+                    retries = 0; waiting = false; _errors.tryEmit(null); hlsPlayed = hlsForm != HlsForm.NONE
                     if (!vod && startedAt > 0 && android.os.SystemClock.elapsedRealtime() - startedAt < QUICK_MS) quickHost = host(url)
                     startedAt = 0
                 }
@@ -277,9 +278,10 @@ class PlayerManager(private val context: Context) {
             hlsForm = if (e.isPlaylist) HlsForm.SAME_LINK else if (url?.let { isStalkerLink(it) } == false) HlsForm.M3U8_LINK else HlsForm.NONE
             if (hlsForm != HlsForm.NONE) { Log.i(TAG, "trying HLS ($hlsForm)"); return start() }
         }
+        if (waiting) { if (waitForConnection(error)) return; waiting = false } // connected again but refused: the usual retries
         // #234: a dead source won't come back on a retry; a merged channel moves on at once.
         if (causes.any { it is RepeatingStreamException } && giveUp?.invoke() == true) { retries = 0; return }
-        if (!scheduleRetry() && giveUp?.invoke() != true) _errors.tryEmit(error)
+        if (!scheduleRetry() && giveUp?.invoke() != true && !waitForConnection(error)) _errors.tryEmit(error)
     }
 
     /** How a .ts link whose server sends no TS is played instead. */
@@ -295,6 +297,16 @@ class PlayerManager(private val context: Context) {
     private fun scheduleRetry(): Boolean {
         if (retries >= MAX_RETRIES) { retries = 0; return false }
         handler.postDelayed(retry, 1000L shl retries++)
+        return true
+    }
+
+    /** The retries ran out with no connection to the server: its error shows, and the channel is tried again until it plays or is left. */
+    private var waiting = false
+    private fun waitForConnection(error: PlaybackException): Boolean {
+        if (vod || generateSequence<Throwable>(error) { it.cause }.none { it is java.net.UnknownHostException || it is java.net.ConnectException ||
+                it is java.net.NoRouteToHostException || it is java.net.SocketTimeoutException }) return false
+        if (!waiting) { waiting = true; Log.i(TAG, "no connection, trying again every ${WAIT_MS / 1000} s ${tail(url)}"); _errors.tryEmit(error) }
+        handler.postDelayed(retry, WAIT_MS)
         return true
     }
 
@@ -446,7 +458,7 @@ class PlayerManager(private val context: Context) {
         if (guarded && guard?.invoke { play(url, userAgent, login, vod, drm, guarded = false, startMs) } == true) return
         startAt = startMs
         handler.removeCallbacks(retry)
-        retries = 0
+        retries = 0; waiting = false
         shiftBroken = false
         audioOnlyRetried = false
         hlsForm = HlsForm.NONE; hlsTried = false; hlsPlayed = false
@@ -518,9 +530,12 @@ class PlayerManager(private val context: Context) {
         resolving = scope.launch {
             val real = try { resolveLink(url) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) {
                 Log.w(TAG, "link not resolved ${tail(url)}: $e")
+                if (this@PlayerManager.url != url) return@launch
+                val message = e.message ?: context.getString(R.string.live_err_no_stream_link)
+                val error = PlaybackException(message, StreamProblem(message, e), PlaybackException.ERROR_CODE_IO_UNSPECIFIED)
+                if (waiting) { if (waitForConnection(error)) return@launch; waiting = false; scheduleRetry(); return@launch }
                 // In a retry the portal may be down with the stream: keep retrying (asking it again) like any lost stream.
-                if (this@PlayerManager.url == url && (retries == 0 || !scheduleRetry()))
-                    fail(e.message ?: context.getString(R.string.live_err_no_stream_link), e, PlaybackException.ERROR_CODE_IO_UNSPECIFIED)
+                if ((retries == 0 || !scheduleRetry()) && !waitForConnection(error)) fail(message, e, PlaybackException.ERROR_CODE_IO_UNSPECIFIED)
                 return@launch
             }
             if (this@PlayerManager.url == url) load(real)
@@ -795,7 +810,7 @@ class PlayerManager(private val context: Context) {
         fallback = null; clipMs = 0; channelDelayMs = null
         handler.removeCallbacks(retry)
         resolving?.cancel()
-        retries = 0
+        retries = 0; waiting = false
         applyDecoder()
         player.playWhenReady = true
         this.vod = true
@@ -898,7 +913,7 @@ class PlayerManager(private val context: Context) {
         handler.removeCallbacks(retry)
         handler.removeCallbacks(watchdog)
         resolving?.cancel()
-        retries = 0
+        retries = 0; waiting = false
         url = null
         resetFormats()
         player.stop()
@@ -909,6 +924,7 @@ class PlayerManager(private val context: Context) {
 
     private companion object {
         const val MAX_RETRIES = 3
+        const val WAIT_MS = 5_000L
         /** Longer than the gaps of providers that send in bursts, short enough that a dead stream is retried within the buffer. */
         const val READ_TIMEOUT_MS = 20_000
         const val LIVE_MS = 4_000L

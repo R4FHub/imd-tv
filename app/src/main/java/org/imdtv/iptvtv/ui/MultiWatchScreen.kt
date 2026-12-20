@@ -163,7 +163,7 @@ private fun Tile(ch: ChannelEntity, pm: org.imdtv.iptvtv.player.PlayerManager, n
         problem = null
         if (!live.playInTile(pm, ch)) problem = context.getString(R.string.multi_locked)
     }
-    LaunchedEffect(pm) { pm.errors.collect { problem = org.imdtv.iptvtv.player.playErrorText(context, it) } }
+    LaunchedEffect(pm) { pm.errors.collect { e -> problem = e?.let { org.imdtv.iptvtv.player.playErrorText(context, it) } } }
     // The player is only rebuilt for a decoder change, which tiles never get: the volume stays set.
     LaunchedEffect(sound) { pm.player.volume = if (sound) 1f else 0f }
     val buffering by pm.buffering.collectAsState()
