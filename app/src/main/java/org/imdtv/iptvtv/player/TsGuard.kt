@@ -35,10 +35,10 @@ internal class GuardedExtractors(private val captions: List<androidx.media3.comm
 
     private fun ts(): Extractor {
         val readers = DefaultTsPayloadReaderFactory(0, captions)
-        return TsExtractor(TsExtractor.MODE_SINGLE_PMT, if (transcode) 0 else TsExtractor.FLAG_EMIT_RAW_SUBTITLE_DATA, subtitles, TimestampAdjuster(0), object : TsPayloadReader.Factory by readers {
+        return VideoPmtWait(TsExtractor(TsExtractor.MODE_SINGLE_PMT, if (transcode) 0 else TsExtractor.FLAG_EMIT_RAW_SUBTITLE_DATA, subtitles, TimestampAdjuster(0), object : TsPayloadReader.Factory by readers {
             override fun createPayloadReader(streamType: Int, esInfo: TsPayloadReader.EsInfo) = readers.createPayloadReader(streamType, esInfo)
                 ?.let { if (streamType == TsExtractor.TS_STREAM_TYPE_H264 || streamType == TsExtractor.TS_STREAM_TYPE_H265) TimestampGuard(it) else it }
-        }, TsExtractor.DEFAULT_TIMESTAMP_SEARCH_BYTES)
+        }, TsExtractor.DEFAULT_TIMESTAMP_SEARCH_BYTES))
     }
 }
 
@@ -60,4 +60,69 @@ internal class TimestampGuard(private val real: TsPayloadReader) : TsPayloadRead
     }
 
     private companion object { const val PES_HEADER = 9 }
+}
+
+/**
+ * Rich, beta email 14–21 Dec (HDHomeRun through Dispatcharr): a tuner that is still starting sends a programme table listing only the sound.
+ * Media3 reads the table once, so the channel played with no picture; reconnecting met the same table or an HTTP 500.
+ * When the first table lists no video, the packets up to one that does are dropped, so the extractor starts on a full table.
+ * A first table with video (nearly every stream) costs nothing: it's only peeked at. Radio gives up after [WAIT_MS].
+ */
+@OptIn(UnstableApi::class)
+internal class VideoPmtWait(private val real: Extractor, private val clock: () -> Long = android.os.SystemClock::elapsedRealtime) : Extractor by real {
+    private var waiting = true
+    private var skipping = false
+    private var deadline = 0L
+    private var peeked = 0
+    private val pmtPids = HashSet<Int>()
+    private val p = ByteArray(TS)
+
+    override fun read(input: androidx.media3.extractor.ExtractorInput, seekPosition: androidx.media3.extractor.PositionHolder): Int {
+        if (!waiting) return real.read(input, seekPosition)
+        if (!skipping) {
+            while (peeked < MAX_PEEK && input.peekFully(p, 0, TS, true)) {
+                peeked += TS
+                when (table()) {
+                    VIDEO, NOT_TS -> break
+                    AUDIO -> { input.skipFully(peeked); skipping = true; deadline = clock() + WAIT_MS; return Extractor.RESULT_CONTINUE }
+                }
+            }
+            input.resetPeekPosition(); waiting = false; return Extractor.RESULT_CONTINUE
+        }
+        if (clock() >= deadline) { waiting = false; return Extractor.RESULT_CONTINUE }
+        if (!input.readFully(p, 0, TS, true)) return Extractor.RESULT_END_OF_INPUT
+        val t = table()
+        if (t == VIDEO || t == NOT_TS) waiting = false // the full table (or lost sync): the extractor takes over from the next packet
+        return Extractor.RESULT_CONTINUE
+    }
+
+    /** What packet [p] is; PAT packets also note the programme tables' PIDs. Sections are read within the one packet. */
+    private fun table(): Int {
+        if (p[0] != SYNC) return NOT_TS
+        val pid = (p[1].toInt() and 0x1F shl 8) or (p[2].toInt() and 0xFF)
+        if (p[1].toInt() and 0x40 == 0 || pid != 0 && pid !in pmtPids) return OTHER
+        var at = 4 + (if (p[3].toInt() and 0x20 != 0) 1 + (p[4].toInt() and 0xFF) else 0)
+        if (at >= TS) return OTHER
+        at += 1 + (p[at].toInt() and 0xFF) // pointer field
+        if (at + 12 > TS) return OTHER
+        val end = minOf(TS, at + 3 + ((p[at + 1].toInt() and 0x0F shl 8) or (p[at + 2].toInt() and 0xFF)) - 4) // CRC left out
+        if (pid == 0) {
+            var i = at + 8
+            while (i + 4 <= end) { if (p[i].toInt() != 0 || p[i + 1].toInt() != 0) pmtPids += (p[i + 2].toInt() and 0x1F shl 8) or (p[i + 3].toInt() and 0xFF); i += 4 }
+            return OTHER
+        }
+        var i = at + 12 + ((p[at + 10].toInt() and 0x0F shl 8) or (p[at + 11].toInt() and 0xFF))
+        while (i + 5 <= end) {
+            if ((p[i].toInt() and 0xFF) in VIDEO_TYPES) return VIDEO
+            i += 5 + ((p[i + 3].toInt() and 0x0F shl 8) or (p[i + 4].toInt() and 0xFF))
+        }
+        return AUDIO
+    }
+
+    private companion object {
+        const val TS = 188; const val SYNC = 0x47.toByte(); const val MAX_PEEK = 1 shl 20; const val WAIT_MS = 5_000L
+        const val NOT_TS = 0; const val OTHER = 1; const val AUDIO = 2; const val VIDEO = 3
+        /** MPEG-1/2, MPEG-4 part 2, H.264, H.265. */
+        val VIDEO_TYPES = setOf(0x01, 0x02, 0x10, 0x1B, 0x24)
+    }
 }

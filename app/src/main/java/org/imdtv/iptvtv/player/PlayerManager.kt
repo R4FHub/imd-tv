@@ -249,14 +249,7 @@ class PlayerManager(private val context: Context) {
             override fun onIsPlayingChanged(isPlaying: Boolean) = onPlayingChanged(isPlaying)
 
             override fun onTracksChanged(tracks: Tracks) {
-                readFormats()
-                // #100 Rich: an HDHomeRun channel through Dispatcharr started with sound only. Media3 reads a TS stream's
-                // programme table once, and the tuner's first one listed no video; reconnecting once gets the full one.
-                if (!vod && !audioOnlyRetried && audioOnly(tracks)) {
-                    audioOnlyRetried = true
-                    Log.w(TAG, "audio but no video track, reconnecting once ${tail(url)}")
-                    handler.post { start() }
-                }
+                readFormats() // Rich (Dispatcharr): a TS stream starting with a sound-only table is handled in VideoPmtWait
             }
 
             override fun onVideoSizeChanged(videoSize: VideoSize) {
@@ -272,7 +265,6 @@ class PlayerManager(private val context: Context) {
             }
         }
     private var attachedAt = 0L
-    private var audioOnlyRetried = false
 
     @androidx.annotation.VisibleForTesting
     internal fun streamError(error: PlaybackException) {
@@ -469,7 +461,6 @@ class PlayerManager(private val context: Context) {
         handler.removeCallbacks(retry)
         retries = 0; waiting = false
         shiftBroken = false
-        audioOnlyRetried = false
         hlsForm = HlsForm.NONE; hlsTried = false; hlsPlayed = false
         applyDecoder() // a new stream: a pending decoder change takes effect now, before playWhenReady is set on it
         player.playWhenReady = true
@@ -1072,6 +1063,3 @@ sealed interface ShiftPlace {
     data class Smb(val settings: org.imdtv.iptvtv.recording.SmbSettings, val box: String) : ShiftPlace
 }
 
-/** A stream with sound and no picture track (a radio channel, or a TS stream whose first programme table left video out). */
-internal fun audioOnly(tracks: Tracks) =
-    tracks.groups.any { it.type == C.TRACK_TYPE_AUDIO } && tracks.groups.none { it.type == C.TRACK_TYPE_VIDEO }
