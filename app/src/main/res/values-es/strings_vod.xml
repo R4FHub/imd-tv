@@ -252,4 +252,5 @@
     <string name="vod_rec_none_here">No hay carpetas aquí</string>
     <string name="vod_rec_looking">Buscando…</string>
     <string name="vod_trending">Tendencias</string>
+    <string name="vod_see_more">Ver más</string>
 </resources>

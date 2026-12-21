@@ -239,19 +239,21 @@ fun VodHomeScreen(vm: VodViewModel, nav: @Composable () -> Unit, onOpen: (VodIte
                     itemsIndexed(cats, key = { _, c -> c.category.id }) { i, rc ->
                         val cont = rc.category.id == VodViewModel.CONTINUE_ID
                         val items by if (cont) vm.continueWatching.collectAsState()
-                            else produceState<List<VodItem>?>(null, rc) { value = vm.inCategory(rc.category.id) }
+                            else produceState<List<VodItem>?>(null, rc) { value = vm.inCategory(rc.category.id, ROW_SHOWN + 1) }
                         val rows by vm.progress.collectAsState()
                         PosterRow(rc.category.name.ifEmpty { stringResource(R.string.vod_uncategorised) }, items, firstItem.takeIf { back == null && i == 0 && favs.isEmpty() }, vm, onOpen, openRail, claim,
                             progress = { if (cont) progressFraction(it, rows) else null }, poster = poster, gap = gap, sideways = sideways,
-                            back = back?.takeIf { it.row == rc.category.id }?.index?.let { it to firstItem }, onOpened = { opened(rc.category.id, it, rows = true) })
+                            back = back?.takeIf { it.row == rc.category.id }?.index?.let { it to firstItem }, onOpened = { opened(rc.category.id, it, rows = true) },
+                            onMore = { vm.gridCategory.value = rc.category })
                     }
                     // All covers every playlist in use: the other playlists' categories follow, "Plex (Home) › Films".
                     others.forEach { o ->
                         items(o.categories, key = { "o${it.first.id}" }) { (cat, _) ->
-                            val items by produceState<List<VodItem>?>(null, cat.id) { value = vm.inCategory(cat.id) }
+                            val items by produceState<List<VodItem>?>(null, cat.id) { value = vm.inCategory(cat.id, ROW_SHOWN + 1) }
                             PosterRow("${o.provider.railTitle()} › ${cat.name.ifEmpty { stringResource(R.string.vod_uncategorised) }}", items, firstItem.takeIf { back == null && favs.isEmpty() && cats.isEmpty() && o === others.first() && cat == o.categories.first().first },
                                 vm, onOpen, openRail, claim, poster = poster, gap = gap, sideways = sideways,
-                                back = back?.takeIf { it.row == "o${cat.id}" }?.index?.let { it to firstItem }, onOpened = { opened("o${cat.id}", it, rows = true) })
+                                back = back?.takeIf { it.row == "o${cat.id}" }?.index?.let { it to firstItem }, onOpened = { opened("o${cat.id}", it, rows = true) },
+                                onMore = { if (vm.openOther(cat)) onUsePlaylist(cat) })
                         }
                     }
                 } } }
@@ -307,7 +309,7 @@ private fun rowHeight(poster: androidx.compose.ui.unit.Dp, gap: androidx.compose
 private fun PosterRow(title: String, items: List<VodItem>?, focus: FocusRequester?, vm: VodViewModel, onOpen: (VodItem) -> Unit, openRail: () -> Unit, claim: @Composable () -> Unit,
                       progress: (VodItem) -> Float? = { null }, poster: androidx.compose.ui.unit.Dp = 165.dp, gap: androidx.compose.ui.unit.Dp = 18.dp,
                       sideways: androidx.compose.foundation.gestures.BringIntoViewSpec,
-                      back: Pair<Int, FocusRequester>? = null, onOpened: (Int) -> Unit = {}) {
+                      back: Pair<Int, FocusRequester>? = null, onOpened: (Int) -> Unit = {}, onMore: (() -> Unit)? = null) {
     val railLeft = rememberRailLeft(openRail)
     // [back]: the poster opened before (#55) takes the screen's first focus, with the row scrolled to it.
     val target = (back?.first ?: 0).let { if (items != null) it.coerceAtMost(items.lastIndex.coerceAtLeast(0)) else it }
@@ -326,15 +328,37 @@ private fun PosterRow(title: String, items: List<VodItem>?, focus: FocusRequeste
             // While loading (null) the row shows focusable placeholders: an empty row has nothing to focus, so a fast
             // Down made the focus search lay out every remaining row in one key event (ANR). Keyed by position so the
             // placeholder that has focus becomes the real poster in the same slot and keeps it.
-            itemsIndexed(items ?: List(PLACEHOLDERS) { null }, key = { i, _ -> i }) { i, item ->
+            itemsIndexed((if (onMore != null) items?.take(ROW_SHOWN) else items) ?: List(PLACEHOLDERS) { null }, key = { i, _ -> i }) { i, item ->
                 if (i == target && req != null) claim()
                 Poster(item, Modifier.then(if (i == target && req != null) Modifier.focusRequester(req) else Modifier)
                     .onPreviewKeyEvent { i == 0 && railLeft(it) },
                     progress = item?.let(progress), height = poster, onFocused = { item?.let { vm.focused.value = it } }, onClick = { item?.let { onOpened(i); onOpen(it) } })
             }
+            // User, 21 Dec: a row stops at six posters and a See More card opens the whole category (less to lay out per row).
+            if (onMore != null && items != null && items.size > ROW_SHOWN) item(key = "more") { SeeMore(poster, onMore) }
         }
         }
     }
+}
+
+/** Posters a row shows before its See More card. */
+private const val ROW_SHOWN = 6
+
+/** The see-through card after a row's sixth poster: an arrow and See More, the size of a poster. */
+@Composable
+private fun SeeMore(height: androidx.compose.ui.unit.Dp, onClick: () -> Unit) {
+    val width = height * 2 / 3
+    FocusBox(onClick = onClick) { f -> Column(Modifier.width(width + 6.dp)) {
+        Box(Modifier.graphicsLayer { val s = if (f) 1.06f else 1f; scaleX = s; scaleY = s }
+            .border(2.dp, if (f) Color.White else Color.White.copy(alpha = .3f), RoundedCornerShape(8.dp)).padding(3.dp)
+            .size(width, height).clip(RoundedCornerShape(6.dp)).background(Color.White.copy(alpha = if (f) .16f else .06f)),
+            contentAlignment = Alignment.Center) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text("→", fontSize = 30.sp, color = Color.White)
+                Text(stringResource(R.string.vod_see_more), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
+            }
+        }
+    } }
 }
 
 /** [item] null = a placeholder card while its row loads. */

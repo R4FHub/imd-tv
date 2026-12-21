@@ -241,4 +241,5 @@
     <string name="vod_rec_none_here">Inga mappar här</string>
     <string name="vod_rec_looking">Söker…</string>
     <string name="vod_trending">Trendar</string>
+    <string name="vod_see_more">Visa mer</string>
 </resources>
