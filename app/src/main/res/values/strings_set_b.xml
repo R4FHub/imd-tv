@@ -92,7 +92,7 @@
     <string name="set_b_show_ping">Show Ping</string>
     <string name="set_b_show_ping_expl">Connection time to Cloudflare (1.1.1.1) in the top bar, checked every 30 seconds</string>
     <string name="set_b_clear_history">Clear Watch History</string>
-    <string name="set_b_clear_history_expl">Remove Recently watched channels and Continue watching, with resume points and watched ticks, for every playlist</string>
+    <string name="set_b_clear_history_expl">Remove Recently Watched channels and Continue Watching, with resume points and watched ticks, for every playlist</string>
     <string name="set_b_clear_history_confirm">Press OK again to clear your watch history</string>
     <string name="set_b_history_cleared">Watch history cleared</string>
     <string name="set_b_backup_restore">Backup &amp; Restore</string>
@@ -239,7 +239,7 @@
     <string name="set_b_mac_form">MAC address\ne.g. 00:1A:79:12:34:56</string>
     <string name="set_b_device_id">Device ID (optional)</string>
     <string name="set_b_device_id2">Device ID 2 (optional)\nBlank = same as Device ID</string>
-    <string name="set_b_stb_model">STB model (optional)\nBlank = MAG250</string>
+    <string name="set_b_stb_model">STB Model (optional)\nBlank = MAG250</string>
     <string name="set_b_epg_urls">EPG URLs (Optional, One per Line)</string>
     <string name="set_b_user_agent">User Agent (Optional)</string>
     <string name="set_b_name_optional">Name (optional)</string>
@@ -281,7 +281,7 @@
     <string name="set_b_parental_mismatch">The PINs didn\'t match, try again</string>
     <string name="set_b_vod_tabs">Show Movies &amp; Series Tabs</string>
     <string name="set_b_vod_tabs_expl">Off hides both tabs, for live TV only. Playlists keep their movies and series</string>
-    <string name="set_b_vod_sort">Sort by</string>
+    <string name="set_b_vod_sort">Sort By</string>
     <string name="set_b_vod_sort_expl">Order of movies and series in every category</string>
     <string name="set_b_vod_sort_playlist">Playlist</string>
     <string name="set_b_vod_sort_az">Alphabetical</string>
@@ -396,7 +396,7 @@
     <string name="set_b_autoplay_next">Auto-Play Next Episode</string>
     <string name="set_b_autoplay_next_expl">When an episode ends, the next one starts</string>
     <string name="set_b_external_player">External Player</string>
-    <string name="set_b_external_player_expl">Open movies and series in another video player app. Live channels: hold OK › External player. Where you left off isn\'t saved</string>
+    <string name="set_b_external_player_expl">Open movies and series in another video player app. Live channels: hold OK › External Player. Where you left off isn\'t saved</string>
     <string name="set_b_timeshift">Live Pause and Rewind</string>
     <string name="set_b_timeshift_expl">Keeps the channel you are watching on this device\'s storage (about 4 GB an hour in HD), so you can pause and go back. Works on MPEG-TS (.ts) and HLS (.m3u8) channels, from the next channel you open. Keeps less, or nothing, when storage is nearly full.</string>
     <string name="set_b_timeshift_min">%1$d minutes</string>
@@ -410,7 +410,7 @@
     <string name="set_b_stremio_addons_done">Continue</string>
     <string name="set_b_web_page">The server sent a web page instead of the playlist. Check the address. If the same login works on another device, this network may be blocking the server.</string>
     <string name="set_b_vod_all_one">All as One List</string>
-    <string name="set_b_vod_all_one_expl">Movies and Series show everything in one grid under All, in the Sort by order, instead of a row per category</string>
+    <string name="set_b_vod_all_one_expl">Movies and Series show everything in one grid under All, in the Sort By order, instead of a row per category</string>
     <string name="set_b_timeshift_page_expl">Pause and rewind live TV, and where it is kept</string>
     <string name="set_b_shift_to_expl">Where live pause keeps the channel. A USB drive or network share spares this device\'s storage. The network share is the same one Recording uses.</string>
     <string name="set_b_group_playlists_servers">Playlists &amp; Servers</string>
@@ -483,10 +483,10 @@
     <string name="set_b_hold_back_playing">Hold Back for What’s Playing</string>
     <string name="set_b_hold_back_playing_expl">Holding Back anywhere else in the app (Movies, Search, Settings…) opens the playing channel full screen</string>
     <string name="set_b_vod_recent">Recently Added Category</string>
-    <string name="set_b_vod_recent_expl">A category of the newest movies and series (by the date the playlist gives) after Continue watching</string>
-    <string name="set_b_catch_up_category">Catch-up Category</string>
+    <string name="set_b_vod_recent_expl">A category of the newest movies and series (by the date the playlist gives) after Continue Watching</string>
+    <string name="set_b_catch_up_category">Catch-Up Category</string>
     <string name="set_b_catch_up_category_expl">Catch-up in the live category list (catch-up from the guide still works)</string>
-    <string name="set_b_left_hold_catch_up">Hold Left for Catch-up</string>
+    <string name="set_b_left_hold_catch_up">Hold Left for Catch-Up</string>
     <string name="set_b_left_hold_catch_up_expl">Left in the guide always opens the categories; hold Left to go back in time on catch-up channels</string>
     <string name="set_b_wrap_list">Wrap Around the Channel List</string>
     <string name="set_b_wrap_list_expl">Up on the first channel goes to the last, and Down on the last goes to the first</string>
