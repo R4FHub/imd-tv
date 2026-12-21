@@ -1,5 +1,8 @@
 package org.imdtv.iptvtv.ui.live
 
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.type
 import kotlinx.coroutines.flow.drop
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.contentDescription
@@ -251,17 +254,16 @@ private fun GlassLiveOverlay(vm: LiveViewModel, showClock: Boolean, onPick: (Cha
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient((if (recentsOpen || guideOpen) .2f else .4f) to Color.Transparent, (if (recentsOpen || guideOpen) .55f else .72f) to Color(0xB3000000), 1f to Color(0xE6000000))))
         if (showClock) Text(clockTime(now), fontSize = 20.sp, fontWeight = FontWeight.SemiBold, color = Color.White,
             modifier = Modifier.align(Alignment.TopEnd).padding(end = 48.dp, top = 26.dp))
-        Column(Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(bottom = 18.dp)) {
-            if (channels.isNotEmpty() && !guideOpen && !recentsOpen) FocusBox(onClick = { guideOpen = true }, onFocused = { label = ""; guideOpen = true },
-                modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 4.dp)) { f ->
-                Column(Modifier.clip(RoundedCornerShape(10.dp)).background(if (f) Color.White else Color.Transparent).padding(horizontal = 14.dp, vertical = 3.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    androidx.compose.foundation.Canvas(Modifier.size(16.dp, 8.dp)) {
-                        val c = if (f) Color.Black else Color.White
-                        drawLine(c, Offset(0f, size.height), Offset(size.width / 2, 0f), 2.dp.toPx()); drawLine(c, Offset(size.width / 2, 0f), Offset(size.width, size.height), 2.dp.toPx())
-                    }
-                    Text(stringResource(R.string.live_tv_guide), fontSize = 12.sp, color = if (f) Color.Black else Color.White, modifier = Modifier.padding(top = 2.dp))
-                }
+        val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
+        Column(Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(bottom = 18.dp).onKeyEvent { e ->
+            // Up / Down move focus as ever (the live pause bar); with nothing further that way they open the guide / recent channels.
+            if (e.type != androidx.compose.ui.input.key.KeyEventType.KeyDown || guideOpen || recentsOpen) return@onKeyEvent false
+            when (e.key) {
+                androidx.compose.ui.input.key.Key.DirectionUp -> { if (!focusManager.moveFocus(androidx.compose.ui.focus.FocusDirection.Up) && channels.isNotEmpty()) { label = ""; guideOpen = true }; true }
+                androidx.compose.ui.input.key.Key.DirectionDown -> { if (!focusManager.moveFocus(androidx.compose.ui.focus.FocusDirection.Down) && recents.isNotEmpty()) { label = ""; recentsOpen = true }; true }
+                else -> false
             }
+        }) {
             if (guideOpen) UpGuide(channels, ch.id, now, programmes, recentProgs, strip, logoSource, guideRow, onPick)
             else Column(Modifier.fillMaxWidth().padding(horizontal = 48.dp)) {
             org.imdtv.iptvtv.ui.HeaderLogo(ch, logoSource, 64.dp, 40.dp, fontSize = 14.sp)
@@ -287,7 +289,13 @@ private fun GlassLiveOverlay(vm: LiveViewModel, showClock: Boolean, onPick: (Cha
                 Text(cur?.let { stringResource(R.string.osd_time_left, org.imdtv.iptvtv.ui.duration((it.stop - now).coerceAtLeast(0))) }.orEmpty(),
                     fontSize = 13.sp, color = Color.White, textAlign = androidx.compose.ui.text.style.TextAlign.End, modifier = Modifier.width(96.dp))
             }
-            Row(Modifier.fillMaxWidth().padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.fillMaxWidth().padding(top = 14.dp)) {
+            // User, 21 Dec: Up / Down's hints beside the buttons instead of rows of their own above and below (more picture).
+            if (!guideOpen && !recentsOpen) Column(Modifier.align(Alignment.CenterEnd), horizontalAlignment = Alignment.End) {
+                if (channels.isNotEmpty()) KeyHint(up = true, stringResource(R.string.live_tv_guide))
+                if (recents.isNotEmpty()) KeyHint(up = false, stringResource(R.string.q_home_channels))
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
                 if (recordingOn && recordButtons) { // #254: the buttons can be hidden with recording left on
                     RoundButton(stringResource(R.string.live_menu_record_now), { label = it }, onClick = { if (rec == null) vm.recordNow(ch) }) { f ->
                         Box(Modifier.size(14.dp).clip(androidx.compose.foundation.shape.CircleShape).background(Color(0xFFE5332A).copy(alpha = if (rec != null || f) 1f else .9f)))
@@ -307,18 +315,9 @@ private fun GlassLiveOverlay(vm: LiveViewModel, showClock: Boolean, onPick: (Cha
                     onClick = { menus.menu = GuideMenu.Player(ch) }) { f -> OsdIcon(R.drawable.ic_tab_settings, f) }
                 RoundButton(stringResource(R.string.multi_add), { label = it }, onClick = { vm.multiWatch.tryEmit(ch) }) { f -> OsdIcon(R.drawable.ic_multiwatch, f) }
             }
+            }
             Text(label, fontSize = 13.sp, color = Color.White, modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 6.dp))
         }
-            if (recents.isNotEmpty() && !recentsOpen && !guideOpen) FocusBox(onClick = { recentsOpen = true }, onFocused = { label = ""; recentsOpen = true },
-                modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 4.dp)) { f ->
-                Column(Modifier.clip(RoundedCornerShape(10.dp)).background(if (f) Color.White else Color.Transparent).padding(horizontal = 14.dp, vertical = 3.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    androidx.compose.foundation.Canvas(Modifier.size(16.dp, 8.dp)) {
-                        val c = if (f) Color.Black else Color.White
-                        drawLine(c, Offset(0f, 0f), Offset(size.width / 2, size.height), 2.dp.toPx()); drawLine(c, Offset(size.width / 2, size.height), Offset(size.width, 0f), 2.dp.toPx())
-                    }
-                    Text(stringResource(R.string.q_home_channels), fontSize = 12.sp, color = if (f) Color.Black else Color.White, modifier = Modifier.padding(top = 2.dp))
-                }
-            }
             androidx.compose.animation.AnimatedVisibility(recentsOpen, enter = androidx.compose.animation.expandVertically() + androidx.compose.animation.fadeIn(),
                 exit = androidx.compose.animation.shrinkVertically() + androidx.compose.animation.fadeOut()) {
                 LazyRow(Modifier.padding(top = 10.dp).height(ROW_HEIGHT).onPreviewKeyEvent { e ->
@@ -387,6 +386,18 @@ private val UP_ROW = 52.dp
 @Composable
 private fun OsdIcon(icon: Int, focused: Boolean) =
     androidx.tv.material3.Icon(androidx.compose.ui.res.painterResource(icon), null, tint = if (focused) Color.Black else Color.White, modifier = Modifier.size(20.dp))
+
+/** "⌃ TV guide" / "⌄ Recent channels": what Up / Down do from the buttons (not focusable). */
+@Composable
+private fun KeyHint(up: Boolean, text: String) {
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 2.dp)) {
+        androidx.compose.foundation.Canvas(Modifier.size(12.dp, 6.dp)) {
+            val (a, b) = if (up) size.height to 0f else 0f to size.height
+            drawLine(Color.White, Offset(0f, a), Offset(size.width / 2, b), 1.5.dp.toPx()); drawLine(Color.White, Offset(size.width / 2, b), Offset(size.width, a), 1.5.dp.toPx())
+        }
+        Text(text, fontSize = 12.sp, color = Color.White.copy(alpha = .85f), modifier = Modifier.padding(start = 6.dp))
+    }
+}
 
 /** A round OSD button: white when focused; [onLabel] gets its name for the line under the row (and screen readers). */
 @Composable

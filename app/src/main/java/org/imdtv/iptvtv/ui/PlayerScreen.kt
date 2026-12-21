@@ -1,5 +1,6 @@
 package org.imdtv.iptvtv.ui
 
+import androidx.compose.ui.graphics.toArgb
 import kotlinx.coroutines.withTimeoutOrNull
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -147,10 +148,11 @@ fun PlayerScreen(player: PlayerManager, title: String, liveVm: LiveViewModel? = 
     ) {
         // 16:9 / 4:3: the view is boxed to that shape and the picture stretched to fill it; Fill zooms and crops.
         val box = when (aspect) { VideoAspect.WIDE -> 16f / 9; VideoAspect.STANDARD -> 4f / 3; else -> null }
+        val ring = org.imdtv.iptvtv.ui.theme.LocalTheme.current.colors.focus.toArgb()
         AndroidView(
             factory = { ctx -> VodPlayerView(ctx) { skip.value }.also {
                 it.useController = !live
-                if (!live) { insetControls(it); it.setShowSubtitleButton(true); keepFocusWhenControlsHide(it) { v -> controlsShown = v } } // shown beside the cog only when the file has subtitles
+                if (!live) { insetControls(it); styleControls(it, ring); it.setShowSubtitleButton(true); keepFocusWhenControlsHide(it) { v -> controlsShown = v } } // shown beside the cog only when the file has subtitles
                 player.attach(it)
                 if (live) it.isFocusable = false else it.requestFocus()
             } },
@@ -384,6 +386,58 @@ private fun insetControls(view: PlayerView) {
     listOf(androidx.media3.ui.R.id.exo_bottom_bar, androidx.media3.ui.R.id.exo_progress).forEach { id ->
         view.findViewById<android.view.View>(id)?.updateLayoutParams<ViewGroup.MarginLayoutParams> {
             leftMargin += side; rightMargin += side; bottomMargin += bottom
+        }
+    }
+}
+
+/**
+ * User, 21 Dec: the movie player's controls as Live TV's: round buttons (white when focused, the play button ringed in the
+ * theme's focus colour) and the bottom bar rounded like the top menu, for every theme. Only the library's views are restyled,
+ * so what they do and how focus moves between them stay the library's.
+ */
+private fun styleControls(view: PlayerView, ring: Int) {
+    val d = view.resources.displayMetrics.density
+    fun px(dp: Number) = (dp.toFloat() * d).toInt()
+    val white = android.graphics.Color.WHITE
+    val faint = 0x33FFFFFF
+    fun oval(fill: Int, stroke: Int? = null) = android.graphics.drawable.GradientDrawable().apply {
+        shape = android.graphics.drawable.GradientDrawable.OVAL; setColor(fill); stroke?.let { setStroke(px(2), it) }
+    }
+    fun circle(ringed: Boolean) = android.graphics.drawable.StateListDrawable().apply {
+        addState(intArrayOf(android.R.attr.state_focused), oval(white))
+        addState(intArrayOf(), oval(faint, ring.takeIf { ringed }))
+    }
+    val tint = android.content.res.ColorStateList(arrayOf(intArrayOf(android.R.attr.state_focused), intArrayOf()), intArrayOf(android.graphics.Color.BLACK, white))
+    fun round(v: android.view.View, size: Int, ringed: Boolean = false) {
+        v.background = circle(ringed)
+        (v.layoutParams as? ViewGroup.MarginLayoutParams)?.let { lp -> lp.width = px(size); lp.height = px(size); lp.leftMargin = px(7); lp.rightMargin = px(7); v.layoutParams = lp }
+    }
+    listOf(androidx.media3.ui.R.id.exo_prev to 46, androidx.media3.ui.R.id.exo_play_pause to 56, androidx.media3.ui.R.id.exo_next to 46,
+        androidx.media3.ui.R.id.exo_subtitle to 38, androidx.media3.ui.R.id.exo_settings to 38).forEach { (id, size) ->
+        view.findViewById<android.widget.ImageButton>(id)?.let { b ->
+            round(b, size, ringed = size == 56); b.imageTintList = tint
+            b.scaleType = android.widget.ImageView.ScaleType.FIT_CENTER; b.setPadding(px(size * .26f), px(size * .26f), px(size * .26f), px(size * .26f))
+        }
+    }
+    // Rewind / forward (layout-v23; minSdk 25): the arrow is the button's foreground and the "5" / "15" its text, both larger
+    // than the library's so the number reads on a TV (user, 21 Dec), and black on the white focused circle as the icons.
+    listOf(androidx.media3.ui.R.id.exo_rew_with_amount, androidx.media3.ui.R.id.exo_ffwd_with_amount).forEach { id ->
+        view.findViewById<android.widget.Button>(id)?.let { b ->
+            round(b, 46)
+            b.foreground?.let { b.foreground = android.graphics.drawable.InsetDrawable(it, px(4)) }
+            b.foregroundTintList = tint; b.setTextColor(tint)
+            b.textSize = 11f; b.typeface = android.graphics.Typeface.DEFAULT_BOLD
+            b.gravity = android.view.Gravity.CENTER; b.setPadding(0, px(3), 0, 0); b.includeFontPadding = false
+        }
+    }
+    view.findViewById<android.view.View>(androidx.media3.ui.R.id.exo_bottom_bar)?.background =
+        android.graphics.drawable.GradientDrawable().apply { cornerRadius = px(22).toFloat(); setColor(0x1AFFFFFF) }
+    // The picture stays clear: a shade at the bottom only (as Live TV's), not the whole screen dimmed; the buttons sit above the time bar.
+    view.findViewById<android.view.View>(androidx.media3.ui.R.id.exo_controls_background)?.background = android.graphics.drawable.GradientDrawable(
+        android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(0, 0, 0x99000000.toInt(), 0xE6000000.toInt()))
+    view.findViewById<android.view.View>(androidx.media3.ui.R.id.exo_center_controls)?.let { c ->
+        (c.layoutParams as? android.widget.FrameLayout.LayoutParams)?.let { lp ->
+            lp.gravity = android.view.Gravity.BOTTOM or android.view.Gravity.CENTER_HORIZONTAL; lp.bottomMargin = px(118); c.layoutParams = lp
         }
     }
 }
