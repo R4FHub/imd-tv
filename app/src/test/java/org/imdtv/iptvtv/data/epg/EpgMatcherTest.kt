@@ -302,7 +302,19 @@ class EpgMatcherTest {
     fun shortNameTakesTheFirstWhenOnlyTheQualityDiffers() = runTest {
         channel("1", "UK: SKY SPORT GOLF")
         val keep = EpgMatcher(db).wanted(p)(listOf("SkySp.Golf.HD.uk" to "SkySp Golf HD", "SkySp.Golf.uk" to "SkySp Golf", "SkySp.Action.uk" to "SkySp Action"))
-        assertEquals(setOf("SkySp.Golf.HD.uk"), keep)
+        assertEquals(setOf("SkySp.Golf.HD.uk", "SkySp.Golf.uk"), keep) // both: only one of them may have programmes
+    }
+
+    /** UK1's "SkySp Racing" has no programmes, "SkySp Racing HD" has: the one on air wins, whatever the file's order. */
+    @Test fun shortNameVariantOnAirWins() = runTest {
+        val now = 1_000_000_000L; val hour = 3_600_000L
+        val share = db.epgDao().insertSource(EpgSourceEntity(providerId = p, url = "http://share/uk.xml.gz", priority = 0,
+            origin = org.imdtv.iptvtv.data.db.ORIGIN_EPGSHARE))
+        xmltv(share, "SkySp.Racing.uk", "SkySp Racing"); xmltv(share, "SkySp.Racing.HD.uk", "SkySp Racing HD")
+        programme(share, "SkySp.Racing.HD.uk", now - hour, now + hour)
+        val c = channel("1", "UK: SKY SPORT RACING")
+        EpgMatcher(db, now = { now }).rematch(p, listOf(GuideKind.OPEN_SOURCE))
+        assertEquals("SkySp.Racing.HD.uk", link(c)!!.xmltvId)
     }
 
     /** "SKY SPORT CKRECKT": the playlist's guide knows it by its tvg-id and names it properly; that name finds the pictures. */
