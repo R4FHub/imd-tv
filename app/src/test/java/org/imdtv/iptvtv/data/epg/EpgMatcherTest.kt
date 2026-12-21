@@ -297,6 +297,14 @@ class EpgMatcherTest {
         assertEquals(setOf("SkySp.Action.uk", "bbc1.uk"), keep) // by alias, by tvg-id; not the hidden channel's, not one nobody has
     }
 
+    /** UK1 lists "SkySp Golf" and "SkySp Golf HD": the same channel twice is no ambiguity (21 Dec: Sport On Now had no pictures). */
+    @Test
+    fun shortNameTakesTheFirstWhenOnlyTheQualityDiffers() = runTest {
+        channel("1", "UK: SKY SPORT GOLF")
+        val keep = EpgMatcher(db).wanted(p)(listOf("SkySp.Golf.HD.uk" to "SkySp Golf HD", "SkySp.Golf.uk" to "SkySp Golf", "SkySp.Action.uk" to "SkySp Action"))
+        assertEquals(setOf("SkySp.Golf.HD.uk"), keep)
+    }
+
     /** "SKY SPORT CKRECKT": the playlist's guide knows it by its tvg-id and names it properly; that name finds the pictures. */
     @Test
     fun aMisspeltChannelGetsItsFillByTheNameItsGuideHas() = runTest {

@@ -211,8 +211,8 @@ class EpgMatcher(
         return n.exact[k.exact]
             ?: n.ruled[ruled]?.let { cands -> (cands.firstOrNull { it.plusOne == k.plusOne } ?: cands.first()).xmltvId }
             ?: k.compact?.let { n.compact[it] }
-            // Last for this source: shortened words, when exactly one guide channel fits.
-            ?: k.words?.let { w -> n.short[w[0] to w.size]?.filter { wordsFit(it.first, w) }?.map { it.second }?.distinct()?.singleOrNull() }
+            // Last for this source: shortened words, when exactly one guide name fits ("SkySp Golf" and "SkySp Golf HD" are one name).
+            ?: k.words?.let { w -> n.short[w[0] to w.size]?.filter { wordsFit(it.first, w) }?.takeIf { f -> f.distinctBy { it.first }.size == 1 }?.first()?.second }
     }
 
     private companion object {
