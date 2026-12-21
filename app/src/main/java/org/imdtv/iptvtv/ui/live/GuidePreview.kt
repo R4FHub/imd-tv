@@ -170,7 +170,7 @@ fun Preview(vm: LiveViewModel, visible: Boolean, screen: Size, modifier: Modifie
 @Composable
 private fun HeaderTitle(text: String, fontSize: androidx.compose.ui.unit.TextUnit, modifier: Modifier, fontWeight: FontWeight? = null) = androidx.compose.runtime.key(text) {
     Text(text, fontSize = fontSize, fontWeight = fontWeight, color = Color.White, maxLines = 1,
-        overflow = if (android.os.Build.VERSION.SDK_INT >= 29) androidx.compose.ui.text.style.TextOverflow.Clip else androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+        overflow = androidx.compose.ui.text.style.TextOverflow.Clip,
         modifier = modifier.marquee(MARQUEE_TIMES))
 }
 

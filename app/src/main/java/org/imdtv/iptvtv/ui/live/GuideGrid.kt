@@ -1,7 +1,8 @@
 @file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 package org.imdtv.iptvtv.ui.live
 
-import androidx.compose.foundation.basicMarquee
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.ui.composed
 import org.imdtv.iptvtv.ui.onSwipe
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.input.pointer.pointerInput
@@ -449,7 +450,7 @@ private fun GuideRow(
             ) {
                 val fg = if (moving) Color.Black else if (fill) colors.onFocus else Color.White
                 // The focused row scrolls a name too long for its box (issue #5); multi-line names wrap instead.
-                val marquee = f && style.lines == 1 && android.os.Build.VERSION.SDK_INT >= 29 // see Modifier.marquee
+                val marquee = f && style.lines == 1
                 val number = (ch.customNumber ?: ch.number)?.takeIf { org.imdtv.iptvtv.ui.LocalShowNumbers.current }
                 val nameText = @Composable { Text(name, fontSize = style.sp(14f) * org.imdtv.iptvtv.ui.LocalTitleScale.current, fontWeight = style.font, color = fg, maxLines = 1, overflow = TextOverflow.Ellipsis) }
                 if (logo != null && display == org.imdtv.iptvtv.data.settings.GuideChannelDisplay.BOTH) {
@@ -565,11 +566,26 @@ fun CatchUpClock(color: Color, modifier: Modifier = Modifier) {
 }
 
 /**
- * Scrolling text, except on Android 9 and older: there Compose draws it through a ViewLayer that crashed with "LayoutNode
- * should be attached to an owner" once the text had left the screen (Sony Bravia, emailed log 12 Dec 2026). Those boxes get "…".
+ * Text longer than its space scrolls to its end and back [times] times, pausing at each end (user, 21 Dec: back and forth,
+ * not a marquee's wrap-around). A plain scroll with no graphics layer, so it runs on Android 9 and older too: basicMarquee's
+ * ViewLayer crashed there with "LayoutNode should be attached to an owner" (Sony Bravia, emailed log 12 Dec 2026).
  */
-fun Modifier.marquee(times: Int): Modifier =
-    if (android.os.Build.VERSION.SDK_INT >= 29) basicMarquee(times) else this
+fun Modifier.marquee(times: Int): Modifier = composed {
+    val scroll = androidx.compose.foundation.rememberScrollState()
+    androidx.compose.runtime.LaunchedEffect(scroll.maxValue, times) {
+        scroll.scrollTo(0)
+        val px = scroll.maxValue
+        if (px <= 0) return@LaunchedEffect
+        val go = androidx.compose.animation.core.tween<Float>((px * MARQUEE_MS_PER_PX).toInt(), easing = androidx.compose.animation.core.LinearEasing)
+        repeat(times) {
+            kotlinx.coroutines.delay(MARQUEE_PAUSE_MS); scroll.animateScrollTo(px, go)
+            kotlinx.coroutines.delay(MARQUEE_PAUSE_MS); scroll.animateScrollTo(0, go)
+        }
+    }
+    clipToBounds().horizontalScroll(scroll, enabled = false)
+}
+private const val MARQUEE_PAUSE_MS = 1200L
+private const val MARQUEE_MS_PER_PX = 12f
 
 /** A key reaching the grid this soon after the rail opened belongs to the press that opened it (e.g. the hold's repeats). */
 internal fun railStillOpening(openedAt: Long, now: Long) = now - openedAt < RAIL_OPENING_MS
