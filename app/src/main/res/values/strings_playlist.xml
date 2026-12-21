@@ -46,7 +46,7 @@
     <string name="pl_restore_backup">Restore Backup</string>
     <string name="pl_sync_follower">Sync as Follower</string>
     <string name="pl_restore_expl">Choose a backup. Logins are never saved in one, so you are asked for them.</string>
-    <string name="pl_follow_expl">On the box to copy, open Settings › System › Sync and set Role to Master. Then choose it here.</string>
+    <string name="pl_follow_expl">On the box to copy, open Settings › Backup &amp; Sync › Sync and set Role to Master. Then choose it here.</string>
     <string name="pl_restoring_title">Restoring %1$s</string>
     <string name="pl_copying_title">Copying %1$s</string>
     <string name="pl_restored_title">Backup restored</string>

@@ -46,7 +46,7 @@
     <string name="pl_restore_backup">バックアップを復元</string>
     <string name="pl_sync_follower">フォロワーとして同期</string>
     <string name="pl_restore_expl">バックアップを選択してください。ログイン情報はバックアップに保存されないため、入力が必要です。</string>
-    <string name="pl_follow_expl">コピー元のボックスで、設定 › システム › 同期 を開き、役割を「マスター」に設定してから、ここで選択してください。</string>
+    <string name="pl_follow_expl">コピー元のボックスで、設定 › バックアップと同期 › 同期 を開き、役割を「マスター」に設定してから、ここで選択してください。</string>
     <string name="pl_restoring_title">%1$sを復元中</string>
     <string name="pl_copying_title">%1$sをコピー中</string>
     <string name="pl_restored_title">バックアップを復元しました</string>

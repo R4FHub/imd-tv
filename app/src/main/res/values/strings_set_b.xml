@@ -116,8 +116,8 @@
     <string name="set_b_allow_overlay">Allow Display Over Other Apps</string>
     <string name="set_b_allow_overlay_expl">Android blocks this until you allow Display over other apps — OK to open that setting</string>
     <string name="set_b_sync_limits">• Both boxes must be on, with IMD TV open or used recently.\n• A follower gets the master\'s changes the next time it opens IMD TV (or within 6 hours) while the master can be reached.\n• Changes made on a follower are replaced at its next sync.\n• What you watch (films, episodes and recent channels) is shared both ways.\n• Logins are sent only to boxes you pair, on this network.</string>
-    <string name="set_b_master_steps">This box is now the master. To add a follower, go to the other box:\n1. On the other box, open IMD TV › Settings › System › Sync.\n2. Set Role to Follower, then choose Turn on and OK.\n3. Still on the other box, choose Master, then pick this box from the list.\n4. A six-digit code appears on this screen. Type it on the other box and choose Pair.\nRepeat for as many boxes as you like; they\'re listed here under Followers.</string>
-    <string name="set_b_follower_steps">This box is now a follower. To pair it:\n1. On the box to copy, open IMD TV › Settings › System › Sync and set Role to Master.\n2. Back on this box, choose Master, then pick that box from the list.\n3. A six-digit code appears on that box\'s screen. Type it here and choose Pair.\nThis box then copies the master each time IMD TV opens and every 6 hours.</string>
+    <string name="set_b_master_steps">This box is now the master. To add a follower, go to the other box:\n1. On the other box, open IMD TV › Settings › Backup &amp; Sync › Sync.\n2. Set Role to Follower, then choose Turn On and OK.\n3. Still on the other box, choose Master, then pick this box from the list.\n4. A six-digit code appears on this screen. Type it on the other box and choose Pair.\nRepeat for as many boxes as you like; they\'re listed here under Followers.</string>
+    <string name="set_b_follower_steps">This box is now a follower. To pair it:\n1. On the box to copy, open IMD TV › Settings › Backup &amp; Sync › Sync and set Role to Master.\n2. Back on this box, choose Master, then pick that box from the list.\n3. A six-digit code appears on that box\'s screen. Type it here and choose Pair.\nThis box then copies the master each time IMD TV opens and every 6 hours.</string>
     <string name="set_b_role_off">Off</string>
     <string name="set_b_role_master">Master</string>
     <string name="set_b_role_follower">Follower</string>
@@ -150,8 +150,8 @@
     <string name="set_b_sync_now_expl">Copy the master\'s playlists and settings now</string>
     <string name="set_b_forget_master">Forget Master</string>
     <string name="set_b_forget_master_expl">Stop following %1$s</string>
-    <string name="set_b_before_sync">Before You Turn on Sync</string>
-    <string name="set_b_turn_on">Turn on</string>
+    <string name="set_b_before_sync">Before You Turn On Sync</string>
+    <string name="set_b_turn_on">Turn On</string>
     <string name="set_b_setup_follower">Set Up a Follower</string>
     <string name="set_b_pair_master">Pair with the Master</string>
     <string name="set_b_ok">OK</string>
@@ -186,7 +186,7 @@
     <string name="set_b_restore_now">Restore Now</string>
     <string name="set_b_restore_now_expl">Playlists are updated from the provider, then your choices applied</string>
     <string name="set_b_leaving_out">Leaving out: %1$s</string>
-    <string name="set_b_change_nothing">Change Nothing</string>
+    <string name="set_b_change_nothing">Change nothing</string>
     <string name="set_b_choose_folder">Choose the Backup Folder</string>
     <string name="set_b_choose_file">Choose a Backup File</string>
     <string name="set_b_allow_files">Allow Access to All Files</string>
@@ -240,8 +240,8 @@
     <string name="set_b_device_id">Device ID (optional)</string>
     <string name="set_b_device_id2">Device ID 2 (optional)\nBlank = same as Device ID</string>
     <string name="set_b_stb_model">STB Model (optional)\nBlank = MAG250</string>
-    <string name="set_b_epg_urls">EPG URLs (Optional, One per Line)</string>
-    <string name="set_b_user_agent">User Agent (Optional)</string>
+    <string name="set_b_epg_urls">EPG URLs (optional, one per line)</string>
+    <string name="set_b_user_agent">User Agent (optional)</string>
     <string name="set_b_name_optional">Name (optional)</string>
     <string name="set_b_name_expl">Blank: named after the URL, e.g. example.com</string>
     <string name="set_b_automatic">Automatic</string>

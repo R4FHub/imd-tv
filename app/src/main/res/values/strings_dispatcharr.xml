@@ -11,5 +11,5 @@
     <string name="dis_stopped_server">Stopped on the server</string>
     <string name="dis_failed_server">Failed on the server</string>
     <string name="dis_save_anyway">Save Anyway</string>
-    <string name="dis_api_key">API Key (Optional)</string>
+    <string name="dis_api_key">API Key (optional)</string>
 </resources>
