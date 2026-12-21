@@ -241,4 +241,5 @@
     <string name="vod_rec_none_here">Burada klasör yok</string>
     <string name="vod_rec_looking">Aranıyor…</string>
     <string name="vod_trending">Trend olanlar</string>
+    <string name="vod_see_more">Daha fazla</string>
 </resources>
