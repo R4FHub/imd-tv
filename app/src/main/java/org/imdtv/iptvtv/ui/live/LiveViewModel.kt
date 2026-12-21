@@ -244,7 +244,7 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             player.formats.collect { f ->
                 val url = previewedUrl.value ?: return@collect
-                if (previewed.value?.mergeHead == true && player.currentUrl == url) f.height?.let { org.imdtv.iptvtv.data.repo.ChannelMerge.learn(url, it) }
+                if (previewed.value?.mergeHead == true && player.currentUrl == url) f.height?.let { org.imdtv.iptvtv.data.repo.ChannelMerge.learn(url, it, Math.round(f.frameRate ?: f.measuredFrameRate ?: 0f)) }
             }
         }
     }
