@@ -245,4 +245,10 @@
     <string name="vod_rec_start_later">Fillo 5 min më vonë</string>
     <string name="vod_rec_end_earlier">Mbaro 5 min më herët</string>
     <string name="vod_rec_end_later">Mbaro 5 min më vonë</string>
+    <string name="vod_rec_browse">Shfleto</string>
+    <string name="vod_rec_browse_expl">Zgjidhni ndarjen dhe dosjen nga serveri. Plotësoni fillimisht serverin dhe hyrjen</string>
+    <string name="vod_rec_use_folder">Përdor këtë dosje</string>
+    <string name="vod_rec_up">Një nivel lart</string>
+    <string name="vod_rec_none_here">Nuk ka dosje këtu</string>
+    <string name="vod_rec_looking">Duke kërkuar…</string>
 </resources>

@@ -228,4 +228,10 @@
     <string name="vod_rec_start_later">Zacznij 5 min później</string>
     <string name="vod_rec_end_earlier">Zakończ 5 min wcześniej</string>
     <string name="vod_rec_end_later">Zakończ 5 min później</string>
+    <string name="vod_rec_browse">Przeglądaj</string>
+    <string name="vod_rec_browse_expl">Wybierz udział i folder z serwera. Najpierw wpisz serwer i dane logowania</string>
+    <string name="vod_rec_use_folder">Użyj tego folderu</string>
+    <string name="vod_rec_up">Poziom wyżej</string>
+    <string name="vod_rec_none_here">Brak folderów</string>
+    <string name="vod_rec_looking">Szukanie…</string>
 </resources>

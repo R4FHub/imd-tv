@@ -245,4 +245,10 @@
     <string name="vod_rec_start_later">Start 5 min later</string>
     <string name="vod_rec_end_earlier">End 5 min earlier</string>
     <string name="vod_rec_end_later">End 5 min later</string>
+    <string name="vod_rec_browse">Browse</string>
+    <string name="vod_rec_browse_expl">Pick the share and folder from the server. Fill in the server and login first</string>
+    <string name="vod_rec_use_folder">Use this folder</string>
+    <string name="vod_rec_up">Up a level</string>
+    <string name="vod_rec_none_here">No folders here</string>
+    <string name="vod_rec_looking">Looking…</string>
 </resources>

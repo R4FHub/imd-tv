@@ -42,6 +42,16 @@ internal class Connected(val share: DiskShare, private val closers: List<AutoClo
 
 /** Also used by the share as a playlist (data/source/SmbSource.kt). */
 internal fun connectShare(s: SmbSettings, server: String = s.server, shareName: String = s.share): Connected {
+    var closers: List<AutoCloseable> = emptyList()
+    val share = smbSession(s, server, keepOpen = { closers = it }) { session ->
+        session.connectShare(shareName) as? DiskShare ?: throw IOException("$shareName is not a folder share")
+    }
+    return Connected(share, closers + share)
+}
+
+/** Logs in to [server] as [s] says and runs [f]; closed after, unless [keepOpen] takes the client, connection and session. */
+internal fun <T> smbSession(s: SmbSettings, server: String, keepOpen: ((List<AutoCloseable>) -> Unit)? = null,
+                            f: (com.hierynomus.smbj.session.Session) -> T): T {
     val client = SMBClient(com.hierynomus.smbj.SmbConfig.builder().withTimeout(30, TimeUnit.SECONDS).withSoTimeout(60, TimeUnit.SECONDS).build())
     try {
         // "host:port" for a share on another port than 445 (an IPv6 address has more than one ':' and stays whole).
@@ -53,8 +63,9 @@ internal fun connectShare(s: SmbSettings, server: String = s.server, shareName: 
             AuthenticationContext(user, s.password.toCharArray(), domain)
         }
         val session = conn.authenticate(auth)
-        val share = session.connectShare(shareName) as? DiskShare ?: throw IOException("$shareName is not a folder share")
-        return Connected(share, listOf(client, conn, session, share))
+        val r = f(session)
+        if (keepOpen != null) keepOpen(listOf(client, conn, session)) else client.close()
+        return r
     } catch (e: Exception) {
         client.close()
         throw e

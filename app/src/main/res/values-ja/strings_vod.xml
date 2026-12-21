@@ -222,4 +222,10 @@
     <string name="vod_external_none">この端末にはこれを再生できるアプリがありません</string>
     <string name="vod_skip_intro">イントロをスキップ</string>
     <string name="vod_next_episode">次のエピソード</string>
+    <string name="vod_rec_browse">参照</string>
+    <string name="vod_rec_browse_expl">サーバーから共有とフォルダーを選びます。先にサーバーとログインを入力してください</string>
+    <string name="vod_rec_use_folder">このフォルダーを使う</string>
+    <string name="vod_rec_up">1つ上へ</string>
+    <string name="vod_rec_none_here">ここにフォルダーはありません</string>
+    <string name="vod_rec_looking">検索中…</string>
 </resources>

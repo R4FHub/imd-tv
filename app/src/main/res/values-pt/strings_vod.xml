@@ -234,4 +234,10 @@
     <string name="vod_rec_start_later">Começar 5 min depois</string>
     <string name="vod_rec_end_earlier">Terminar 5 min antes</string>
     <string name="vod_rec_end_later">Terminar 5 min depois</string>
+    <string name="vod_rec_browse">Procurar</string>
+    <string name="vod_rec_browse_expl">Escolha a partilha e a pasta no servidor. Preencha primeiro o servidor e o início de sessão</string>
+    <string name="vod_rec_use_folder">Usar esta pasta</string>
+    <string name="vod_rec_up">Subir um nível</string>
+    <string name="vod_rec_none_here">Não há pastas aqui</string>
+    <string name="vod_rec_looking">A procurar…</string>
 </resources>

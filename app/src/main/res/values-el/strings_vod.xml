@@ -224,4 +224,10 @@
     <string name="vod_rec_start_later">Έναρξη 5 λεπτά αργότερα</string>
     <string name="vod_rec_end_earlier">Λήξη 5 λεπτά νωρίτερα</string>
     <string name="vod_rec_end_later">Λήξη 5 λεπτά αργότερα</string>
+    <string name="vod_rec_browse">Περιήγηση</string>
+    <string name="vod_rec_browse_expl">Επιλέξτε κοινόχρηστο φάκελο και φάκελο από τον διακομιστή. Συμπληρώστε πρώτα τον διακομιστή και τη σύνδεση</string>
+    <string name="vod_rec_use_folder">Χρήση αυτού του φακέλου</string>
+    <string name="vod_rec_up">Ένα επίπεδο πάνω</string>
+    <string name="vod_rec_none_here">Δεν υπάρχουν φάκελοι εδώ</string>
+    <string name="vod_rec_looking">Αναζήτηση…</string>
 </resources>

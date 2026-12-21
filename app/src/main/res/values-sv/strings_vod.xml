@@ -234,4 +234,10 @@
     <string name="vod_rec_start_later">Börja 5 min senare</string>
     <string name="vod_rec_end_earlier">Sluta 5 min tidigare</string>
     <string name="vod_rec_end_later">Sluta 5 min senare</string>
+    <string name="vod_rec_browse">Bläddra</string>
+    <string name="vod_rec_browse_expl">Välj delad mapp och mapp på servern. Fyll i server och inloggning först</string>
+    <string name="vod_rec_use_folder">Använd den här mappen</string>
+    <string name="vod_rec_up">En nivå upp</string>
+    <string name="vod_rec_none_here">Inga mappar här</string>
+    <string name="vod_rec_looking">Söker…</string>
 </resources>

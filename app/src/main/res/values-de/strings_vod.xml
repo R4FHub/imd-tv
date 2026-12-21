@@ -234,4 +234,10 @@
     <string name="vod_rec_start_later">5 Min. später beginnen</string>
     <string name="vod_rec_end_earlier">5 Min. früher enden</string>
     <string name="vod_rec_end_later">5 Min. später enden</string>
+    <string name="vod_rec_browse">Durchsuchen</string>
+    <string name="vod_rec_browse_expl">Freigabe und Ordner auf dem Server auswählen. Zuerst Server und Anmeldung eintragen</string>
+    <string name="vod_rec_use_folder">Diesen Ordner verwenden</string>
+    <string name="vod_rec_up">Eine Ebene höher</string>
+    <string name="vod_rec_none_here">Hier gibt es keine Ordner</string>
+    <string name="vod_rec_looking">Suche…</string>
 </resources>

@@ -224,4 +224,10 @@
     <string name="vod_rec_start_later">5 min later beginnen</string>
     <string name="vod_rec_end_earlier">5 min eerder stoppen</string>
     <string name="vod_rec_end_later">5 min later stoppen</string>
+    <string name="vod_rec_browse">Bladeren</string>
+    <string name="vod_rec_browse_expl">Kies de share en map op de server. Vul eerst de server en de login in</string>
+    <string name="vod_rec_use_folder">Deze map gebruiken</string>
+    <string name="vod_rec_up">Eén niveau omhoog</string>
+    <string name="vod_rec_none_here">Hier staan geen mappen</string>
+    <string name="vod_rec_looking">Zoeken…</string>
 </resources>

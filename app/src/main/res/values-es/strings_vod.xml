@@ -245,4 +245,10 @@
     <string name="vod_rec_start_later">Empezar 5 min después</string>
     <string name="vod_rec_end_earlier">Terminar 5 min antes</string>
     <string name="vod_rec_end_later">Terminar 5 min después</string>
+    <string name="vod_rec_browse">Explorar</string>
+    <string name="vod_rec_browse_expl">Elige la carpeta compartida y la carpeta en el servidor. Rellena antes el servidor y el inicio de sesión</string>
+    <string name="vod_rec_use_folder">Usar esta carpeta</string>
+    <string name="vod_rec_up">Subir un nivel</string>
+    <string name="vod_rec_none_here">No hay carpetas aquí</string>
+    <string name="vod_rec_looking">Buscando…</string>
 </resources>

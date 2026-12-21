@@ -83,6 +83,10 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
     // --- Recording (Settings › Playback › Recording) ---
     fun recordingOff() { viewModelScope.launch { c.settings.update { it.copy(recordingOn = false) }; c.recordings.turnOff() } }
     suspend fun recordingFreeBytes(s: AppSettings): Long? = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { c.recordingStore(s)?.freeBytes() }
+    /** Browse (Recording › Network share): the server's folder shares, or a share's folders in [folder]. */
+    suspend fun smbShares(s: AppSettings): List<String> = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { org.imdtv.iptvtv.recording.listShares(c.smbSettings(s)) }
+    suspend fun smbFolders(s: AppSettings, share: String, folder: String): List<String> =
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { org.imdtv.iptvtv.recording.listFolders(c.smbSettings(s), share, folder) }
     suspend fun testShare(s: AppSettings): String? = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { org.imdtv.iptvtv.recording.testShare(c.smbSettings(s)) }
     private fun str(@androidx.annotation.StringRes id: Int, vararg a: Any): String = getApplication<Application>().getString(id, *a)
     fun notice(text: String) { c.recordings.prompt.value = org.imdtv.iptvtv.recording.Prompt.Notice(text) }

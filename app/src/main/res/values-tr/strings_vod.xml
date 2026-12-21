@@ -234,4 +234,10 @@
     <string name="vod_rec_start_later">5 dk geç başla</string>
     <string name="vod_rec_end_earlier">5 dk erken bitir</string>
     <string name="vod_rec_end_later">5 dk geç bitir</string>
+    <string name="vod_rec_browse">Göz at</string>
+    <string name="vod_rec_browse_expl">Sunucudan paylaşımı ve klasörü seçin. Önce sunucuyu ve oturum bilgilerini girin</string>
+    <string name="vod_rec_use_folder">Bu klasörü kullan</string>
+    <string name="vod_rec_up">Bir üst düzey</string>
+    <string name="vod_rec_none_here">Burada klasör yok</string>
+    <string name="vod_rec_looking">Aranıyor…</string>
 </resources>

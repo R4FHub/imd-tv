@@ -234,4 +234,10 @@
     <string name="vod_rec_start_later">Inizia 5 min dopo</string>
     <string name="vod_rec_end_earlier">Termina 5 min prima</string>
     <string name="vod_rec_end_later">Termina 5 min dopo</string>
+    <string name="vod_rec_browse">Sfoglia</string>
+    <string name="vod_rec_browse_expl">Scegli la condivisione e la cartella dal server. Compila prima server e accesso</string>
+    <string name="vod_rec_use_folder">Usa questa cartella</string>
+    <string name="vod_rec_up">Su di un livello</string>
+    <string name="vod_rec_none_here">Nessuna cartella qui</string>
+    <string name="vod_rec_looking">Ricerca…</string>
 </resources>

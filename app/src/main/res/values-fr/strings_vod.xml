@@ -245,4 +245,10 @@
     <string name="vod_rec_start_later">Commencer 5 min plus tard</string>
     <string name="vod_rec_end_earlier">Finir 5 min plus tôt</string>
     <string name="vod_rec_end_later">Finir 5 min plus tard</string>
+    <string name="vod_rec_browse">Parcourir</string>
+    <string name="vod_rec_browse_expl">Choisissez le partage et le dossier sur le serveur. Renseignez d\'abord le serveur et l\'identifiant</string>
+    <string name="vod_rec_use_folder">Utiliser ce dossier</string>
+    <string name="vod_rec_up">Remonter d\'un niveau</string>
+    <string name="vod_rec_none_here">Aucun dossier ici</string>
+    <string name="vod_rec_looking">Recherche…</string>
 </resources>
