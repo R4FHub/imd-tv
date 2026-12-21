@@ -239,7 +239,7 @@ fun VodHomeScreen(vm: VodViewModel, nav: @Composable () -> Unit, onOpen: (VodIte
                     itemsIndexed(cats, key = { _, c -> c.category.id }) { i, rc ->
                         val cont = rc.category.id == VodViewModel.CONTINUE_ID
                         val items by if (cont) vm.continueWatching.collectAsState()
-                            else produceState<List<VodItem>?>(null, rc.category.id) { value = vm.inCategory(rc.category.id) }
+                            else produceState<List<VodItem>?>(null, rc) { value = vm.inCategory(rc.category.id) }
                         val rows by vm.progress.collectAsState()
                         PosterRow(rc.category.name.ifEmpty { stringResource(R.string.vod_uncategorised) }, items, firstItem.takeIf { back == null && i == 0 && favs.isEmpty() }, vm, onOpen, openRail, claim,
                             progress = { if (cont) progressFraction(it, rows) else null }, poster = poster, gap = gap, sideways = sideways,
