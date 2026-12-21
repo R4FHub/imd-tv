@@ -7,8 +7,8 @@
     <string name="addons_tmdb_status">Schlüsselstatus</string>
     <string name="addons_tmdb_notice">OK prüft erneut. Dieses Produkt nutzt die TMDB-API, wird aber weder von TMDB unterstützt noch zertifiziert.</string>
     <string name="addons_tmdb_checking">Wird geprüft…</string>
-    <string name="addons_tmdb_works">Schlüssel funktioniert</string>
-    <string name="addons_tmdb_refused">Schlüssel abgelehnt</string>
+    <string name="addons_tmdb_works">Verbunden</string>
+    <string name="addons_tmdb_refused">Schlüssel ungültig</string>
     <string name="addons_tmdb_busy">Zu viele Anfragen, versuche es später erneut</string>
     <string name="addons_tmdb_offline">TMDB nicht erreichbar</string>
 </resources>

@@ -7,6 +7,7 @@ import androidx.room.OnConflictStrategy
 import androidx.room.PrimaryKey
 import androidx.room.Query
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.doubleOrNull
@@ -86,17 +87,26 @@ class TmdbClient(private val http: OkHttpClient, private val base: HttpUrl = "ht
 /** Scores with a cache: a score is kept 7 days, a miss 1 day. Never throws; [status] keeps the last answer about the key. */
 class TmdbRatings(private val client: TmdbClient, private val dao: TmdbDao, private val now: () -> Long = System::currentTimeMillis) {
     val status = kotlinx.coroutines.flow.MutableStateFlow<TmdbStatus?>(null)
+    // A screen of posters asks at once: a few lookups at a time, and none more with a key TMDB has refused.
+    private val gate = kotlinx.coroutines.sync.Semaphore(4)
+    @Volatile private var refused: String? = null
 
     suspend fun score(key: String, series: Boolean, name: String, year: Int?): Double? {
         if (key.isBlank()) return null
         val title = org.imdtv.iptvtv.data.source.subtitleQuery(name).ifBlank { return null }
         val y = YEAR.find(name)?.groupValues?.get(1)?.toInt() ?: year
         val k = "${if (series) "SERIES" else "MOVIE"}|${title.lowercase()}|${y ?: ""}"
-        dao.get(k)?.let { if (now() - it.fetchedAt < (if (it.score != null) HIT_MS else MISS_MS)) return it.score }
-        return runCatching { client.search(key, series, title, y) }
-            .onSuccess { m -> status.value = TmdbStatus.OK; dao.put(TmdbScoreEntity(k, m.score, m.id, now())) }
-            .onFailure { status.value = (it as? TmdbRefused)?.status ?: TmdbStatus.OFFLINE; android.util.Log.i("IptvTmdb", "No TMDB score: ${it.javaClass.simpleName}") }
-            .getOrNull()?.score
+        suspend fun cached() = dao.get(k)?.takeIf { now() - it.fetchedAt < (if (it.score != null) HIT_MS else MISS_MS) }
+        cached()?.let { return it.score }
+        if (key == refused) return null
+        return gate.withPermit {
+            cached()?.let { return@withPermit it.score } // the same title on another row, fetched meanwhile
+            runCatching { client.search(key, series, title, y) }
+                .onSuccess { m -> status.value = TmdbStatus.OK; dao.put(TmdbScoreEntity(k, m.score, m.id, now())) }
+                .onFailure { status.value = (it as? TmdbRefused)?.status ?: TmdbStatus.OFFLINE; if (status.value == TmdbStatus.REFUSED) refused = key
+                    android.util.Log.i("IptvTmdb", "No TMDB score: ${it.javaClass.simpleName}") }
+                .getOrNull()?.score
+        }
     }
 
     companion object {

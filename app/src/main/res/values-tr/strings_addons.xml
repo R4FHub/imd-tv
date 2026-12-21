@@ -7,8 +7,8 @@
     <string name="addons_tmdb_status">Anahtar durumu</string>
     <string name="addons_tmdb_notice">OK yeniden kontrol eder. Bu ürün TMDB API\'sini kullanır ancak TMDB tarafından onaylanmamış veya sertifikalandırılmamıştır.</string>
     <string name="addons_tmdb_checking">Kontrol ediliyor…</string>
-    <string name="addons_tmdb_works">Anahtar çalışıyor</string>
-    <string name="addons_tmdb_refused">Anahtar reddedildi</string>
+    <string name="addons_tmdb_works">Bağlandı</string>
+    <string name="addons_tmdb_refused">Geçersiz anahtar</string>
     <string name="addons_tmdb_busy">Çok fazla istek var, daha sonra deneyin</string>
     <string name="addons_tmdb_offline">TMDB\'ye ulaşılamıyor</string>
 </resources>

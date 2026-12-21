@@ -355,6 +355,13 @@ fun Poster(item: VodItem?, modifier: Modifier = Modifier, caption: Boolean = fal
             if (item != null) {
                 Text(item.name, fontSize = 11.sp * org.imdtv.iptvtv.ui.LocalVodTitleScale.current, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 3, modifier = Modifier.padding(7.dp))
                 if (item.poster != null) AsyncImage(item.poster, item.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                // User, 21 Dec: the TMDB score as a thin line along the poster's top.
+                org.imdtv.iptvtv.ui.LocalTmdbKey.current?.let { key ->
+                    val ratings = (androidx.compose.ui.platform.LocalContext.current.applicationContext as org.imdtv.iptvtv.IptvApp).container.tmdb
+                    val score by produceState<Double?>(null, item.detailKey, key) { value = ratings.score(key, item.kind == Kind.SERIES, item.name, item.year) }
+                    score?.let { Text("TMDB ${"%.1f".format(it)}", fontSize = 9.sp, lineHeight = 11.sp, fontWeight = FontWeight.SemiBold, color = LocalTheme.current.colors.accent, maxLines = 1,
+                        modifier = Modifier.align(Alignment.TopStart).fillMaxWidth().background(Color(0xB3000000)).padding(horizontal = 6.dp, vertical = 1.dp)) }
+                }
                 if (progress != null) Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(3.dp).background(Color(0x66FFFFFF))) {
                     Box(Modifier.fillMaxHeight().fillMaxWidth(progress).background(LocalTheme.current.colors.accent))
                 }

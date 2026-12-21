@@ -41,6 +41,8 @@ val LocalRailHoldSides = androidx.compose.runtime.staticCompositionLocalOf { fal
 val LocalTitleScale = androidx.compose.runtime.staticCompositionLocalOf { 1f }
 /** Appearance › Movies & Series › Title size: the same for movie and series titles. */
 val LocalVodTitleScale = androidx.compose.runtime.staticCompositionLocalOf { 1f }
+/** Movies & Series › TMDB ratings: the user's key while it's on (the score line on posters), else null. */
+val LocalTmdbKey = androidx.compose.runtime.staticCompositionLocalOf<String?> { null }
 
 /** Appearance › Live TV › Channel logo size (#80). */
 /** Pause at each end of a scrolling description (Appearance › Live TV). */

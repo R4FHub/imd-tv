@@ -7,8 +7,8 @@
     <string name="addons_tmdb_status">Nyckelstatus</string>
     <string name="addons_tmdb_notice">OK kontrollerar igen. Den här produkten använder TMDB API men är varken godkänd eller certifierad av TMDB.</string>
     <string name="addons_tmdb_checking">Kontrollerar…</string>
-    <string name="addons_tmdb_works">Nyckeln fungerar</string>
-    <string name="addons_tmdb_refused">Nyckeln nekades</string>
+    <string name="addons_tmdb_works">Ansluten</string>
+    <string name="addons_tmdb_refused">Ogiltig nyckel</string>
     <string name="addons_tmdb_busy">För många förfrågningar, försök igen senare</string>
     <string name="addons_tmdb_offline">Kan inte nå TMDB</string>
 </resources>

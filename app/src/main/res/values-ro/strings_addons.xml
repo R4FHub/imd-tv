@@ -7,8 +7,8 @@
     <string name="addons_tmdb_status">Starea cheii</string>
     <string name="addons_tmdb_notice">OK verifică din nou. Acest produs folosește API-ul TMDB, dar nu este aprobat sau certificat de TMDB.</string>
     <string name="addons_tmdb_checking">Se verifică…</string>
-    <string name="addons_tmdb_works">Cheia funcționează</string>
-    <string name="addons_tmdb_refused">Cheie refuzată</string>
+    <string name="addons_tmdb_works">Conectat</string>
+    <string name="addons_tmdb_refused">Cheie invalidă</string>
     <string name="addons_tmdb_busy">Prea multe cereri, încearcă mai târziu</string>
     <string name="addons_tmdb_offline">Nu se poate contacta TMDB</string>
 </resources>

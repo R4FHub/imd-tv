@@ -7,8 +7,8 @@
     <string name="addons_tmdb_status">Key status</string>
     <string name="addons_tmdb_notice">OK checks again. This product uses the TMDB API but is not endorsed or certified by TMDB.</string>
     <string name="addons_tmdb_checking">Checking…</string>
-    <string name="addons_tmdb_works">Key works</string>
-    <string name="addons_tmdb_refused">Key refused</string>
+    <string name="addons_tmdb_works">Connected</string>
+    <string name="addons_tmdb_refused">Key Invalid</string>
     <string name="addons_tmdb_busy">Too many requests, try later</string>
     <string name="addons_tmdb_offline">Can\'t reach TMDB</string>
 </resources>

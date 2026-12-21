@@ -12,6 +12,20 @@ class OnlineSubtitlesTest {
         assertEquals("Alien", subtitleQuery("4K: Alien"))
     }
 
+    // User, 21 Dec: their provider's names (TMDB found none of these).
+    @Test fun queryDropsStackedTagsAndExtras() {
+        assertEquals("Udta Teer", subtitleQuery("4K-NF - Udta Teer (2026)"))
+        assertEquals("Troop Zero", subtitleQuery("4K-AMZ - Troop Zero (2019)"))
+        assertEquals("Movie Name", subtitleQuery("4K TOP - Movie Name"))
+        assertEquals("Diary of a Wimpy Kid: The Last Straw", subtitleQuery("D+ - Diary of a Wimpy Kid: The Last Straw (2025)"))
+        assertEquals("GOAT", subtitleQuery("TOP: GOAT (2026)"))
+        assertEquals("Spiderhead", subtitleQuery("NF - Spiderhead  (2022) HEVC"))
+        assertEquals("Crappy Birthday to You", subtitleQuery("4K-NF - Crappy Birthday to You (Felicidades) (2026)"))
+        assertEquals("Recep Ivedik 8 - Part 1: On Tab", subtitleQuery("D+ - Recep Ivedik 8 - Part 1: On Tab (2026)"))
+        assertEquals("WALL-E", subtitleQuery("WALL-E"))
+        assertEquals("Mission: Impossible", subtitleQuery("Mission: Impossible"))
+    }
+
     @Test fun firstSrtFromZip() {
         val out = java.io.ByteArrayOutputStream()
         java.util.zip.ZipOutputStream(out).use { z ->

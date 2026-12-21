@@ -7,8 +7,8 @@
     <string name="addons_tmdb_status">Sleutelstatus</string>
     <string name="addons_tmdb_notice">OK controleert opnieuw. Dit product gebruikt de TMDB API, maar wordt niet goedgekeurd of gecertificeerd door TMDB.</string>
     <string name="addons_tmdb_checking">Controleren…</string>
-    <string name="addons_tmdb_works">Sleutel werkt</string>
-    <string name="addons_tmdb_refused">Sleutel geweigerd</string>
+    <string name="addons_tmdb_works">Verbonden</string>
+    <string name="addons_tmdb_refused">Ongeldige sleutel</string>
     <string name="addons_tmdb_busy">Te veel verzoeken, probeer het later opnieuw</string>
     <string name="addons_tmdb_offline">TMDB is niet bereikbaar</string>
 </resources>

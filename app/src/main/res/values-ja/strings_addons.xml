@@ -7,8 +7,8 @@
     <string name="addons_tmdb_status">キーの状態</string>
     <string name="addons_tmdb_notice">OK で再確認します。この製品は TMDB API を使用していますが、TMDB による推奨や認定は受けていません。</string>
     <string name="addons_tmdb_checking">確認中…</string>
-    <string name="addons_tmdb_works">キーは有効です</string>
-    <string name="addons_tmdb_refused">キーが拒否されました</string>
+    <string name="addons_tmdb_works">接続済み</string>
+    <string name="addons_tmdb_refused">無効なキー</string>
     <string name="addons_tmdb_busy">リクエストが多すぎます。後でもう一度お試しください</string>
     <string name="addons_tmdb_offline">TMDB に接続できません</string>
 </resources>

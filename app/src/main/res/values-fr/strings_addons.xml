@@ -7,8 +7,8 @@
     <string name="addons_tmdb_status">État de la clé</string>
     <string name="addons_tmdb_notice">OK vérifie à nouveau. Ce produit utilise l\'API TMDB mais n\'est ni approuvé ni certifié par TMDB.</string>
     <string name="addons_tmdb_checking">Vérification…</string>
-    <string name="addons_tmdb_works">Clé valide</string>
-    <string name="addons_tmdb_refused">Clé refusée</string>
+    <string name="addons_tmdb_works">Connecté</string>
+    <string name="addons_tmdb_refused">Clé invalide</string>
     <string name="addons_tmdb_busy">Trop de requêtes, réessayez plus tard</string>
     <string name="addons_tmdb_offline">Impossible de joindre TMDB</string>
 </resources>

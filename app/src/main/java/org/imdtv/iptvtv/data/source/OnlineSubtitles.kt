@@ -21,11 +21,20 @@ import java.io.File
 /** #133: subtitles fetched from OpenSubtitles or SubDL with the user's own API key, added to a movie/episode at play. */
 enum class OnlineSubs { OFF, OPENSUBTITLES, SUBDL }
 
-/** A playlist title without its "EN - " / "|EN| " prefix and "(2020)" year, as subtitle sites name films. */
-fun subtitleQuery(name: String): String = name
-    .replace(Regex("^\\s*(\\|[^|]{1,6}\\||\\[[^]]{1,6}]|[A-Z0-9]{2,4}\\s*[-:|])\\s*"), "")
-    .replace(Regex("\\s*[(\\[]\\d{4}[)\\]]\\s*"), " ")
-    .trim()
+/**
+ * A playlist title as subtitle sites and TMDB name films: without its tags ("EN - ", "|EN| ", stacked "4K-NF - " / "4K TOP - "),
+ * its "(2020)" year and anything after it (" HEVC"), and a last "(Original title)".
+ */
+fun subtitleQuery(name: String): String {
+    var t = name.replace(YEAR_ON, "")
+    while (true) { val n = t.replace(TAGS, ""); if (n == t) break; t = n }
+    return t.replace(LAST_BRACKET, "").replace(QUALITY, "").trim()
+}
+private val YEAR_ON = Regex("\\s*[(\\[](?:19|20)\\d{2}[)\\]].*$")
+// The separator needs a space after it, so "WALL-E" keeps its dash.
+private val TAGS = Regex("^\\s*(\\|[^|]{1,6}\\||\\[[^]]{1,6}]|([A-Z0-9+]{2,4}[\\s-]+)*[A-Z0-9+]{2,4}\\s*[-:|]\\s+)\\s*")
+private val LAST_BRACKET = Regex("\\s*\\([^()]*\\)\\s*$")
+private val QUALITY = Regex("(\\s+(HEVC|H\\.?265|x265|4K|UHD|HDR|FHD|HD|SD|\\d{3,4}p))+\\s*$", RegexOption.IGNORE_CASE)
 
 class OnlineSubtitles(private val http: OkHttpClient, private val cacheDir: File) {
     private val json = Json { ignoreUnknownKeys = true }
