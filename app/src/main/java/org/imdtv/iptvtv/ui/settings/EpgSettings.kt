@@ -139,6 +139,16 @@ fun EpgGroupRows(vm: SettingsViewModel, first: Modifier, sourcesOpener: Modifier
     SwitchRow(stringResource(R.string.set_a_borrow_guide), stringResource(R.string.set_a_borrow_guide_expl),
         s.borrowSiblingGuide) { on -> vm.setBorrowSiblingGuide(on) }
     SwitchRow(stringResource(R.string.set_a_name_guide), stringResource(R.string.set_a_name_guide_expl), s.nameGuideAuto) { on -> vm.update { it.copy(nameGuideAuto = on) } }
+    SettingsHeading(R.string.set_h_vod_categories)
+    SwitchRow(stringResource(R.string.set_a_auto_guide), stringResource(R.string.set_a_auto_guide_expl), s.autoGuide) { on -> vm.update { it.copy(autoGuide = on) } }
+    if (s.autoGuide) {
+        val langs by vm.languages.collectAsState()
+        val countries = langs.flatMap { it.countries }.filter { it.shown && it.country != null }.distinctBy { it.country }.sortedBy { it.label }
+        val all = stringResource(R.string.set_a_auto_guide_all)
+        ChoiceRow(stringResource(R.string.set_a_auto_guide_country), stringResource(R.string.set_a_auto_guide_country_expl),
+            (listOf("") + countries.mapNotNull { it.country } + s.autoGuideCountry).distinct(), s.autoGuideCountry,
+            { v -> if (v.isEmpty()) all else org.imdtv.iptvtv.data.catalogue.countryLabel(v) }, default = "") { v -> vm.update { it.copy(autoGuideCountry = v) } }
+    }
     SettingsHeading(R.string.set_h_updates)
     SettingRow(stringResource(R.string.set_a_update_now), if (waiting != null) org.imdtv.iptvtv.ui.live.guideWaitText(waiting!!).trim() else if (updating) vm.guideProgress.collectAsState().value?.let { guideProgressText(it) } ?: stringResource(R.string.set_a_updating_guide) else guideStatus(sources, s.guidesOff) ?: stringResource(R.string.set_a_download_guide),
         null, busy = updating) { vm.refreshGuide() }

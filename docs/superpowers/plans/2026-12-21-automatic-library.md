@@ -131,6 +131,6 @@
 
 ### Task 5: TV check and release
 
-- [ ] **Step 1:** `./gradlew assembleTvTest`, `adb -s 172.17.0.83:<port> install -r app/build/outputs/apk/tvTest/app-tvTest.apk`; on the Chromecast (iptv-org playlist active, DNS block for any launch that might land on Playlist 1): turn on Automatic Library; within a few minutes Movies shows Trending and genre categories with posters; Series too; the tab stays responsive (no jank while the index builds); logcat shows only `api.themoviedb.org` requests from the filler (`IptvTmdb` tag, no URLs or key logged).
+- [ ] **Step 1:** `./gradlew assembleTvTest`, `adb -s <tv-ip>:<port> install -r app/build/outputs/apk/tvTest/app-tvTest.apk`; on the Chromecast (iptv-org playlist active, DNS block for any launch that might land on Playlist 1): turn on Automatic Library; within a few minutes Movies shows Trending and genre categories with posters; Series too; the tab stays responsive (no jank while the index builds); logcat shows only `api.themoviedb.org` requests from the filler (`IptvTmdb` tag, no URLs or key logged).
 - [ ] **Step 2:** All Playlists off → genres shrink to the active playlist; on again. Key blank (test app only) → needs-a-key note, no categories.
 - [ ] **Step 3:** Release notes lines for the three features; `assembleRelease`, smoke test on the Chromecast, Play Protect check, stage `imd-tv.apk`.
