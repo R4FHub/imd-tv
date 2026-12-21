@@ -273,6 +273,7 @@ class MainActivity : ComponentActivity() {
                     Unit
                 }
                 val glassBar = settings.theme == ThemeId.CELESTIAL_GLASS || settings.theme == ThemeId.LIQUID_GLASS
+                val playlistNames by live.playlistNames.collectAsState()
                 val nav = @androidx.compose.runtime.Composable {
                     if (glassBar) org.imdtv.iptvtv.ui.GlassTopBar(tab, onSelect = selectTab,
                         // Every page's slot has its start padding; the same at the end keeps the pill centred on the screen.
@@ -483,11 +484,12 @@ class MainActivity : ComponentActivity() {
                             onCategories = { if (themeId in listOf(ThemeId.CELESTIAL_GLASS, ThemeId.LIQUID_GLASS, ThemeId.XCUBE_180, ThemeId.TELETEXT, ThemeId.TV_FRIEND, ThemeId.CELESTIAL_Q)) live.openRail = true
                                 if (themeId == ThemeId.CELESTIAL_Q) live.qHome = false; app.back() },
                             onSettings = { app.openSettings(org.imdtv.iptvtv.ui.settings.SettingsGroup.PLAYLISTS) },
-                            // 1.3 glass themes: the title's year, genre and rating over the controls (from the details page it was played from).
-                            glassInfo = if (p.live || !glassBar) null else stackNow.lastOrNull { it is Screen.Detail }.let { d ->
+                            // Movies and series, every theme: the title's year, genre, rating and playlist over the controls (from the details page it was played from).
+                            glassInfo = if (p.live) null else stackNow.dropLastWhile { it is Screen.Player }.lastOrNull().let { d -> // only the page it was played from
                                 val item = (d as? Screen.Detail)?.item
                                 val genre = item?.let { detailsNow[it.kind to it.id]?.genre }
-                                listOfNotNull(item?.year?.toString(), genre, item?.rating?.takeIf { it > 0 }?.let { "★ %.1f".format(it) }).joinToString(" · ")
+                                listOfNotNull(item?.year?.toString(), genre, item?.rating?.takeIf { it > 0 }?.let { "★ %.1f".format(it) },
+                                    item?.let { playlistNames[it.providerId] }).joinToString(" · ")
                             }) } }
                     // Connection questions and recording notices, over every screen.
                     org.imdtv.iptvtv.recording.PromptHost((application as IptvApp).container.recordings) {

@@ -80,6 +80,7 @@ fun PlayerScreen(player: PlayerManager, title: String, liveVm: LiveViewModel? = 
 
     var overlay by remember { mutableStateOf(false) }
     var controlsShown by remember { mutableStateOf(false) } // Media3's controls (movies and series)
+    var vodView by remember { mutableStateOf<PlayerView?>(null) }
     var lastKey by remember { mutableLongStateOf(0L) }
     var menuOpen by remember { mutableStateOf(false) }
     val keys = remember { FocusRequester() }
@@ -110,6 +111,8 @@ fun PlayerScreen(player: PlayerManager, title: String, liveVm: LiveViewModel? = 
     }
     val offerNext = next != null && nextShown && !stayed && error == null
     BackHandler(enabled = offerNext) { stayed = true; next?.onStay?.invoke() }
+    // Back with the controls up hides them; the next Back leaves the video.
+    BackHandler(enabled = controlsShown && !live) { vodView?.hideController() }
     val skip = androidx.compose.runtime.rememberUpdatedState(if (inIntro && intro != null) ({ player.player.seekTo(intro.last); inIntro = false }) else if (offerNext) next!!.onPlay else null)
 
     // Live pause (#79): the remote's media keys; without them, the overlay's buttons.
@@ -149,6 +152,7 @@ fun PlayerScreen(player: PlayerManager, title: String, liveVm: LiveViewModel? = 
         val box = when (aspect) { VideoAspect.WIDE -> 16f / 9; VideoAspect.STANDARD -> 4f / 3; else -> null }
         AndroidView(
             factory = { ctx -> VodPlayerView(ctx) { skip.value }.also {
+                vodView = it
                 it.useController = !live
                 if (!live) { insetControls(it); it.setShowSubtitleButton(true); keepFocusWhenControlsHide(it) { v -> controlsShown = v } } // shown beside the cog only when the file has subtitles
                 player.attach(it)
