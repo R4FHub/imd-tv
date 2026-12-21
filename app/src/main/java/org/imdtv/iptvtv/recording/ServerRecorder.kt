@@ -7,6 +7,7 @@ import org.imdtv.iptvtv.data.db.ProviderEntity
 import org.imdtv.iptvtv.data.db.ProviderType
 import org.imdtv.iptvtv.data.source.DispatcharrAccess
 import org.imdtv.iptvtv.data.source.DispatcharrApi
+import org.imdtv.iptvtv.data.source.DispatcharrChannel
 import org.imdtv.iptvtv.data.source.DispatcharrHttp
 import org.imdtv.iptvtv.data.source.UiMessage
 import java.io.IOException
@@ -42,7 +43,7 @@ class ServerRecorder(private val db: AppDatabase, private val apiFor: (ProviderE
     /** A key the server refused, or a user without recording rights, by playlist: its channels record on the box. Memory only. */
     private val refused = ConcurrentHashMap<Long, DispatcharrAccess>()
     /** Channel uuid → the API's channel id, by playlist; dropped by [forgetChannels] after a playlist update. */
-    private val ids = ConcurrentHashMap<Long, Map<String, Int>>()
+    private val ids = ConcurrentHashMap<Long, Map<String, DispatcharrChannel>>()
 
     private suspend fun keyed(providerId: Long) = db.providerDao().get(providerId)?.takeIf { it.type == ProviderType.DISPATCHARR && !it.password.isNullOrBlank() }
 
@@ -63,8 +64,8 @@ class ServerRecorder(private val db: AppDatabase, private val apiFor: (ProviderE
         } catch (e: ServerRecordError) { throw e } catch (e: IOException) { throw ServerRecordError(R.string.dis_unreachable) }
     }
 
-    /** The API's id for [ch] (its M3U link ends in the channel's uuid); looked up again once when it isn't known. */
-    private suspend fun channelId(p: ProviderEntity, api: DispatcharrApi, ch: ChannelEntity): Int {
+    /** The API's channel for [ch] (its M3U link ends in the channel's uuid); looked up again once when it isn't known. */
+    private suspend fun channel(p: ProviderEntity, api: DispatcharrApi, ch: ChannelEntity): DispatcharrChannel {
         val uuid = ch.streamUrl.trimEnd('/').substringAfterLast('/')
         ids[p.id]?.get(uuid)?.let { return it }
         return api.channelIds().also { ids[p.id] = it }[uuid] ?: throw ServerRecordError(R.string.dis_unreachable)
@@ -74,7 +75,7 @@ class ServerRecorder(private val db: AppDatabase, private val apiFor: (ProviderE
     suspend fun record(row: RecordingEntity, ch: ChannelEntity): RecordingEntity? {
         val p = keyed(ch.providerId)?.takeIf { !refused.containsKey(it.id) } ?: return null
         return onServer(p) { api ->
-            val id = api.record(channelId(p, api, ch), row.scheduledStart, row.scheduledEnd)
+            val id = api.record(channel(p, api, ch).id, row.scheduledStart, row.scheduledEnd)
             val started = row.scheduledStart <= now()
             row.copy(serverId = id, location = api.fileUrl(id), status = if (started) RecStatus.RECORDING else RecStatus.SCHEDULED,
                 actualStart = if (started) row.scheduledStart else null).let { it.copy(id = dao.insert(it)) }
@@ -84,13 +85,14 @@ class ServerRecorder(private val db: AppDatabase, private val apiFor: (ProviderE
     /** Series record on [ch]: a series rule on the server (true), or false = the box keeps the rule. */
     suspend fun seriesRule(ch: ChannelEntity, title: String): Boolean {
         val p = keyed(ch.providerId)?.takeIf { !refused.containsKey(it.id) } ?: return false
-        return onServer(p) { api -> api.seriesRule(ch.tvgId.orEmpty(), title, channelId(p, api, ch)); true } ?: false
+        // The rule matches the server's guide id: the M3U's tvg-id may be the channel number instead.
+        return onServer(p) { api -> val c = channel(p, api, ch); api.seriesRule(c.tvgId ?: ch.tvgId.orEmpty(), title, c.id); true } ?: false
     }
 
     suspend fun removeSeriesRule(rule: RecordRuleEntity) {
         val p = keyed(rule.providerId) ?: return
         val ch = rule.channelId?.let { db.channelDao().get(it) } ?: return
-        onServer(p) { it.removeSeriesRule(ch.tvgId.orEmpty(), rule.text) }
+        onServer(p) { api -> api.removeSeriesRule(channel(p, api, ch).tvgId ?: ch.tvgId.orEmpty(), rule.text) }
     }
 
     /** Every Dispatcharr playlist's mirrors made again from its server; those of deleted playlists go. */
@@ -108,7 +110,7 @@ class ServerRecorder(private val db: AppDatabase, private val apiFor: (ProviderE
         val api = p.takeIf { it.type == ProviderType.DISPATCHARR && !it.password.isNullOrBlank() }?.let(apiFor)
         if (api == null) { mine.forEach { dao.delete(it.id) }; return }
         val listed = try { api.recordings() } catch (e: IOException) { return }
-        val uuidOf = try { (ids[p.id] ?: api.channelIds().also { ids[p.id] = it }).entries.associate { it.value to it.key } } catch (e: IOException) { emptyMap() }
+        val uuidOf = try { (ids[p.id] ?: api.channelIds().also { ids[p.id] = it }).entries.associate { it.value.id to it.key } } catch (e: IOException) { emptyMap() }
         val channels = db.channelDao().byProvider(p.id).associateBy { it.streamUrl.trimEnd('/').substringAfterLast('/') }
         val byId = mine.associateBy { it.serverId }
         val t = now()

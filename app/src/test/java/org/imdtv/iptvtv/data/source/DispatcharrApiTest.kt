@@ -50,8 +50,8 @@ class DispatcharrApiTest {
     }
 
     @Test fun channelIdsReadsPagedOrPlainLists() = runTest {
-        ok("""{"count":2,"results":[{"id":12,"uuid":"abc"},{"id":13,"uuid":"def"}]}""")
-        assertEquals(mapOf("abc" to 12, "def" to 13), api.channelIds())
+        ok("""{"count":2,"results":[{"id":12,"uuid":"abc","tvg_id":"t1"},{"id":13,"uuid":"def","tvg_id":null}]}""")
+        assertEquals(mapOf("abc" to DispatcharrChannel(12, "t1"), "def" to DispatcharrChannel(13, null)), api.channelIds())
     }
 
     @Test fun recordSendsUtcTimes() = runTest {

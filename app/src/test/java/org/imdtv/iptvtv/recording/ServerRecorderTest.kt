@@ -124,10 +124,12 @@ class ServerRecorderTest {
     @Test fun seriesPickMakesServerRule() = runTest {
         val r = repo(); val ch = channel()
         val rules = RecordRules(db, r, recordingOn = { true }, airings = { emptyList() }, programmes = { _, _, _ -> emptyList() }, nameOf = { it.name })
-        ok("""[{"id":12,"uuid":"abc-uuid"}]"""); ok("{}"); ok("{}"); ok("[]") // the last: the sync after the rule
+        ok("""[{"id":12,"uuid":"abc-uuid","tvg_id":"t1"}]"""); ok("{}"); ok("{}"); ok("[]") // the last: the sync after the rule
         rules.save(RecordRuleEntity(providerId = ch.providerId, text = "Match", keyword = false, channelId = ch.id, anyChannel = false))
         server.takeRequest()
-        assertEquals("/api/channels/series-rules/", server.takeRequest().path)
+        val rule = server.takeRequest()
+        assertEquals("/api/channels/series-rules/", rule.path)
+        assertTrue(rule.body.readUtf8().contains("\"tvg_id\":\"t1\"")) // the server's guide id, not the M3U's
         assertEquals("/api/channels/series-rules/evaluate/", server.takeRequest().path)
         assertTrue(db.recordRuleDao().all().single().server)
         assertTrue(rows().isEmpty() && armed.isEmpty())

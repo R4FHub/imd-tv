@@ -27,6 +27,9 @@ enum class DispatcharrAccess { OK, KEY_REFUSED, NO_RECORDINGS, UNREACHABLE }
 data class ServerRecording(val id: Int, val channelId: Int, val start: Long, val end: Long, val status: String?,
                            val title: String?, val description: String?, val channelName: String?)
 
+/** A Dispatcharr channel as the API knows it: [tvgId] is its guide id (the M3U output may number channels instead). */
+data class DispatcharrChannel(val id: Int, val tvgId: String?)
+
 /** Any other non-2xx answer from the Dispatcharr API. */
 class DispatcharrHttp(val code: Int) : IOException("Dispatcharr API: HTTP $code")
 
@@ -62,9 +65,9 @@ class DispatcharrApi(private val base: String, private val key: String, http: Ok
         if (e.code == 401 || e.code == 403) DispatcharrAccess.KEY_REFUSED else DispatcharrAccess.UNREACHABLE
     } catch (e: IOException) { DispatcharrAccess.UNREACHABLE }
 
-    /** Channel uuid (the last part of its M3U stream link) → the API's channel id. */
-    suspend fun channelIds(): Map<String, Int> = list(call("GET", "channels/channels/"))
-        .mapNotNull { c -> c.str("uuid")?.let { u -> c.int("id")?.let { u to it } } }.toMap()
+    /** Channel uuid (the last part of its M3U stream link) → the API's channel. */
+    suspend fun channelIds(): Map<String, DispatcharrChannel> = list(call("GET", "channels/channels/"))
+        .mapNotNull { c -> c.str("uuid")?.let { u -> c.int("id")?.let { u to DispatcharrChannel(it, c.str("tvg_id")) } } }.toMap()
 
     suspend fun record(channelId: Int, startUtc: Long, endUtc: Long): Int = (call("POST", "channels/recordings/", buildJsonObject {
         put("channel", channelId); put("start_time", Instant.ofEpochMilli(startUtc).toString()); put("end_time", Instant.ofEpochMilli(endUtc).toString())
