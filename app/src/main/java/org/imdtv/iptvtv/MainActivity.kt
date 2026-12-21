@@ -94,6 +94,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        alive++
         if (savedInstanceState == null) AppViewModel.homeCard = intent?.takeIf { it.action == org.imdtv.iptvtv.home.WatchNext.ACTION }?.getStringExtra(org.imdtv.iptvtv.home.WatchNext.EXTRA)
         crashScreen = org.imdtv.iptvtv.data.support.CrashReport.showIfPending(this) { recreate() }
         if (crashScreen) return
@@ -253,7 +254,7 @@ class MainActivity : ComponentActivity() {
                         else -> when (rootBack(top, menuFocused, exitHint, settings.confirmExit)) {
                             RootBack.FOCUS_MENU -> runCatching { menuFocus.requestFocus() }
                             RootBack.SHOW_HINT -> exitHint = true
-                            RootBack.EXIT -> finish()
+                            RootBack.EXIT -> { exiting = true; finishAndRemoveTask() }
                         }
                     }
                 }
@@ -554,7 +555,27 @@ class MainActivity : ComponentActivity() {
         return super.dispatchTouchEvent(event)
     }
 
-    private companion object { /** This process has opened the app before. */ var opened = false }
+    private companion object {
+        /** This process has opened the app before. */ var opened = false
+        /** Activities alive in this process: a quick reopen after exiting keeps the process. */ var alive = 0
+    }
+
+    /** Back on the root page closes the app for real (user, 21 Dec): out of Recents, and the process ends. */
+    private var exiting = false
+
+    override fun onDestroy() {
+        super.onDestroy()
+        alive--
+        if (!exiting) return
+        val c = (application as IptvApp).container
+        @OptIn(kotlinx.coroutines.DelicateCoroutinesApi::class)
+        kotlinx.coroutines.GlobalScope.launch {
+            c.watchProgress.saved?.join()
+            delay(3_000) // the guide's sync and other saves started in onStop
+            // A recording runs in this process (RecordingService): it keeps going.
+            if (alive == 0 && c.recordings.running.value.isEmpty()) android.os.Process.killProcess(android.os.Process.myPid())
+        }
+    }
 
     /** The last start crashed (#69): only its report is shown, so nothing else may touch the view models. */
     private var crashScreen = false
