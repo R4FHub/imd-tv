@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="addons_group">Erweiterungen</string>
-    <string name="addons_tmdb">TMDB</string>
     <string name="addons_tmdb_on">TMDB-Bewertungen</string>
     <string name="addons_tmdb_on_expl">Zeigt die TMDB-Bewertung jedes Films und jeder Serie auf deren Seite. Benötigt deinen eigenen kostenlosen TMDB-Schlüssel.</string>
     <string name="addons_tmdb_key">TMDB-API-Schlüssel</string>

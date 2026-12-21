@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="addons_group">Eklentiler</string>
-    <string name="addons_tmdb">TMDB</string>
     <string name="addons_tmdb_on">TMDB puanları</string>
     <string name="addons_tmdb_on_expl">Her film ve dizinin TMDB puanını sayfasında gösterir. Kendi ücretsiz TMDB anahtarını gerektirir.</string>
     <string name="addons_tmdb_key">TMDB API anahtarı</string>

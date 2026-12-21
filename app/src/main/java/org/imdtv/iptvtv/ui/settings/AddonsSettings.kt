@@ -6,22 +6,35 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import org.imdtv.iptvtv.IptvApp
 import org.imdtv.iptvtv.R
 import org.imdtv.iptvtv.data.addons.TmdbStatus
-import org.imdtv.iptvtv.data.settings.AppSettings
 
-/** Settings › Add-ons: optional online services with the user's own account. Each add-on has a heading of its own. */
+/** Settings › Movies & Series › TMDB ratings: the user's own TMDB key, typed with the remote or sent from a phone. */
 @Composable
-fun AddonsRows(s: AppSettings, update: ((AppSettings) -> AppSettings) -> Unit, first: Modifier) {
-    SettingsHeading(R.string.addons_tmdb, top = false)
-    SwitchRow(stringResource(R.string.addons_tmdb_on), stringResource(R.string.addons_tmdb_on_expl), s.tmdbOn, first) { on -> update { it.copy(tmdbOn = on) } }
+fun AddonsRows(vm: SettingsViewModel, first: FocusRequester) {
+    val s by vm.settings.collectAsState()
+    val update = vm::update
+    SwitchRow(stringResource(R.string.addons_tmdb_on), stringResource(R.string.addons_tmdb_on_expl), s.tmdbOn, Modifier.focusRequester(first)) { on -> update { it.copy(tmdbOn = on) } }
     if (!s.tmdbOn) return
     EditRow(stringResource(R.string.addons_tmdb_key), stringResource(R.string.addons_tmdb_key_expl),
         if (s.tmdbKey.isEmpty()) stringResource(R.string.set_b_not_set) else "••••••", s.tmdbKey, secret = true) { k -> update { it.copy(tmdbKey = k.trim()) } }
+    // User, 21 Dec: the key is long to type with a remote; the same phone form as the subtitle key sends it.
+    var phone by remember { mutableStateOf(false) }
+    SettingRow(stringResource(R.string.set_b_use_phone), stringResource(R.string.addons_tmdb_key_expl), null) { phone = !phone }
+    if (phone) PhoneFormQr("tmdbkey", stringResource(R.string.addons_tmdb_key), emptyList(), "",
+        listOf(org.imdtv.iptvtv.data.support.PhoneField("key", stringResource(R.string.addons_tmdb_key), secret = true)),
+        onSubmit = { form -> form["key"]?.trim()?.takeIf { it.isNotEmpty() }?.let { k -> update { it.copy(tmdbKey = k) } } },
+        Modifier.fillMaxWidth().padding(top = 6.dp), done = stringResource(R.string.set_b_phone_key_done))
     val client = (LocalContext.current.applicationContext as IptvApp).container.tmdbClient
     var status by remember { mutableStateOf<TmdbStatus?>(null) }
     var checks by remember { mutableStateOf(0) }

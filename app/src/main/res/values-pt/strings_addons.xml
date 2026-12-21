@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="addons_group">Complementos</string>
-    <string name="addons_tmdb">TMDB</string>
     <string name="addons_tmdb_on">Classificações TMDB</string>
     <string name="addons_tmdb_on_expl">Mostra a classificação TMDB de cada filme e série na respetiva página. Precisa da sua própria chave TMDB gratuita.</string>
     <string name="addons_tmdb_key">Chave da API TMDB</string>

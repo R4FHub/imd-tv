@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="addons_group">Tillägg</string>
-    <string name="addons_tmdb">TMDB</string>
     <string name="addons_tmdb_on">TMDB-betyg</string>
     <string name="addons_tmdb_on_expl">Visar varje films och series TMDB-betyg på dess sida. Kräver en egen gratis TMDB-nyckel.</string>
     <string name="addons_tmdb_key">TMDB API-nyckel</string>

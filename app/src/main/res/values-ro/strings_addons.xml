@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="addons_group">Suplimente</string>
-    <string name="addons_tmdb">TMDB</string>
     <string name="addons_tmdb_on">Note TMDB</string>
     <string name="addons_tmdb_on_expl">Afișează scorul TMDB al fiecărui film și serial pe pagina lui. Necesită propria ta cheie TMDB gratuită.</string>
     <string name="addons_tmdb_key">Cheie API TMDB</string>

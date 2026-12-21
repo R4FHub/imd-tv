@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="addons_group">Πρόσθετα</string>
-    <string name="addons_tmdb">TMDB</string>
     <string name="addons_tmdb_on">Βαθμολογίες TMDB</string>
     <string name="addons_tmdb_on_expl">Εμφανίζει τη βαθμολογία TMDB κάθε ταινίας και σειράς στη σελίδα της. Χρειάζεται ένα δικό σας δωρεάν κλειδί TMDB.</string>
     <string name="addons_tmdb_key">Κλειδί API TMDB</string>

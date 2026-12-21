@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="addons_group">Add-ons</string>
-    <string name="addons_tmdb">TMDB</string>
     <string name="addons_tmdb_on">TMDB-beoordelingen</string>
     <string name="addons_tmdb_on_expl">Toont de TMDB-score van elke film en serie op de pagina. Heeft je eigen gratis TMDB-sleutel nodig.</string>
     <string name="addons_tmdb_key">TMDB API-sleutel</string>

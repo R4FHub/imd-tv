@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="addons_group">Extensions</string>
-    <string name="addons_tmdb">TMDB</string>
     <string name="addons_tmdb_on">Notes TMDB</string>
     <string name="addons_tmdb_on_expl">Affiche la note TMDB de chaque film et série sur sa page. Nécessite votre propre clé TMDB gratuite.</string>
     <string name="addons_tmdb_key">Clé d\'API TMDB</string>

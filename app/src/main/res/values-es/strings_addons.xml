@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="addons_group">Complementos</string>
-    <string name="addons_tmdb">TMDB</string>
     <string name="addons_tmdb_on">Valoraciones de TMDB</string>
     <string name="addons_tmdb_on_expl">Muestra la puntuación de TMDB de cada película y serie en su página. Necesita tu propia clave gratuita de TMDB.</string>
     <string name="addons_tmdb_key">Clave de API de TMDB</string>

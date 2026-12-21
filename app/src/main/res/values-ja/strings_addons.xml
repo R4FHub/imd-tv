@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="addons_group">アドオン</string>
-    <string name="addons_tmdb">TMDB</string>
     <string name="addons_tmdb_on">TMDB評価</string>
     <string name="addons_tmdb_on_expl">各映画・各シリーズのページに TMDB のスコアを表示します。ご自身の無料の TMDB キーが必要です。</string>
     <string name="addons_tmdb_key">TMDB APIキー</string>
