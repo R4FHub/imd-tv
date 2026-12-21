@@ -80,6 +80,9 @@ class DispatcharrApi(private val base: String, private val key: String, http: Ok
 
     suspend fun delete(id: Int) { call("DELETE", "channels/recordings/$id/") }
 
+    /** Ends a running recording early; the server keeps what it saved. */
+    suspend fun stop(id: Int) { call("POST", "channels/recordings/$id/stop/", buildJsonObject { }) }
+
     suspend fun seriesRule(tvgId: String, title: String, channelId: Int) {
         call("POST", "channels/series-rules/", buildJsonObject {
             put("tvg_id", tvgId); put("title", title); put("title_mode", "exact"); put("mode", "all"); put("channel_id", channelId)

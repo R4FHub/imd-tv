@@ -159,6 +159,11 @@ class RecordingRepository(
     /** A running recording: the service stops it and keeps what was saved. */
     fun stop(id: Long) = stopService(id)
 
+    /** A running server recording: stopped there, its part kept. */
+    suspend fun stopOnServer(r: RecordingEntity) {
+        try { server?.stop(r) } catch (e: ServerRecordError) { prompt.value = Prompt.Notice(r.title, res = e.resId) }
+    }
+
     /** A finished one: its file (via [deleteFile]) and row. Running ones are stopped first by the UI (Stop recording). */
     suspend fun delete(id: Long, deleteFile: suspend (RecordingEntity) -> Unit) {
         val r = dao.get(id) ?: return

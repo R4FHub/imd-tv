@@ -129,7 +129,7 @@ fun RecordingMenu(r: RecordingEntity, all: Boolean, onPlay: (RecordingEntity) ->
                 if (r.serverId == null) add(stringResource(R.string.vod_rec_change_times) to { times = r })
             }
             RecStatus.RECORDING -> add(stringResource(R.string.vod_rec_stop_recording) to {
-                if (r.serverId != null) scope.launch { c.recordings.cancel(r.id) } else c.recordings.stop(r.id); onDismiss() })
+                if (r.serverId != null) scope.launch { c.recordings.stopOnServer(r) } else c.recordings.stop(r.id); onDismiss() })
             else -> {
                 if (r.fromCatchUp && r.status == RecStatus.STOPPED && r.location != null)
                     add(stringResource(R.string.vod_rec_resume) to { scope.launch { c.recordings.resumeDownload(r.id) }; onDismiss() })

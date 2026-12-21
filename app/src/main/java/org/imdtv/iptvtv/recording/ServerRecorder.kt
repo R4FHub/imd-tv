@@ -29,7 +29,8 @@ fun serverStatus(s: String?, end: Long, now: Long): Pair<RecStatus, Int?>? = whe
     "recording" -> RecStatus.RECORDING to null
     "completed" -> RecStatus.DONE to null
     "interrupted" -> RecStatus.STOPPED to R.string.dis_stopped_server
-    "error" -> RecStatus.FAILED to R.string.dis_failed_server
+    "stopped" -> RecStatus.STOPPED to null // stopped early by the user, here or in Dispatcharr's page
+    "error", "failed" -> RecStatus.FAILED to R.string.dis_failed_server
     "skipped" -> RecStatus.SKIPPED to null
     "cancelled" -> null
     else -> (if (end > now) RecStatus.SCHEDULED else RecStatus.DONE) to null
@@ -128,6 +129,16 @@ class ServerRecorder(private val db: AppDatabase, private val apiFor: (ProviderE
         mine.filter { it.serverId !in kept && it.statusReason != gone }.forEach {
             dao.update(it.copy(status = RecStatus.STOPPED, statusReason = gone, location = null))
         }
+    }
+
+    /** Stop recording: the server ends it and keeps what it saved (409 = it had already ended). */
+    suspend fun stop(r: RecordingEntity) {
+        val sid = r.serverId ?: return
+        val p = keyed(r.providerId) ?: return
+        try { apiFor(p)?.stop(sid) } catch (e: DispatcharrHttp) {
+            if (e.code != 409) throw ServerRecordError(if (e.code == 401) R.string.dis_key_refused else if (e.code == 403) R.string.dis_no_recordings else R.string.dis_unreachable)
+        } catch (e: IOException) { throw ServerRecordError(R.string.dis_unreachable) }
+        dao.update(r.copy(status = RecStatus.STOPPED, actualEnd = now()))
     }
 
     /** Cancel or delete: gone on the server, then here. A failed call keeps the row and says why (thrown). */

@@ -148,6 +148,8 @@ class ServerRecorderTest {
         assertEquals(RecStatus.STOPPED to org.imdtv.iptvtv.R.string.dis_stopped_server, serverStatus("interrupted", t - 1, t))
         assertEquals(RecStatus.FAILED to org.imdtv.iptvtv.R.string.dis_failed_server, serverStatus("error", t - 1, t))
         assertEquals(RecStatus.SKIPPED to null, serverStatus("skipped", t + 1, t))
+        assertEquals(RecStatus.STOPPED to null, serverStatus("stopped", t - 1, t))
+        assertEquals(RecStatus.FAILED to org.imdtv.iptvtv.R.string.dis_failed_server, serverStatus("failed", t - 1, t))
         assertNull(serverStatus("cancelled", t + 1, t))
     }
 
@@ -207,5 +209,17 @@ class ServerRecorderTest {
         val calls = server.requestCount
         recorder.sync(p)
         assertTrue(rows().isEmpty()); assertEquals(calls, server.requestCount)
+    }
+
+    @Test fun stopKeepsThePartOnTheServer() = runTest {
+        val r = repo(); val ch = channel()
+        ok("""[{"id":12,"uuid":"abc-uuid"}]"""); ok("""{"id":44}""")
+        r.recordNow(ch, "News 24", prog(now - 10 * MIN, now + 20 * MIN))
+        ok("{}")
+        r.stopOnServer(rows().single())
+        server.takeRequest(); server.takeRequest()
+        val stop = server.takeRequest()
+        assertEquals("POST", stop.method); assertEquals("/api/channels/recordings/44/stop/", stop.path)
+        rows().single().let { assertEquals(RecStatus.STOPPED, it.status); assertEquals(44, it.serverId) }
     }
 }
