@@ -45,6 +45,8 @@ class AppContainer(context: Context) {
     }
     val json: Json = xtreamJson()
     val onlineSubtitles by lazy { org.imdtv.iptvtv.data.source.OnlineSubtitles(http, appContext.cacheDir) }
+    val tmdbClient by lazy { org.imdtv.iptvtv.data.addons.TmdbClient(http) }
+    val tmdb by lazy { org.imdtv.iptvtv.data.addons.TmdbRatings(tmdbClient, db.tmdbDao()) }
     val prefs: DataStore<Preferences> by lazy {
         PreferenceDataStoreFactory.create { appContext.preferencesDataStoreFile("settings") }
     }

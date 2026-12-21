@@ -177,6 +177,8 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
     private val smbUser = stringPreferencesKey("smb_user")
     private val smbPassword = stringPreferencesKey("smb_password")
     private val onlineSubsKey = stringPreferencesKey("online_subs_key")
+    private val tmdbOn = booleanPreferencesKey("tmdb_on")
+    private val tmdbKey = stringPreferencesKey("tmdb_key")
 
     val settings: Flow<AppSettings> = prefs.data.map { it.toSettings() }.distinctUntilChanged()
 
@@ -319,6 +321,8 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
             smbUser = this[smbUser] ?: "",
             smbPassword = org.imdtv.iptvtv.data.security.Secrets.decrypt(this[smbPassword]) ?: "",
             onlineSubsKey = org.imdtv.iptvtv.data.security.Secrets.decrypt(this[onlineSubsKey]) ?: "",
+            tmdbOn = this[tmdbOn] ?: d.tmdbOn,
+            tmdbKey = org.imdtv.iptvtv.data.security.Secrets.decrypt(this[tmdbKey]) ?: "",
         ).clamped()
     }
 
@@ -456,6 +460,10 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
         }
         if (org.imdtv.iptvtv.data.security.Secrets.decrypt(this[onlineSubsKey]).orEmpty() != s.onlineSubsKey) {
             this[onlineSubsKey] = org.imdtv.iptvtv.data.security.Secrets.encrypt(s.onlineSubsKey).orEmpty()
+        }
+        this[tmdbOn] = s.tmdbOn
+        if (org.imdtv.iptvtv.data.security.Secrets.decrypt(this[tmdbKey]).orEmpty() != s.tmdbKey) {
+            this[tmdbKey] = org.imdtv.iptvtv.data.security.Secrets.encrypt(s.tmdbKey).orEmpty()
         }
     }
 

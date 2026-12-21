@@ -212,6 +212,17 @@ class VodViewModel(private val app: Application) : AndroidViewModel(app) {
     data class Reopen(val kind: Kind, val gridId: Long?, val row: Any?, val index: Int, val listIndex: Int, val listOffset: Int)
     var reopen: Reopen? = null
     val details = MutableStateFlow<Map<Pair<Kind, Long>, VodDetail>>(emptyMap())
+    /** Add-ons › TMDB: scores by [detailKey], looked up when a detail page opens. */
+    val tmdb = MutableStateFlow<Map<Pair<Kind, Long>, Double>>(emptyMap())
+
+    fun loadTmdb(item: VodItem) {
+        if (tmdb.value.containsKey(item.detailKey)) return
+        viewModelScope.launch {
+            val s = c.settings.settings.first()
+            if (!s.tmdbOn) return@launch
+            c.tmdb.score(s.tmdbKey, item.kind == Kind.SERIES, item.name, item.year)?.let { tmdb.value += item.detailKey to it }
+        }
+    }
 
     init {
         viewModelScope.launch { clearQueryOnScopeChange(searchScope, query) }

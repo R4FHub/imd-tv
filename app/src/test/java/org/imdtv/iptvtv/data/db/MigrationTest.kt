@@ -180,4 +180,12 @@ class MigrationTest {
             db.query("SELECT server FROM record_rule").use { c -> c.moveToFirst(); assertEquals(0, c.getInt(0)) }
         }
     }
+
+    @Test fun v33ToV34AddsTheTmdbCache() {
+        helper.createDatabase(DB, 33).close()
+        helper.runMigrationsAndValidate(DB, 34, true).use { db ->
+            db.execSQL("INSERT INTO tmdb_score (`key`,score,tmdbId,fetchedAt) VALUES ('MOVIE|heat|1995',8.3,949,1)")
+            db.query("SELECT score FROM tmdb_score").use { c -> c.moveToFirst(); assertEquals(8.3, c.getDouble(0), 0.0) }
+        }
+    }
 }

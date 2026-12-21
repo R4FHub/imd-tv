@@ -312,6 +312,9 @@ data class AppSettings(
     val smbPassword: String = "",
     /** #133: the user's OpenSubtitles/SubDL API key. Encrypted, not backed up (like smbPassword). */
     val onlineSubsKey: String = "",
+    /** Add-ons › TMDB: scores on the movie/series page, with the user's own key (encrypted, not backed up). */
+    val tmdbOn: Boolean = false,
+    val tmdbKey: String = "",
     /** Live full screen: Left/Right zaps (Left = previous) instead of Up/Down. */
     val zapLeftRight: Boolean = false,
     /** Arrow actions full screen (#21), as [encodeDpadKeys] writes them; "" = every arrow DEFAULT. */

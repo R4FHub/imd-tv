@@ -71,7 +71,9 @@ enum class SettingsGroup(val title: String, @StringRes val labelRes: Int) {
     CHANNELS("Channels & categories", R.string.set_b_group_channels), VOD("Movies & Series", R.string.set_b_group_vod),
     RECORDING("Recording & live pause", R.string.set_b_group_recording), PICTURE("Picture & sound", R.string.set_b_group_picture),
     APPEARANCE("Appearance", R.string.set_b_group_appearance), REMOTE("Remote control", R.string.set_b_group_remote),
-    PARENTAL("Parental controls", R.string.set_b_parental), SPORTS("SportsHub", R.string.live_tab_sports), SYSTEM("App", R.string.set_b_group_system),
+    PARENTAL("Parental controls", R.string.set_b_parental), SPORTS("SportsHub", R.string.live_tab_sports),
+    // Add-ons: TMDB scores now; later TMDB genres (#93/#94) and other optional online services.
+    ADDONS("Add-ons", R.string.addons_group), SYSTEM("App", R.string.set_b_group_system),
     // User, 15 Dec: Backup & sync and About back in groups of their own.
     BACKUP("Backup & sync", R.string.set_b_group_backup), ABOUT("About", R.string.set_b_group_about),
 }
@@ -379,6 +381,7 @@ fun SettingsScreen(vm: SettingsViewModel, onAddPlaylist: () -> Unit, onEditPlayl
                         }
                     }
                     SettingsGroup.SPORTS -> org.imdtv.iptvtv.ui.sports.SportsSettingsRows(s, vm::update, first)
+                    SettingsGroup.ADDONS -> AddonsRows(s, vm::update, first)
                     SettingsGroup.SYSTEM -> {
                         SettingsHeading(R.string.set_h_android_tv, top = false)
                         StartOnBootRow(s.startOnBoot, first) { on -> vm.update { it.copy(startOnBoot = on) } }
