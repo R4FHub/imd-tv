@@ -259,7 +259,7 @@ private fun HomeHero(hero: Any?, ch: ChannelEntity?, progs: Map<Long, List<Guide
     Column(modifier) {
         when {
             hero is VodItem -> {
-                Text(hero.name, fontSize = 26.sp, fontWeight = FontWeight.Medium, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                org.imdtv.iptvtv.ui.ScrollingLine(hero.name, fontSize = 26.sp, fontWeight = FontWeight.Medium, color = Color.White) // user, 21 Dec: a long title scrolls
                 details[hero.detailKey]?.plot?.let { org.imdtv.iptvtv.ui.ScrollingText(it, fontSize = 13.sp, lineHeight = 18.sp, color = Color.White.copy(alpha = .85f), maxLines = 7, modifier = Modifier.padding(top = 10.dp)) }
             }
             hero is GuideHit -> {

@@ -191,7 +191,7 @@ fun VodHomeScreen(vm: VodViewModel, nav: @Composable () -> Unit, onOpen: (VodIte
             Modifier.padding(start = 50.dp, top = 62.dp).width(410.dp),
             // Right opens the category rail (#44): nothing to the bar's right takes focus, so Right went nowhere.
             onSide = { if (it > 0) railOpen = true else focusManager.moveFocus(androidx.compose.ui.focus.FocusDirection.Left) })
-        focused?.let { Hero(it, details[it.detailKey], Modifier.padding(start = 50.dp, top = 100.dp).width(410.dp), titleLines = 1) }
+        focused?.let { Hero(it, details[it.detailKey], Modifier.padding(start = 50.dp, top = 100.dp).width(410.dp)) }
 
         val openRail = { railOpen = true }
         val railLeft = rememberRailLeft(openRail)
@@ -388,8 +388,8 @@ fun Backdrop(url: String?) {
 }
 
 @Composable
-private fun Meta(item: VodItem, d: VodDetail?, extra: String? = null, resolution: String? = null, tmdb: Double? = null) {
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 11.dp)) {
+private fun Meta(item: VodItem, d: VodDetail?, extra: String? = null, resolution: String? = null, tmdb: Double? = null, modifier: Modifier = Modifier) {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically, modifier = modifier.padding(top = 11.dp)) {
         item.year?.let { Text(it.toString(), fontSize = 12.sp, color = Color(0xFFDDDDDD)) }
         extra?.let { Text(it, fontSize = 12.sp, color = Color(0xFFDDDDDD)) }
         resolution?.let { Text(it, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, color = Color.White,
@@ -397,15 +397,20 @@ private fun Meta(item: VodItem, d: VodDetail?, extra: String? = null, resolution
         d?.durationSecs?.takeIf { it > 0 }?.let { Text(duration(it * 1000L), fontSize = 12.sp, color = Color(0xFFDDDDDD)) }
         item.rating?.takeIf { it > 0 }?.let { Text("★ ${"%.1f".format(it)}", fontSize = 12.sp, color = LocalTheme.current.colors.accent) }
         tmdb?.let { Text("TMDB ${"%.1f".format(it)}", fontSize = 12.sp, color = LocalTheme.current.colors.accent) }
-        d?.genre?.let { Text(it.replace(", ", " · "), fontSize = 12.sp, color = Color(0xFFDDDDDD), maxLines = 1, overflow = TextOverflow.Ellipsis) }
+        d?.genre?.let { org.imdtv.iptvtv.ui.ScrollingLine(it.replace(", ", " · "), fontSize = 12.sp, color = Color(0xFFDDDDDD), modifier = Modifier.weight(1f, fill = false)) }
     }
 }
 
+private val HERO_WIDE = 560.dp
+
 @Composable
-private fun Hero(item: VodItem, d: VodDetail?, modifier: Modifier, extra: String? = null, titleLines: Int = 2, resolution: String? = null, tmdb: Double? = null) {
+private fun Hero(item: VodItem, d: VodDetail?, modifier: Modifier, extra: String? = null, resolution: String? = null, tmdb: Double? = null) {
+    // User, 21 Dec: the title and the genres run wider than the plot, on one line, and scroll when longer still.
+    val wide = Modifier.wrapContentWidth(Alignment.Start, unbounded = true).width(HERO_WIDE)
     Column(modifier) {
-        Text(item.name, fontSize = 40.sp * org.imdtv.iptvtv.ui.LocalVodTitleScale.current, lineHeight = 42.sp * org.imdtv.iptvtv.ui.LocalVodTitleScale.current, fontWeight = FontWeight.ExtraBold, color = Color.White, maxLines = titleLines, overflow = TextOverflow.Ellipsis)
-        Meta(item, d, extra, resolution, tmdb)
+        org.imdtv.iptvtv.ui.ScrollingLine(item.name, fontSize = 40.sp * org.imdtv.iptvtv.ui.LocalVodTitleScale.current, lineHeight = 42.sp * org.imdtv.iptvtv.ui.LocalVodTitleScale.current,
+            fontWeight = FontWeight.ExtraBold, color = Color.White, modifier = wide)
+        Meta(item, d, extra, resolution, tmdb, wide)
         d?.plot?.let {
             // User, 21 Dec: a long plot scrolls, as Live TV's description does.
             org.imdtv.iptvtv.ui.ScrollingText(it, maxLines = 3, fontSize = 12.5.sp, lineHeight = 18.sp, color = Color(0xFFD6D6D6), modifier = Modifier.padding(top = 10.dp))

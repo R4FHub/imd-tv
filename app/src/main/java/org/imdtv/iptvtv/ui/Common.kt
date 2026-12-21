@@ -52,6 +52,7 @@ import androidx.compose.ui.unit.sp
 import androidx.tv.material3.Text
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.heightIn
 import java.time.Instant
 import java.time.ZoneId
@@ -341,6 +342,35 @@ fun ScrollingText(text: String, maxLines: Int, fontSize: androidx.compose.ui.uni
 }
 
 private const val SCROLL_MS_PER_PX = 25f
+
+/**
+ * One line that, when longer than its space, scrolls to its end and back, pausing at each end (user, 21 Dec: back and
+ * forth rather than a marquee's wrap-around; a plain scroll, light on slow boxes and on every Android version).
+ */
+@androidx.compose.runtime.Composable
+fun ScrollingLine(text: String, fontSize: androidx.compose.ui.unit.TextUnit, color: androidx.compose.ui.graphics.Color,
+                  modifier: androidx.compose.ui.Modifier = androidx.compose.ui.Modifier,
+                  fontWeight: androidx.compose.ui.text.font.FontWeight? = null,
+                  lineHeight: androidx.compose.ui.unit.TextUnit = androidx.compose.ui.unit.TextUnit.Unspecified) {
+    val scroll = androidx.compose.foundation.rememberScrollState()
+    val pause = LocalDescScrollMs.current
+    androidx.compose.runtime.LaunchedEffect(text, scroll.maxValue, pause) {
+        scroll.scrollTo(0)
+        val px = scroll.maxValue
+        if (px <= 0) return@LaunchedEffect
+        while (true) {
+            kotlinx.coroutines.delay(pause)
+            scroll.animateScrollTo(px, androidx.compose.animation.core.tween((px * LINE_MS_PER_PX).toInt(), easing = androidx.compose.animation.core.LinearEasing))
+            kotlinx.coroutines.delay(pause)
+            scroll.animateScrollTo(0, androidx.compose.animation.core.tween((px * LINE_MS_PER_PX).toInt(), easing = androidx.compose.animation.core.LinearEasing))
+        }
+    }
+    androidx.compose.foundation.layout.Box(modifier.clipToBounds().horizontalScroll(scroll, enabled = false)) {
+        androidx.tv.material3.Text(text, fontSize = fontSize, lineHeight = lineHeight, fontWeight = fontWeight, color = color, maxLines = 1, softWrap = false)
+    }
+}
+
+private const val LINE_MS_PER_PX = 12f
 
 /** Appearance › Hide the menu until it's used: faded out (still focusable, so Up/Left reaches it) until it has focus. */
 @Composable
