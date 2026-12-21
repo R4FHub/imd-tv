@@ -168,7 +168,7 @@ class ServerRecorderTest {
         val ch = channel()
         ok("[${rec(7, 12, "scheduled")}]"); ok("""[{"id":12,"uuid":"abc-uuid"}]""")
         recorder.sync(provider())
-        rows().single().let { assertEquals(ch.id, it.channelId); assertEquals("News 24", it.channelName) }
+        rows().single().let { assertEquals(ch.id, it.channelId); assertEquals("News 24", it.channelName); assertEquals(it.scheduledStart, it.programmeStart) }
     }
 
     @Test fun syncUpdatesStatus() = runTest {

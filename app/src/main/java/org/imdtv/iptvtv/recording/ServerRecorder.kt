@@ -122,7 +122,7 @@ class ServerRecorder(private val db: AppDatabase, private val apiFor: (ProviderE
             val ch = uuidOf[s.channelId]?.let(channels::get)
             val row = (old ?: RecordingEntity(providerId = p.id, channelId = ch?.id, channelName = ch?.customName ?: ch?.name ?: s.channelName ?: "Dispatcharr",
                 channelLogo = ch?.customLogo ?: ch?.logo, title = s.title ?: "Recording", description = s.description,
-                scheduledStart = s.start, scheduledEnd = s.end, programmeStart = null, serverId = s.id))
+                scheduledStart = s.start, scheduledEnd = s.end, programmeStart = s.start, serverId = s.id)) // the guide's red dot (series rules record the programme's own times)
                 .copy(scheduledStart = s.start, scheduledEnd = s.end, status = status, statusReason = reason?.let(text), location = api.fileUrl(s.id),
                     actualStart = if (status == RecStatus.SCHEDULED) null else old?.actualStart ?: s.start)
             if (old == null) dao.insert(row) else if (row != old) dao.update(row)
