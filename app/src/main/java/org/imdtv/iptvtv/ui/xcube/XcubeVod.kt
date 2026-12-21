@@ -119,8 +119,7 @@ fun XcubeVod(vm: VodViewModel, card: XcubeCard, onOpen: (VodItem) -> Unit, onUse
                 Box(Modifier.fillMaxWidth().height(118.dp).clip(RoundedCornerShape(8.dp)).background(Color(0x33000000))) {
                     d?.backdrop?.let { AsyncImage(it, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) }
                 }
-                Text(d?.plot.orEmpty(), fontSize = 12.sp, lineHeight = 16.sp, color = Color.White, maxLines = 3, overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(top = 5.dp))
+                org.imdtv.iptvtv.ui.ScrollingText(d?.plot.orEmpty(), maxLines = 3, fontSize = 12.sp, lineHeight = 16.sp, color = Color.White, modifier = Modifier.padding(top = 5.dp))
             }
         }
         Row(Modifier.fillMaxSize().padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(18.dp)) {

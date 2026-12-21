@@ -407,8 +407,8 @@ private fun Hero(item: VodItem, d: VodDetail?, modifier: Modifier, extra: String
         Text(item.name, fontSize = 40.sp * org.imdtv.iptvtv.ui.LocalVodTitleScale.current, lineHeight = 42.sp * org.imdtv.iptvtv.ui.LocalVodTitleScale.current, fontWeight = FontWeight.ExtraBold, color = Color.White, maxLines = titleLines, overflow = TextOverflow.Ellipsis)
         Meta(item, d, extra, resolution, tmdb)
         d?.plot?.let {
-            Text(it, fontSize = 12.5.sp, lineHeight = 18.sp, color = Color(0xFFD6D6D6), maxLines = 3, overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(top = 10.dp))
+            // User, 21 Dec: a long plot scrolls, as Live TV's description does.
+            org.imdtv.iptvtv.ui.ScrollingText(it, maxLines = 3, fontSize = 12.5.sp, lineHeight = 18.sp, color = Color(0xFFD6D6D6), modifier = Modifier.padding(top = 10.dp))
         }
     }
 }
