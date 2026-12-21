@@ -1,5 +1,5 @@
 <p align="center">
-<a href="https://imd-tv.com"><img src="site/img/logo.png" width="132" alt="IMD TV logo"></a>
+<a href="https://imd-tv.com"><picture><source media="(prefers-color-scheme: dark)" srcset="art/logo.svg"><img src="art/logo_on_light.svg" width="300" alt="IMD TV logo"></picture></a>
 </p>
 
 <h1 align="center">IMD TV</h1>
@@ -38,6 +38,14 @@ any box. Every screen is designed for the remote first, and it's tested on budge
 boxes. Your logins stay encrypted on your box, and nothing about what you watch leaves it.
 
 > [!IMPORTANT]
+> **New in 1.3:** a **new look** (new logo, app icon and opening animation, by Ilyas Sülen), a **new Home page and top menu**
+> for the glass themes and TV Friend, **new live, film and episode controls**, menus that **slide in from the right**,
+> a **quick guide** while you watch, **TMDB ratings**, **Trending** and an **Automatic Library** of genres for Movies & Series,
+> **series and keyword recording**, a **sleep timer**, audio and subtitle tracks, an **automatic guide**, **Dispatcharr**
+> playlists, **Japanese**, and channels that start about 1.5 seconds sooner.
+> [1.3 changes](https://github.com/majorleeevil/imd-tv/releases/tag/v1.3.0) ·
+> [Watch the 1.3 video](https://github.com/majorleeevil/imd-tv/releases/download/v1.3.0/IMD-TV-1.3.0.mp4).
+>
 > **New in 1.2:** three new themes (**Celestial Q**, a Sky Q-style layout, **TV Friend** and **Teletext**) and custom
 > theme colours, **live pause to a USB drive or network share**, **watch from the start** on catch-up, Stats for geeks,
 > online subtitles, parental locks for unrated content and Settings, and a tidier Settings with sub-headings on every page.
