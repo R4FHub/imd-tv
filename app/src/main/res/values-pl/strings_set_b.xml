@@ -494,4 +494,15 @@
     <string name="set_b_partly_loaded">Kanały są wczytane, ale nie wszystko się udało: %1$s. Kolejna próba przy następnej aktualizacji. Jeśli nadal się nie udaje, wyłącz Filmy lub Seriale na stronie playlisty w Ustawieniach.</string>
     <string name="set_b_reminder_switch">Przełączaj kanał przy przypomnieniu</string>
     <string name="set_b_reminder_switch_expl">Gdy zaczyna się program z przypomnieniem, a ty nie odpowiesz, jego kanał otworzy się sam. Tylko przy otwartej aplikacji</string>
+    <string name="set_h_vod_layout">Karty i układ</string>
+    <string name="set_h_vod_categories">Kategorie</string>
+    <string name="set_h_vod_playing">Odtwarzanie</string>
+    <string name="set_h_vod_tmdb">TMDB</string>
+    <string name="set_b_vod_trending">Popularne teraz</string>
+    <string name="set_b_vod_trending_expl">Najpopularniejsze w tym tygodniu filmy i seriale w TMDB, które są na twoich listach</string>
+    <string name="set_b_auto_library">Automatyczna biblioteka</string>
+    <string name="set_b_auto_library_expl">Dzieli filmy i seriale na Horror, Akcję, Komedię i inne, z pomocą TMDB</string>
+    <string name="set_b_auto_library_all">Wszystkie listy</string>
+    <string name="set_b_auto_library_all_expl">Gatunki zbierają tytuły ze wszystkich używanych list</string>
+    <string name="set_b_needs_tmdb_key">Wymaga klucza TMDB: Ustawienia › Filmy i seriale › Oceny TMDB</string>
 </resources>

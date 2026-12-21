@@ -494,4 +494,15 @@
     <string name="set_b_partly_loaded">Τα κανάλια φορτώθηκαν, αλλά όχι όλα: %1$s. Θα γίνει νέα προσπάθεια στην επόμενη ενημέρωση. Αν συνεχίσει να αποτυγχάνει, απενεργοποίησε τις Ταινίες ή τις Σειρές στη σελίδα της λίστας στις Ρυθμίσεις.</string>
     <string name="set_b_reminder_switch">Αλλαγή καναλιού στις υπενθυμίσεις</string>
     <string name="set_b_reminder_switch_expl">Όταν ξεκινά πρόγραμμα με υπενθύμιση και δεν έχεις απαντήσει, το κανάλι του ανοίγει μόνο του. Μόνο όσο η εφαρμογή είναι ανοιχτή</string>
+    <string name="set_h_vod_layout">Καρτέλες &amp; διάταξη</string>
+    <string name="set_h_vod_categories">Κατηγορίες</string>
+    <string name="set_h_vod_playing">Αναπαραγωγή</string>
+    <string name="set_h_vod_tmdb">TMDB</string>
+    <string name="set_b_vod_trending">Δημοφιλή τώρα</string>
+    <string name="set_b_vod_trending_expl">Οι πιο δημοφιλείς ταινίες και σειρές της εβδομάδας στο TMDB που έχουν οι λίστες σου</string>
+    <string name="set_b_auto_library">Αυτόματη βιβλιοθήκη</string>
+    <string name="set_b_auto_library_expl">Ταξινομεί ταινίες και σειρές σε Τρόμου, Δράσης, Κωμωδία και άλλα, με το TMDB</string>
+    <string name="set_b_auto_library_all">Όλες οι λίστες</string>
+    <string name="set_b_auto_library_all_expl">Τα είδη συγκεντρώνουν τίτλους από κάθε λίστα σε χρήση</string>
+    <string name="set_b_needs_tmdb_key">Χρειάζεται κλειδί TMDB: Ρυθμίσεις › Ταινίες &amp; σειρές › Βαθμολογίες TMDB</string>
 </resources>

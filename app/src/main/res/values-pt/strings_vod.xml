@@ -240,4 +240,5 @@
     <string name="vod_rec_up">Subir um nível</string>
     <string name="vod_rec_none_here">Não há pastas aqui</string>
     <string name="vod_rec_looking">A procurar…</string>
+    <string name="vod_trending">Em alta</string>
 </resources>

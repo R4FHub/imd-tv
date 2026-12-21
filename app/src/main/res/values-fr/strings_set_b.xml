@@ -494,4 +494,15 @@
     <string name="set_b_partly_loaded">Les chaînes sont là, mais tout n\'a pas été chargé : %1$s. Un nouvel essai aura lieu à la prochaine mise à jour. Si l\'échec persiste, désactivez Films ou Séries sur la page de la playlist dans les Paramètres.</string>
     <string name="set_b_reminder_switch">Changer de chaîne aux rappels</string>
     <string name="set_b_reminder_switch_expl">Quand un programme avec rappel commence sans réponse de votre part, sa chaîne s\'ouvre toute seule. Seulement si l\'app est ouverte</string>
+    <string name="set_h_vod_layout">Onglets et disposition</string>
+    <string name="set_h_vod_categories">Catégories</string>
+    <string name="set_h_vod_playing">Lecture</string>
+    <string name="set_h_vod_tmdb">TMDB</string>
+    <string name="set_b_vod_trending">Tendances</string>
+    <string name="set_b_vod_trending_expl">Les films et séries les plus populaires de la semaine sur TMDB présents dans vos listes</string>
+    <string name="set_b_auto_library">Bibliothèque automatique</string>
+    <string name="set_b_auto_library_expl">Classe films et séries en Horreur, Action, Comédie et plus, avec TMDB</string>
+    <string name="set_b_auto_library_all">Toutes les listes</string>
+    <string name="set_b_auto_library_all_expl">Les genres réunissent les titres de toutes les listes utilisées</string>
+    <string name="set_b_needs_tmdb_key">Nécessite une clé TMDB : Paramètres › Films &amp; séries › Notes TMDB</string>
 </resources>

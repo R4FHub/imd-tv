@@ -494,4 +494,15 @@
     <string name="set_b_partly_loaded">Os canais estão prontos, mas nem tudo carregou: %1$s. Nova tentativa na próxima atualização. Se continuar a falhar, desligue Filmes ou Séries na página da lista nas Definições.</string>
     <string name="set_b_reminder_switch">Mudar de canal nos lembretes</string>
     <string name="set_b_reminder_switch_expl">Quando começa um programa com lembrete e não respondeste, o canal abre sozinho. Só com a app aberta</string>
+    <string name="set_h_vod_layout">Separadores e disposição</string>
+    <string name="set_h_vod_categories">Categorias</string>
+    <string name="set_h_vod_playing">Reprodução</string>
+    <string name="set_h_vod_tmdb">TMDB</string>
+    <string name="set_b_vod_trending">Em alta</string>
+    <string name="set_b_vod_trending_expl">Os filmes e séries mais populares da semana no TMDB que as tuas listas têm</string>
+    <string name="set_b_auto_library">Biblioteca automática</string>
+    <string name="set_b_auto_library_expl">Organiza filmes e séries em Terror, Ação, Comédia e mais, com o TMDB</string>
+    <string name="set_b_auto_library_all">Todas as listas</string>
+    <string name="set_b_auto_library_all_expl">Os géneros juntam títulos de todas as listas em uso</string>
+    <string name="set_b_needs_tmdb_key">Precisa de uma chave TMDB: Definições › Filmes e séries › Classificações TMDB</string>
 </resources>

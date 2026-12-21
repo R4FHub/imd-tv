@@ -230,4 +230,5 @@
     <string name="vod_rec_up">Ένα επίπεδο πάνω</string>
     <string name="vod_rec_none_here">Δεν υπάρχουν φάκελοι εδώ</string>
     <string name="vod_rec_looking">Αναζήτηση…</string>
+    <string name="vod_trending">Δημοφιλή τώρα</string>
 </resources>

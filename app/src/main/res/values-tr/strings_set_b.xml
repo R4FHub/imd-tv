@@ -494,4 +494,15 @@
     <string name="set_b_partly_loaded">Kanallar yüklendi ama her şey yüklenemedi: %1$s. Bir sonraki güncellemede yeniden denenir. Başarısız olmaya devam ederse Ayarlar\'da listenin sayfasından Filmler veya Diziler\'i kapatın.</string>
     <string name="set_b_reminder_switch">Hatırlatıcıda kanal değiştir</string>
     <string name="set_b_reminder_switch_expl">Hatırlatıcı kurduğun program başladığında yanıt vermediysen kanalı kendiliğinden açılır. Yalnızca uygulama açıkken</string>
+    <string name="set_h_vod_layout">Sekmeler ve düzen</string>
+    <string name="set_h_vod_categories">Kategoriler</string>
+    <string name="set_h_vod_playing">Oynatma</string>
+    <string name="set_h_vod_tmdb">TMDB</string>
+    <string name="set_b_vod_trending">Trend olanlar</string>
+    <string name="set_b_vod_trending_expl">Bu hafta TMDB\'de en popüler olan ve listelerinde bulunan filmler ve diziler</string>
+    <string name="set_b_auto_library">Otomatik kitaplık</string>
+    <string name="set_b_auto_library_expl">Filmleri ve dizileri TMDB ile Korku, Aksiyon, Komedi ve daha fazlasına ayırır</string>
+    <string name="set_b_auto_library_all">Tüm listeler</string>
+    <string name="set_b_auto_library_all_expl">Türler, kullanılan her listeden başlık toplar</string>
+    <string name="set_b_needs_tmdb_key">TMDB anahtarı gerekir: Ayarlar › Filmler ve diziler › TMDB puanları</string>
 </resources>

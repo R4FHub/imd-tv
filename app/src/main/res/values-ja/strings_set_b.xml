@@ -473,4 +473,15 @@
     <string name="set_h_updates">更新</string>
     <string name="set_h_whats_locked">ロック対象</string>
     <string name="set_h_your_playlists">プレイリスト</string>
+    <string name="set_h_vod_layout">タブとレイアウト</string>
+    <string name="set_h_vod_categories">カテゴリ</string>
+    <string name="set_h_vod_playing">再生</string>
+    <string name="set_h_vod_tmdb">TMDB</string>
+    <string name="set_b_vod_trending">トレンド</string>
+    <string name="set_b_vod_trending_expl">今週TMDBで人気の映画とシリーズのうち、プレイリストにあるもの</string>
+    <string name="set_b_auto_library">自動ライブラリ</string>
+    <string name="set_b_auto_library_expl">TMDBを使って映画とシリーズをホラー、アクション、コメディなどに分類します</string>
+    <string name="set_b_auto_library_all">すべてのプレイリスト</string>
+    <string name="set_b_auto_library_all_expl">使用中のすべてのプレイリストからジャンルにタイトルを集めます</string>
+    <string name="set_b_needs_tmdb_key">TMDBキーが必要です: 設定 › 映画とシリーズ › TMDB評価</string>
 </resources>

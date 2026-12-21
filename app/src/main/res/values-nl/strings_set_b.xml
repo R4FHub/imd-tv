@@ -494,4 +494,15 @@
     <string name="set_b_partly_loaded">De zenders zijn geladen, maar niet alles: %1$s. Bij de volgende update wordt het opnieuw geprobeerd. Blijft het mislukken, zet dan Films of Series uit op de pagina van de playlist in Instellingen.</string>
     <string name="set_b_reminder_switch">Bij herinnering van zender wisselen</string>
     <string name="set_b_reminder_switch_expl">Begint een programma met herinnering en heb je niet geantwoord, dan opent de zender vanzelf. Alleen als de app open is</string>
+    <string name="set_h_vod_layout">Tabbladen &amp; indeling</string>
+    <string name="set_h_vod_categories">Categorieën</string>
+    <string name="set_h_vod_playing">Afspelen</string>
+    <string name="set_h_vod_tmdb">TMDB</string>
+    <string name="set_b_vod_trending">Trending</string>
+    <string name="set_b_vod_trending_expl">De populairste films en series van deze week op TMDB die je playlists hebben</string>
+    <string name="set_b_auto_library">Automatische bibliotheek</string>
+    <string name="set_b_auto_library_expl">Sorteert films en series in Horror, Actie, Komedie en meer, met TMDB</string>
+    <string name="set_b_auto_library_all">Alle playlists</string>
+    <string name="set_b_auto_library_all_expl">De genres verzamelen titels uit elke gebruikte playlist</string>
+    <string name="set_b_needs_tmdb_key">Heeft een TMDB-sleutel nodig: Instellingen › Films &amp; series › TMDB-scores</string>
 </resources>

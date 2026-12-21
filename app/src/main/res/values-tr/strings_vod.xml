@@ -240,4 +240,5 @@
     <string name="vod_rec_up">Bir üst düzey</string>
     <string name="vod_rec_none_here">Burada klasör yok</string>
     <string name="vod_rec_looking">Aranıyor…</string>
+    <string name="vod_trending">Trend olanlar</string>
 </resources>

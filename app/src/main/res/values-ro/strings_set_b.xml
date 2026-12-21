@@ -494,4 +494,15 @@
     <string name="set_b_partly_loaded">Canalele sunt încărcate, dar nu totul: %1$s. Se reîncearcă la următoarea actualizare. Dacă tot eșuează, dezactivează Filme sau Seriale pe pagina listei din Setări.</string>
     <string name="set_b_reminder_switch">Schimbă canalul la mementouri</string>
     <string name="set_b_reminder_switch_expl">Când începe un program cu memento și nu ai răspuns, canalul se deschide singur. Doar cu aplicația deschisă</string>
+    <string name="set_h_vod_layout">File și aranjare</string>
+    <string name="set_h_vod_categories">Categorii</string>
+    <string name="set_h_vod_playing">Redare</string>
+    <string name="set_h_vod_tmdb">TMDB</string>
+    <string name="set_b_vod_trending">În tendințe</string>
+    <string name="set_b_vod_trending_expl">Cele mai populare filme și seriale ale săptămânii pe TMDB din listele tale</string>
+    <string name="set_b_auto_library">Bibliotecă automată</string>
+    <string name="set_b_auto_library_expl">Sortează filmele și serialele în Horror, Acțiune, Comedie și altele, cu TMDB</string>
+    <string name="set_b_auto_library_all">Toate listele</string>
+    <string name="set_b_auto_library_all_expl">Genurile adună titluri din toate listele folosite</string>
+    <string name="set_b_needs_tmdb_key">Necesită o cheie TMDB: Setări › Filme și seriale › Note TMDB</string>
 </resources>

@@ -251,4 +251,5 @@
     <string name="vod_rec_up">Subir un nivel</string>
     <string name="vod_rec_none_here">No hay carpetas aquí</string>
     <string name="vod_rec_looking">Buscando…</string>
+    <string name="vod_trending">Tendencias</string>
 </resources>

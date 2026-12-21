@@ -240,4 +240,5 @@
     <string name="vod_rec_up">Su di un livello</string>
     <string name="vod_rec_none_here">Nessuna cartella qui</string>
     <string name="vod_rec_looking">Ricerca…</string>
+    <string name="vod_trending">Di tendenza</string>
 </resources>

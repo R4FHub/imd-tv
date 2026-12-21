@@ -230,4 +230,5 @@
     <string name="vod_rec_up">Eén niveau omhoog</string>
     <string name="vod_rec_none_here">Hier staan geen mappen</string>
     <string name="vod_rec_looking">Zoeken…</string>
+    <string name="vod_trending">Trending</string>
 </resources>

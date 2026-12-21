@@ -228,4 +228,5 @@
     <string name="vod_rec_up">1つ上へ</string>
     <string name="vod_rec_none_here">ここにフォルダーはありません</string>
     <string name="vod_rec_looking">検索中…</string>
+    <string name="vod_trending">トレンド</string>
 </resources>

@@ -648,4 +648,10 @@ class BackupTest {
         c.backup.mirror(a.backup.syncSnapshot()) {}
         assertEquals(3, c.db.providerDao().all().size)
     }
+
+    @Test fun autoLibrarySettingsRoundTrip() {
+        val s = AppSettings().copy(vodTrending = false, vodAutoLibrary = true, vodAutoLibraryAll = false)
+        val back = decodeBackup(encodeBackup(Backup(playlists = emptyList(), settings = BSettings.of(s)))).settings.toAppSettings(null)
+        assertEquals(Triple(false, true, false), Triple(back.vodTrending, back.vodAutoLibrary, back.vodAutoLibraryAll))
+    }
 }
