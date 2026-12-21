@@ -43,8 +43,7 @@ boxes. Your logins stay encrypted on your box, and nothing about what you watch 
 > a **quick guide** while you watch, **TMDB ratings**, **Trending** and an **Automatic Library** of genres for Movies & Series,
 > **series and keyword recording**, a **sleep timer**, audio and subtitle tracks, an **automatic guide**, **Dispatcharr**
 > playlists, **Japanese**, and channels that start about 1.5 seconds sooner.
-> [1.3 changes](https://github.com/majorleeevil/imd-tv/releases/tag/v1.3.0) ·
-> [Watch the 1.3 video](https://github.com/majorleeevil/imd-tv/releases/download/v1.3.0/IMD-TV-1.3.0.mp4).
+> [1.3 changes](https://github.com/majorleeevil/imd-tv/releases/tag/v1.3.0).
 >
 > **New in 1.2:** three new themes (**Celestial Q**, a Sky Q-style layout, **TV Friend** and **Teletext**) and custom
 > theme colours, **live pause to a USB drive or network share**, **watch from the start** on catch-up, Stats for geeks,
