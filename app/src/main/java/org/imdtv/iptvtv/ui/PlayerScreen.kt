@@ -80,7 +80,6 @@ fun PlayerScreen(player: PlayerManager, title: String, liveVm: LiveViewModel? = 
 
     var overlay by remember { mutableStateOf(false) }
     var controlsShown by remember { mutableStateOf(false) } // Media3's controls (movies and series)
-    var vodView by remember { mutableStateOf<PlayerView?>(null) }
     var lastKey by remember { mutableLongStateOf(0L) }
     var menuOpen by remember { mutableStateOf(false) }
     val keys = remember { FocusRequester() }
@@ -111,8 +110,6 @@ fun PlayerScreen(player: PlayerManager, title: String, liveVm: LiveViewModel? = 
     }
     val offerNext = next != null && nextShown && !stayed && error == null
     BackHandler(enabled = offerNext) { stayed = true; next?.onStay?.invoke() }
-    // Back with the controls up hides them; the next Back leaves the video.
-    BackHandler(enabled = controlsShown && !live) { vodView?.hideController() }
     val skip = androidx.compose.runtime.rememberUpdatedState(if (inIntro && intro != null) ({ player.player.seekTo(intro.last); inIntro = false }) else if (offerNext) next!!.onPlay else null)
 
     // Live pause (#79): the remote's media keys; without them, the overlay's buttons.
@@ -152,7 +149,6 @@ fun PlayerScreen(player: PlayerManager, title: String, liveVm: LiveViewModel? = 
         val box = when (aspect) { VideoAspect.WIDE -> 16f / 9; VideoAspect.STANDARD -> 4f / 3; else -> null }
         AndroidView(
             factory = { ctx -> VodPlayerView(ctx) { skip.value }.also {
-                vodView = it
                 it.useController = !live
                 if (!live) { insetControls(it); it.setShowSubtitleButton(true); keepFocusWhenControlsHide(it) { v -> controlsShown = v } } // shown beside the cog only when the file has subtitles
                 player.attach(it)
@@ -407,7 +403,13 @@ fun keepFocusWhenControlsHide(view: PlayerView, onShown: (Boolean) -> Unit = {})
 /** OK presses [skip] while it's offered and the controls are hidden: the view keeps the focus, which the D-pad needs to bring the controls back. */
 private class VodPlayerView(context: android.content.Context, private val skip: () -> (() -> Unit)?) : PlayerView(context) {
     private var swallowUp = false
+    private var backHid = false
     override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
+        // Back with the controls up hides them; the next Back leaves the video. Here, not a BackHandler: the activity's own one comes first.
+        if (event.keyCode == android.view.KeyEvent.KEYCODE_BACK) {
+            if (event.action == android.view.KeyEvent.ACTION_DOWN && event.repeatCount == 0) backHid = useController && isControllerFullyVisible
+            if (backHid) { if (event.action == android.view.KeyEvent.ACTION_UP) { hideController(); backHid = false }; return true }
+        }
         val ok = event.keyCode == android.view.KeyEvent.KEYCODE_DPAD_CENTER || event.keyCode == android.view.KeyEvent.KEYCODE_ENTER || event.keyCode == android.view.KeyEvent.KEYCODE_NUMPAD_ENTER
         if (ok && event.action == android.view.KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
             swallowUp = false
