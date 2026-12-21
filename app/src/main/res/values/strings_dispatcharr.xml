@@ -10,6 +10,6 @@
     <string name="dis_gone">That recording is no longer on the server</string>
     <string name="dis_stopped_server">Stopped on the server</string>
     <string name="dis_failed_server">Failed on the server</string>
-    <string name="dis_save_anyway">Save anyway</string>
-    <string name="dis_api_key">API key (optional)</string>
+    <string name="dis_save_anyway">Save Anyway</string>
+    <string name="dis_api_key">API Key (Optional)</string>
 </resources>

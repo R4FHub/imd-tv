@@ -8,9 +8,9 @@
     <string name="q_menu_home">Home</string>
     <string name="q_menu_guide">TV Guide</string>
     <string name="q_menu_catchup">Catch-Up TV</string>
-    <string name="q_home_movies">Continue watching movies</string>
-    <string name="q_home_series">Continue watching series</string>
-    <string name="q_home_channels">Recent channels</string>
+    <string name="q_home_movies">Continue Watching Movies</string>
+    <string name="q_home_series">Continue Watching Series</string>
+    <string name="q_home_channels">Recent Channels</string>
     <string name="q_home_empty">Nothing here yet. Channels, movies and series you watch show up here.</string>
     <string name="q_ping">Ping: %1$dms</string>
 </resources>

@@ -95,22 +95,22 @@ class PlaylistFlowTest {
         var left = 0
         loading(adding) { left++ }
         focusedOn("Cancel"); press(Key.DirectionCenter)
-        answer("Keep loading"); assertEquals(0, left); rule.onNodeWithText("Yes, cancel").assertDoesNotExist()
-        back(); answer("Yes, cancel"); assertEquals(1, left)
+        answer("Keep Loading"); assertEquals(0, left); rule.onNodeWithText("Yes, Cancel").assertDoesNotExist()
+        back(); answer("Yes, Cancel"); assertEquals(1, left)
     }
 
     @Test fun anEditGoesOnWithoutAsking() {
         var left = 0
         loading(adding.copy(job = FormJob.EDIT)) { left++ }
-        focusedOn("Continue in the background"); back(); assertEquals(1, left)
+        focusedOn("Continue in the Background"); back(); assertEquals(1, left)
     }
 
     @Test fun welcomeStartsOnEnterWithTheRemote() {
         val pressed = mutableListOf<String>()
         show { WelcomeScreen({}, { pressed += "remote" }, { pressed += "restore" }, { pressed += "follow" }) }
-        focusedOn("Enter with the remote"); press(Key.DirectionCenter)
-        press(Key.DirectionDown); focusedOn("Restore backup"); press(Key.DirectionCenter)
-        press(Key.DirectionDown); focusedOn("Sync as follower"); press(Key.DirectionCenter)
+        focusedOn("Enter with the Remote"); press(Key.DirectionCenter)
+        press(Key.DirectionDown); focusedOn("Restore Backup"); press(Key.DirectionCenter)
+        press(Key.DirectionDown); focusedOn("Sync as Follower"); press(Key.DirectionCenter)
         assertEquals(listOf("remote", "restore", "follow"), pressed)
     }
 
@@ -128,7 +128,7 @@ class PlaylistFlowTest {
     @Test fun nothingSelectedDoesNotContinue() {
         var done: Set<String?>? = null; var calls = 0
         show { CountriesScreen(countries) { s, _ -> done = s; calls++ } }
-        back(); press(Key.DirectionRight, 2); focusedOn("Select none"); press(Key.DirectionCenter)
+        back(); press(Key.DirectionRight, 2); focusedOn("Select None"); press(Key.DirectionCenter)
         rule.onNodeWithText("Choose at least one").assertIsDisplayed()
         press(Key.DirectionLeft, 2); focusedOn("Continue"); press(Key.DirectionCenter); assertEquals(0, calls)
         back(); assertEquals(1, calls); assertEquals(null, done) // as they were

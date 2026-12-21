@@ -13,6 +13,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.layout
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -111,9 +116,38 @@ internal fun MenuFrame(title: String, onDismiss: () -> Unit, /** Beside the list
         if (side == null) body()
         else androidx.compose.foundation.layout.Row(verticalAlignment = Alignment.CenterVertically) { body(); androidx.compose.foundation.layout.Spacer(Modifier.width(20.dp)); side() }
     }
+    val glass = LocalTheme.current.id.let { it in setOf(org.imdtv.iptvtv.data.settings.ThemeId.CELESTIAL_GLASS, org.imdtv.iptvtv.data.settings.ThemeId.LIQUID_GLASS, org.imdtv.iptvtv.data.settings.ThemeId.CELESTIAL_Q) }
+    if (glass) SidePanel(onDismiss, side, okGuard = { e ->
+        if (armed || e.key !in OK_KEYS) false
+        else if (e.type == KeyEventType.KeyDown && e.nativeKeyEvent.repeatCount == 0) { armed = true; false } else true
+    }) {
+        Text(title, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = LocalTheme.current.colors.muted, maxLines = 3,
+            overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 14.dp, bottom = 14.dp))
+        Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(2.dp)) { content(first) }
+    }
     // With a side panel the dialog is wider than the platform's default width allows.
-    if (anchor == null) Dialog(onDismissRequest = onDismiss, properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = side == null)) { withSide() }
+    else if (anchor == null) Dialog(onDismissRequest = onDismiss, properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = side == null)) { withSide() }
     else Popup(Alignment.BottomStart, anchor, onDismissRequest = onDismiss, properties = PopupProperties(focusable = true)) { withSide() }
+}
+
+/** User, 21 Dec (Celestial Glass, Liquid Glass, Celestial Q only): menus slide in as a full-height panel on the right; the picture stays visible on the left. */
+@Composable
+private fun SidePanel(onDismiss: () -> Unit, side: (@Composable () -> Unit)?, okGuard: (androidx.compose.ui.input.key.KeyEvent) -> Boolean,
+                      body: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) {
+    val slide = remember { androidx.compose.animation.core.Animatable(1f) } // 1 = off to the right, 0 = in place
+    LaunchedEffect(Unit) { slide.animateTo(0f, androidx.compose.animation.core.tween(220)) }
+    Dialog(onDismissRequest = onDismiss, properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
+        Row(Modifier.fillMaxSize()) {
+            // Touch: a tap beside the panel closes it (not focusable, so the D-pad can't land here).
+            androidx.compose.foundation.layout.Box(Modifier.weight(1f).fillMaxHeight()
+                .pointerInput(Unit) { detectTapGestures { onDismiss() } }, contentAlignment = Alignment.CenterEnd) {
+                if (side != null) androidx.compose.foundation.layout.Box(Modifier.padding(end = 24.dp)) { side() }
+            }
+            Column(Modifier.layout { m, c -> val pl = m.measure(c); layout(pl.width, pl.height) { pl.place((pl.width * slide.value).toInt(), 0) } }
+                .onPreviewKeyEvent(okGuard).width(460.dp).fillMaxHeight().background(Color(0xF7101A3A))
+                .padding(horizontal = 28.dp, vertical = 36.dp), content = body)
+        }
+    }
 }
 
 @Composable
