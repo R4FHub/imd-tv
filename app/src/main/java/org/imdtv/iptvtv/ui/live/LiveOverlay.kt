@@ -408,7 +408,7 @@ private fun RoundButton(name: String, onLabel: (String) -> Unit, modifier: Modif
     FocusBox(onClick = { if (enabled) onClick() }, onFocused = { onLabel(name) },
         modifier = modifier.size(if (big) 56.dp else 46.dp).semantics { contentDescription = name }) { f ->
         Box(Modifier.fillMaxSize().clip(androidx.compose.foundation.shape.CircleShape).background(if (f) Color.White else Color.Transparent) // user, 21 Dec: no fill until focused
-            .then(if (big && !f) Modifier.border(2.dp, LocalTheme.current.colors.focus, androidx.compose.foundation.shape.CircleShape) else Modifier),
+            .then(if (!f) Modifier.border(if (big) 2.dp else 1.5.dp, LocalTheme.current.colors.focus, androidx.compose.foundation.shape.CircleShape) else Modifier),
             contentAlignment = Alignment.Center) { content(f) }
     }
 }

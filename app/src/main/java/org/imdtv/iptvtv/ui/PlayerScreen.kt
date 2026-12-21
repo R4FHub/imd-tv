@@ -415,7 +415,7 @@ private fun styleControls(view: PlayerView, ring: Int) {
     listOf(androidx.media3.ui.R.id.exo_prev to 46, androidx.media3.ui.R.id.exo_play_pause to 56, androidx.media3.ui.R.id.exo_next to 46,
         androidx.media3.ui.R.id.exo_subtitle to 38, androidx.media3.ui.R.id.exo_settings to 38).forEach { (id, size) ->
         view.findViewById<android.widget.ImageButton>(id)?.let { b ->
-            round(b, size, ringed = size == 56); b.imageTintList = tint
+            round(b, size, ringed = true); b.imageTintList = tint
             b.scaleType = android.widget.ImageView.ScaleType.FIT_CENTER; b.setPadding(px(size * .26f), px(size * .26f), px(size * .26f), px(size * .26f))
         }
     }
@@ -423,7 +423,7 @@ private fun styleControls(view: PlayerView, ring: Int) {
     // than the library's so the number reads on a TV (user, 21 Dec), and black on the white focused circle as the icons.
     listOf(androidx.media3.ui.R.id.exo_rew_with_amount, androidx.media3.ui.R.id.exo_ffwd_with_amount).forEach { id ->
         view.findViewById<android.widget.Button>(id)?.let { b ->
-            round(b, 46)
+            round(b, 46, ringed = true)
             b.foreground?.let { b.foreground = android.graphics.drawable.InsetDrawable(it, px(4)) }
             b.foregroundTintList = tint; b.setTextColor(tint)
             b.textSize = 11f; b.typeface = android.graphics.Typeface.DEFAULT_BOLD
