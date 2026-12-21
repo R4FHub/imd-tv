@@ -83,13 +83,15 @@ class EpgMatcher(
             names += indexOf(s.id, rows.map { it.xmltvId to it.displayName }, normaliser)
             if (openSource.isNotEmpty() && names.lastIndex !in openSource) rows.forEach { guideNames.getOrPut(ProgrammeEntity.key(s.id, it.xmltvId)) { ArrayList(1) } += it.displayName }
         }
+        // A guide that has run out (provider feeds sometimes stop hours early) gives way to a later source that still has one.
+        val live = db.programmeDao().liveKeys(now()).toHashSet()
         // A playlist name with a typo ("SKY SPORT CKRECKT") finds its pictures by the name its own guide has for it; once per guide channel.
         val byGuideName = HashMap<String, Pair<Long, String>?>()
         fun fillByGuideName(l: EpgLinkEntity): Pair<Long, String>? {
             val key = ProgrammeEntity.key(l.sourceId, l.xmltvId)
             if (key !in byGuideName) byGuideName[key] = guideNames[key].orEmpty().firstNotNullOfOrNull { n ->
                 val k = NameKeys(n, normaliser)
-                openSource.sorted().firstNotNullOfOrNull { i -> nameId(k, names[i])?.let { names[i].sourceId to it } }
+                openSource.sorted().firstNotNullOfOrNull { i -> nameId(k, names[i], live)?.let { names[i].sourceId to it } }
             }
             return byGuideName[key]
         }
@@ -98,16 +100,13 @@ class EpgMatcher(
         val manualLinks = epg.links(providerId).filter { it.manual }
         val manual = manualLinks.mapTo(HashSet()) { it.channelId }
         val channels = db.channelDao().byProvider(providerId)
-        // A guide that has run out (provider feeds sometimes stop hours early) gives way to a later source that still has one.
-        val live = db.programmeDao().liveKeys(now()).toHashSet()
-        phase("live")
         // One low-priority thread (GuideWork), not every core: on every core it starved a playing stream.
         val links = ArrayList(channels.filter { it.id !in manual }.stream().map { c ->
             // Source by source in priority order, its ids then its names (user, 18 Dec: with the open-source guide first, a
             // tvg-id in the playlist's own guide still beat it, so its pictures never showed). The first one still on air wins.
             val keys = NameKeys(c.name, normaliser)  // once per channel, not once per source
             val candidates = sequence {
-                for (i in ids.indices) { byIdIn(c, ids[i])?.let { yield(it) }; byName(c, keys, names[i])?.let { yield(it) } }
+                for (i in ids.indices) { byIdIn(c, ids[i])?.let { yield(it) }; byName(c, keys, names[i], live)?.let { yield(it) } }
                 // Last: a one-letter spelling difference ("Sky Cinema Premier" / "Premiere", #19), only after every exact key.
                 keys.compact?.let { k -> for (n in names) n.near.find(k)?.let { yield(EpgLinkEntity(c.id, n.sourceId, it, manual = false)) } }
             }
@@ -119,7 +118,7 @@ class EpgMatcher(
             // Not the open-source guide but it's enabled: its match too, to fill missing pictures and gaps.
             val chosen = first
             val fill = if (chosen == null || sources.indexOfFirst { it.id == chosen.sourceId } in openSource) null
-                else openSource.sorted().firstNotNullOfOrNull { i -> byIdIn(c, ids[i]) ?: byName(c, keys, names[i]) }
+                else openSource.sorted().firstNotNullOfOrNull { i -> byIdIn(c, ids[i]) ?: byName(c, keys, names[i], live) }
             val from = fill?.let { it.sourceId to it.xmltvId } ?: chosen?.takeIf { l -> sources.indexOfFirst { it.id == l.sourceId } !in openSource }?.let(::fillByGuideName)
             java.util.Optional.ofNullable(if (from == null) chosen else chosen!!.copy(fillSourceId = from.first, fillXmltvId = from.second))
         }.filter { it.isPresent }.map { it.get() }.collect(java.util.stream.Collectors.toList()))
@@ -169,7 +168,7 @@ class EpgMatcher(
         return { rows ->
             val index = indexOf(0, rows, normaliser)
             rows.mapTo(HashSet()) { it.first }.filterTo(HashSet()) { it in direct }.also { out ->
-                for (k in keys) (nameId(k, index) ?: k.compact?.let { index.near.find(it) })?.let(out::add)
+                for (k in keys) { (nameId(k, index) ?: k.compact?.let { index.near.find(it) })?.let(out::add); out += shortIds(k, index) }
             }
         }
     }
@@ -203,17 +202,22 @@ class EpgMatcher(
         val words = keys.second
     }
 
-    private fun byName(c: ChannelEntity, k: NameKeys, n: NameIndex): EpgLinkEntity? =
-        nameId(k, n)?.let { EpgLinkEntity(c.id, n.sourceId, it, manual = false) }
+    private fun byName(c: ChannelEntity, k: NameKeys, n: NameIndex, live: Set<String>): EpgLinkEntity? =
+        nameId(k, n, live)?.let { EpgLinkEntity(c.id, n.sourceId, it, manual = false) }
 
-    private fun nameId(k: NameKeys, n: NameIndex): String? {
+    /** [live]: programme keys on air now; of one name's variants the first on air wins (UK1's "SkySp Racing" is empty, "… HD" isn't). */
+    private fun nameId(k: NameKeys, n: NameIndex, live: Set<String> = emptySet()): String? {
         val ruled = k.ruled ?: return null
         return n.exact[k.exact]
             ?: n.ruled[ruled]?.let { cands -> (cands.firstOrNull { it.plusOne == k.plusOne } ?: cands.first()).xmltvId }
             ?: k.compact?.let { n.compact[it] }
             // Last for this source: shortened words, when exactly one guide name fits ("SkySp Golf" and "SkySp Golf HD" are one name).
-            ?: k.words?.let { w -> n.short[w[0] to w.size]?.filter { wordsFit(it.first, w) }?.takeIf { f -> f.distinctBy { it.first }.size == 1 }?.first()?.second }
+            ?: shortIds(k, n).let { ids -> ids.firstOrNull { ProgrammeEntity.key(n.sourceId, it) in live } ?: ids.firstOrNull() }
     }
+
+    /** Shortened words: the guide channels that fit, when they're all one name ("SkySp Golf" and "SkySp Golf HD"); else none. */
+    private fun shortIds(k: NameKeys, n: NameIndex): List<String> =
+        k.words?.let { w -> n.short[w[0] to w.size]?.filter { wordsFit(it.first, w) }?.takeIf { f -> f.distinctBy { it.first }.size == 1 }?.map { it.second } }.orEmpty()
 
     private companion object {
         val PLUS_ONE = Regex("""\+\s*1(?!\d)""")
