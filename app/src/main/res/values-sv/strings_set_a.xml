@@ -112,7 +112,7 @@
     <string name="set_a_not_updated_yet">Inte uppdaterad ännu</string>
     <string name="set_a_updated_at">Uppdaterad %1$s</string>
     <string name="set_a_add_playlist">Lägg till spellista</string>
-    <string name="set_a_add_playlist_expl">Lägg till en till Xtream-, M3U- eller Stalker-spellista</string>
+    <string name="set_a_add_playlist_expl">Lägg till en till Xtream-, M3U-, Dispatcharr- eller Stalker-spellista</string>
     <string name="set_a_playlist_row">%1$s · %2$s</string>
     <string name="set_a_playlist_row_in_use">%1$s · %2$s · Används</string>
     <string name="set_a_edit">Redigera</string>

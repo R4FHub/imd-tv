@@ -112,7 +112,7 @@
     <string name="set_a_not_updated_yet">Non ancora aggiornato</string>
     <string name="set_a_updated_at">Aggiornato %1$s</string>
     <string name="set_a_add_playlist">Aggiungi playlist</string>
-    <string name="set_a_add_playlist_expl">Aggiungi un\'altra playlist Xtream, M3U o Stalker</string>
+    <string name="set_a_add_playlist_expl">Aggiungi un\'altra playlist Xtream, M3U, Dispatcharr o Stalker</string>
     <string name="set_a_playlist_row">%1$s · %2$s</string>
     <string name="set_a_playlist_row_in_use">%1$s · %2$s · In uso</string>
     <string name="set_a_edit">Modifica</string>

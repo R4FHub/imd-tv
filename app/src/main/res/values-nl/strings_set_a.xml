@@ -112,7 +112,7 @@
     <string name="set_a_not_updated_yet">Nog niet bijgewerkt</string>
     <string name="set_a_updated_at">Bijgewerkt: %1$s</string>
     <string name="set_a_add_playlist">Playlist toevoegen</string>
-    <string name="set_a_add_playlist_expl">Voeg nog een Xtream-, M3U- of Stalker-playlist toe</string>
+    <string name="set_a_add_playlist_expl">Voeg nog een Xtream-, M3U-, Dispatcharr- of Stalker-playlist toe</string>
     <string name="set_a_playlist_row">%1$s · %2$s</string>
     <string name="set_a_playlist_row_in_use">%1$s · %2$s · In gebruik</string>
     <string name="set_a_edit">Bewerken</string>

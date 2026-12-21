@@ -112,7 +112,7 @@
     <string name="set_a_not_updated_yet">Henüz güncellenmedi</string>
     <string name="set_a_updated_at">Güncellendi: %1$s</string>
     <string name="set_a_add_playlist">Oynatma listesi ekle</string>
-    <string name="set_a_add_playlist_expl">Başka bir Xtream, M3U veya Stalker listesi ekleyin</string>
+    <string name="set_a_add_playlist_expl">Başka bir Xtream, M3U, Dispatcharr veya Stalker listesi ekleyin</string>
     <string name="set_a_playlist_row">%1$s · %2$s</string>
     <string name="set_a_playlist_row_in_use">%1$s · %2$s · Kullanımda</string>
     <string name="set_a_edit">Düzenle</string>
