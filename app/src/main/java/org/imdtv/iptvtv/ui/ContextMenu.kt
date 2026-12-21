@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.input.pointer.pointerInput
@@ -84,6 +85,9 @@ fun TextPrompt(title: String, initial: String, hint: String, onSave: (String) ->
     } }
 }
 
+/** Drawn left of the title in the side panel, e.g. the channel's logo in its menu (user, 21 Dec). */
+val LocalMenuIcon = androidx.compose.runtime.compositionLocalOf<(@Composable () -> Unit)?> { null }
+
 private val OK_KEYS = setOf(Key.DirectionCenter, Key.Enter, Key.NumPadEnter)
 
 @Composable
@@ -121,8 +125,10 @@ internal fun MenuFrame(title: String, onDismiss: () -> Unit, /** Beside the list
         if (armed || e.key !in OK_KEYS) false
         else if (e.type == KeyEventType.KeyDown && e.nativeKeyEvent.repeatCount == 0) { armed = true; false } else true
     }) {
-        Text(title, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = LocalTheme.current.colors.muted, maxLines = 3,
-            overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 14.dp, bottom = 14.dp))
+        Row(Modifier.padding(start = 14.dp, bottom = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+            LocalMenuIcon.current?.let { androidx.compose.foundation.layout.Box(Modifier.padding(end = 12.dp).width(56.dp).then(Modifier.height(34.dp)), contentAlignment = Alignment.Center) { it() } }
+            Text(title, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = LocalTheme.current.colors.muted, maxLines = 3, overflow = TextOverflow.Ellipsis)
+        }
         Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(2.dp)) { content(first) }
     }
     // With a side panel the dialog is wider than the platform's default width allows.

@@ -1,5 +1,6 @@
 package org.imdtv.iptvtv.ui.live
 
+import androidx.compose.foundation.layout.fillMaxSize
 import org.imdtv.iptvtv.ui.hasCatchUp
 import androidx.compose.ui.res.stringResource
 import org.imdtv.iptvtv.R
@@ -89,6 +90,15 @@ internal sealed interface GuideMenu {
 @Composable
 fun GuideMenus(vm: LiveViewModel, state: GuideState) {
     val m = state.menu ?: return
+    val logoSource by vm.logoSource.collectAsState()
+    val ch = (m as? GuideMenu.Channel)?.ch ?: (m as? GuideMenu.Player)?.ch
+    androidx.compose.runtime.CompositionLocalProvider(org.imdtv.iptvtv.ui.LocalMenuIcon provides ch?.let { c -> { org.imdtv.iptvtv.ui.ChannelLogo(c, logoSource, androidx.compose.ui.Modifier.fillMaxSize(), fontSize = 11.sp) } }) {
+        GuideMenusFor(vm, state, m)
+    }
+}
+
+@Composable
+private fun GuideMenusFor(vm: LiveViewModel, state: GuideState, m: GuideMenu) {
     val strip by vm.strip.collectAsState()
     val entry by vm.entry.collectAsState()
     val favourites by vm.favouriteIds.collectAsState()
