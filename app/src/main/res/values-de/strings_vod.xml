@@ -240,4 +240,5 @@
     <string name="vod_rec_up">Eine Ebene höher</string>
     <string name="vod_rec_none_here">Hier gibt es keine Ordner</string>
     <string name="vod_rec_looking">Suche…</string>
+    <string name="vod_trending">Im Trend</string>
 </resources>

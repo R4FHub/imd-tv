@@ -232,4 +232,5 @@
     <string name="vod_rec_up">Un nivel mai sus</string>
     <string name="vod_rec_none_here">Nu există foldere aici</string>
     <string name="vod_rec_looking">Se caută…</string>
+    <string name="vod_trending">În tendințe</string>
 </resources>

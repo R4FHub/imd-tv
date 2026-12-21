@@ -315,14 +315,25 @@ fun SettingsScreen(vm: SettingsViewModel, onAddPlaylist: () -> Unit, onEditPlayl
                     SettingsGroup.EPG -> EpgGroupRows(vm, first, Modifier.focusRequester(sourcesOpener)) { park(); sourcesOpen = true }
                     SettingsGroup.CHANNELS -> ChannelGroupRows(vm, first, openers) { park(); page = it }
                     SettingsGroup.VOD -> {
+                        SettingsHeading(R.string.set_h_vod_layout, top = false)
                         SwitchRow(stringResource(R.string.set_b_vod_tabs), stringResource(R.string.set_b_vod_tabs_expl), s.vodTabs, first) { on -> vm.update { it.copy(vodTabs = on) } }
                         ChoiceRow(stringResource(R.string.set_b_vod_sort), stringResource(R.string.set_b_vod_sort_expl), org.imdtv.iptvtv.data.settings.VodSort.entries, s.vodSort,
                             { stringResource(it.labelRes) }, default = AppSettings().vodSort) { v -> vm.update { it.copy(vodSort = v) } }
                         SwitchRow(stringResource(R.string.set_b_vod_all_one), stringResource(R.string.set_b_vod_all_one_expl), s.vodAllOneList) { on -> vm.update { it.copy(vodAllOneList = on) } }
+                        SettingsHeading(R.string.set_h_vod_categories)
                         SwitchRow(stringResource(R.string.set_b_vod_recent), stringResource(R.string.set_b_vod_recent_expl), s.vodRecentlyAdded) { on -> vm.update { it.copy(vodRecentlyAdded = on) } }
+                        // Trending and the automatic library come from TMDB: without a key they say where to add one.
+                        val noKey = s.tmdbKey.isBlank()
+                        SwitchRow(stringResource(R.string.set_b_vod_trending), stringResource(if (noKey) R.string.set_b_needs_tmdb_key else R.string.set_b_vod_trending_expl), s.vodTrending) { on ->
+                            vm.update { it.copy(vodTrending = on) }; vm.startAutoLibrary(s.copy(vodTrending = on)) }
+                        SwitchRow(stringResource(R.string.set_b_auto_library), stringResource(if (noKey) R.string.set_b_needs_tmdb_key else R.string.set_b_auto_library_expl), s.vodAutoLibrary) { on ->
+                            vm.update { it.copy(vodAutoLibrary = on) }; vm.startAutoLibrary(s.copy(vodAutoLibrary = on)) }
+                        if (s.vodAutoLibrary) SwitchRow(stringResource(R.string.set_b_auto_library_all), stringResource(R.string.set_b_auto_library_all_expl), s.vodAutoLibraryAll) { on -> vm.update { it.copy(vodAutoLibraryAll = on) } }
+                        SettingsHeading(R.string.set_h_vod_playing)
                         SwitchRow(stringResource(R.string.set_b_autoplay_next), stringResource(R.string.set_b_autoplay_next_expl), s.autoplayNext) { on -> vm.update { it.copy(autoplayNext = on) } }
                         SwitchRow(stringResource(R.string.set_b_external_player), stringResource(R.string.set_b_external_player_expl), s.externalPlayer) { on -> vm.update { it.copy(externalPlayer = on) } }
                         // User, 21 Dec: TMDB is a page of Movies & Series, not a group of its own.
+                        SettingsHeading(R.string.set_h_vod_tmdb)
                         val tmdb = ChannelPage.TMDB
                         SettingRow(stringResource(tmdb.titleRes), stringResource(tmdb.explanationRes), "›", Modifier.focusRequester(openers.getValue(tmdb))) { park(); page = tmdb }
                     }

@@ -65,6 +65,8 @@ data class LanguageRow(val language: String, val countries: List<CountryRow>)
 @OptIn(ExperimentalCoroutinesApi::class)
 class SettingsViewModel(app: Application) : AndroidViewModel(app) {
     private val c = (app as IptvApp).container
+    /** Trending / Automatic library switched on: start filling the TMDB cache now (nothing without a key). */
+    fun startAutoLibrary(s: org.imdtv.iptvtv.data.settings.AppSettings) = c.autoLibrary.start(c.background, s.tmdbKey, s.vodAutoLibrary, s.vodTrending)
     val plex = PlexAddFlow(c, viewModelScope)
     val jellyfin = JellyfinAddFlow(c, viewModelScope)
     val emby = JellyfinAddFlow(c, viewModelScope, emby = true)

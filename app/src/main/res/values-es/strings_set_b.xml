@@ -494,4 +494,15 @@
     <string name="set_b_partly_loaded">Los canales están, pero no se cargó todo: %1$s. Se volverá a intentar en la próxima actualización. Si sigue fallando, desactiva Películas o Series en la página de la lista en Ajustes.</string>
     <string name="set_b_reminder_switch">Cambiar de canal con los recordatorios</string>
     <string name="set_b_reminder_switch_expl">Cuando empieza un programa con recordatorio y no has respondido, su canal se abre solo. Solo con la app abierta</string>
+    <string name="set_h_vod_layout">Pestañas y diseño</string>
+    <string name="set_h_vod_categories">Categorías</string>
+    <string name="set_h_vod_playing">Reproducción</string>
+    <string name="set_h_vod_tmdb">TMDB</string>
+    <string name="set_b_vod_trending">Tendencias</string>
+    <string name="set_b_vod_trending_expl">Las películas y series más populares de la semana en TMDB que tienen tus listas</string>
+    <string name="set_b_auto_library">Biblioteca automática</string>
+    <string name="set_b_auto_library_expl">Ordena películas y series en Terror, Acción, Comedia y más, con TMDB</string>
+    <string name="set_b_auto_library_all">Todas las listas</string>
+    <string name="set_b_auto_library_all_expl">Los géneros reúnen títulos de todas las listas en uso</string>
+    <string name="set_b_needs_tmdb_key">Necesita una clave de TMDB: Ajustes › Películas y series › Valoraciones TMDB</string>
 </resources>

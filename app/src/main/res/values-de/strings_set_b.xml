@@ -494,4 +494,15 @@
     <string name="set_b_partly_loaded">Die Kanäle sind da, aber nicht alles wurde geladen: %1$s. Beim nächsten Playlist-Update wird es erneut versucht. Klappt es weiterhin nicht, schalte Filme oder Serien auf der Seite der Playlist in den Einstellungen aus.</string>
     <string name="set_b_reminder_switch">Bei Erinnerungen umschalten</string>
     <string name="set_b_reminder_switch_expl">Beginnt eine Sendung mit Erinnerung und du hast nicht geantwortet, öffnet sich ihr Sender von selbst. Nur bei geöffneter App</string>
+    <string name="set_h_vod_layout">Tabs &amp; Layout</string>
+    <string name="set_h_vod_categories">Kategorien</string>
+    <string name="set_h_vod_playing">Wiedergabe</string>
+    <string name="set_h_vod_tmdb">TMDB</string>
+    <string name="set_b_vod_trending">Im Trend</string>
+    <string name="set_b_vod_trending_expl">Die beliebtesten Filme und Serien dieser Woche auf TMDB, die deine Playlists haben</string>
+    <string name="set_b_auto_library">Automatische Mediathek</string>
+    <string name="set_b_auto_library_expl">Sortiert Filme und Serien mit TMDB nach Horror, Action, Komödie und mehr</string>
+    <string name="set_b_auto_library_all">Alle Playlists</string>
+    <string name="set_b_auto_library_all_expl">Die Genres sammeln Titel aus allen genutzten Playlists</string>
+    <string name="set_b_needs_tmdb_key">Braucht einen TMDB-Schlüssel: Einstellungen › Filme &amp; Serien › TMDB-Bewertungen</string>
 </resources>

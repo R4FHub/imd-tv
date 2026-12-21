@@ -251,4 +251,5 @@
     <string name="vod_rec_up">Një nivel lart</string>
     <string name="vod_rec_none_here">Nuk ka dosje këtu</string>
     <string name="vod_rec_looking">Duke kërkuar…</string>
+    <string name="vod_trending">Në trend</string>
 </resources>

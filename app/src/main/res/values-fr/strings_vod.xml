@@ -251,4 +251,5 @@
     <string name="vod_rec_up">Remonter d\'un niveau</string>
     <string name="vod_rec_none_here">Aucun dossier ici</string>
     <string name="vod_rec_looking">Recherche…</string>
+    <string name="vod_trending">Tendances</string>
 </resources>
