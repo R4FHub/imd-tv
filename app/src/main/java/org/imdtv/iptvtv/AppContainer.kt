@@ -47,6 +47,12 @@ class AppContainer(context: Context) {
     val onlineSubtitles by lazy { org.imdtv.iptvtv.data.source.OnlineSubtitles(http, appContext.cacheDir) }
     val tmdbClient by lazy { org.imdtv.iptvtv.data.addons.TmdbClient(http) }
     val tmdb by lazy { org.imdtv.iptvtv.data.addons.TmdbRatings(tmdbClient, db.tmdbDao(), titles = db.tmdbTitleDao()) }
+    val autoLibrary by lazy {
+        org.imdtv.iptvtv.data.addons.AutoLibrary(tmdbClient, db.tmdbTitleDao(),
+            rows = { k, ids -> if (k == org.imdtv.iptvtv.data.model.Kind.MOVIE) db.movieDao().titles(ids) else db.seriesDao().titles(ids) },
+            inUse = { k -> providerRepository.activeProviderId.first()?.let { providerRepository.inUse(it, k) } ?: emptyList() },
+            prefs = appContext.getSharedPreferences("auto_library", Context.MODE_PRIVATE))
+    }
     val prefs: DataStore<Preferences> by lazy {
         PreferenceDataStoreFactory.create { appContext.preferencesDataStoreFile("settings") }
     }

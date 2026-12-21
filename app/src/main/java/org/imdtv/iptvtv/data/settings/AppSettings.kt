@@ -413,6 +413,12 @@ data class AppSettings(
     val playlistOrder: String = "",
     /** #201: a Recently added category (newest first, by the playlist's added date) after Continue watching. */
     val vodRecentlyAdded: Boolean = false,
+    /** Movies & Series: this week's trending titles on TMDB that the playlists have (needs a TMDB key). */
+    val vodTrending: Boolean = true,
+    /** Movies & Series: genre categories filled from TMDB (needs a TMDB key). */
+    val vodAutoLibrary: Boolean = false,
+    /** The automatic library's genres gather titles from every playlist in use; off = the active playlist only. */
+    val vodAutoLibraryAll: Boolean = true,
     /** Sport keys (data.sports.Sport.key) Change sport cycles through. */
     val sports: Set<String> = org.imdtv.iptvtv.data.sports.Sport.entries.map { it.key }.toSet(),
     /** The sport SportsHub shows. */

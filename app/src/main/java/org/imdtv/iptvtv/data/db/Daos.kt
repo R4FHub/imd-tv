@@ -324,6 +324,10 @@ abstract class ChannelDao {
 
 @Dao
 abstract class MovieDao {
+    /** Automatic library: the titles of [providerIds] in shown, unlocked categories, newest first. */
+    @Query("""SELECT m.id, m.providerId, m.name, m.year, m.addedAt FROM movie m JOIN category c ON c.id = m.categoryId
+              WHERE m.providerId IN (:providerIds) AND c.hidden = 0 AND c.locked = 0 AND c.parentalLock = 0 ORDER BY m.addedAt DESC""")
+    abstract suspend fun titles(providerIds: List<Long>): List<TitleRow>
     @Update(entity = MovieEntity::class) abstract suspend fun updateFromProvider(list: List<MovieFromProvider>)
     @Query("SELECT * FROM movie WHERE providerId = :providerId")
     abstract suspend fun byProvider(providerId: Long): List<MovieEntity>
@@ -370,6 +374,10 @@ abstract class MovieDao {
 
 @Dao
 abstract class SeriesDao {
+    /** Automatic library: the titles of [providerIds] in shown, unlocked categories, newest first. */
+    @Query("""SELECT m.id, m.providerId, m.name, m.year, m.addedAt FROM series m JOIN category c ON c.id = m.categoryId
+              WHERE m.providerId IN (:providerIds) AND c.hidden = 0 AND c.locked = 0 AND c.parentalLock = 0 ORDER BY m.addedAt DESC""")
+    abstract suspend fun titles(providerIds: List<Long>): List<TitleRow>
     @Update(entity = SeriesEntity::class) abstract suspend fun updateFromProvider(list: List<SeriesFromProvider>)
     @Query("SELECT * FROM series WHERE providerId = :providerId")
     abstract suspend fun byProvider(providerId: Long): List<SeriesEntity>
@@ -706,3 +714,6 @@ abstract class ReminderDao {
     @Query("DELETE FROM reminder WHERE channelId = :channelId AND programmeStart = :start") abstract suspend fun delete(channelId: Long, start: Long)
     @Delete abstract suspend fun delete(rows: List<ReminderEntity>)
 }
+
+/** Automatic library: what it needs of a movie or series. */
+data class TitleRow(val id: Long, val providerId: Long, val name: String, val year: Int?, val addedAt: Long)
