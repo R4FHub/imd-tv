@@ -287,7 +287,7 @@ class MainActivity : ComponentActivity() {
                         showClock = settings.showDateTime, showDate = settings.showDate,
                         // The guide shows it on its hint line instead (LiveGuideScreen).
                         pingMs = pingMs.takeUnless { tab == Tab.LIVE },
-                        tabs = org.imdtv.iptvtv.ui.topMenuTabs(settings.topMenuOrder, settings.topMenuHidden, listOf(Tab.HOME) + org.imdtv.iptvtv.ui.visibleTabs(settings.recordingOn, settings.sportsTab)),
+                        tabs = org.imdtv.iptvtv.ui.topMenuTabs(settings.topMenuOrder, settings.topMenuHidden, listOfNotNull(Tab.HOME.takeIf { settings.homeOn }) + org.imdtv.iptvtv.ui.visibleTabs(settings.recordingOn, settings.sportsTab)),
                         names = settings.topMenuNames, style = settings.topMenuStyle, dim = settings.topMenuDim, openOnHighlight = settings.topMenuOpenOnHighlight,
                         playlist = live.playlistName.collectAsState().value.takeIf { settings.playlistInGuide && tab == Tab.LIVE }, onHighlightOpen = highlightOpen)
                     else if (!qSide) TopNav(tab, onSelect = selectTab, Modifier.onFocusChanged { menuFocused = it.hasFocus }.autoHide(settings.autoHideMenu && !friendSide, menuFocused), menuFocus,
@@ -339,6 +339,7 @@ class MainActivity : ComponentActivity() {
                 }
                 // Recording switched off while its tab is open: back to Live.
                 LaunchedEffect(settings.recordingOn) { if (!settings.recordingOn && tab == Tab.RECORDINGS) selectTab(Tab.LIVE) }
+                LaunchedEffect(settings.homeOn) { if (!settings.homeOn && tab == Tab.HOME) selectTab(Tab.LIVE) }
                 LaunchedEffect(settings.sportsTab) { if (!settings.sportsTab && tab == Tab.SPORTS) selectTab(Tab.LIVE) }
                 LaunchedEffect(settings.vodTabs) { if (!settings.vodTabs && (tab == Tab.MOVIES || tab == Tab.SERIES)) selectTab(Tab.LIVE) }
                 val retroMenu = @androidx.compose.runtime.Composable { t: Tab ->
@@ -407,7 +408,7 @@ class MainActivity : ComponentActivity() {
                             ThemeId.CELESTIAL_PLUS -> PlusGuideScreen(live, nav, full, pingMs)
                             ThemeId.TELETEXT -> org.imdtv.iptvtv.ui.teletext.TeletextGuideScreen(live, nav, full, menuFocus)
                             ThemeId.TV_FRIEND -> org.imdtv.iptvtv.ui.tvfriend.TvFriendGuideScreen(live, { m ->
-                                org.imdtv.iptvtv.ui.SideNav(tab, selectTab, m.onFocusChanged { menuFocused = it.hasFocus }.autoHide(settings.autoHideMenu, menuFocused), menuFocus, listOf(Tab.HOME) + org.imdtv.iptvtv.ui.visibleTabs(settings.recordingOn, settings.sportsTab))
+                                org.imdtv.iptvtv.ui.SideNav(tab, selectTab, m.onFocusChanged { menuFocused = it.hasFocus }.autoHide(settings.autoHideMenu, menuFocused), menuFocus, listOfNotNull(Tab.HOME.takeIf { settings.homeOn }) + org.imdtv.iptvtv.ui.visibleTabs(settings.recordingOn, settings.sportsTab))
                             }, full, menuFocus, pingMs, menuHidden = settings.autoHideMenu && !menuFocused)
                             ThemeId.CELESTIAL_Q -> org.imdtv.iptvtv.ui.celestialq.QLiveScreen(live, vod, qNav, full, app::open)
                             ThemeId.CELESTIAL_RETRO -> if (live.retroGuideOpen) RetroGuideScreen(live, full) else retroMenu(Tab.LIVE)
@@ -441,7 +442,7 @@ class MainActivity : ComponentActivity() {
                         Screen.MultiWatch -> MultiWatchHost()
                         is Screen.Player -> Unit // drawn over the screens, below
                         // A theme without a Home page, picked while on it, goes to Live.
-                        Screen.Home -> if (settings.theme.hasHome) org.imdtv.iptvtv.ui.home.HomeScreen(live, vod, sportsVm, nav, full, app::open, onMultiWatch = app::openMultiWatch)
+                        Screen.Home -> if (settings.homePage) org.imdtv.iptvtv.ui.home.HomeScreen(live, vod, sportsVm, nav, full, app::open, onMultiWatch = app::openMultiWatch)
                             else androidx.compose.runtime.LaunchedEffect(Unit) { selectTab(Tab.LIVE) }
                     } }
                     }
@@ -461,7 +462,7 @@ class MainActivity : ComponentActivity() {
                         }) { screens(null) }
                         org.imdtv.iptvtv.ui.tvfriend.FriendLogo(Modifier.autoHide(settings.autoHideMenu, menuFocused))
                         org.imdtv.iptvtv.ui.SideNav(tab, selectTab, Modifier.align(Alignment.CenterStart).padding(start = 28.dp).onFocusChanged { menuFocused = it.hasFocus }.autoHide(settings.autoHideMenu, menuFocused),
-                            menuFocus, listOf(Tab.HOME) + org.imdtv.iptvtv.ui.visibleTabs(settings.recordingOn, settings.sportsTab))
+                            menuFocus, listOfNotNull(Tab.HOME.takeIf { settings.homeOn }) + org.imdtv.iptvtv.ui.visibleTabs(settings.recordingOn, settings.sportsTab))
                     } else screens(null)
                     // keyed: live → catch-up (Restart) swaps one Player for another here, and PlayerScreen's live-only state calls must not be reused
                     (top as? Screen.Player ?: leaving)?.let { p -> androidx.compose.runtime.key(p) {

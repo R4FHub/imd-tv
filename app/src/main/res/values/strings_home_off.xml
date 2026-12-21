@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_page_on">Home Page</string>
+    <string name="home_page_on_expl">Off: no Home tab, and the app opens on Live TV.</string>
+</resources>

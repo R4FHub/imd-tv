@@ -298,6 +298,8 @@ data class AppSettings(
     /** Folder backups are saved to (absolute path; needs all files access). Null = Downloads. Not backed up: per box. */
     val backupFolder: String? = null,
     val recordingOn: Boolean = false,
+    /** #254: Record / Stop recording in the live player; off hides them only (recording and catch-up downloads stay). */
+    val recordButtons: Boolean = true,
     val recordTo: org.imdtv.iptvtv.recording.RecStorage = org.imdtv.iptvtv.recording.RecStorage.INTERNAL,
     /** The chosen USB drive's recordings folder; null = the first drive found. Not backed up: per box. */
     val recordUsbPath: String? = null,
@@ -377,6 +379,8 @@ data class AppSettings(
     val topMenuOpenOnHighlight: Boolean = false,
     /** Glass themes' Home: rows switched off, by [HOME_ROWS] key. */
     val homeHidden: Set<String> = emptySet(),
+    /** User, 21 Dec: Settings › Home › Home Page off = no Home tab, the app opens on Live. */
+    val homeOn: Boolean = true,
     /** Glass themes' Home: its rows' order by [HOME_ROWS] key; empty = [homeRowOrder]'s default. */
     val homeOrder: List<String> = emptyList(),
     /** New themes ([ThemeId.isNew]) highlighted once in the theme list: their NEW! badge is gone. By name. */
@@ -443,6 +447,8 @@ data class AppSettings(
     /** A reminder nobody answered switches to its channel when the programme starts. */
     val reminderSwitch: Boolean = false,
 ) {
+    /** The theme has a Home page and it's on. */
+    val homePage get() = theme.hasHome && homeOn
     /** The per-theme appearance: colour, mode, guide rows, header size, preview fade. */
     fun look() = listOf(themeColour.name, themeDark, guideRows, headerSize.name, previewFade).joinToString(";")
 

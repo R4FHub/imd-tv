@@ -75,7 +75,7 @@ fun rootBack(top: Screen, menuFocused: Boolean, hintShowing: Boolean, confirmExi
 fun startStack(hasProvider: Boolean, s: AppSettings, lastChannelExists: Boolean): List<Screen> = when {
     !hasProvider -> listOf(Screen.Setup())
     s.lastChannelOnStart && s.lastLiveChannelId != null && lastChannelExists -> listOf(Screen.Live, Screen.Player("", live = true))
-    s.theme.hasHome -> listOf(Screen.Home)
+    s.homePage -> listOf(Screen.Home)
     else -> listOf(Screen.Live)
 }
 

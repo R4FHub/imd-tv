@@ -46,6 +46,7 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
     private val topMenuDim = stringPreferencesKey("top_menu_dim")
     private val topMenuOpenOnHighlight = androidx.datastore.preferences.core.booleanPreferencesKey("top_menu_open_on_highlight")
     private val homeHidden = stringPreferencesKey("home_hidden")
+    private val homeOn = booleanPreferencesKey("home_on")
     private val homeOrder = stringPreferencesKey("home_order")
     private val seenThemes = androidx.datastore.preferences.core.stringSetPreferencesKey("seen_themes")
     private val sportsTab = booleanPreferencesKey("sports_tab")
@@ -165,6 +166,7 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
     private val subtitleLanguage = stringPreferencesKey("subtitle_language")
     private val backupFolder = stringPreferencesKey("backup_folder")
     private val recordingOn = booleanPreferencesKey("recording_on")
+    private val recordButtons = booleanPreferencesKey("record_buttons")
     private val recordTo = stringPreferencesKey("record_to")
     private val shiftTo = stringPreferencesKey("shift_to")
     private val recordUsbPath = stringPreferencesKey("record_usb_path")
@@ -219,6 +221,7 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
             topMenuStyle = TopMenuStyle.entries.find { it.name == this[topMenuStyle] } ?: d.topMenuStyle,
             topMenuDim = TopMenuDim.entries.find { it.name == this[topMenuDim] } ?: d.topMenuDim,
             topMenuOpenOnHighlight = this[topMenuOpenOnHighlight] ?: d.topMenuOpenOnHighlight,
+            homeOn = this[homeOn] ?: d.homeOn,
             homeHidden = this[homeHidden]?.split(',')?.filter { it.isNotEmpty() }?.toSet().orEmpty(),
             homeOrder = this[homeOrder]?.split(',')?.filter { it.isNotEmpty() }.orEmpty(),
             seenThemes = this[seenThemes].orEmpty(),
@@ -309,6 +312,7 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
             subtitleLanguage = this[subtitleLanguage],
             backupFolder = this[backupFolder],
             recordingOn = this[recordingOn] ?: d.recordingOn,
+            recordButtons = this[recordButtons] ?: d.recordButtons,
             recordTo = org.imdtv.iptvtv.recording.RecStorage.entries.find { it.name == this[recordTo] } ?: d.recordTo,
             shiftTo = org.imdtv.iptvtv.recording.RecStorage.entries.find { it.name == this[shiftTo] } ?: d.shiftTo,
             recordUsbPath = this[recordUsbPath],
@@ -357,6 +361,7 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
         this[topMenuDim] = s.topMenuDim.name
         this[topMenuOpenOnHighlight] = s.topMenuOpenOnHighlight
         this[homeHidden] = s.homeHidden.joinToString(",")
+        this[homeOn] = s.homeOn
         this[homeOrder] = s.homeOrder.joinToString(",")
         this[seenThemes] = s.seenThemes
         this[sportsTab] = s.sportsTab; this[vodTabs] = s.vodTabs; this[vodAllOneList] = s.vodAllOneList; this[playlistOrder] = s.playlistOrder; this[vodRecentlyAdded] = s.vodRecentlyAdded; this[spoilerFree] = s.spoilerFree; this[sportsReminders] = s.sportsReminders; this[matchFrameRate] = s.matchFrameRate; this[homeLive] = s.homeLive; this[homeVod] = s.homeVod; this[nameGuideAuto] = s.nameGuideAuto; this[nameGuideChannels] = s.nameGuideChannels; this[sports] = s.sports; this[sportsKnown] = AppSettings().sports; this[sportsSport] = s.sportsSport
@@ -444,6 +449,7 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
         s.lastLiveChannelId?.let { this[lastChannel] = it } ?: remove(lastChannel)
         s.lastLiveEntryKey?.let { this[lastEntry] = it } ?: remove(lastEntry)
         this[recordingOn] = s.recordingOn
+        this[recordButtons] = s.recordButtons
         this[recordTo] = s.recordTo.name
         this[shiftTo] = s.shiftTo.name
         s.recordUsbPath?.let { this[recordUsbPath] = it } ?: remove(recordUsbPath)

@@ -63,6 +63,7 @@ fun RecordingGroupRows(vm: SettingsViewModel, first: Modifier) {
     if (s.recordingOn) ChoiceRow(stringResource(R.string.vod_rec_save_recordings_to), stringResource(R.string.vod_rec_save_to_expl), RecStorage.entries, s.recordTo, storeLabel, default = AppSettings().recordTo) { to ->
         if (to == RecStorage.USB && drives.isEmpty()) vm.notice(str(R.string.vod_rec_plug_usb)) else vm.update { it.copy(recordTo = to) }
     }
+    if (s.recordingOn) SwitchRow(stringResource(R.string.rec_player_buttons), stringResource(R.string.rec_player_buttons_expl), s.recordButtons) { on -> vm.update { it.copy(recordButtons = on) } }
     if (s.recordingOn) SettingRow(stringResource(R.string.vod_rule_title), stringResource(R.string.vod_rule_expl), null) { rules = true }
     // Where each Dispatcharr playlist's recordings are made.
     if (s.recordingOn) vm.providers.collectAsState().value.filter { it.type == org.imdtv.iptvtv.data.db.ProviderType.DISPATCHARR }.forEach { p ->

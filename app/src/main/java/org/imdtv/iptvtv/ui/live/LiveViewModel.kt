@@ -872,6 +872,8 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
 
     val recordingOn: StateFlow<Boolean> = c.settings.settings.map { it.recordingOn }.distinctUntilChanged()
         .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+    val recordButtons: StateFlow<Boolean> = c.settings.settings.map { it.recordButtons }.distinctUntilChanged()
+        .stateIn(viewModelScope, SharingStarted.Eagerly, true)
     /** (channelId, programme start) of scheduled/recording programmes: the guide's dot and the menu's mark. */
     val marks: StateFlow<Set<Pair<Long, Long>>> = c.recordings.marks().stateIn(viewModelScope, SharingStarted.Eagerly, emptySet())
     /** Channel id → the recording running on it. */

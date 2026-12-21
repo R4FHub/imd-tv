@@ -214,6 +214,7 @@ private fun GlassLiveOverlay(vm: LiveViewModel, showClock: Boolean, onPick: (Cha
     val logoSource by vm.logoSource.collectAsState()
     val formats by vm.player.formats.collectAsState()
     val recordingOn by vm.recordingOn.collectAsState()
+    val recordButtons by vm.recordButtons.collectAsState()
     val recordingOnChannel by vm.recordingOnChannel.collectAsState()
     val ch = channels.find { it.id == focused?.id } ?: focused ?: return
     val progs = programmes[ch.id] ?: recentProgs[ch.id].orEmpty()
@@ -287,7 +288,7 @@ private fun GlassLiveOverlay(vm: LiveViewModel, showClock: Boolean, onPick: (Cha
                     fontSize = 13.sp, color = Color.White, textAlign = androidx.compose.ui.text.style.TextAlign.End, modifier = Modifier.width(96.dp))
             }
             Row(Modifier.fillMaxWidth().padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
-                if (recordingOn) {
+                if (recordingOn && recordButtons) { // #254: the buttons can be hidden with recording left on
                     RoundButton(stringResource(R.string.live_menu_record_now), { label = it }, onClick = { if (rec == null) vm.recordNow(ch) }) { f ->
                         Box(Modifier.size(14.dp).clip(androidx.compose.foundation.shape.CircleShape).background(Color(0xFFE5332A).copy(alpha = if (rec != null || f) 1f else .9f)))
                     }

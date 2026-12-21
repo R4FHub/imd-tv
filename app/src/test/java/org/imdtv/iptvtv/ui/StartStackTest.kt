@@ -34,4 +34,7 @@ class StartStackTest {
         assertEquals(listOf(Screen.Live, Screen.Player("", live = true)), startStack(true, glass.copy(lastChannelOnStart = true, lastLiveChannelId = 5), true))
         assertEquals(true, opensWithLogo(listOf(Screen.Home)))
     }
+
+    @Test fun homePageOffOpensOnLive() =
+        assertEquals(listOf(Screen.Live), startStack(true, AppSettings(theme = ThemeId.CELESTIAL_GLASS, lastChannelOnStart = false, homeOn = false), true))
 }
