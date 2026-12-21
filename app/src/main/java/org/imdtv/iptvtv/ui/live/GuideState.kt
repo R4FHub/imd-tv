@@ -129,13 +129,16 @@ fun rememberGuideState(vm: LiveViewModel, previews: Boolean = true): GuideState 
         if (state.restored) state.restored = false else list.scrollToItem(state.focusIndex)
         state.refocus()
     }
+    val inputMode = androidx.compose.ui.platform.LocalInputModeManager.current
     LaunchedEffect(state.refocusTick, channels.isNotEmpty(), state.railOpen) {
         withFrameNanos { }
         runCatching {
             val held = state.heldFocus
             when {
                 // The grid ignores keys while the rail is open: if the rail can't take focus, close it rather than freeze.
-                state.railOpen -> if (!runCatching { state.railFocus.requestFocus(androidx.compose.ui.focus.FocusDirection.Enter) }.getOrDefault(false)) state.railOpen = false
+                // Touch mode (a tablet's tap on "◀ category") gives clickable items no focus at all, and taps need none: keep it open.
+                state.railOpen -> if (!runCatching { state.railFocus.requestFocus(androidx.compose.ui.focus.FocusDirection.Enter) }.getOrDefault(false)
+                    && inputMode.inputMode != androidx.compose.ui.input.InputMode.Touch) state.railOpen = false
                 held != null -> held.requestFocus()
                 channels.isNotEmpty() -> state.rowFocus.requestFocus()
             }
