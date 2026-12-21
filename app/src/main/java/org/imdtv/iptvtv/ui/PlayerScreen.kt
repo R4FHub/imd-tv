@@ -399,7 +399,7 @@ private fun styleControls(view: PlayerView, ring: Int) {
     val d = view.resources.displayMetrics.density
     fun px(dp: Number) = (dp.toFloat() * d).toInt()
     val white = android.graphics.Color.WHITE
-    val faint = 0x33FFFFFF
+    val faint = 0 // user, 21 Dec: no fill until focused (white)
     fun oval(fill: Int, stroke: Int? = null) = android.graphics.drawable.GradientDrawable().apply {
         shape = android.graphics.drawable.GradientDrawable.OVAL; setColor(fill); stroke?.let { setStroke(px(2), it) }
     }
@@ -430,8 +430,7 @@ private fun styleControls(view: PlayerView, ring: Int) {
             b.gravity = android.view.Gravity.CENTER; b.setPadding(0, px(3), 0, 0); b.includeFontPadding = false
         }
     }
-    view.findViewById<android.view.View>(androidx.media3.ui.R.id.exo_bottom_bar)?.background =
-        android.graphics.drawable.GradientDrawable().apply { cornerRadius = px(22).toFloat(); setColor(0x1AFFFFFF) }
+    view.findViewById<android.view.View>(androidx.media3.ui.R.id.exo_bottom_bar)?.background = null // user, 21 Dec: no box under the time and buttons
     // The picture stays clear: a shade at the bottom only (as Live TV's), not the whole screen dimmed; the buttons sit above the time bar.
     view.findViewById<android.view.View>(androidx.media3.ui.R.id.exo_controls_background)?.background = android.graphics.drawable.GradientDrawable(
         android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(0, 0, 0x99000000.toInt(), 0xE6000000.toInt()))

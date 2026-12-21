@@ -289,13 +289,7 @@ private fun GlassLiveOverlay(vm: LiveViewModel, showClock: Boolean, onPick: (Cha
                 Text(cur?.let { stringResource(R.string.osd_time_left, org.imdtv.iptvtv.ui.duration((it.stop - now).coerceAtLeast(0))) }.orEmpty(),
                     fontSize = 13.sp, color = Color.White, textAlign = androidx.compose.ui.text.style.TextAlign.End, modifier = Modifier.width(96.dp))
             }
-            Box(Modifier.fillMaxWidth().padding(top = 14.dp)) {
-            // User, 21 Dec: Up / Down's hints beside the buttons instead of rows of their own above and below (more picture).
-            if (!guideOpen && !recentsOpen) Column(Modifier.align(Alignment.CenterEnd), horizontalAlignment = Alignment.End) {
-                if (channels.isNotEmpty()) KeyHint(up = true, stringResource(R.string.live_tv_guide))
-                if (recents.isNotEmpty()) KeyHint(up = false, stringResource(R.string.q_home_channels))
-            }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
                 if (recordingOn && recordButtons) { // #254: the buttons can be hidden with recording left on
                     RoundButton(stringResource(R.string.live_menu_record_now), { label = it }, onClick = { if (rec == null) vm.recordNow(ch) }) { f ->
                         Box(Modifier.size(14.dp).clip(androidx.compose.foundation.shape.CircleShape).background(Color(0xFFE5332A).copy(alpha = if (rec != null || f) 1f else .9f)))
@@ -314,7 +308,11 @@ private fun GlassLiveOverlay(vm: LiveViewModel, showClock: Boolean, onPick: (Cha
                 RoundButton(stringResource(R.string.live_overlay_settings), { label = it }, if (shift == null) Modifier.focusRequester(start) else Modifier,
                     onClick = { menus.menu = GuideMenu.Player(ch) }) { f -> OsdIcon(R.drawable.ic_tab_settings, f) }
                 RoundButton(stringResource(R.string.multi_add), { label = it }, onClick = { vm.multiWatch.tryEmit(ch) }) { f -> OsdIcon(R.drawable.ic_multiwatch, f) }
-            }
+                // User, 21 Dec: what Up / Down do, beside the last button instead of rows of their own (more picture).
+                if (!guideOpen && !recentsOpen && (channels.isNotEmpty() || recents.isNotEmpty())) Column(Modifier.padding(start = 4.dp)) {
+                    if (channels.isNotEmpty()) KeyHint(up = true, stringResource(R.string.live_tv_guide))
+                    if (recents.isNotEmpty()) KeyHint(up = false, stringResource(R.string.q_home_channels))
+                }
             }
             Text(label, fontSize = 13.sp, color = Color.White, modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 6.dp))
         }
@@ -391,9 +389,13 @@ private fun OsdIcon(icon: Int, focused: Boolean) =
 @Composable
 private fun KeyHint(up: Boolean, text: String) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 2.dp)) {
-        androidx.compose.foundation.Canvas(Modifier.size(12.dp, 6.dp)) {
-            val (a, b) = if (up) size.height to 0f else 0f to size.height
-            drawLine(Color.White, Offset(0f, a), Offset(size.width / 2, b), 1.5.dp.toPx()); drawLine(Color.White, Offset(size.width / 2, b), Offset(size.width, a), 1.5.dp.toPx())
+        // An arrow with a stem: tip at the top for Up, at the bottom for Down.
+        androidx.compose.foundation.Canvas(Modifier.size(10.dp, 12.dp)) {
+            val w = 1.6.dp.toPx(); val cap = androidx.compose.ui.graphics.StrokeCap.Round
+            val tip = if (up) w else size.height - w; val tail = if (up) size.height - w else w
+            val head = if (up) tip + size.width / 2 else tip - size.width / 2
+            drawLine(Color.White, Offset(size.width / 2, tail), Offset(size.width / 2, tip), w, cap)
+            drawLine(Color.White, Offset(w, head), Offset(size.width / 2, tip), w, cap); drawLine(Color.White, Offset(size.width - w, head), Offset(size.width / 2, tip), w, cap)
         }
         Text(text, fontSize = 12.sp, color = Color.White.copy(alpha = .85f), modifier = Modifier.padding(start = 6.dp))
     }
@@ -405,7 +407,7 @@ private fun RoundButton(name: String, onLabel: (String) -> Unit, modifier: Modif
                         onClick: () -> Unit, content: @Composable (Boolean) -> Unit) {
     FocusBox(onClick = { if (enabled) onClick() }, onFocused = { onLabel(name) },
         modifier = modifier.size(if (big) 56.dp else 46.dp).semantics { contentDescription = name }) { f ->
-        Box(Modifier.fillMaxSize().clip(androidx.compose.foundation.shape.CircleShape).background(if (f) Color.White else Color(0x33FFFFFF))
+        Box(Modifier.fillMaxSize().clip(androidx.compose.foundation.shape.CircleShape).background(if (f) Color.White else Color.Transparent) // user, 21 Dec: no fill until focused
             .then(if (big && !f) Modifier.border(2.dp, LocalTheme.current.colors.focus, androidx.compose.foundation.shape.CircleShape) else Modifier),
             contentAlignment = Alignment.Center) { content(f) }
     }
