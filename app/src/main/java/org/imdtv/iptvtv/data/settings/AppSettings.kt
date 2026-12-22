@@ -389,6 +389,12 @@ data class AppSettings(
     val playlistUpdateHours: Int = 24,
     /** Media servers › Update media servers every (was shared with playlists until 1.2; starts from the playlists' value). */
     val serverUpdateHours: Int = 24,
+    /** Media servers › Update on App Start: each launch syncs every media server (new titles, watched status), not only once it's due. */
+    val serverUpdateOnStart: Boolean = false,
+    /** Remote buttons the user assigned (RemoteButtons.kt): "keycode:ACTION,…". */
+    val remoteButtons: String = "",
+    /** Number buttons type a channel number (off: they can be given actions like any other button). */
+    val numberButtonsForChannels: Boolean = true,
     /** SportsHub (#26): its tab after Recordings; nothing is fetched until the screen opens. */
     val sportsTab: Boolean = true,
     /** SportsHub › Spoiler-free (#90): scores, results and match events hidden. */
@@ -409,6 +415,8 @@ data class AppSettings(
     val vodTabs: Boolean = true,
     /** #134: Movies and Series' All is one poster grid of every shown category, in [vodSort] order, instead of a row per category. */
     val vodAllOneList: Boolean = false,
+    /** Movie and series titles without a leading tag such as "TOP - ", "NF | " or "UK: " (user, 22 Dec). */
+    val vodTidyTitles: Boolean = false,
     /** #176: playlist ids in the user's order (Move up/down), comma-separated; the rest follow by name. Per box: not backed up (ids differ). */
     val playlistOrder: String = "",
     /** #201: a Recently added category (newest first, by the playlist's added date) after Continue watching. */

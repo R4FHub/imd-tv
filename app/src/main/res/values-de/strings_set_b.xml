@@ -157,7 +157,9 @@
     <string name="set_b_ok">OK</string>
     <string name="set_b_remove_q">%1$s entfernen?</string>
     <string name="set_b_backup_now">Jetzt sichern</string>
-    <string name="set_b_backup_now_expl">Playlists, Kategorien, Favoriten und Einstellungen in einer Datei speichern – Logins werden nie gespeichert</string>
+    <string name="set_b_backup_now_expl">Playlists, Kategorien, Favoriten und Einstellungen in einer Datei speichern – Logins nur, wenn du das Kästchen ankreuzt</string>
+    <string name="set_b_backup_logins">Playlist-Zugangsdaten einschließen?</string>
+    <string name="set_b_backup_logins_expl">⚠ Sicherungen speichern auch Benutzernamen und Passwörter deiner Playlists, unverschlüsselt. Wer die Datei bekommt, kann dein Abo nutzen: halte sie privat und teile oder lade sie nicht hoch.</string>
     <string name="set_b_backup_folder">Backup-Ordner</string>
     <string name="set_b_backup_folder_expl">Wo Backups gespeichert werden; OK zum Wählen</string>
     <string name="set_b_downloads">Downloads</string>
@@ -421,6 +423,7 @@
     <string name="set_b_media_servers_expl">Plex, Jellyfin, Emby, Stremio und Netzwerkordner</string>
     <string name="set_b_playlists_expl">Playlists hinzufügen, aktualisieren und verwalten</string>
     <string name="set_a_update_servers_every">Medienserver aktualisieren alle</string>
+    <string name="set_a_update_servers_on_start_expl">Medienserver bei jedem Öffnen der App abgleichen, für neue Titel und den Gesehen-Status</string>
     <string name="set_a_update_servers_every_expl">Wie oft jeder Medienserver seine Filme und Serien im Hintergrund erneut lädt</string>
     <string name="set_a_use_server">Diesen Medienserver verwenden</string>
     <string name="set_a_use_server_on">Die App zeigt diesen Medienserver</string>
@@ -492,6 +495,7 @@
     <string name="set_b_content_load">Laden</string>
     <string name="set_b_st_portal_says_ids">Portal: %1$s\nEventuell braucht es auch Seriennummer und Geräte-ID. Übernimm sie aus der App oder Box, in der das Portal funktioniert.</string>
     <string name="set_b_partly_loaded">Die Kanäle sind da, aber nicht alles wurde geladen: %1$s. Beim nächsten Playlist-Update wird es erneut versucht. Klappt es weiterhin nicht, schalte Filme oder Serien auf der Seite der Playlist in den Einstellungen aus.</string>
+    <string name="set_b_untrusted_cert">⚠ Das Zertifikat dieses Anbieters ist selbst signiert oder seine Kette ist unvollständig. Im Heimnetz ist das unbedenklich, in einem unbekannten oder öffentlichen Netz könnte jemand der App ein gefälschtes Zertifikat unterschieben und deine Zugangsdaten sehen.</string>
     <string name="set_b_reminder_switch">Bei Erinnerungen umschalten</string>
     <string name="set_b_reminder_switch_expl">Beginnt eine Sendung mit Erinnerung und du hast nicht geantwortet, öffnet sich ihr Sender von selbst. Nur bei geöffneter App</string>
     <string name="set_h_vod_layout">Tabs &amp; Layout</string>
@@ -505,4 +509,16 @@
     <string name="set_b_auto_library_all">Alle Playlists</string>
     <string name="set_b_auto_library_all_expl">Die Genres sammeln Titel aus allen genutzten Playlists</string>
     <string name="set_b_needs_tmdb_key">Braucht einen TMDB-Schlüssel: Einstellungen › Filme &amp; Serien › TMDB-Bewertungen</string>
+    <string name="set_h_remote_buttons">Fernbedienungstasten</string>
+    <string name="set_b_btn_last_channel">Letzter Sender</string>
+    <string name="set_b_btn_record">Aufnehmen</string>
+    <string name="set_b_btn_expl">Was diese Taste überall in der App tut</string>
+    <string name="set_b_btn_remove">Entfernen</string>
+    <string name="set_b_btn_add">Taste hinzufügen</string>
+    <string name="set_b_btn_add_expl">Einer Taste (Guide, Info, Farbtaste, Aufnahme…) eine eigene Aktion geben</string>
+    <string name="set_b_btn_press">Drücke jetzt die Taste auf der Fernbedienung… (Zurück zum Abbrechen)</string>
+    <string name="set_b_number_buttons">Zifferntasten wechseln den Sender</string>
+    <string name="set_b_number_buttons_expl">Senderzahl eingeben, z. B. 101, im Guide oder Vollbild. Aus: Zifferntasten können unten Aktionen bekommen</string>
+    <string name="set_b_vod_tidy">Titel-Präfixe entfernen</string>
+    <string name="set_b_vod_tidy_expl">Blendet Kürzel wie „TOP -“, „NF -“ oder „UK:“ am Anfang von Film- und Serientiteln aus</string>
 </resources>

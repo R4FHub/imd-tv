@@ -41,17 +41,29 @@ fun BackupRows(vm: SettingsViewModel, first: Modifier) {
     val running by vm.restoreRunning.collectAsState()
     var listing by remember { mutableStateOf(false) }
     var browsing by remember { mutableStateOf<BrowseMode?>(null) }
+    var asking by remember { mutableStateOf(false) } // Back Up Now opened: the login tick box and Save
+    var logins by remember { mutableStateOf(false) }
+    val backupRow = remember { FocusRequester() }
+    var refocusBackup by remember { mutableStateOf(false) }
+    LaunchedEffect(refocusBackup) { if (refocusBackup) { withFrameNanos { }; runCatching { backupRow.requestFocus() }; refocusBackup = false } }
     val settings by vm.settings.collectAsState()
     val folderRow = remember { FocusRequester() }
     // Rows below come and go; focus parks on "Backup folder" (always there) first, or it falls to the group list.
     fun park() = runCatching { folderRow.requestFocus() }
+    fun closeAsking() { park(); asking = false; refocusBackup = true } // its rows go: focus mustn't fall to the section list
     val restoreRow = remember { FocusRequester() }
     fun backToRestore() = runCatching { restoreRow.requestFocus() }
     var refocusRestore by remember { mutableStateOf(false) }
     LaunchedEffect(refocusRestore) { if (refocusRestore) { withFrameNanos { }; backToRestore(); refocusRestore = false } }
 
     status?.let { Text(it, fontSize = 15.sp, color = Color.White, modifier = Modifier.padding(bottom = 8.dp)) }
-    SettingRow(stringResource(R.string.set_b_backup_now), stringResource(R.string.set_b_backup_now_expl), null, first) { vm.backUpNow() }
+    SettingRow(stringResource(R.string.set_b_backup_now), stringResource(R.string.set_b_backup_now_expl), if (asking) "▾" else null, first.focusRequester(backupRow)) { logins = false; if (asking) closeAsking() else asking = true }
+    if (asking) {
+        // Unticked each time: a file with logins in it is the user's choice, backup by backup.
+        SettingRow(stringResource(R.string.set_b_backup_logins), stringResource(R.string.set_b_backup_logins_expl), if (logins) "☑" else "☐") { logins = !logins }
+        SettingRow(stringResource(R.string.set_b_save), "", null) { closeAsking(); vm.backUpNow(logins) }
+        SettingRow(stringResource(R.string.set_b_cancel), stringResource(R.string.set_b_change_nothing), null) { closeAsking() }
+    }
     SettingRow(stringResource(R.string.set_b_backup_folder), stringResource(R.string.set_b_backup_folder_expl), settings.backupFolder?.substringAfterLast('/') ?: stringResource(R.string.set_b_downloads),
         Modifier.focusRequester(folderRow)) { listing = false; browsing = BrowseMode.SAVE }
     browsing?.let { mode ->

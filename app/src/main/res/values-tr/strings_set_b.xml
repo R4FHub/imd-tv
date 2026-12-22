@@ -157,7 +157,9 @@
     <string name="set_b_ok">Tamam</string>
     <string name="set_b_remove_q">%1$s kaldırılsın mı?</string>
     <string name="set_b_backup_now">Şimdi yedekle</string>
-    <string name="set_b_backup_now_expl">Listeleri, kategorileri, favorileri ve ayarları bir dosyaya kaydet — giriş bilgileri asla kaydedilmez</string>
+    <string name="set_b_backup_now_expl">Listeleri, kategorileri, favorileri ve ayarları bir dosyaya kaydet — giriş bilgileri yalnızca kutuyu işaretlerseniz</string>
+    <string name="set_b_backup_logins">Liste giriş bilgileri eklensin mi?</string>
+    <string name="set_b_backup_logins_expl">⚠ Yedekler listelerinizin kullanıcı adlarını ve şifrelerini de şifrelenmeden kaydeder. Dosyayı ele geçiren herkes aboneliğinizi kullanabilir: gizli tutun, paylaşmayın veya yüklemeyin.</string>
     <string name="set_b_backup_folder">Yedek klasörü</string>
     <string name="set_b_backup_folder_expl">Yedeklerin kaydedileceği yer; seçmek için OK</string>
     <string name="set_b_downloads">İndirilenler</string>
@@ -421,6 +423,7 @@
     <string name="set_b_media_servers_expl">Plex, Jellyfin, Emby, Stremio ve ağ klasörleri</string>
     <string name="set_b_playlists_expl">Oynatma listelerinizi ekleyin, güncelleyin ve yönetin</string>
     <string name="set_a_update_servers_every">Medya sunucularını şu sıklıkla güncelle</string>
+    <string name="set_a_update_servers_on_start_expl">Uygulama her açıldığında medya sunucularını eşitle (yeni içerikler ve izlenme durumu)</string>
     <string name="set_a_update_servers_every_expl">Her medya sunucusunun film ve dizilerini arka planda ne sıklıkla yeniden indirdiği</string>
     <string name="set_a_use_server">Bu medya sunucusunu kullan</string>
     <string name="set_a_use_server_on">Uygulama bu medya sunucusunu gösteriyor</string>
@@ -492,6 +495,7 @@
     <string name="set_b_content_load">Yükle</string>
     <string name="set_b_st_portal_says_ids">Portal: %1$s\nSeri numarası ve cihaz kimliği de gerekebilir. Bunları portalın çalıştığı uygulama veya kutudan kopyalayın.</string>
     <string name="set_b_partly_loaded">Kanallar yüklendi ama her şey yüklenemedi: %1$s. Bir sonraki güncellemede yeniden denenir. Başarısız olmaya devam ederse Ayarlar\'da listenin sayfasından Filmler veya Diziler\'i kapatın.</string>
+    <string name="set_b_untrusted_cert">⚠ Bu sağlayıcının sertifikası kendinden imzalı ya da zinciri eksik. Ev ağınızda sorun değildir, ancak bilinmeyen veya herkese açık bir ağda biri uygulamaya sahte bir sertifika verip giriş bilgilerinizi görebilir.</string>
     <string name="set_b_reminder_switch">Hatırlatıcıda kanal değiştir</string>
     <string name="set_b_reminder_switch_expl">Hatırlatıcı kurduğun program başladığında yanıt vermediysen kanalı kendiliğinden açılır. Yalnızca uygulama açıkken</string>
     <string name="set_h_vod_layout">Sekmeler ve düzen</string>
@@ -505,4 +509,16 @@
     <string name="set_b_auto_library_all">Tüm listeler</string>
     <string name="set_b_auto_library_all_expl">Türler, kullanılan her listeden başlık toplar</string>
     <string name="set_b_needs_tmdb_key">TMDB anahtarı gerekir: Ayarlar › Filmler ve diziler › TMDB puanları</string>
+    <string name="set_h_remote_buttons">Kumanda tuşları</string>
+    <string name="set_b_btn_last_channel">Son kanal</string>
+    <string name="set_b_btn_record">Kaydet</string>
+    <string name="set_b_btn_expl">Bu tuşun uygulamanın her yerinde yaptığı</string>
+    <string name="set_b_btn_remove">Kaldır</string>
+    <string name="set_b_btn_add">Tuş ekle</string>
+    <string name="set_b_btn_add_expl">Bir kumanda tuşuna (Rehber, Bilgi, renkli tuş, Kayıt…) kendi işlevini verin</string>
+    <string name="set_b_btn_press">Şimdi kumandadaki tuşa basın… (İptal için Geri)</string>
+    <string name="set_b_number_buttons">Sayı tuşları kanal değiştirir</string>
+    <string name="set_b_number_buttons_expl">Rehberde veya tam ekranda kanal numarası yazın, örn. 101. Kapalı: sayı tuşlarına aşağıda işlev atanabilir</string>
+    <string name="set_b_vod_tidy">Başlık öneklerini kaldır</string>
+    <string name="set_b_vod_tidy_expl">Film ve dizi başlıklarının başındaki “TOP -”, “NF -” veya “UK:” gibi etiketleri gizler</string>
 </resources>

@@ -39,13 +39,14 @@ class BackupRepository(
     private val settings: SettingsRepository,
     private val providers: ProviderRepository,
 ) {
-    suspend fun create(): Backup = Backup(
+    /** [withLogins]: the user ticked Include Playlist Login Details (never for automatic backups). */
+    suspend fun create(withLogins: Boolean = false): Backup = Backup(
         // shortcut: media servers (Plex, Jellyfin) aren't in file backups (a backup holds no logins, they have no form to ask for one); add them again after a restore.
-        playlists = db.providerDao().all().filter { !it.type.mediaServer }.map { export(it) },
+        playlists = db.providerDao().all().filter { !it.type.mediaServer }.map { export(it, logins = withLogins) },
         settings = BSettings.of(settings.settings.first()),
     )
 
-    private suspend fun export(p: ProviderEntity, withProgress: Boolean = true): BPlaylist {
+    private suspend fun export(p: ProviderEntity, withProgress: Boolean = true, logins: Boolean = false): BPlaylist {
         val own = providers.ownEpgUrls(p)
         val m3u = m3uLogin(p.url)
         val login = listOfNotNull(p.username, p.password, m3u?.username, m3u?.password).filter { it.isNotBlank() }
@@ -68,7 +69,7 @@ class BackupRepository(
         val channelOrder = chans.filter { it.sortOrder != null && it.categoryId != null }.groupBy { it.categoryId!! }
             .mapNotNull { (cid, chs) -> liveCats[cid]?.let { BChannelOrder(it, chs.sortedBy { c -> c.sortOrder }.map { c -> c.remoteId }) } }
         return BPlaylist(
-            // Never a login in a backup: an M3U address carrying one keeps placeholders, filled in on restore.
+            // An M3U address carrying a login keeps placeholders, filled in on restore (from the login fields below if they were included).
             name = p.name, type = p.type.name, url = if (p.type == ProviderType.M3U) m3uBackupUrl(p.url) else p.url, userAgent = p.userAgent, streamFormat = p.streamFormat.name,
             nameStrip = p.nameStrip, epgSources = sources,
             categories = db.categoryDao().allKinds(p.id).map { BCategory(it.kind.name, it.remoteId, it.hidden, it.sortOrder, it.pinned, it.sortBy.name, it.parentalLock, it.customName) },
@@ -80,6 +81,8 @@ class BackupRepository(
             guideLinks = guideLinks(p, own, login, remoteOf),
             merges = chans.filter { !it.mergedAuto }.mapNotNull { c -> c.mergedInto?.let(remoteOf::get)?.let { BMerge(c.remoteId, it) } }, mergeOn = p.mergeOn, catchUpOffsetMinutes = p.catchUpOffsetMinutes,
             progress = if (withProgress) progress(p.id) else emptyList(),
+            username = if (!logins) null else m3u?.username ?: p.username,
+            password = if (!logins) null else m3u?.password ?: p.password,
         )
     }
 
@@ -174,7 +177,7 @@ class BackupRepository(
         var skipped = 0
         val failed = mutableListOf<String>()
         b.playlists.forEachIndexed { i, pl ->
-            val login = logins[i]
+            val login = logins[i] ?: pl.username?.let { it to pl.password.orEmpty() }
             if (needsLogin(pl) && login == null && !hasLogin(pl)) return@forEachIndexed
             onPlaylist(pl)
             try {

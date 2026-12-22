@@ -242,6 +242,21 @@ class BackupTest {
         assertEquals(m3u, b.db.providerDao().all().single().url)
     }
 
+    @Test fun loginsSavedWhenAskedAndRestoredWithoutAsking() = runTest {
+        val m3u = "http://h/get.php?username=alice-user&password=s3cret-pw&type=m3u_plus"
+        val a = env()
+        a.providers.add(xtream())
+        a.providers.add(xtream().copy(name = "M", type = ProviderType.M3U, url = m3u, username = null, password = null))
+        val backup = decodeBackup(encodeBackup(a.backup.create(withLogins = true)))
+        assertTrue(backup.playlists.none { org.imdtv.iptvtv.data.backup.needsLogin(it) })
+        val b = env()
+        b.backup.restore(backup, emptyMap(), hasLogin = { false }, message = { it.toString() })
+        val back = b.db.providerDao().all()
+        assertEquals(m3u, back.single { it.type == ProviderType.M3U }.url)
+        val x = a.db.providerDao().all().single { it.type == ProviderType.XTREAM }
+        assertEquals(x.username to x.password, back.single { it.type == ProviderType.XTREAM }.let { it.username to it.password })
+    }
+
     @Test fun newerVersionRejected() {
         val e = assertThrows(BackupException::class.java) {
             decodeBackup("""{"version": ${BACKUP_VERSION + 1}, "playlists": [], "settings": {}}""")

@@ -68,6 +68,31 @@ class EpgImporterTest {
         assertEquals("bbc one hd", names.single { it.displayName == "BBC One HD" }.normalisedName)
     }
 
+    private fun prog(ch: String, i: Int): String {
+        val s = now + i * 60_000L
+        return "<programme start=\"${fmt.format(Instant.ofEpochMilli(s))} +0000\" stop=\"${fmt.format(Instant.ofEpochMilli(s + 60_000))} +0000\" channel=\"$ch\"><title>$ch$i</title></programme>"
+    }
+
+    private suspend fun importWanted(xml: String, wanted: Set<String>): Set<String> {
+        server.enqueue(MockResponse().setBody(xml))
+        val src = source("/guide.xml")
+        EpgImporter(db, OkHttpClient(), XmltvParser(), now = { now }, wanted = { { _ -> wanted } }).import(src, daysToKeep = 7, pastDays = 1)
+        return listOf("a", "b", "c").filterTo(HashSet()) { db.programmeDao().window(listOf(ProgrammeEntity.key(src.id, it)), 0, Long.MAX_VALUE).isNotEmpty() }
+    }
+
+    @Test
+    fun channelsFirstGuideStoresOnlyWantedChannels() = runTest {
+        val xml = "<tv>" + listOf("a", "b", "c").joinToString("") { "<channel id=\"$it\"><display-name>$it</display-name></channel>" } +
+            listOf("a", "b", "c").joinToString("") { prog(it, 0) } + "</tv>"
+        assertEquals(setOf("a", "c"), importWanted(xml, setOf("a", "c")))
+    }
+
+    @Test
+    fun interleavedGuideKeepsEveryChannel() = runTest { // 1.3: EPGenius-style guides lost all but the first channel
+        val xml = "<tv>" + listOf("a", "b", "c").joinToString("") { "<channel id=\"$it\"><display-name>$it</display-name></channel>" + prog(it, 0) } + "</tv>"
+        assertEquals(setOf("a", "b", "c"), importWanted(xml, setOf("a")))
+    }
+
     @Test
     fun asksForAFreshGuideWithThePlaylistsUserAgent() = runTest { // #76
         server.enqueue(MockResponse().setBody(Buffer().write(fixture())))

@@ -157,7 +157,9 @@
     <string name="set_b_ok">OK</string>
     <string name="set_b_remove_q">%1$sを削除しますか?</string>
     <string name="set_b_backup_now">今すぐバックアップ</string>
-    <string name="set_b_backup_now_expl">プレイリスト、カテゴリ、お気に入り、設定をファイルに保存します — ログイン情報は保存されません</string>
+    <string name="set_b_backup_now_expl">プレイリスト、カテゴリ、お気に入り、設定をファイルに保存します — ログイン情報はチェックした場合のみ</string>
+    <string name="set_b_backup_logins">プレイリストのログイン情報を含めますか？</string>
+    <string name="set_b_backup_logins_expl">⚠ バックアップにプレイリストのユーザー名とパスワードも暗号化されずに保存されます。ファイルを手に入れた人は誰でもあなたの契約を使えます。ファイルは非公開にし、共有やアップロードはしないでください。</string>
     <string name="set_b_backup_folder">バックアップフォルダ</string>
     <string name="set_b_backup_folder_expl">バックアップの保存先です。OKで選択します</string>
     <string name="set_b_downloads">ダウンロード</string>
@@ -421,6 +423,7 @@
     <string name="set_b_media_servers_expl">Plex、Jellyfin、Emby、Stremio、ネットワークフォルダ</string>
     <string name="set_b_playlists_expl">プレイリストの追加、更新、管理</string>
     <string name="set_a_update_servers_every">メディアサーバーの更新間隔</string>
+    <string name="set_a_update_servers_on_start_expl">アプリを開くたびにメディアサーバーを同期し、新しい作品と視聴状況を取り込みます</string>
     <string name="set_a_update_servers_every_expl">バックグラウンドで各メディアサーバーの映画とシリーズを再ダウンロードする頻度</string>
     <string name="set_a_use_server">このメディアサーバーを使用</string>
     <string name="set_a_use_server_on">アプリはこのメディアサーバーを表示しています</string>
@@ -484,4 +487,17 @@
     <string name="set_b_auto_library_all">すべてのプレイリスト</string>
     <string name="set_b_auto_library_all_expl">使用中のすべてのプレイリストからジャンルにタイトルを集めます</string>
     <string name="set_b_needs_tmdb_key">TMDBキーが必要です: 設定 › 映画とシリーズ › TMDB評価</string>
+    <string name="set_b_untrusted_cert">⚠ このプロバイダーの証明書は自己署名か、チェーンの一部が欠けています。自宅のネットワークでは安全ですが、不明なネットワークや公共のネットワークでは、第三者が偽の証明書をアプリに渡してログイン情報を見られる可能性があります。</string>
+    <string name="set_h_remote_buttons">リモコンのボタン</string>
+    <string name="set_b_btn_last_channel">前のチャンネル</string>
+    <string name="set_b_btn_record">録画</string>
+    <string name="set_b_btn_expl">アプリ内でこのボタンが行う操作</string>
+    <string name="set_b_btn_remove">削除</string>
+    <string name="set_b_btn_add">ボタンを追加</string>
+    <string name="set_b_btn_add_expl">リモコンのボタン（番組表、情報、カラーボタン、録画など）に操作を割り当てます</string>
+    <string name="set_b_btn_press">リモコンのボタンを押してください…（戻るでキャンセル）</string>
+    <string name="set_b_number_buttons">数字ボタンでチャンネルを変更</string>
+    <string name="set_b_number_buttons_expl">番組表や全画面でチャンネル番号（例：101）を入力します。オフ：数字ボタンに下で操作を割り当てられます</string>
+    <string name="set_b_vod_tidy">タイトルの接頭辞を削除</string>
+    <string name="set_b_vod_tidy_expl">映画とシリーズのタイトル先頭の「TOP -」「NF -」「UK:」などのタグを隠します</string>
 </resources>

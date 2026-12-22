@@ -157,7 +157,9 @@
     <string name="set_b_ok">OK</string>
     <string name="set_b_remove_q">Αφαίρεση του %1$s;</string>
     <string name="set_b_backup_now">Αντίγραφο τώρα</string>
-    <string name="set_b_backup_now_expl">Αποθήκευση λιστών, κατηγοριών, αγαπημένων και ρυθμίσεων σε αρχείο — τα στοιχεία σύνδεσης δεν αποθηκεύονται ποτέ</string>
+    <string name="set_b_backup_now_expl">Αποθήκευση λιστών, κατηγοριών, αγαπημένων και ρυθμίσεων σε αρχείο — στοιχεία σύνδεσης μόνο αν επιλέξετε το πλαίσιο</string>
+    <string name="set_b_backup_logins">Συμπερίληψη στοιχείων σύνδεσης λιστών;</string>
+    <string name="set_b_backup_logins_expl">⚠ Τα αντίγραφα αποθηκεύουν και τα ονόματα χρήστη και τους κωδικούς των λιστών σας, χωρίς κρυπτογράφηση. Όποιος πάρει το αρχείο μπορεί να χρησιμοποιήσει τη συνδρομή σας: κρατήστε το ιδιωτικό και μην το μοιράζεστε ή το ανεβάζετε.</string>
     <string name="set_b_backup_folder">Φάκελος αντιγράφων</string>
     <string name="set_b_backup_folder_expl">Πού αποθηκεύονται τα αντίγραφα· OK για επιλογή</string>
     <string name="set_b_downloads">Λήψεις</string>
@@ -421,6 +423,7 @@
     <string name="set_b_media_servers_expl">Plex, Jellyfin, Emby, Stremio και φάκελοι δικτύου</string>
     <string name="set_b_playlists_expl">Προσθήκη, ενημέρωση και διαχείριση των playlist</string>
     <string name="set_a_update_servers_every">Ενημέρωση διακομιστών πολυμέσων κάθε</string>
+    <string name="set_a_update_servers_on_start_expl">Συγχρονισμός των διακομιστών πολυμέσων κάθε φορά που ανοίγει η εφαρμογή, για νέους τίτλους και κατάσταση προβολής</string>
     <string name="set_a_update_servers_every_expl">Πόσο συχνά κάθε διακομιστής πολυμέσων κατεβάζει ξανά τις ταινίες και τις σειρές του στο παρασκήνιο</string>
     <string name="set_a_use_server">Χρήση αυτού του διακομιστή πολυμέσων</string>
     <string name="set_a_use_server_on">Η εφαρμογή εμφανίζει αυτόν τον διακομιστή πολυμέσων</string>
@@ -492,6 +495,7 @@
     <string name="set_b_content_load">Φόρτωση</string>
     <string name="set_b_st_portal_says_ids">Πύλη: %1$s\nΊσως χρειάζεται και σειριακό αριθμό και αναγνωριστικό συσκευής. Αντίγραψέ τα από την εφαρμογή ή τη συσκευή όπου λειτουργεί η πύλη.</string>
     <string name="set_b_partly_loaded">Τα κανάλια φορτώθηκαν, αλλά όχι όλα: %1$s. Θα γίνει νέα προσπάθεια στην επόμενη ενημέρωση. Αν συνεχίσει να αποτυγχάνει, απενεργοποίησε τις Ταινίες ή τις Σειρές στη σελίδα της λίστας στις Ρυθμίσεις.</string>
+    <string name="set_b_untrusted_cert">⚠ Το πιστοποιητικό αυτού του παρόχου είναι αυτο-υπογεγραμμένο ή λείπει μέρος της αλυσίδας του. Είναι ασφαλές στο οικιακό σας δίκτυο, αλλά σε άγνωστο ή δημόσιο δίκτυο κάποιος θα μπορούσε να δώσει στην εφαρμογή ψεύτικο πιστοποιητικό και να δει τα στοιχεία σύνδεσής σας.</string>
     <string name="set_b_reminder_switch">Αλλαγή καναλιού στις υπενθυμίσεις</string>
     <string name="set_b_reminder_switch_expl">Όταν ξεκινά πρόγραμμα με υπενθύμιση και δεν έχεις απαντήσει, το κανάλι του ανοίγει μόνο του. Μόνο όσο η εφαρμογή είναι ανοιχτή</string>
     <string name="set_h_vod_layout">Καρτέλες &amp; διάταξη</string>
@@ -505,4 +509,16 @@
     <string name="set_b_auto_library_all">Όλες οι λίστες</string>
     <string name="set_b_auto_library_all_expl">Τα είδη συγκεντρώνουν τίτλους από κάθε λίστα σε χρήση</string>
     <string name="set_b_needs_tmdb_key">Χρειάζεται κλειδί TMDB: Ρυθμίσεις › Ταινίες &amp; σειρές › Βαθμολογίες TMDB</string>
+    <string name="set_h_remote_buttons">Κουμπιά τηλεχειριστηρίου</string>
+    <string name="set_b_btn_last_channel">Τελευταίο κανάλι</string>
+    <string name="set_b_btn_record">Εγγραφή</string>
+    <string name="set_b_btn_expl">Τι κάνει αυτό το κουμπί σε όλη την εφαρμογή</string>
+    <string name="set_b_btn_remove">Αφαίρεση</string>
+    <string name="set_b_btn_add">Προσθήκη κουμπιού</string>
+    <string name="set_b_btn_add_expl">Δώστε σε ένα κουμπί (Οδηγός, Πληροφορίες, έγχρωμο, Εγγραφή…) δική του ενέργεια</string>
+    <string name="set_b_btn_press">Πατήστε τώρα το κουμπί στο τηλεχειριστήριο… (Πίσω για ακύρωση)</string>
+    <string name="set_b_number_buttons">Τα αριθμητικά κουμπιά αλλάζουν κανάλι</string>
+    <string name="set_b_number_buttons_expl">Πληκτρολογήστε αριθμό καναλιού, π.χ. 101, στον οδηγό ή σε πλήρη οθόνη. Off: τα αριθμητικά κουμπιά μπορούν να πάρουν ενέργειες παρακάτω</string>
+    <string name="set_b_vod_tidy">Αφαίρεση προθεμάτων τίτλων</string>
+    <string name="set_b_vod_tidy_expl">Κρύβει ετικέτες όπως «TOP -», «NF -» ή «UK:» στην αρχή των τίτλων ταινιών και σειρών</string>
 </resources>

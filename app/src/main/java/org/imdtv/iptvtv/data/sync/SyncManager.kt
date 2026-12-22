@@ -119,7 +119,7 @@ class SyncManager(
     fun onForeground() {
         scope.launch {
             when (current().role) {
-                SyncRole.MASTER -> if (server?.addr != lan()) { stopServer(); startServer() }
+                SyncRole.MASTER -> restartIfMoved()
                 SyncRole.FOLLOWER -> pull()
                 SyncRole.OFF -> Unit
             }
@@ -166,13 +166,15 @@ class SyncManager(
 
     // --- Master ---
 
-    private fun startServer() {
+    // Synchronized: start() and onForeground() both run at launch, and each made a server (advertised twice, "(2)"; Frazer, 22 Dec).
+    @Synchronized private fun startServer() {
         if (server != null) return
         val addr = lan() ?: return Log.w(TAG, "No LAN address; not serving").let { }
         server = runCatching { Server(addr) }.onFailure { Log.w(TAG, "Sync server failed", it) }.getOrNull()
     }
 
-    private fun stopServer() { server?.stop(); server = null; pairing.value = null }
+    @Synchronized private fun restartIfMoved() { if (server?.addr != lan()) { stopServer(); startServer() } }
+    @Synchronized private fun stopServer() { server?.stop(); server = null; pairing.value = null }
 
     private inner class Server(val addr: InetAddress) {
         private val socket = ServerSocket(0, 4, addr)

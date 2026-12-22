@@ -28,7 +28,7 @@ import java.io.File
 /** Runs the recordings (one job each) in the foreground, with the box kept awake if the setting says so. */
 class RecordingService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-    private val shared by lazy { SharedCapture(StreamCapture(container.http)) }
+    private val shared by lazy { SharedCapture(StreamCapture(container.iptvHttp)) }
     private val jobs = HashMap<Long, Job>() // main thread only
     private var wake: PowerManager.WakeLock? = null
     private var wifi: WifiManager.WifiLock? = null
@@ -62,7 +62,7 @@ class RecordingService : Service() {
             }
             container.db.recordingDao().get(id)?.let { r -> repo.running.update { it + (id to r.copy(actualStart = it[id]?.actualStart ?: System.currentTimeMillis())) } }
             withContext(Dispatchers.Main) { holdLocks(s.keepAwake); notify(repo.running.value.values.map { it.title }) }
-            val status = runRecording(id, container.db, store, StreamCapture(container.http), shared,
+            val status = runRecording(id, container.db, store, StreamCapture(container.iptvHttp), shared,
                 otherStreams = { repo.running.value.size > 1 || container.isWatching() }, resolve = container.stalkerLinks::resolve, catchUp = container::catchUpLinks)
             container.db.recordingDao().get(id)?.let { r ->
                 if (r.fromCatchUp && status == RecStatus.STOPPED && r.statusReason == STREAM_LOST) repo.prompt.value = Prompt.ResumeDownload(id, r.title)

@@ -547,7 +547,36 @@ class MainActivity : ComponentActivity() {
             if (!down) skipKey = 0
             return true
         }
+        if (remoteButton(event)) return true
         return super.dispatchKeyEvent(event)
+    }
+
+    private var buttonKey = 0 // a button handled below: its release (and repeats) mustn't reach the screen either
+
+    /** Settings › Remote control: "press the button" first, then any button the user gave an action. */
+    private fun remoteButton(event: android.view.KeyEvent): Boolean {
+        val code = event.keyCode
+        if (event.action != android.view.KeyEvent.ACTION_DOWN) return (code == buttonKey).also { if (it && event.action == android.view.KeyEvent.ACTION_UP) buttonKey = 0 }
+        if (event.repeatCount > 0) return code == buttonKey
+        org.imdtv.iptvtv.data.settings.RemoteCapture.listener?.let { l ->
+            if (code == android.view.KeyEvent.KEYCODE_BACK) { l(-1); buttonKey = code; return true } // -1: cancelled
+            if (!org.imdtv.iptvtv.data.settings.assignableKey(code, app.settings.value.numberButtonsForChannels)) return false
+            l(code); buttonKey = code; return true
+        }
+        val action = org.imdtv.iptvtv.data.settings.activeRemoteButtons(app.settings.value)[code] ?: return false
+        buttonKey = code
+        when (action) {
+            org.imdtv.iptvtv.data.settings.RemoteAction.LAST_CHANNEL -> live.lastChannel()
+            org.imdtv.iptvtv.data.settings.RemoteAction.RECORD -> live.focused.value?.let(live::recordNow)
+            org.imdtv.iptvtv.data.settings.RemoteAction.LIVE_TV -> app.selectTab(org.imdtv.iptvtv.ui.Tab.LIVE)
+            org.imdtv.iptvtv.data.settings.RemoteAction.HOME -> app.selectTab(org.imdtv.iptvtv.ui.Tab.HOME)
+            org.imdtv.iptvtv.data.settings.RemoteAction.MOVIES -> app.selectTab(org.imdtv.iptvtv.ui.Tab.MOVIES)
+            org.imdtv.iptvtv.data.settings.RemoteAction.SERIES -> app.selectTab(org.imdtv.iptvtv.ui.Tab.SERIES)
+            org.imdtv.iptvtv.data.settings.RemoteAction.SEARCH -> app.selectTab(org.imdtv.iptvtv.ui.Tab.SEARCH)
+            org.imdtv.iptvtv.data.settings.RemoteAction.RECORDINGS -> app.selectTab(org.imdtv.iptvtv.ui.Tab.RECORDINGS)
+            org.imdtv.iptvtv.data.settings.RemoteAction.SETTINGS -> app.selectTab(org.imdtv.iptvtv.ui.Tab.SETTINGS)
+        }
+        return true
     }
 
     override fun dispatchTouchEvent(event: android.view.MotionEvent): Boolean {

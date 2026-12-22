@@ -25,7 +25,7 @@ class BackupException(message: String, @androidx.annotation.StringRes val resId:
     fun localized(context: android.content.Context): String = resId?.let { context.getString(it) } ?: message.orEmpty()
 }
 
-/** Backup file (spec §7). Never holds a username or password; enums are stored by name so unknown ones read as defaults. */
+/** Backup file (spec §7). Holds no username or password unless Include Playlist Login Details was ticked; enums are stored by name so unknown ones read as defaults. */
 @Serializable
 data class Backup(val version: Int = BACKUP_VERSION, val playlists: List<BPlaylist>, val settings: BSettings)
 
@@ -66,6 +66,11 @@ data class BPlaylist(
     val catchUpOffsetMinutes: Int = 0,
     /** Guides picked or removed by hand per channel (older backups have none). */
     val guideLinks: List<BGuideLink> = emptyList(),
+    /** The login, only when Include Playlist Login Details was ticked (M3U: the one taken out of its address; older backups have none). */
+    @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class) @kotlinx.serialization.EncodeDefault(kotlinx.serialization.EncodeDefault.Mode.NEVER)
+    val username: String? = null, // left out of the file when not saved
+    @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class) @kotlinx.serialization.EncodeDefault(kotlinx.serialization.EncodeDefault.Mode.NEVER)
+    val password: String? = null,
 )
 
 @Serializable
@@ -150,9 +155,13 @@ data class BSettings(
     val smbUser: String = "",
     val playlistUpdateHours: Int = DEFAULTS.playlistUpdateHours,
     val serverUpdateHours: Int? = null, // null: a backup from before 1.2, when both shared playlistUpdateHours
+    val serverUpdateOnStart: Boolean = DEFAULTS.serverUpdateOnStart,
+    val remoteButtons: String = DEFAULTS.remoteButtons,
+    val numberButtonsForChannels: Boolean = DEFAULTS.numberButtonsForChannels,
     val sportsTab: Boolean = DEFAULTS.sportsTab,
     val vodTabs: Boolean = DEFAULTS.vodTabs,
     val vodAllOneList: Boolean = DEFAULTS.vodAllOneList,
+    val vodTidyTitles: Boolean = DEFAULTS.vodTidyTitles,
     val vodRecentlyAdded: Boolean = DEFAULTS.vodRecentlyAdded,
     val vodTrending: Boolean = DEFAULTS.vodTrending,
     val vodAutoLibrary: Boolean = DEFAULTS.vodAutoLibrary,
@@ -327,8 +336,8 @@ data class BSettings(
             endLateMin = endLateMin,
             keepAwake = keepAwake,
             smbServer = smbServer, smbShare = smbShare, smbFolder = smbFolder, smbUser = smbUser,
-            playlistUpdateHours = playlistUpdateHours, serverUpdateHours = serverUpdateHours ?: playlistUpdateHours,
-            sportsTab = sportsTab, vodTabs = vodTabs, vodAllOneList = vodAllOneList, vodRecentlyAdded = vodRecentlyAdded, vodTrending = vodTrending, vodAutoLibrary = vodAutoLibrary, vodAutoLibraryAll = vodAutoLibraryAll, spoilerFree = spoilerFree, okFullScreen = okFullScreen, sportsReminders = sportsReminders, matchFrameRate = matchFrameRate, skipForwardS = skipForwardS, skipBackS = skipBackS, mediaKeysSkip = mediaKeysSkip, homeLive = homeLive, homeVod = homeVod, nameGuideAuto = nameGuideAuto, sports = sports.toSet(), sportsSport = sportsSport, sportsLeagues = sportsLeagues.toSet(),
+            playlistUpdateHours = playlistUpdateHours, serverUpdateHours = serverUpdateHours ?: playlistUpdateHours, serverUpdateOnStart = serverUpdateOnStart, remoteButtons = remoteButtons, numberButtonsForChannels = numberButtonsForChannels,
+            sportsTab = sportsTab, vodTabs = vodTabs, vodAllOneList = vodAllOneList, vodTidyTitles = vodTidyTitles, vodRecentlyAdded = vodRecentlyAdded, vodTrending = vodTrending, vodAutoLibrary = vodAutoLibrary, vodAutoLibraryAll = vodAutoLibraryAll, spoilerFree = spoilerFree, okFullScreen = okFullScreen, sportsReminders = sportsReminders, matchFrameRate = matchFrameRate, skipForwardS = skipForwardS, skipBackS = skipBackS, mediaKeysSkip = mediaKeysSkip, homeLive = homeLive, homeVod = homeVod, nameGuideAuto = nameGuideAuto, sports = sports.toSet(), sportsSport = sportsSport, sportsLeagues = sportsLeagues.toSet(),
             sportsTeams = sportsTeams.toSet(), sportsPreviewFade = sportsPreviewFade, sportsTeamResults = sportsTeamResults, sportsFocusPreview = sportsFocusPreview,
         ).clamped()
     }
@@ -345,8 +354,8 @@ data class BSettings(
             updateSpeed = s.updateSpeed.name, leftHoldCatchUp = s.leftHoldCatchUp, wrapChannelList = s.wrapChannelList, reminderSwitch = s.reminderSwitch, headerSize = s.headerSize.name, previewFade = s.previewFade, themeDark = s.themeDark, guideKinds = s.guideOrder.map { it.name },
             removeNameSymbols = s.removeNameSymbols, capitaliseNames = s.capitaliseNames, mergeChannels = s.mergeChannels, mergeAcross = s.mergeAcross, mergeBy = s.mergeBy.name,
             recordingOn = s.recordingOn, recordButtons = s.recordButtons, recordTo = s.recordTo.name, shiftTo = s.shiftTo.name, startEarlyMin = s.startEarlyMin, endLateMin = s.endLateMin,
-            keepAwake = s.keepAwake, smbServer = s.smbServer, smbShare = s.smbShare, smbFolder = s.smbFolder, smbUser = s.smbUser, playlistUpdateHours = s.playlistUpdateHours, serverUpdateHours = s.serverUpdateHours,
-            sportsTab = s.sportsTab, vodTabs = s.vodTabs, vodAllOneList = s.vodAllOneList, vodRecentlyAdded = s.vodRecentlyAdded, vodTrending = s.vodTrending, vodAutoLibrary = s.vodAutoLibrary, vodAutoLibraryAll = s.vodAutoLibraryAll, spoilerFree = s.spoilerFree, okFullScreen = s.okFullScreen, sportsReminders = s.sportsReminders, matchFrameRate = s.matchFrameRate, skipForwardS = s.skipForwardS, skipBackS = s.skipBackS, mediaKeysSkip = s.mediaKeysSkip, homeLive = s.homeLive, homeVod = s.homeVod, nameGuideAuto = s.nameGuideAuto, sports = s.sports.toList(), sportsSport = s.sportsSport, sportsLeagues = s.sportsLeagues.toList(),
+            keepAwake = s.keepAwake, smbServer = s.smbServer, smbShare = s.smbShare, smbFolder = s.smbFolder, smbUser = s.smbUser, playlistUpdateHours = s.playlistUpdateHours, serverUpdateHours = s.serverUpdateHours, serverUpdateOnStart = s.serverUpdateOnStart, remoteButtons = s.remoteButtons, numberButtonsForChannels = s.numberButtonsForChannels,
+            sportsTab = s.sportsTab, vodTabs = s.vodTabs, vodAllOneList = s.vodAllOneList, vodTidyTitles = s.vodTidyTitles, vodRecentlyAdded = s.vodRecentlyAdded, vodTrending = s.vodTrending, vodAutoLibrary = s.vodAutoLibrary, vodAutoLibraryAll = s.vodAutoLibraryAll, spoilerFree = s.spoilerFree, okFullScreen = s.okFullScreen, sportsReminders = s.sportsReminders, matchFrameRate = s.matchFrameRate, skipForwardS = s.skipForwardS, skipBackS = s.skipBackS, mediaKeysSkip = s.mediaKeysSkip, homeLive = s.homeLive, homeVod = s.homeVod, nameGuideAuto = s.nameGuideAuto, sports = s.sports.toList(), sportsSport = s.sportsSport, sportsLeagues = s.sportsLeagues.toList(),
             sportsTeams = s.sportsTeams.toList(), sportsPreviewFade = s.sportsPreviewFade, sportsTeamResults = s.sportsTeamResults, sportsFocusPreview = s.sportsFocusPreview,
         )
     }
@@ -379,5 +388,5 @@ fun decodeBackup(s: String): Backup {
 }
 
 /** Xtream and Stalker (MAC) always; M3U when its backed-up address had its login taken out. */
-fun needsLogin(p: BPlaylist) = p.type == org.imdtv.iptvtv.data.db.ProviderType.XTREAM.name || p.type == org.imdtv.iptvtv.data.db.ProviderType.STALKER.name ||
-    (p.type == org.imdtv.iptvtv.data.db.ProviderType.M3U.name && org.imdtv.iptvtv.data.security.hasLoginPlaceholders(p.url))
+fun needsLogin(p: BPlaylist) = p.username == null && ( p.type == org.imdtv.iptvtv.data.db.ProviderType.XTREAM.name || p.type == org.imdtv.iptvtv.data.db.ProviderType.STALKER.name ||
+    (p.type == org.imdtv.iptvtv.data.db.ProviderType.M3U.name && org.imdtv.iptvtv.data.security.hasLoginPlaceholders(p.url)))

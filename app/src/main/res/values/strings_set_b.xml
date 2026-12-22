@@ -157,7 +157,9 @@
     <string name="set_b_ok">OK</string>
     <string name="set_b_remove_q">Remove %1$s?</string>
     <string name="set_b_backup_now">Back Up Now</string>
-    <string name="set_b_backup_now_expl">Save playlists, categories, favourites and settings to a file — logins are never saved</string>
+    <string name="set_b_backup_now_expl">Save playlists, categories, favourites and settings to a file — logins only if you tick the box</string>
+    <string name="set_b_backup_logins">Include Playlist Login Details?</string>
+    <string name="set_b_backup_logins_expl">⚠ The backup file will hold your playlists\' usernames and passwords, unencrypted. Anyone who gets the file can use your subscription: keep it private and don\'t share or upload it.</string>
     <string name="set_b_backup_folder">Backup Folder</string>
     <string name="set_b_backup_folder_expl">Where backups are saved; OK to choose</string>
     <string name="set_b_downloads">Downloads</string>
@@ -421,6 +423,7 @@
     <string name="set_b_media_servers_expl">Plex, Jellyfin, Emby, Stremio and network folders</string>
     <string name="set_b_playlists_expl">Add, update and manage your playlists</string>
     <string name="set_a_update_servers_every">Update Media Servers Every</string>
+    <string name="set_a_update_servers_on_start_expl">Sync media servers each time the app opens, for new titles and watched status</string>
     <string name="set_a_update_servers_every_expl">How often every media server downloads its films and series again in the background</string>
     <string name="set_a_use_server">Use This Media Server</string>
     <string name="set_a_use_server_on">The app is showing this media server</string>
@@ -493,6 +496,7 @@
     <string name="set_b_content_load">Load</string>
     <string name="set_b_st_portal_says_ids">Portal: %1$s\nIt may also need this box\'s serial number and device ID. Copy them from the app or box where the portal works.</string>
     <string name="set_b_partly_loaded">The channels are in, but not everything loaded: %1$s. It\'s tried again at the next playlist update. If it keeps failing, switch Movies or Series off on the playlist\'s page in Settings.</string>
+    <string name="set_b_untrusted_cert">⚠ This provider\'s certificate is self-signed or missing part of its chain. That\'s safe to accept on your home network, but on an unknown or public network someone could pass the app a fake certificate and see your login.</string>
     <string name="set_b_reminder_switch">Switch Channel on Reminders</string>
     <string name="set_b_reminder_switch_expl">When a programme you set a reminder for starts and you haven\'t answered, its channel opens by itself. Only while the app is open</string>
     <string name="set_h_vod_layout">Tabs &amp; Layout</string>
@@ -506,4 +510,16 @@
     <string name="set_b_auto_library_all">All Playlists</string>
     <string name="set_b_auto_library_all_expl">The genres gather titles from every playlist in use</string>
     <string name="set_b_needs_tmdb_key">Needs a TMDB key: Settings › Movies &amp; Series › TMDB Ratings</string>
+    <string name="set_h_remote_buttons">Remote Buttons</string>
+    <string name="set_b_btn_last_channel">Last Channel</string>
+    <string name="set_b_btn_record">Record</string>
+    <string name="set_b_btn_expl">What this button does anywhere in the app</string>
+    <string name="set_b_btn_remove">Remove</string>
+    <string name="set_b_btn_add">Add a Button</string>
+    <string name="set_b_btn_add_expl">Give a remote button (Guide, Info, a colour button, Record…) its own action</string>
+    <string name="set_b_btn_press">Press the button on your remote now… (Back to cancel)</string>
+    <string name="set_b_number_buttons">Number Buttons Change Channel</string>
+    <string name="set_b_number_buttons_expl">Type a channel number, e.g. 101, in the guide or full screen. Off: number buttons can be given actions below</string>
+    <string name="set_b_vod_tidy">Remove Title Prefixes</string>
+    <string name="set_b_vod_tidy_expl">Hides tags such as “TOP -”, “NF -” or “UK:” at the start of movie and series titles</string>
 </resources>

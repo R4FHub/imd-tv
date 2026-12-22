@@ -157,7 +157,9 @@
     <string name="set_b_ok">OK</string>
     <string name="set_b_remove_q">Ta bort %1$s?</string>
     <string name="set_b_backup_now">Säkerhetskopiera nu</string>
-    <string name="set_b_backup_now_expl">Spara spellistor, kategorier, favoriter och inställningar i en fil — inloggningar sparas aldrig</string>
+    <string name="set_b_backup_now_expl">Spara spellistor, kategorier, favoriter och inställningar i en fil — inloggningar bara om du kryssar i rutan</string>
+    <string name="set_b_backup_logins">Ta med spellistornas inloggningsuppgifter?</string>
+    <string name="set_b_backup_logins_expl">⚠ Säkerhetskopior sparar då även spellistornas användarnamn och lösenord, okrypterade. Den som får filen kan använda ditt abonnemang: håll den privat och dela eller ladda inte upp den.</string>
     <string name="set_b_backup_folder">Mapp för säkerhetskopior</string>
     <string name="set_b_backup_folder_expl">Dit säkerhetskopior sparas; OK för att välja</string>
     <string name="set_b_downloads">Nedladdningar</string>
@@ -421,6 +423,7 @@
     <string name="set_b_media_servers_expl">Plex, Jellyfin, Emby, Stremio och nätverksmappar</string>
     <string name="set_b_playlists_expl">Lägg till, uppdatera och hantera dina spellistor</string>
     <string name="set_a_update_servers_every">Uppdatera medieservrar var</string>
+    <string name="set_a_update_servers_on_start_expl">Synka medieservrar varje gång appen öppnas, för nya titlar och visningsstatus</string>
     <string name="set_a_update_servers_every_expl">Hur ofta varje medieserver hämtar sina filmer och serier igen i bakgrunden</string>
     <string name="set_a_use_server">Använd den här medieservern</string>
     <string name="set_a_use_server_on">Appen visar den här medieservern</string>
@@ -492,6 +495,7 @@
     <string name="set_b_content_load">Läs in</string>
     <string name="set_b_st_portal_says_ids">Portal: %1$s\nDen kan också behöva serienummer och enhets-ID. Kopiera dem från appen eller boxen där portalen fungerar.</string>
     <string name="set_b_partly_loaded">Kanalerna är inlästa, men inte allt: %1$s. Ett nytt försök görs vid nästa uppdatering. Om det fortsätter att misslyckas, stäng av Filmer eller Serier på spellistans sida i Inställningar.</string>
+    <string name="set_b_untrusted_cert">⚠ Leverantörens certifikat är självsignerat eller saknar en del av sin kedja. Det är säkert på ditt hemnätverk, men på ett okänt eller öppet nätverk kan någon ge appen ett falskt certifikat och se dina inloggningsuppgifter.</string>
     <string name="set_b_reminder_switch">Byt kanal vid påminnelser</string>
     <string name="set_b_reminder_switch_expl">När ett program med påminnelse börjar och du inte svarat öppnas kanalen av sig själv. Bara när appen är öppen</string>
     <string name="set_h_vod_layout">Flikar &amp; layout</string>
@@ -505,4 +509,16 @@
     <string name="set_b_auto_library_all">Alla spellistor</string>
     <string name="set_b_auto_library_all_expl">Genrerna samlar titlar från alla spellistor som används</string>
     <string name="set_b_needs_tmdb_key">Kräver en TMDB-nyckel: Inställningar › Filmer &amp; serier › TMDB-betyg</string>
+    <string name="set_h_remote_buttons">Fjärrkontrollens knappar</string>
+    <string name="set_b_btn_last_channel">Senaste kanal</string>
+    <string name="set_b_btn_record">Spela in</string>
+    <string name="set_b_btn_expl">Vad knappen gör i hela appen</string>
+    <string name="set_b_btn_remove">Ta bort</string>
+    <string name="set_b_btn_add">Lägg till en knapp</string>
+    <string name="set_b_btn_add_expl">Ge en knapp (Guide, Info, färgknapp, Spela in…) en egen funktion</string>
+    <string name="set_b_btn_press">Tryck nu på knappen på fjärrkontrollen… (Tillbaka för att avbryta)</string>
+    <string name="set_b_number_buttons">Sifferknappar byter kanal</string>
+    <string name="set_b_number_buttons_expl">Skriv ett kanalnummer, t.ex. 101, i guiden eller i helskärm. Av: sifferknapparna kan få funktioner nedan</string>
+    <string name="set_b_vod_tidy">Ta bort titelprefix</string>
+    <string name="set_b_vod_tidy_expl">Döljer taggar som ”TOP -”, ”NF -” eller ”UK:” i början av film- och serietitlar</string>
 </resources>

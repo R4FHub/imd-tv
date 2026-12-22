@@ -91,5 +91,13 @@ class ChannelHistory<T>(private val max: Int = 20, private val key: (T) -> Any) 
         return list[to]
     }
 
+    /** A Last channel button: the one before the newest, which becomes the newest, so pressing again flips back. */
+    fun flip(): T? {
+        val i = list.lastIndex - 1
+        if (i < 0) return null
+        val ch = list.removeAt(i); list.add(ch); at = list.lastIndex
+        return ch
+    }
+
     fun clear() { list.clear(); at = -1 }
 }

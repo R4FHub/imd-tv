@@ -36,12 +36,30 @@ internal class GuardedExtractors(private val captions: List<androidx.media3.comm
     private fun ts(): Extractor {
         val readers = DefaultTsPayloadReaderFactory(0, captions)
         return VideoPmtWait(TsExtractor(TsExtractor.MODE_SINGLE_PMT, if (transcode) 0 else TsExtractor.FLAG_EMIT_RAW_SUBTITLE_DATA, subtitles, TimestampAdjuster(0), object : TsPayloadReader.Factory by readers {
-            override fun createPayloadReader(streamType: Int, esInfo: TsPayloadReader.EsInfo) = readers.createPayloadReader(streamType, esInfo)
+            override fun createPayloadReader(streamType: Int, esInfo: TsPayloadReader.EsInfo) =
+                (if (isAudioDescription(esInfo.descriptorBytes)) null else readers.createPayloadReader(streamType, esInfo))
                 // Rich (HDHomeRun, 21 Dec): a channel that never starts; its log should show what the stream holds.
                 .also { r -> android.util.Log.i("IptvTs", "stream type 0x%02x %s%s".format(streamType, esInfo.language ?: "", if (r == null) " (not played)" else "")) }
                 ?.let { if (streamType == TsExtractor.TS_STREAM_TYPE_H264 || streamType == TsExtractor.TS_STREAM_TYPE_H265) TimestampGuard(it) else it }
         }, TsExtractor.DEFAULT_TIMESTAMP_SEARCH_BYTES))
     }
+}
+
+/**
+ * Rich (HDHomeRun, 22 Dec): UK channels announce an audio description track that sends nothing, and Media3 doesn't start until
+ * every track has sent something, so BBC One never played. Such a track (DVB: ISO 639 audio type 3, or a supplementary audio
+ * descriptor saying audio description) is left out. shortcut: AD can't be picked as a track; add a setting if anyone asks for it.
+ */
+internal fun isAudioDescription(d: ByteArray): Boolean {
+    var i = 0
+    while (i + 2 <= d.size) {
+        val tag = d[i].toInt() and 0xFF; val len = d[i + 1].toInt() and 0xFF; val body = i + 2
+        if (body + len > d.size) return false
+        if (tag == 0x0A) { var k = body; while (k + 4 <= body + len) { if (d[k + 3].toInt() and 0xFF == 0x03) return true; k += 4 } }
+        if (tag == 0x7F && len >= 2 && d[body].toInt() and 0xFF == 0x06 && (d[body + 1].toInt() shr 2 and 0x1F) == 0x01) return true
+        i = body + len
+    }
+    return false
 }
 
 /** A PES packet with no timestamp goes on from the one before it (its header dropped); before the first timestamp nothing can be shown, so it's left out. */

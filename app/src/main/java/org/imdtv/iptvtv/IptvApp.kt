@@ -18,6 +18,7 @@ class IptvApp : Application(), coil.ImageLoaderFactory {
         super.onCreate()
         org.imdtv.iptvtv.data.support.CrashReport.install(this)
         container = AppContainer(this)
+        org.imdtv.iptvtv.data.net.LenientTls.forPlayer()
         // Once per old playlist: encrypt its login and take it out of saved links (no-op afterwards).
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             org.imdtv.iptvtv.data.support.LogCollector.start(this@IptvApp)
