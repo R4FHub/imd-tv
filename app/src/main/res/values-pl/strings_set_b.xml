@@ -157,7 +157,9 @@
     <string name="set_b_ok">OK</string>
     <string name="set_b_remove_q">Usunąć %1$s?</string>
     <string name="set_b_backup_now">Utwórz kopię teraz</string>
-    <string name="set_b_backup_now_expl">Zapisz playlisty, kategorie, ulubione i ustawienia do pliku — loginy nigdy nie są zapisywane</string>
+    <string name="set_b_backup_now_expl">Zapisz playlisty, kategorie, ulubione i ustawienia do pliku — loginy tylko po zaznaczeniu pola</string>
+    <string name="set_b_backup_logins">Dołączyć dane logowania playlist?</string>
+    <string name="set_b_backup_logins_expl">⚠ Kopie zapisują też nazwy użytkowników i hasła playlist, bez szyfrowania. Każdy, kto zdobędzie plik, może korzystać z Twojej subskrypcji: trzymaj go prywatnie, nie udostępniaj ani nie wysyłaj.</string>
     <string name="set_b_backup_folder">Folder kopii zapasowych</string>
     <string name="set_b_backup_folder_expl">Gdzie zapisywane są kopie; OK, aby wybrać</string>
     <string name="set_b_downloads">Pobrane</string>
@@ -421,6 +423,7 @@
     <string name="set_b_media_servers_expl">Plex, Jellyfin, Emby, Stremio i foldery sieciowe</string>
     <string name="set_b_playlists_expl">Dodawaj, aktualizuj i zarządzaj playlistami</string>
     <string name="set_a_update_servers_every">Aktualizuj serwery multimediów co</string>
+    <string name="set_a_update_servers_on_start_expl">Synchronizuj serwery multimediów przy każdym otwarciu aplikacji (nowe tytuły i stan obejrzenia)</string>
     <string name="set_a_update_servers_every_expl">Jak często każdy serwer multimediów ponownie pobiera swoje filmy i seriale w tle</string>
     <string name="set_a_use_server">Użyj tego serwera multimediów</string>
     <string name="set_a_use_server_on">Aplikacja pokazuje ten serwer multimediów</string>
@@ -492,6 +495,7 @@
     <string name="set_b_content_load">Wczytaj</string>
     <string name="set_b_st_portal_says_ids">Portal: %1$s\nMoże też wymagać numeru seryjnego i ID urządzenia. Skopiuj je z aplikacji lub dekodera, w którym portal działa.</string>
     <string name="set_b_partly_loaded">Kanały są wczytane, ale nie wszystko się udało: %1$s. Kolejna próba przy następnej aktualizacji. Jeśli nadal się nie udaje, wyłącz Filmy lub Seriale na stronie playlisty w Ustawieniach.</string>
+    <string name="set_b_untrusted_cert">⚠ Certyfikat tego dostawcy jest samopodpisany lub brakuje części jego łańcucha. W sieci domowej jest to bezpieczne, ale w nieznanej lub publicznej sieci ktoś mógłby podsunąć aplikacji fałszywy certyfikat i zobaczyć Twoje dane logowania.</string>
     <string name="set_b_reminder_switch">Przełączaj kanał przy przypomnieniu</string>
     <string name="set_b_reminder_switch_expl">Gdy zaczyna się program z przypomnieniem, a ty nie odpowiesz, jego kanał otworzy się sam. Tylko przy otwartej aplikacji</string>
     <string name="set_h_vod_layout">Karty i układ</string>
@@ -505,4 +509,16 @@
     <string name="set_b_auto_library_all">Wszystkie listy</string>
     <string name="set_b_auto_library_all_expl">Gatunki zbierają tytuły ze wszystkich używanych list</string>
     <string name="set_b_needs_tmdb_key">Wymaga klucza TMDB: Ustawienia › Filmy i seriale › Oceny TMDB</string>
+    <string name="set_h_remote_buttons">Przyciski pilota</string>
+    <string name="set_b_btn_last_channel">Poprzedni kanał</string>
+    <string name="set_b_btn_record">Nagraj</string>
+    <string name="set_b_btn_expl">Co ten przycisk robi w całej aplikacji</string>
+    <string name="set_b_btn_remove">Usuń</string>
+    <string name="set_b_btn_add">Dodaj przycisk</string>
+    <string name="set_b_btn_add_expl">Przypisz przyciskowi pilota (Przewodnik, Info, kolorowy, Nagraj…) własną akcję</string>
+    <string name="set_b_btn_press">Naciśnij teraz przycisk na pilocie… (Wstecz, aby anulować)</string>
+    <string name="set_b_number_buttons">Przyciski numeryczne zmieniają kanał</string>
+    <string name="set_b_number_buttons_expl">Wpisz numer kanału, np. 101, w przewodniku lub na pełnym ekranie. Wył.: przyciskom numerycznym można przypisać akcje poniżej</string>
+    <string name="set_b_vod_tidy">Usuń przedrostki tytułów</string>
+    <string name="set_b_vod_tidy_expl">Ukrywa oznaczenia takie jak „TOP -”, „NF -” czy „UK:” na początku tytułów filmów i seriali</string>
 </resources>

@@ -157,7 +157,9 @@
     <string name="set_b_ok">OK</string>
     <string name="set_b_remove_q">Retirer %1$s ?</string>
     <string name="set_b_backup_now">Sauvegarder maintenant</string>
-    <string name="set_b_backup_now_expl">Enregistre playlists, catégories, favoris et réglages dans un fichier — les identifiants ne sont jamais enregistrés</string>
+    <string name="set_b_backup_now_expl">Enregistre playlists, catégories, favoris et réglages dans un fichier — les identifiants seulement si vous cochez la case</string>
+    <string name="set_b_backup_logins">Inclure les identifiants des playlists ?</string>
+    <string name="set_b_backup_logins_expl">⚠ Les sauvegardes contiennent aussi les noms d\'utilisateur et mots de passe de vos playlists, non chiffrés. Quiconque obtient le fichier peut utiliser votre abonnement : gardez-le privé, ne le partagez pas et ne le mettez pas en ligne.</string>
     <string name="set_b_backup_folder">Dossier de sauvegarde</string>
     <string name="set_b_backup_folder_expl">Où les sauvegardes sont enregistrées ; OK pour choisir</string>
     <string name="set_b_downloads">Téléchargements</string>
@@ -421,6 +423,7 @@
     <string name="set_b_media_servers_expl">Plex, Jellyfin, Emby, Stremio et dossiers réseau</string>
     <string name="set_b_playlists_expl">Ajoutez, mettez à jour et gérez vos playlists</string>
     <string name="set_a_update_servers_every">Actualiser les serveurs multimédia toutes les</string>
+    <string name="set_a_update_servers_on_start_expl">Synchronise les serveurs multimédia à chaque ouverture de l\'application (nouveaux titres et statut vu)</string>
     <string name="set_a_update_servers_every_expl">Fréquence à laquelle chaque serveur multimédia retélécharge ses films et séries en arrière-plan</string>
     <string name="set_a_use_server">Utiliser ce serveur multimédia</string>
     <string name="set_a_use_server_on">L\'application affiche ce serveur multimédia</string>
@@ -492,6 +495,7 @@
     <string name="set_b_content_load">Charger</string>
     <string name="set_b_st_portal_says_ids">Portail : %1$s\nIl faut peut-être aussi le numéro de série et l\'ID de l\'appareil. Copiez-les depuis l\'application ou le boîtier où le portail fonctionne.</string>
     <string name="set_b_partly_loaded">Les chaînes sont là, mais tout n\'a pas été chargé : %1$s. Un nouvel essai aura lieu à la prochaine mise à jour. Si l\'échec persiste, désactivez Films ou Séries sur la page de la playlist dans les Paramètres.</string>
+    <string name="set_b_untrusted_cert">⚠ Le certificat de ce fournisseur est auto-signé ou sa chaîne est incomplète. C\'est sans risque sur votre réseau domestique, mais sur un réseau inconnu ou public, quelqu\'un pourrait présenter un faux certificat à l\'application et voir vos identifiants.</string>
     <string name="set_b_reminder_switch">Changer de chaîne aux rappels</string>
     <string name="set_b_reminder_switch_expl">Quand un programme avec rappel commence sans réponse de votre part, sa chaîne s\'ouvre toute seule. Seulement si l\'app est ouverte</string>
     <string name="set_h_vod_layout">Onglets et disposition</string>
@@ -505,4 +509,16 @@
     <string name="set_b_auto_library_all">Toutes les listes</string>
     <string name="set_b_auto_library_all_expl">Les genres réunissent les titres de toutes les listes utilisées</string>
     <string name="set_b_needs_tmdb_key">Nécessite une clé TMDB : Paramètres › Films &amp; séries › Notes TMDB</string>
+    <string name="set_h_remote_buttons">Touches de la télécommande</string>
+    <string name="set_b_btn_last_channel">Dernière chaîne</string>
+    <string name="set_b_btn_record">Enregistrer</string>
+    <string name="set_b_btn_expl">Ce que fait cette touche partout dans l\'app</string>
+    <string name="set_b_btn_remove">Retirer</string>
+    <string name="set_b_btn_add">Ajouter une touche</string>
+    <string name="set_b_btn_add_expl">Donner une action à une touche (Guide, Info, couleur, Enregistrer…)</string>
+    <string name="set_b_btn_press">Appuyez maintenant sur la touche de la télécommande… (Retour pour annuler)</string>
+    <string name="set_b_number_buttons">Les chiffres changent de chaîne</string>
+    <string name="set_b_number_buttons_expl">Tapez un numéro de chaîne, ex. 101, dans le guide ou en plein écran. Désactivé : les chiffres peuvent recevoir des actions ci-dessous</string>
+    <string name="set_b_vod_tidy">Retirer les préfixes des titres</string>
+    <string name="set_b_vod_tidy_expl">Masque les étiquettes comme « TOP - », « NF - » ou « UK: » au début des titres de films et séries</string>
 </resources>

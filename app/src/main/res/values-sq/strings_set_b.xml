@@ -157,7 +157,9 @@
     <string name="set_b_ok">OK</string>
     <string name="set_b_remove_q">Të hiqet %1$s?</string>
     <string name="set_b_backup_now">Bëj kopje tani</string>
-    <string name="set_b_backup_now_expl">Ruan listat, kategoritë, të preferuarat dhe cilësimet në një skedar — të dhënat e hyrjes nuk ruhen kurrë</string>
+    <string name="set_b_backup_now_expl">Ruan listat, kategoritë, të preferuarat dhe cilësimet në një skedar — të dhënat e hyrjes vetëm nëse shënoni kutinë</string>
+    <string name="set_b_backup_logins">Të përfshihen të dhënat e hyrjes së listave?</string>
+    <string name="set_b_backup_logins_expl">⚠ Kopjet ruajnë edhe emrat e përdoruesit dhe fjalëkalimet e listave, pa enkriptim. Kushdo që merr skedarin mund të përdorë abonimin tuaj: mbajeni privat dhe mos e ndani apo ngarkoni.</string>
     <string name="set_b_backup_folder">Dosja e kopjeve rezervë</string>
     <string name="set_b_backup_folder_expl">Ku ruhen kopjet rezervë; OK për të zgjedhur</string>
     <string name="set_b_downloads">Shkarkimet</string>
@@ -421,6 +423,7 @@
     <string name="set_b_media_servers_expl">Plex, Jellyfin, Emby, Stremio dhe dosje rrjeti</string>
     <string name="set_b_playlists_expl">Shto, përditëso dhe menaxho listat e tua</string>
     <string name="set_a_update_servers_every">Përditëso serverët e mediave çdo</string>
+    <string name="set_a_update_servers_on_start_expl">Sinkronizo serverët e mediave sa herë hapet aplikacioni, për tituj të rinj dhe statusin e shikimit</string>
     <string name="set_a_update_servers_every_expl">Sa shpesh çdo server mediash shkarkon sërish filmat dhe serialet e tij në sfond</string>
     <string name="set_a_use_server">Përdor këtë server mediash</string>
     <string name="set_a_use_server_on">Aplikacioni po shfaq këtë server mediash</string>
@@ -492,6 +495,7 @@
     <string name="set_b_content_load">Ngarko</string>
     <string name="set_b_st_portal_says_ids">Portali: %1$s\nMund të duhen edhe numri serial dhe ID-ja e pajisjes. Kopjoji nga aplikacioni ose pajisja ku portali funksionon.</string>
     <string name="set_b_partly_loaded">Kanalet u ngarkuan, por jo gjithçka: %1$s. Do të provohet sërish në përditësimin tjetër. Nëse dështon përsëri, çaktivizo Filmat ose Serialet në faqen e listës te Cilësimet.</string>
+    <string name="set_b_untrusted_cert">⚠ Certifikata e këtij ofruesi është e vetënënshkruar ose i mungon një pjesë e zinxhirit. Është e sigurt në rrjetin e shtëpisë, por në një rrjet të panjohur ose publik dikush mund t\'i japë aplikacionit një certifikatë të rreme dhe të shohë të dhënat e hyrjes.</string>
     <string name="set_b_reminder_switch">Ndërro kanalin te kujtesat</string>
     <string name="set_b_reminder_switch_expl">Kur fillon një program me kujtesë dhe s\'je përgjigjur, kanali hapet vetë. Vetëm kur aplikacioni është i hapur</string>
     <string name="set_h_vod_layout">Skedat dhe pamja</string>
@@ -505,4 +509,16 @@
     <string name="set_b_auto_library_all">Të gjitha listat</string>
     <string name="set_b_auto_library_all_expl">Zhanret mbledhin tituj nga çdo listë në përdorim</string>
     <string name="set_b_needs_tmdb_key">Kërkon një çelës TMDB: Cilësimet › Filma &amp; seriale › Vlerësimet TMDB</string>
+    <string name="set_h_remote_buttons">Butonat e telekomandës</string>
+    <string name="set_b_btn_last_channel">Kanali i fundit</string>
+    <string name="set_b_btn_record">Regjistro</string>
+    <string name="set_b_btn_expl">Çfarë bën ky buton në të gjithë aplikacionin</string>
+    <string name="set_b_btn_remove">Hiq</string>
+    <string name="set_b_btn_add">Shto një buton</string>
+    <string name="set_b_btn_add_expl">Jepini një butoni (Udhëzuesi, Info, me ngjyrë, Regjistro…) veprimin e vet</string>
+    <string name="set_b_btn_press">Shtypni tani butonin në telekomandë… (Prapa për të anuluar)</string>
+    <string name="set_b_number_buttons">Butonat me numra ndryshojnë kanalin</string>
+    <string name="set_b_number_buttons_expl">Shkruani numrin e kanalit, p.sh. 101, në udhëzues ose në ekran të plotë. Joaktiv: butonave me numra mund t\'u jepni veprime më poshtë</string>
+    <string name="set_b_vod_tidy">Hiq parashtesat e titujve</string>
+    <string name="set_b_vod_tidy_expl">Fsheh etiketa si “TOP -”, “NF -” ose “UK:” në fillim të titujve të filmave dhe serialeve</string>
 </resources>

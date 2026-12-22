@@ -344,7 +344,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         if (dispatcharr && !keyChecked && key.isNotEmpty() && key != editing?.password) {
             // A new or changed key is tried once before saving; what was typed stays in the form if it fails.
             viewModelScope.launch {
-                val access = org.imdtv.iptvtv.data.source.DispatcharrApi(trimmed, key, c.http, c.json).check()
+                val access = org.imdtv.iptvtv.data.source.DispatcharrApi(trimmed, key, c.iptvHttp, c.json).check()
                 if (access == org.imdtv.iptvtv.data.source.DispatcharrAccess.OK) save(type, url, username, key, epgUrls, userAgent, editing, name, contentOff, keyChecked = true)
                 else form.value = FormState(keyAnyway = true, error = str(when (access) {
                     org.imdtv.iptvtv.data.source.DispatcharrAccess.KEY_REFUSED -> R.string.dis_key_refused
@@ -388,7 +388,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 c.providerRepository.setActive(id)
                 hasProvider = true
                 EpgRefreshWorker.runNow(getApplication())
-                show { it.copy(busy = false, load = null, result = r, countries = countries, providerId = id, notice = missing) }
+                // Loaded through a certificate Android refused (LenientTls): said once, here, so the user knows what they accepted.
+                val cert = runCatching { java.net.URI(entity.url).host }.getOrNull()?.takeIf { it in org.imdtv.iptvtv.data.net.LenientTls.untrusted }
+                    ?.let { str(R.string.set_b_untrusted_cert) }
+                show { it.copy(busy = false, load = null, result = r, countries = countries, providerId = id, notice = listOfNotNull(cert, missing).joinToString("\n\n").ifEmpty { null }) }
                 if (countries.size < 2) chooseCountries(null)
             } catch (e: Exception) {
                 // Cancelled or failed: don't leave a half-added provider behind; the user will retry with corrected details.

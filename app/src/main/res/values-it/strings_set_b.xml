@@ -157,7 +157,9 @@
     <string name="set_b_ok">OK</string>
     <string name="set_b_remove_q">Rimuovere %1$s?</string>
     <string name="set_b_backup_now">Esegui backup ora</string>
-    <string name="set_b_backup_now_expl">Salva playlist, categorie, preferiti e impostazioni in un file: i login non vengono mai salvati</string>
+    <string name="set_b_backup_now_expl">Salva playlist, categorie, preferiti e impostazioni in un file: i login solo se spunti la casella</string>
+    <string name="set_b_backup_logins">Includere i dati di accesso delle playlist?</string>
+    <string name="set_b_backup_logins_expl">⚠ I backup salvano anche nomi utente e password delle tue playlist, non cifrati. Chiunque ottenga il file può usare il tuo abbonamento: tienilo privato e non condividerlo né caricarlo online.</string>
     <string name="set_b_backup_folder">Cartella dei backup</string>
     <string name="set_b_backup_folder_expl">Dove vengono salvati i backup; OK per scegliere</string>
     <string name="set_b_downloads">Download</string>
@@ -421,6 +423,7 @@
     <string name="set_b_media_servers_expl">Plex, Jellyfin, Emby, Stremio e cartelle di rete</string>
     <string name="set_b_playlists_expl">Aggiungi, aggiorna e gestisci le tue playlist</string>
     <string name="set_a_update_servers_every">Aggiorna i server multimediali ogni</string>
+    <string name="set_a_update_servers_on_start_expl">Sincronizza i server multimediali a ogni apertura dell\'app, per nuovi titoli e stato di visione</string>
     <string name="set_a_update_servers_every_expl">Ogni quanto ciascun server multimediale riscarica film e serie in background</string>
     <string name="set_a_use_server">Usa questo server multimediale</string>
     <string name="set_a_use_server_on">L\'app mostra questo server multimediale</string>
@@ -492,6 +495,7 @@
     <string name="set_b_content_load">Carica</string>
     <string name="set_b_st_portal_says_ids">Portale: %1$s\nPotrebbero servire anche il numero di serie e l\'ID dispositivo. Copiali dall\'app o dal box in cui il portale funziona.</string>
     <string name="set_b_partly_loaded">I canali ci sono, ma non tutto è stato caricato: %1$s. Si riproverà al prossimo aggiornamento. Se continua a non riuscire, disattiva Film o Serie nella pagina della playlist nelle Impostazioni.</string>
+    <string name="set_b_untrusted_cert">⚠ Il certificato di questo provider è autofirmato o la sua catena è incompleta. Sulla rete di casa è sicuro, ma su una rete sconosciuta o pubblica qualcuno potrebbe passare all\'app un certificato falso e vedere le tue credenziali.</string>
     <string name="set_b_reminder_switch">Cambia canale ai promemoria</string>
     <string name="set_b_reminder_switch_expl">Quando inizia un programma con promemoria e non hai risposto, il suo canale si apre da solo. Solo con l\'app aperta</string>
     <string name="set_h_vod_layout">Schede e layout</string>
@@ -505,4 +509,16 @@
     <string name="set_b_auto_library_all">Tutte le playlist</string>
     <string name="set_b_auto_library_all_expl">I generi raccolgono titoli da tutte le playlist in uso</string>
     <string name="set_b_needs_tmdb_key">Serve una chiave TMDB: Impostazioni › Film e serie › Valutazioni TMDB</string>
+    <string name="set_h_remote_buttons">Tasti del telecomando</string>
+    <string name="set_b_btn_last_channel">Ultimo canale</string>
+    <string name="set_b_btn_record">Registra</string>
+    <string name="set_b_btn_expl">Cosa fa questo tasto in tutta l\'app</string>
+    <string name="set_b_btn_remove">Rimuovi</string>
+    <string name="set_b_btn_add">Aggiungi un tasto</string>
+    <string name="set_b_btn_add_expl">Dai a un tasto (Guida, Info, colorato, Registra…) un\'azione tutta sua</string>
+    <string name="set_b_btn_press">Premi ora il tasto sul telecomando… (Indietro per annullare)</string>
+    <string name="set_b_number_buttons">I numeri cambiano canale</string>
+    <string name="set_b_number_buttons_expl">Digita un numero di canale, es. 101, nella guida o a schermo intero. Disattivato: ai numeri si possono dare azioni qui sotto</string>
+    <string name="set_b_vod_tidy">Rimuovi prefissi dai titoli</string>
+    <string name="set_b_vod_tidy_expl">Nasconde etichette come “TOP -”, “NF -” o “UK:” all’inizio dei titoli di film e serie</string>
 </resources>

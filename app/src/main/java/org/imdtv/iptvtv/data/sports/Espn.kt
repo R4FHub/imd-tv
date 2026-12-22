@@ -109,6 +109,8 @@ val LEAGUES = listOf(
     League(Sport.RUGBY, "180659", "Six Nations", Region.INTERNATIONAL, cup = true, table = true), League(Sport.RUGBY, "244293", "The Rugby Championship", Region.INTERNATIONAL, cup = true, table = true),
     League(Sport.RUGBY, "164205", "Rugby World Cup", Region.INTERNATIONAL, cup = true, table = true),
     League(Sport.RUGBY_LEAGUE, "3", "NRL"), League(Sport.AUSSIE_RULES, "afl", "AFL"),
+    // Not on ESPN (only the NRL there): TheSportsDB, whose free key gives three games a day, which a Super League day rarely passes (user, 22 Dec).
+    sdb(Sport.RUGBY_LEAGUE, "4415", "Super League", "super league", "rugby league"),
     League(Sport.F1, "f1", "Formula 1", table = true),
     // #68: US college sports (followed only: dozens of games a day), golf tours (a leaderboard, like F1) and UFC (a card of fights).
     // #87: the whole of Division I (FBS + FCS, 104 games on 31 Oct 2026); ESPN's default day is FBS only (47).

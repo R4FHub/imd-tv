@@ -105,7 +105,7 @@ class PlayerManager(private val context: Context) {
                 context: Context, extensionRendererMode: Int, mediaCodecSelector: MediaCodecSelector,
                 enableDecoderFallback: Boolean, eventHandler: Handler, eventListener: VideoRendererEventListener,
                 allowedVideoJoiningTimeMs: Long, out: ArrayList<Renderer>,
-            ) { out += StreamAspectVideoRenderer(context, codecAdapterFactory, mediaCodecSelector, allowedVideoJoiningTimeMs,
+            ) { out += StreamAspectVideoRenderer(context, codecAdapterFactory, skipping(mediaCodecSelector), allowedVideoJoiningTimeMs,
                 enableDecoderFallback, eventHandler, eventListener) }
             // One delay per stream (taken at flush, i.e. start or seek): changed mid-stream, the renderer won't let the clock go back.
             override fun buildAudioSink(context: Context, enableFloatOutput: Boolean, enableAudioTrackPlaybackParams: Boolean) =
@@ -333,6 +333,16 @@ class PlayerManager(private val context: Context) {
     init { player.addAnalyticsListener(diagnostics) }
     private var audioDecoderName: String? = null
     private var videoDecoderName: String? = null
+    /**
+     * Matan (SEI600GO, Amlogic, 19–22 Dec): c2.amlogic.avc.decoder took a 1080p25 channel's first pictures and never gave one back,
+     * so it loaded for ever with no error. A decoder that did that on [skipUrl] is passed over there, for the next one (software).
+     * shortcut: per channel and per run of the app, so each such channel waits for the start limit once; remember it per box if that's too slow.
+     */
+    @Volatile private var skipVideo: Set<String> = emptySet()
+    @Volatile private var skipUrl: String? = null
+    private fun skipping(real: MediaCodecSelector) = MediaCodecSelector { mime, secure, tunneling ->
+        real.getDecoderInfos(mime, secure, tunneling).let { all -> if (url != skipUrl) all else all.filter { it.name !in skipVideo }.ifEmpty { all } }
+    }
 
     /** #139 Stats for geeks (the live player's menu): shown over full screen until the app closes or it's turned off. */
     val showStats = MutableStateFlow(false)
@@ -502,6 +512,10 @@ class PlayerManager(private val context: Context) {
                     "${player.currentLiveOffset} ms behind live, loading ${player.isLoading}, sound in ${player.audioDecoderCounters?.queuedInputBufferCount} out ${player.audioDecoderCounters?.renderedOutputBufferCount}, " +
                     "pictures in ${player.videoDecoderCounters?.queuedInputBufferCount} out ${player.videoDecoderCounters?.renderedOutputBufferCount}, not ready: " +
                     (0 until player.rendererCount).map(player::getRenderer).filter { it.state != Renderer.STATE_DISABLED && runCatching { !it.isReady }.getOrDefault(true) }.joinToString { it.name })
+                val counters = player.videoDecoderCounters
+                if (startedAt > 0 && counters != null && counters.queuedInputBufferCount >= 8 && counters.renderedOutputBufferCount == 0 && counters.skippedOutputBufferCount == 0)
+                    videoDecoderName?.let { d -> if (skipUrl != url) skipVideo = emptySet(); skipUrl = url; skipVideo = skipVideo + d; Log.w(TAG, "video decoder $d gave no picture: trying the next one")
+                        player.stop() } // releases the decoder: a reload with the same format would keep it
                 markStale()
                 if (startedAt > 0) quickHost = null // not so quick after all, until it starts a channel quickly again
                 stall.reset() // the reconnect gets the start limit, or a slow provider would be reloaded in a loop
@@ -1043,7 +1057,9 @@ private class StreamAspectVideoRenderer(
         else super.canReuseCodec(codecInfo, oldFormat, newFormat)
     // Amlogic (#169): each new surface (preview <-> full screen) left the decoder a few picture buffers short, until the
     // picture stopped with the sound still playing. A new surface gets a fresh decoder there instead.
-    override fun codecNeedsSetOutputSurfaceWorkaround(name: String) = name.contains("amlogic", ignoreCase = true) || super.codecNeedsSetOutputSurfaceWorkaround(name)
+    // Only Codec2 (#169 was c2.amlogic on Android 14): Android 9 Fire TV's OMX.amlogic got a fresh decoder on every move to full screen
+    // and its picture stood still for up to 4 s until the next key frame (22 Dec). shortcut: if an OMX box loses pictures, add it back for those.
+    override fun codecNeedsSetOutputSurfaceWorkaround(name: String) = name.startsWith("c2.amlogic", ignoreCase = true) || super.codecNeedsSetOutputSurfaceWorkaround(name)
     private fun decoderSarIsSquare(m: android.media.MediaFormat) =
         m.containsKey(SAR_W) && m.containsKey(SAR_H) && m.getInteger(SAR_W) == m.getInteger(SAR_H)
     private companion object { const val SAR_W = "sar-width"; const val SAR_H = "sar-height" }

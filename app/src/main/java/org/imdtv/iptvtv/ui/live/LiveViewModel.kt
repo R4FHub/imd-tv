@@ -457,6 +457,9 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
     /** [dir] 1 = one further back (Right/Down), -1 = towards the newest again (Left/Up). */
     fun toPreviousChannel(dir: Int) { history.step(dir)?.let(::switchTo) }
 
+    /** A remote button set to Last channel: flips between the two channels watched last. */
+    fun lastChannel() { history.flip()?.let(::switchTo) }
+
     private var previewJob: kotlinx.coroutines.Job? = null
 
     /** Parental controls: whether [ch] showing [on] needs the PIN (its category is locked, or [on] is rated at the limit or above). */
@@ -513,7 +516,7 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
             val p = if (ch.providerId == c.providerRepository.activeProviderId.first()) provider.first { it?.id == ch.providerId }!!
                 else c.db.providerDao().get(ch.providerId) ?: return@launch
             // Merged channels play their best source (Settings › Channels › Merge by); others play themselves at once.
-            val src = source ?: if (ch.mergeHead) org.imdtv.iptvtv.data.repo.ChannelMerge.pick(c.db, c.http, ch,
+            val src = source ?: if (ch.mergeHead) org.imdtv.iptvtv.data.repo.ChannelMerge.pick(c.db, c.iptvHttp, ch,
                 settings.value.mergeBy, p.userAgent, p.login()) else ch
             if (previewed.value?.id == ch.id) { previewedUrl.value = src.streamUrl; playingSource = src.id; player.play(src.streamUrl, p.userAgent, p.login(), drm = src.drm(), channelAudioDelayMs = channelAudioDelay(ch)) }
             saveLast(ch, key)
@@ -534,7 +537,7 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
         val on = if (c.settings.settings.first().parentalOn) onNow(ch) else null
         if (!c.parental.allow(lockedNow(ch, on), "c${ch.id}", on?.stop ?: (System.currentTimeMillis() + 3_600_000L), ask = true)) return false
         val p = c.db.providerDao().get(ch.providerId) ?: return false
-        val src = if (ch.mergeHead) org.imdtv.iptvtv.data.repo.ChannelMerge.pick(c.db, c.http, ch, settings.value.mergeBy, p.userAgent, p.login()) else ch
+        val src = if (ch.mergeHead) org.imdtv.iptvtv.data.repo.ChannelMerge.pick(c.db, c.iptvHttp, ch, settings.value.mergeBy, p.userAgent, p.login()) else ch
         pm.play(src.streamUrl, p.userAgent, p.login(), drm = src.drm(), channelAudioDelayMs = channelAudioDelay(ch))
         return true
     }
@@ -652,7 +655,7 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
     fun numberKey(e: KeyEvent, fullScreen: Boolean): Boolean {
         val down = e.type == KeyEventType.KeyDown
         val ok = e.key == Key.DirectionCenter || e.key == Key.Enter || e.key == Key.NumPadEnter
-        val d = digitOf(e.key)
+        val d = digitOf(e.key)?.takeIf { settings.value.numberButtonsForChannels }
         if (d == null) {
             if (!ok) return false
             if (!down && swallowOkUp) { swallowOkUp = false; return true }

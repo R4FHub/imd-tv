@@ -343,6 +343,9 @@ fun MediaServerRows(vm: SettingsViewModel, first: Modifier, openers: Map<Provide
         s.serverUpdateHours, { androidx.compose.ui.res.pluralStringResource(R.plurals.set_a_hours, it, it) }, default = org.imdtv.iptvtv.data.settings.AppSettings().serverUpdateHours) { h ->
         vm.update { it.copy(serverUpdateHours = h) }
     }
+    SwitchRow(stringResource(R.string.set_a_update_on_start), stringResource(R.string.set_a_update_servers_on_start_expl), s.serverUpdateOnStart) { on ->
+        vm.update { it.copy(serverUpdateOnStart = on) }
+    }
 }
 
 /** Settings › Media servers › Plex or Jellyfin: Add … server, then the servers added (hidden while adding one). Back closes it. */

@@ -60,6 +60,7 @@ fun glassBackdrop(density: Density, size: Size, gradient: List<Color> = listOf(C
         drawCircle(blob(0xFFFFB347), radius = h * .22f, center = Offset(w * .12f, h * .82f))
         drawCircle(blob(0xFF3D8BFF), radius = h * .28f, center = Offset(w * .55f, h * .95f))
         drawOval(blob(0xFF7FF0E0), topLeft = Offset(w * .3f, h * .05f), size = Size(w * .22f, h * .18f))
+        if (!dark) drawRect(Color.Black.copy(alpha = .12f)) // a touch dimmer (user, 22 Dec: too bright)
     }
     // Frosted blur, done once: shrink to 1/8, box-blur that small copy three times (≈ gaussian), scale back up.
     val small = bitmap(density, Size(w / 8, h / 8)) {

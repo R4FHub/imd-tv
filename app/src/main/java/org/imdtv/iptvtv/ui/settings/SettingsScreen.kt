@@ -198,7 +198,11 @@ fun SettingsScreen(vm: SettingsViewModel, onAddPlaylist: () -> Unit, onEditPlayl
     LaunchedEffect(Unit) { withFrameNanos { }; runCatching { if (initialGroup != SettingsGroup.PLAYLISTS || editedPlaylist != null) rowsFocus.requestFocus() else groupFocus.requestFocus() } }
     BackHandler(enabled = inRows) { runCatching { groupFocus.requestFocus() } }
 
-    Box(Modifier.fillMaxSize().themeBackground(LocalTheme.current.colors.vodBg)) {
+    // A colour picked for Celestial Glass or TV Friend shows here too (users, 22 Dec: Settings kept the default blue); the default keeps its own look.
+    val picked = LocalTheme.current.id in setOf(org.imdtv.iptvtv.data.settings.ThemeId.CELESTIAL_GLASS, org.imdtv.iptvtv.data.settings.ThemeId.TV_FRIEND) &&
+        vm.settings.collectAsState().value.themeColour != org.imdtv.iptvtv.data.settings.ThemeColour.DEFAULT
+    Box(Modifier.fillMaxSize().then(if (picked) Modifier.background(androidx.compose.ui.graphics.Brush.linearGradient(LocalTheme.current.colors.bg))
+        else Modifier.themeBackground(LocalTheme.current.colors.vodBg))) {
         // Header (#112): Settings | the open group | logo. The columns start below it, so the logo never covers a row.
         Column(Modifier.fillMaxSize().padding(start = 48.dp, end = 48.dp, top = 24.dp, bottom = 48.dp)) {
         val glassy = LocalGlassBackdrop.current != null // titles line up with the text inside the glass panels
@@ -320,6 +324,7 @@ fun SettingsScreen(vm: SettingsViewModel, onAddPlaylist: () -> Unit, onEditPlayl
                         ChoiceRow(stringResource(R.string.set_b_vod_sort), stringResource(R.string.set_b_vod_sort_expl), org.imdtv.iptvtv.data.settings.VodSort.entries, s.vodSort,
                             { stringResource(it.labelRes) }, default = AppSettings().vodSort) { v -> vm.update { it.copy(vodSort = v) } }
                         SwitchRow(stringResource(R.string.set_b_vod_all_one), stringResource(R.string.set_b_vod_all_one_expl), s.vodAllOneList) { on -> vm.update { it.copy(vodAllOneList = on) } }
+                        SwitchRow(stringResource(R.string.set_b_vod_tidy), stringResource(R.string.set_b_vod_tidy_expl), s.vodTidyTitles) { on -> vm.update { it.copy(vodTidyTitles = on) } }
                         SettingsHeading(R.string.set_h_vod_categories)
                         SwitchRow(stringResource(R.string.set_b_vod_recent), stringResource(R.string.set_b_vod_recent_expl), s.vodRecentlyAdded) { on -> vm.update { it.copy(vodRecentlyAdded = on) } }
                         // Trending and the automatic library come from TMDB: without a key they say where to add one.
@@ -379,6 +384,7 @@ fun SettingsScreen(vm: SettingsViewModel, onAddPlaylist: () -> Unit, onEditPlayl
                             if (!s.railHoldJump) 0 else if (s.railHoldSides) 2 else 1,
                             { stringResource(when (it) { 2 -> R.string.set_a_rail_hold_sides; 1 -> R.string.set_a_rail_hold_updown; else -> R.string.set_b_off }) }, default = 1,
                         ) { v -> vm.update { it.copy(railHoldJump = v != 0, railHoldSides = v == 2) } }
+                        RemoteButtonRows(vm)
                         SettingsHeading(R.string.set_h_app)
                         SwitchRow(stringResource(R.string.set_b_confirm_exit), stringResource(R.string.set_b_confirm_exit_expl), s.confirmExit) { on ->
                             vm.update { it.copy(confirmExit = on) }

@@ -157,7 +157,9 @@
     <string name="set_b_ok">OK</string>
     <string name="set_b_remove_q">%1$s verwijderen?</string>
     <string name="set_b_backup_now">Nu een back-up maken</string>
-    <string name="set_b_backup_now_expl">Sla playlists, categorieën, favorieten en instellingen op in een bestand — logins worden nooit opgeslagen</string>
+    <string name="set_b_backup_now_expl">Sla playlists, categorieën, favorieten en instellingen op in een bestand — logins alleen als je het vakje aanvinkt</string>
+    <string name="set_b_backup_logins">Inloggegevens van playlists meenemen?</string>
+    <string name="set_b_backup_logins_expl">⚠ Back-ups bewaren dan ook de gebruikersnamen en wachtwoorden van je playlists, onversleuteld. Wie het bestand krijgt, kan je abonnement gebruiken: houd het privé en deel of upload het niet.</string>
     <string name="set_b_backup_folder">Back-upmap</string>
     <string name="set_b_backup_folder_expl">Waar back-ups worden opgeslagen; OK om te kiezen</string>
     <string name="set_b_downloads">Downloads</string>
@@ -421,6 +423,7 @@
     <string name="set_b_media_servers_expl">Plex, Jellyfin, Emby, Stremio en netwerkmappen</string>
     <string name="set_b_playlists_expl">Voeg je afspeellijsten toe, werk ze bij en beheer ze</string>
     <string name="set_a_update_servers_every">Mediaservers bijwerken elke</string>
+    <string name="set_a_update_servers_on_start_expl">Mediaservers synchroniseren elke keer dat de app opent, voor nieuwe titels en bekeken-status</string>
     <string name="set_a_update_servers_every_expl">Hoe vaak elke mediaserver zijn films en series op de achtergrond opnieuw downloadt</string>
     <string name="set_a_use_server">Deze mediaserver gebruiken</string>
     <string name="set_a_use_server_on">De app toont deze mediaserver</string>
@@ -492,6 +495,7 @@
     <string name="set_b_content_load">Laden</string>
     <string name="set_b_st_portal_says_ids">Portal: %1$s\nMogelijk zijn ook het serienummer en apparaat-ID nodig. Neem ze over uit de app of box waar de portal werkt.</string>
     <string name="set_b_partly_loaded">De zenders zijn geladen, maar niet alles: %1$s. Bij de volgende update wordt het opnieuw geprobeerd. Blijft het mislukken, zet dan Films of Series uit op de pagina van de playlist in Instellingen.</string>
+    <string name="set_b_untrusted_cert">⚠ Het certificaat van deze provider is zelfondertekend of mist een deel van de keten. Op je thuisnetwerk is dat veilig, maar op een onbekend of openbaar netwerk kan iemand de app een vals certificaat geven en je inloggegevens zien.</string>
     <string name="set_b_reminder_switch">Bij herinnering van zender wisselen</string>
     <string name="set_b_reminder_switch_expl">Begint een programma met herinnering en heb je niet geantwoord, dan opent de zender vanzelf. Alleen als de app open is</string>
     <string name="set_h_vod_layout">Tabbladen &amp; indeling</string>
@@ -505,4 +509,16 @@
     <string name="set_b_auto_library_all">Alle playlists</string>
     <string name="set_b_auto_library_all_expl">De genres verzamelen titels uit elke gebruikte playlist</string>
     <string name="set_b_needs_tmdb_key">Heeft een TMDB-sleutel nodig: Instellingen › Films &amp; series › TMDB-scores</string>
+    <string name="set_h_remote_buttons">Afstandsbedieningsknoppen</string>
+    <string name="set_b_btn_last_channel">Vorige zender</string>
+    <string name="set_b_btn_record">Opnemen</string>
+    <string name="set_b_btn_expl">Wat deze knop overal in de app doet</string>
+    <string name="set_b_btn_remove">Verwijderen</string>
+    <string name="set_b_btn_add">Knop toevoegen</string>
+    <string name="set_b_btn_add_expl">Geef een knop (Gids, Info, kleurknop, Opnemen…) een eigen actie</string>
+    <string name="set_b_btn_press">Druk nu op de knop van je afstandsbediening… (Terug om te annuleren)</string>
+    <string name="set_b_number_buttons">Cijfertoetsen wisselen van zender</string>
+    <string name="set_b_number_buttons_expl">Typ een zendernummer, bijv. 101, in de gids of op volledig scherm. Uit: cijfertoetsen kunnen hieronder acties krijgen</string>
+    <string name="set_b_vod_tidy">Titelvoorvoegsels verwijderen</string>
+    <string name="set_b_vod_tidy_expl">Verbergt labels zoals “TOP -”, “NF -” of “UK:” aan het begin van film- en serietitels</string>
 </resources>

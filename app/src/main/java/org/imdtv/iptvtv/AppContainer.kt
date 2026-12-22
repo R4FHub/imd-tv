@@ -43,6 +43,11 @@ class AppContainer(context: Context) {
             .readTimeout(60, TimeUnit.SECONDS)
             .build()
     }
+    /** Playlists, guides, recordings and the stream probe: accepts a panel's self-signed certificate ([org.imdtv.iptvtv.data.net.LenientTls]). */
+    val iptvHttp: OkHttpClient by lazy {
+        http.newBuilder().sslSocketFactory(org.imdtv.iptvtv.data.net.LenientTls.socketFactory, org.imdtv.iptvtv.data.net.LenientTls.trustManager)
+            .hostnameVerifier(org.imdtv.iptvtv.data.net.LenientTls.hostnames).build()
+    }
     val json: Json = xtreamJson()
     val onlineSubtitles by lazy { org.imdtv.iptvtv.data.source.OnlineSubtitles(http, appContext.cacheDir) }
     val tmdbClient by lazy { org.imdtv.iptvtv.data.addons.TmdbClient(http) }
@@ -60,10 +65,10 @@ class AppContainer(context: Context) {
     /** A fresh source per call: M3U caches its parse per instance, i.e. per sync. */
     fun sourceFor(p: ProviderEntity): PlaylistSource = when (p.type) {
         ProviderType.XTREAM -> XtreamSource(
-            p.url, p.username.orEmpty(), p.password.orEmpty(), p.streamFormat, http, json, p.userAgent,
+            p.url, p.username.orEmpty(), p.password.orEmpty(), p.streamFormat, iptvHttp, json, p.userAgent,
         )
-        ProviderType.M3U -> M3uSource(p.url, p.epgOverrideUrls, http, p.userAgent)
-        ProviderType.DISPATCHARR -> org.imdtv.iptvtv.data.source.DispatcharrSource(p.url, http, p.userAgent)
+        ProviderType.M3U -> M3uSource(p.url, p.epgOverrideUrls, iptvHttp, p.userAgent)
+        ProviderType.DISPATCHARR -> org.imdtv.iptvtv.data.source.DispatcharrSource(p.url, iptvHttp, p.userAgent)
         ProviderType.STALKER -> org.imdtv.iptvtv.data.source.StalkerSource(p.id, stalkerLinks.client(p), moviesOff = !p.loads(org.imdtv.iptvtv.data.model.Kind.MOVIE))
         ProviderType.PLEX -> org.imdtv.iptvtv.data.source.PlexSource(p.url, p.password.orEmpty(), plexClientId,
             p.skipLibraries.split(',').filter { it.isNotEmpty() }.toSet(), http, json)
@@ -88,7 +93,7 @@ class AppContainer(context: Context) {
     val embyAuth by lazy { org.imdtv.iptvtv.data.source.JellyfinAuth(http, json, jellyfinHeader, emby = true) }
 
     /** Portal sessions per playlist, shared by sync, playback and recording. */
-    val stalkerLinks by lazy { org.imdtv.iptvtv.data.source.StalkerLinks(http) { db.providerDao().get(it) } }
+    val stalkerLinks by lazy { org.imdtv.iptvtv.data.source.StalkerLinks(iptvHttp) { db.providerDao().get(it) } }
 
     val catalogueSync: CatalogueSync by lazy {
         CatalogueSync(db, keepLanguage = { if (settings.settings.first().matchTvLanguage) tvLanguage() else null },
@@ -120,7 +125,7 @@ class AppContainer(context: Context) {
     // After [settings]: started any earlier, it could run before that field is set (a crash at app start).
     init { background.launch { settings.settings.collect { org.imdtv.iptvtv.data.epg.guideWorkHigh = it.updateSpeed == org.imdtv.iptvtv.data.settings.UpdateSpeed.HIGH } } }
     val parental by lazy { org.imdtv.iptvtv.data.parental.ParentalGate(settings) }
-    val epgImporter: EpgImporter by lazy { EpgImporter(db, http, XmltvParser(), wanted = { epgMatcher.wanted(it) }) }
+    val epgImporter: EpgImporter by lazy { EpgImporter(db, iptvHttp, XmltvParser(), wanted = { epgMatcher.wanted(it) }) }
     val epgMatcher: EpgMatcher by lazy { EpgMatcher(db, settings = { settings.settings.first() }, ownUrls = { providerRepository.playlistGuideUrls(it) }) }
     val epgShare: EpgShareSources by lazy {
         // The TV language's countries (user, 2026-11-11): English → UK, US, CA, AU, IE, NZ (~22 MB), not every shown country (~32 MB).
@@ -215,7 +220,7 @@ class AppContainer(context: Context) {
             stopPlayer = { main.post { if (player.isInitialized()) playerManager.stop() } },
             watching = ::isWatching, scope = background,
             server = org.imdtv.iptvtv.recording.ServerRecorder(db, { p ->
-                p.password?.takeIf { it.isNotBlank() }?.let { org.imdtv.iptvtv.data.source.DispatcharrApi(p.url, it, http, json) } }, appContext::getString),
+                p.password?.takeIf { it.isNotBlank() }?.let { org.imdtv.iptvtv.data.source.DispatcharrApi(p.url, it, iptvHttp, json) } }, appContext::getString),
         )
     }
 

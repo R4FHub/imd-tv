@@ -74,8 +74,18 @@ data class VodDetail(
     val durationSecs: Int?, val episodes: List<Episode> = emptyList(), val height: Int? = null,
 )
 
-fun MovieEntity.item() = VodItem(id, Kind.MOVIE, remoteId, name, poster, year, rating, categoryId, streamUrl, providerId)
-fun SeriesEntity.item() = VodItem(id, Kind.SERIES, remoteId, name, poster, year, rating, categoryId, null, providerId)
+fun MovieEntity.item() = VodItem(id, Kind.MOVIE, remoteId, VodTitles.shown(name), poster, year, rating, categoryId, streamUrl, providerId)
+fun SeriesEntity.item() = VodItem(id, Kind.SERIES, remoteId, VodTitles.shown(name), poster, year, rating, categoryId, null, providerId)
+
+/** Settings › Movies & Series › Remove Title Prefixes; set by SettingsRepository.settings as it emits. */
+object VodTitles {
+    @Volatile var tidy = false
+    // "TOP - ", "NF | ", "[EN] ", "|UK| ", and two-letter "UK: " only: a longer word before a colon is often the title ("TRON: Legacy", "CSI: Miami").
+    private val TAG = Regex("^(?:[\\[(|]?[A-Z0-9+]{2,5}[\\])|]?\\s*[-|]\\s+|[A-Z]{2}:\\s*|[\\[(|][A-Z0-9+]{2,5}[\\])|]\\s*)")
+    fun shown(name: String) = if (tidy) strip(name) else name
+    /** At most two tags ("TOP - NF - Film"); the name as it was if nothing would be left. */
+    fun strip(name: String) = name.replaceFirst(TAG, "").replaceFirst(TAG, "").ifBlank { name }
+}
 
 /** In-category matches: null for a blank query (normal view), else [search] of the scope (kind, category or null = all) after a 300 ms pause. */
 @OptIn(kotlinx.coroutines.FlowPreview::class, ExperimentalCoroutinesApi::class)

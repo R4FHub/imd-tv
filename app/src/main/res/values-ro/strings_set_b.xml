@@ -157,7 +157,9 @@
     <string name="set_b_ok">OK</string>
     <string name="set_b_remove_q">Elimini %1$s?</string>
     <string name="set_b_backup_now">Fă backup acum</string>
-    <string name="set_b_backup_now_expl">Salvează într-un fișier playlisturile, categoriile, favoritele și setările — datele de autentificare nu se salvează niciodată</string>
+    <string name="set_b_backup_now_expl">Salvează într-un fișier playlisturile, categoriile, favoritele și setările — datele de autentificare doar dacă bifezi caseta</string>
+    <string name="set_b_backup_logins">Includeți datele de autentificare ale playlisturilor?</string>
+    <string name="set_b_backup_logins_expl">⚠ Copiile salvează și numele de utilizator și parolele playlisturilor, necriptate. Oricine obține fișierul îți poate folosi abonamentul: păstrează-l privat și nu-l distribui sau încărca.</string>
     <string name="set_b_backup_folder">Folder de backup</string>
     <string name="set_b_backup_folder_expl">Unde se salvează copiile; OK pentru a alege</string>
     <string name="set_b_downloads">Descărcări</string>
@@ -421,6 +423,7 @@
     <string name="set_b_media_servers_expl">Plex, Jellyfin, Emby, Stremio și foldere de rețea</string>
     <string name="set_b_playlists_expl">Adaugă, actualizează și gestionează playlisturile</string>
     <string name="set_a_update_servers_every">Actualizează serverele media la fiecare</string>
+    <string name="set_a_update_servers_on_start_expl">Sincronizează serverele media de fiecare dată când se deschide aplicația, pentru titluri noi și starea vizionării</string>
     <string name="set_a_update_servers_every_expl">Cât de des fiecare server media își descarcă din nou filmele și serialele în fundal</string>
     <string name="set_a_use_server">Folosește acest server media</string>
     <string name="set_a_use_server_on">Aplicația afișează acest server media</string>
@@ -492,6 +495,7 @@
     <string name="set_b_content_load">Încarcă</string>
     <string name="set_b_st_portal_says_ids">Portal: %1$s\nPoate fi nevoie și de numărul de serie și ID-ul dispozitivului. Copiază-le din aplicația sau boxul unde portalul funcționează.</string>
     <string name="set_b_partly_loaded">Canalele sunt încărcate, dar nu totul: %1$s. Se reîncearcă la următoarea actualizare. Dacă tot eșuează, dezactivează Filme sau Seriale pe pagina listei din Setări.</string>
+    <string name="set_b_untrusted_cert">⚠ Certificatul acestui furnizor este autosemnat sau îi lipsește o parte din lanț. Este sigur în rețeaua de acasă, dar într-o rețea necunoscută sau publică cineva ar putea da aplicației un certificat fals și ar putea vedea datele tale de conectare.</string>
     <string name="set_b_reminder_switch">Schimbă canalul la mementouri</string>
     <string name="set_b_reminder_switch_expl">Când începe un program cu memento și nu ai răspuns, canalul se deschide singur. Doar cu aplicația deschisă</string>
     <string name="set_h_vod_layout">File și aranjare</string>
@@ -505,4 +509,16 @@
     <string name="set_b_auto_library_all">Toate listele</string>
     <string name="set_b_auto_library_all_expl">Genurile adună titluri din toate listele folosite</string>
     <string name="set_b_needs_tmdb_key">Necesită o cheie TMDB: Setări › Filme și seriale › Note TMDB</string>
+    <string name="set_h_remote_buttons">Butoanele telecomenzii</string>
+    <string name="set_b_btn_last_channel">Ultimul canal</string>
+    <string name="set_b_btn_record">Înregistrează</string>
+    <string name="set_b_btn_expl">Ce face acest buton în toată aplicația</string>
+    <string name="set_b_btn_remove">Elimină</string>
+    <string name="set_b_btn_add">Adaugă un buton</string>
+    <string name="set_b_btn_add_expl">Dă unui buton (Ghid, Info, colorat, Înregistrare…) o acțiune proprie</string>
+    <string name="set_b_btn_press">Apasă acum butonul de pe telecomandă… (Înapoi pentru anulare)</string>
+    <string name="set_b_number_buttons">Butoanele numerice schimbă canalul</string>
+    <string name="set_b_number_buttons_expl">Tastează un număr de canal, ex. 101, în ghid sau pe tot ecranul. Oprit: butoanelor numerice li se pot da acțiuni mai jos</string>
+    <string name="set_b_vod_tidy">Elimină prefixele din titluri</string>
+    <string name="set_b_vod_tidy_expl">Ascunde etichete precum „TOP -”, „NF -” sau „UK:” de la începutul titlurilor de filme și seriale</string>
 </resources>
