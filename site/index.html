@@ -22,7 +22,7 @@
 <div class="blob b1" aria-hidden="true"></div><div class="blob b2" aria-hidden="true"></div><div class="blob b3" aria-hidden="true"></div>
 
 <header class="top">
-  <a class="brand" href="#intro"><img src="img/logo.png" alt="IMD TV" width="64" height="54"></a>
+  <a class="brand" href="#intro"><img src="img/logo.svg" alt="IMD TV" width="132" height="36"></a>
   <nav aria-label="Main">
     <a href="#features">Features</a>
     <a href="#themes">Themes</a>
@@ -77,6 +77,8 @@
           <ul role="list">
             <li>Preview channels as you scroll, or with one press of OK</li>
             <li>Opens on the last channel you watched</li>
+            <li>Live channels start about 1.5 seconds sooner, and merged channels switch 2 to 4 seconds faster</li>
+            <li>Sleep timer, and audio and subtitle tracks on live channels that have them</li>
             <li>Dolby and DTS sound on any box with the built-in decoder, or passed straight to your TV</li>
           </ul>
         </div>
@@ -85,6 +87,18 @@
 
       <div class="feature flip">
         <div class="text">
+          <h3>A Home page to start from</h3>
+          <p>New in 1.3: Continue Watching, favourites, sport and recent channels on now, and Multi-Watch, under a top menu you can reorder, rename, hide or dim.</p>
+          <ul role="list">
+            <li>Choose which rows show and their order, including Starting Soon and Tonight</li>
+            <li>In the glass themes and TV Friend, or turn it off and open on Live TV</li>
+          </ul>
+        </div>
+        <figure class="shot"><img src="img/settings/home-1.webp" width="1920" height="1080" loading="lazy" alt="Settings, Home: Starting Soon and Tonight, each shown on Home or not, and its row number"></figure>
+      </div>
+
+      <div class="feature">
+        <div class="text">
           <h3>A guide that fills itself in</h3>
           <p>Seven days of programmes, with free open-source guides for the channels your provider leaves blank. You can even choose EPG priority.</p>
           <ul role="list">
@@ -92,32 +106,34 @@
             <li>“Use guide from…” gives any channel another channel's guide</li>
             <li>Add your own guide sources and shift each one's times</li>
             <li>Updates by itself: on a timer, when the app opens, or when your playlist changes</li>
+            <li>Automatic Guide sorts every channel into sports, movies, news, kids and more</li>
           </ul>
         </div>
         <figure class="shot"><img src="img/settings/guide-1.webp" width="1920" height="1080" loading="lazy" alt="TV guide settings: Sources, with EPG sources and the three guide priorities"></figure>
       </div>
 
-      <div class="feature">
+      <div class="feature flip">
         <div class="text">
           <h3>Your channels, your way</h3>
           <p>Big playlists become manageable: keep what you watch, hide the rest.</p>
           <ul role="list">
             <li>Favourites, and categories of your own: copy channels in, place them above or below the provider's</li>
-            <li>Rename channels and your own categories</li>
+            <li>Rename channels, your own categories and the provider's categories</li>
             <li>Hide and reorder categories, or hide a whole language or country at once</li>
             <li>Manage channels: show, hide and reorder them, or tick many and hide or show them all at once</li>
-            <li>Clean up names: remove prefixes and suffixes such as “UK|”, strip symbols such as “ᴿᴬᵂ” and “◉” – you can even hide divider channels</li>
+            <li>Clean up names: remove prefixes and suffixes such as “UK|”, strip symbols such as “ᴿᴬᵂ” and “◉” – you can even hide divider channels, or show all-capital names in normal case</li>
             <li>Merge duplicates: the HD, 4K and RAW versions of a channel show as one, playing the best one – or merge any two channels yourself</li>
           </ul>
         </div>
-        <figure class="shot"><img src="img/settings/manage-categories.webp" width="1920" height="1080" loading="lazy" alt="Manage provider categories: each Live category with its channel count, a show or hide switch and hold OK to move"></figure>
+        <figure class="shot"><img src="img/settings/manage-categories.webp" width="1920" height="1080" loading="lazy" alt="Manage Provider Categories: Live, Movies and Series, each opening its own list of categories"></figure>
       </div>
 
-      <div class="feature flip">
+      <div class="feature">
         <div class="text">
           <h3>Movies and series</h3>
           <p>Posters, seasons and episodes, and resume where you left off – from your playlist, your Plex, Jellyfin, Emby and Stremio libraries, and your SMB / NAS shares.</p>
           <ul role="list">
+            <li>With your own free TMDB key: TMDB ratings, a Trending row, and an Automatic Library sorted into genres such as Horror, Action and Comedy</li>
             <li>Subtitles in your language, when the film or episode has them</li>
             <li>Continue watching that syncs both ways with Plex, Jellyfin, Emby and Stremio</li>
             <li>Network shares: folders become categories, S01E02-style files become series</li>
@@ -126,7 +142,7 @@
         <figure class="shot"><img src="img/continue-watching.webp" width="1920" height="1080" loading="lazy" alt="Movies screen: Continue watching with films from a Jellyfin server, the focused film's artwork behind"></figure>
       </div>
 
-      <div class="feature">
+      <div class="feature flip">
         <div class="text">
           <h3>Search everything</h3>
           <p>One search for channels, films, series and TV guide programmes, with results as you type. Programmes on now play in one press; later ones can be recorded.</p>
@@ -134,7 +150,7 @@
         <figure class="shot"><img src="img/search.webp" width="1920" height="1080" loading="lazy" alt="Search for news: TV guide results, programmes on now and later today, each with its channel"></figure>
       </div>
 
-      <div class="feature flip">
+      <div class="feature">
         <div class="text">
           <h3>Record live TV</h3>
           <p>Hold OK on a channel to record what's on now, or pick a later programme from its guide.</p>
@@ -142,13 +158,14 @@
             <li>Save to the box, a USB drive or a network share</li>
             <li>Starts a little early and ends a little late, because guide times drift</li>
             <li>Keeps the box awake while it records</li>
+            <li>Record a series, or anything matching a keyword</li>
             <li>Watch your recordings from the Recordings tab</li>
             <li>Or set a reminder: a popup two minutes before it starts, with Watch or Dismiss</li>
           </ul>
         </div>
         <figure class="shot"><img src="img/recordings.webp" width="1920" height="1080" loading="lazy" alt="Recordings tab: a Blaze programme recording now, two scheduled and one finished"></figure>
       </div>
-      <div class="feature">
+      <div class="feature flip">
         <div class="text">
           <h3>SportsHub</h3>
           <p>Live scores, fixtures and tables, and which of your channels is showing each game.</p>
@@ -167,18 +184,19 @@
       <div class="themes settings-shots">
         <figure class="shot rotate"><img src="img/settings/playlists-0.webp" width="1920" height="1080" loading="lazy" alt="Settings, Playlists & Servers: Playlists and Media Servers"><img src="img/settings/playlists-1.webp" width="1920" height="1080" loading="lazy" alt="Settings, Playlists: add or update playlists, and your playlists with Playlist 1 in use"><img src="img/settings/playlists-2.webp" width="1920" height="1080" loading="lazy" alt="Settings, a playlist's page: Use this playlist and switches for Live TV, Movies and Series"><figcaption>Playlists</figcaption></figure>
         <figure class="shot rotate"><img src="img/settings/media-servers.webp" width="1920" height="1080" loading="lazy" alt="Settings, Media Servers: Plex, Jellyfin, Emby, Stremio, SMB / NAS, and how often to update them"><img src="img/settings/plex-link.webp" width="1920" height="1080" loading="lazy" alt="Add Plex server: a code to enter at plex.tv/link, and a QR code"><img src="img/settings/jellyfin-add.webp" width="1920" height="1080" loading="lazy" alt="Add Jellyfin server: type the server address, for example http://192.168.1.10:8096"><img src="img/settings/jellyfin-quickconnect.webp" width="1920" height="1080" loading="lazy" alt="Add Jellyfin server: a Quick Connect code, or sign in with username and password"><img src="img/settings/jellyfin-libraries.webp" width="1920" height="1080" loading="lazy" alt="Jellyfin: choose the libraries to load from the server"><img src="img/settings/stremio-add.webp" width="1920" height="1080" loading="lazy" alt="Add Stremio account: a code to enter at link.stremio.com, and a QR code"><figcaption>Media servers</figcaption></figure>
-        <figure class="shot"><img src="img/settings/live-tv-1.webp" width="1920" height="1080" loading="lazy" alt="Settings, Live TV: Playing (autoplay while scrolling, OK opens full screen, catch-up, LIVE tag, last channel on start) and TV Guide"><figcaption>Live TV</figcaption></figure>
-        <figure class="shot rotate"><img src="img/settings/guide-1.webp" width="1920" height="1080" loading="lazy" alt="Settings, TV Guide (EPG): Sources, with EPG sources and the three guide priorities"><img src="img/settings/guide-2.webp" width="1920" height="1080" loading="lazy" alt="Settings, TV Guide (EPG): Missing Guides, borrow guide from similar channels and event channels: name as guide"><img src="img/settings/guide-3.webp" width="1920" height="1080" loading="lazy" alt="Settings, TV Guide (EPG): Updates, update now, update every, on app start and when the playlist changes"><img src="img/settings/guide-4.webp" width="1920" height="1080" loading="lazy" alt="Settings, TV Guide (EPG): Storage, upcoming and past days to keep, and clear guide data"><figcaption>TV guide</figcaption></figure>
-        <figure class="shot rotate"><img src="img/settings/channels-1.webp" width="1920" height="1080" loading="lazy" alt="Settings, Channels: Manage and Merging"><img src="img/settings/channels-2.webp" width="1920" height="1080" loading="lazy" alt="Settings, Channels: Merging and Logos & Names"><img src="img/settings/channels-3.webp" width="1920" height="1080" loading="lazy" alt="Settings, Channels: Logos & Names, channel logos, name clean-up, special characters, channel numbers and channel display"><figcaption>Channels</figcaption></figure>
-        <figure class="shot rotate"><img src="img/settings/categories-1.webp" width="1920" height="1080" loading="lazy" alt="Settings, Categories: Manage, languages, your categories, provider categories and category name clean-up"><img src="img/settings/categories-2.webp" width="1920" height="1080" loading="lazy" alt="Settings, Categories: Category List, recently watched, A–Z, other playlists, your categories in every playlist and genres"><img src="img/settings/manage-categories.webp" width="1920" height="1080" loading="lazy" alt="Manage provider categories: each Live category with its channel count, a show or hide switch and hold OK to move"><figcaption>Categories</figcaption></figure>
-        <figure class="shot"><img src="img/settings/vod-sort.webp" width="1920" height="1080" loading="lazy" alt="Settings, Movies & Series: show Movies & Series tabs, sort by and all as one list"><figcaption>Movies &amp; Series</figcaption></figure>
-        <figure class="shot rotate"><img src="img/settings/recording.webp" width="1920" height="1080" loading="lazy" alt="Settings, Recording & Live Pause: Recording"><img src="img/settings/recording-2.webp" width="1920" height="1080" loading="lazy" alt="Settings, Recording & Live Pause: Live Pause and Storage"><img src="img/settings/recording-3.webp" width="1920" height="1080" loading="lazy" alt="Settings, Recording & Live Pause: Timing, start early, end late and keep the box awake"><figcaption>Recording &amp; live pause</figcaption></figure>
-        <figure class="shot"><img src="img/settings/picture-1.webp" width="1920" height="1080" loading="lazy" alt="Settings, Picture & Sound: Picture, Sound and Playback"><figcaption>Picture &amp; sound</figcaption></figure>
-        <figure class="shot rotate"><img src="img/settings/appearance-1.webp" width="1920" height="1080" loading="lazy" alt="Settings, Appearance: App, Live TV and Movies & Series"><img src="img/settings/appearance-2.webp" width="1920" height="1080" loading="lazy" alt="Settings, Appearance, App: Theme, Menu & Top Bar and Reset"><img src="img/settings/appearance-live-tv-1.webp" width="1920" height="1080" loading="lazy" alt="Settings, Appearance, Live TV: Guide Layout"><img src="img/settings/appearance-live-tv-2.webp" width="1920" height="1080" loading="lazy" alt="Settings, Appearance, Live TV: Channel Names and Playlist Name"><img src="img/settings/appearance-live-tv-3.webp" width="1920" height="1080" loading="lazy" alt="Settings, Appearance, Live TV: Text, sizes and description scroll time"><figcaption>Appearance</figcaption></figure>
-        <figure class="shot rotate"><img src="img/settings/remote-1.webp" width="1920" height="1080" loading="lazy" alt="Settings, Remote Control: Full Screen and TV Guide"><img src="img/settings/remote-2.webp" width="1920" height="1080" loading="lazy" alt="Settings, Remote Control: TV Guide and App"><figcaption>Remote control</figcaption></figure>
-        <figure class="shot rotate"><img src="img/settings/parental.webp" width="1920" height="1080" loading="lazy" alt="Settings, Parental Controls: What's Locked and PIN"><img src="img/parental-pin.webp" width="1920" height="1080" loading="lazy" alt="Enter your PIN to unlock a channel, or use your backup word"><img src="img/parental-locked.webp" width="1920" height="1080" loading="lazy" alt="Full screen: Blaze is child-locked by parental controls, press OK to enter the PIN"><figcaption>Parental controls</figcaption></figure>
-        <figure class="shot rotate"><img src="img/settings/sportshub-1.webp" width="1920" height="1080" loading="lazy" alt="Settings, SportsHub: Games and Preview"><img src="img/settings/sportshub-2.webp" width="1920" height="1080" loading="lazy" alt="Settings, SportsHub: the sports to show"><figcaption>SportsHub</figcaption></figure>
-        <figure class="shot"><img src="img/settings/app-1.webp" width="1920" height="1080" loading="lazy" alt="Settings, App: Android TV (start on boot, home screen rows) and General (language, clear watch history)"><figcaption>App</figcaption></figure>
+        <figure class="shot rotate"><img src="img/settings/home-1.webp" width="1920" height="1080" loading="lazy" alt="Settings, Home: Starting Soon and Tonight, each shown on Home or not, and its row number"><img src="img/settings/home-2.webp" width="1920" height="1080" loading="lazy" alt="Settings, Home: Continue Watching rows for movies and series, Multi-Watch, and autoplay while scrolling"><figcaption>Home</figcaption></figure>
+        <figure class="shot rotate"><img src="img/settings/live-tv-1.webp" width="1920" height="1080" loading="lazy" alt="Settings, Live TV: Playing (autoplay while scrolling, OK opens full screen, catch-up, hold Left for catch-up, catch-up category)"><img src="img/settings/live-tv-2.webp" width="1920" height="1080" loading="lazy" alt="Settings, Live TV: LIVE tag, last channel on start, and TV Guide (wrap around, switch channel on reminders, full screen after)"><figcaption>Live TV</figcaption></figure>
+        <figure class="shot rotate"><img src="img/settings/guide-1.webp" width="1920" height="1080" loading="lazy" alt="Settings, TV Guide (EPG): Sources, with EPG sources and the three guide priorities"><img src="img/settings/guide-2.webp" width="1920" height="1080" loading="lazy" alt="Settings, TV Guide (EPG): Missing Guides (borrow guide from similar channels, event channels: name as guide) and Categories (Automatic Guide)"><img src="img/settings/guide-3.webp" width="1920" height="1080" loading="lazy" alt="Settings, TV Guide (EPG): Updates, update every, background updates, on app start and when the playlist changes"><img src="img/settings/guide-4.webp" width="1920" height="1080" loading="lazy" alt="Settings, TV Guide (EPG): Storage, upcoming and past days to keep, and clear guide data"><figcaption>TV guide</figcaption></figure>
+        <figure class="shot rotate"><img src="img/settings/channels-categories.webp" width="1920" height="1080" loading="lazy" alt="Settings, Channels &amp; Categories: Channels and Categories"><img src="img/settings/channels-1.webp" width="1920" height="1080" loading="lazy" alt="Settings, Channels: Manage, Merging and channel logos"><img src="img/settings/channels-2.webp" width="1920" height="1080" loading="lazy" alt="Settings, Channels: Logos &amp; Names, remove special characters, capitalise names, hide header channels, channel numbers and channel display"><img src="img/settings/channels-3.webp" width="1920" height="1080" loading="lazy" alt="Settings, Channels: channel numbers and channel display"><figcaption>Channels</figcaption></figure>
+        <figure class="shot rotate"><img src="img/settings/categories-1.webp" width="1920" height="1080" loading="lazy" alt="Settings, Categories: Manage (languages and countries, your categories, provider categories, category name clean-up) and Category List"><img src="img/settings/categories-2.webp" width="1920" height="1080" loading="lazy" alt="Settings, Categories: categories A–Z, other playlists, your categories in every playlist and favourites per playlist"><img src="img/settings/categories-3.webp" width="1920" height="1080" loading="lazy" alt="Settings, Categories: other playlists, your categories in every playlist, favourites per playlist and genres"><img src="img/settings/manage-categories.webp" width="1920" height="1080" loading="lazy" alt="Manage Provider Categories: Live, Movies and Series, each opening its own list of categories"><figcaption>Categories</figcaption></figure>
+        <figure class="shot rotate"><img src="img/settings/movies-series-1.webp" width="1920" height="1080" loading="lazy" alt="Settings, Movies &amp; Series: Automatic Library, All Playlists, auto-play next episode, external player and TMDB ratings"><img src="img/settings/movies-series-2.webp" width="1920" height="1080" loading="lazy" alt="Settings, Movies &amp; Series: Trending, Automatic Library and All Playlists"><figcaption>Movies &amp; Series</figcaption></figure>
+        <figure class="shot rotate"><img src="img/settings/recording.webp" width="1920" height="1080" loading="lazy" alt="Settings, Recording &amp; Live Pause: Live Pause and Rewind, where to save it, and network storage"><img src="img/settings/recording-3.webp" width="1920" height="1080" loading="lazy" alt="Settings, Recording &amp; Live Pause: Timing, start early, end late and keep the box awake while recording"><figcaption>Recording &amp; live pause</figcaption></figure>
+        <figure class="shot rotate"><img src="img/settings/picture-1.webp" width="1920" height="1080" loading="lazy" alt="Settings, Picture &amp; Sound: Picture, Sound and Playback"><img src="img/settings/picture-2.webp" width="1920" height="1080" loading="lazy" alt="Settings, Picture &amp; Sound: Playback, buffer, skip forward and back, fast forward and rewind skip, and subtitles"><figcaption>Picture &amp; sound</figcaption></figure>
+        <figure class="shot rotate"><img src="img/settings/appearance-1.webp" width="1920" height="1080" loading="lazy" alt="Settings, Appearance: App, Live TV and Movies &amp; Series"><img src="img/settings/appearance-2.webp" width="1920" height="1080" loading="lazy" alt="Settings, Appearance, App: Theme, theme colour, theme mode, and Menu &amp; Top Bar"><img src="img/settings/appearance-app-2.webp" width="1920" height="1080" loading="lazy" alt="Settings, Appearance, App: date and time, top menu, show ping, navigation hints, category list and reset"><img src="img/settings/appearance-live-tv-1.webp" width="1920" height="1080" loading="lazy" alt="Settings, Appearance, Live TV: Guide Layout"><img src="img/settings/appearance-live-tv-2.webp" width="1920" height="1080" loading="lazy" alt="Settings, Appearance, Live TV: Channel Names and Playlist Name"><img src="img/settings/appearance-live-tv-3.webp" width="1920" height="1080" loading="lazy" alt="Settings, Appearance, Live TV: Text, sizes and description scroll time"><img src="img/settings/appearance-movies.webp" width="1920" height="1080" loading="lazy" alt="Settings, Appearance, Movies &amp; Series: rows and text sizing"><figcaption>Appearance</figcaption></figure>
+        <figure class="shot rotate"><img src="img/settings/remote-1.webp" width="1920" height="1080" loading="lazy" alt="Settings, Remote Control: Full Screen and TV Guide"><img src="img/settings/remote-2.webp" width="1920" height="1080" loading="lazy" alt="Settings, Remote Control: TV Guide (back, hold back, open categories as you move, hold to jump)"><img src="img/settings/remote-3.webp" width="1920" height="1080" loading="lazy" alt="Settings, Remote Control: hold to jump and App (confirm exit)"><figcaption>Remote control</figcaption></figure>
+        <figure class="shot rotate"><img src="img/settings/parental.webp" width="1920" height="1080" loading="lazy" alt="Settings, Parental Controls: Parental Controls, a PIN for rated programmes and locked categories"><img src="img/parental-pin.webp" width="1920" height="1080" loading="lazy" alt="Enter your PIN to unlock a channel, or use your backup word"><img src="img/parental-locked.webp" width="1920" height="1080" loading="lazy" alt="Full screen: Blaze is child-locked by parental controls, press OK to enter the PIN"><figcaption>Parental controls</figcaption></figure>
+        <figure class="shot rotate"><img src="img/settings/sportshub-1.webp" width="1920" height="1080" loading="lazy" alt="Settings, SportsHub: Games (show SportsHub, game reminders, spoiler-free, today’s results) and Preview"><img src="img/settings/sportshub-2.webp" width="1920" height="1080" loading="lazy" alt="Settings, SportsHub: the sports to show"><figcaption>SportsHub</figcaption></figure>
+        <figure class="shot"><img src="img/settings/app-1.webp" width="1920" height="1080" loading="lazy" alt="Settings, App: Android TV (start on boot, last channel and movies &amp; series on the home screen) and General (language, clear watch history)"><figcaption>App</figcaption></figure>
         <figure class="shot rotate"><img src="img/settings/backup-1.webp" width="1920" height="1080" loading="lazy" alt="Settings, Backup & Sync: Backup & Restore and Sync"><img src="img/settings/sync-1.webp" width="1920" height="1080" loading="lazy" alt="Settings, Sync: this box is the master"><img src="img/settings/sync-2.webp" width="1920" height="1080" loading="lazy" alt="Settings, Sync: the master and its followers"><img src="img/settings/backup-3.webp" width="1920" height="1080" loading="lazy" alt="Settings, Sync: this box is a follower, looking for a master on the network"><figcaption>Backup &amp; sync</figcaption></figure>
       </div>
 
@@ -323,7 +341,7 @@
     <a href="https://ko-fi.com/majorleeevil">Buy me a coffee</a>
   </nav>
   <p>IMD TV is a media player and does not provide any content. Use it only with playlists you have the right to watch.</p>
-  <p>Screenshots show free-to-air channels from the public iptv-org playlist. Film artwork: Blender Foundation open movies (CC BY). Inter font under the SIL Open Font License.</p>
+  <p>Screenshots show free-to-air channels. Film artwork: Blender Foundation open movies (CC BY). Inter font under the SIL Open Font License.</p>
 </footer>
 <script src="main.js"></script>
 </body>
