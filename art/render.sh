@@ -9,6 +9,6 @@ for d in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do r launcher ${d#*:} 
 r banner 640 360 $R/drawable-xhdpi/banner.png
 for l in logo logo_on_light; do python3 -I art/svg2vd.py art/$l.svg $R/drawable/$l.xml; done  # in-app wordmark (AppLogo), sharp at any size
 mkdir -p site/img
-r mark 320 272 site/img/logo.png
+cp art/logo.svg site/img/logo.svg  # site header wordmark
 r launcher 64 64 site/favicon.png
 r launcher 512 512 site/img/icon.png

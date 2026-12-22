@@ -59,7 +59,7 @@ a { color: inherit; }
   padding: 18px 48px; transition: background .4s, backdrop-filter .4s; }
 .top.scrolled { background: rgba(7, 16, 64, .7); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
 .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; font-weight: 800; letter-spacing: -.02em; font-size: 20px; }
-.brand img { width: 64px; height: auto; }
+.brand img { width: 132px; height: auto; }
 .brand span { background: linear-gradient(90deg, var(--accent-a), var(--accent-b)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .top nav { display: flex; gap: 24px; align-items: center; font-size: 14px; }
 .top nav a { color: var(--text-2); text-decoration: none; transition: color .3s; }

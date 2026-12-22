@@ -338,7 +338,7 @@ Nine themes, all with the same fast guide:
 </tr>
 <tr>
 <td width="50%" align="center"><img src="site/img/settings/categories-2.webp" alt="Settings, Categories: Category List, recently watched, A–Z, other playlists and genres"><br><sub>Settings, Categories: Category List, recently watched, A–Z, other playlists and genres</sub></td>
-<td width="50%" align="center"><img src="site/img/settings/manage-categories.webp" alt="Manage provider categories: each Live category with its channel count, a show or hide switch and hold OK to move"><br><sub>Manage provider categories: each Live category with its channel count, a show or hide switch and hold OK to move</sub></td>
+<td width="50%" align="center"><img src="site/img/settings/manage-categories.webp" alt="Manage Provider Categories: Live, Movies and Series, each opening its own list of categories"><br><sub>Manage Provider Categories: Live, Movies and Series</sub></td>
 </tr>
 </table>
 
@@ -353,12 +353,12 @@ Nine themes, all with the same fast guide:
 <td width="50%" align="center"><img src="site/img/settings/picture-1.webp" alt="Settings, Picture & Sound: Picture, Sound and Playback"><br><sub>Settings, Picture & Sound: Picture, Sound and Playback</sub></td>
 </tr>
 <tr>
-<td width="50%" align="center"><img src="site/img/settings/recording.webp" alt="Settings, Recording & Live Pause: Recording"><br><sub>Settings, Recording & Live Pause: Recording</sub></td>
-<td width="50%" align="center"><img src="site/img/settings/recording-2.webp" alt="Settings, Recording & Live Pause: Live Pause and Storage"><br><sub>Settings, Recording & Live Pause: Live Pause and Storage</sub></td>
+<td width="50%" align="center"><img src="site/img/settings/recording.webp" alt="Settings, Recording & Live Pause: Live Pause and Storage"><br><sub>Settings, Recording & Live Pause: Live Pause and Storage</sub></td>
+<td width="50%" align="center"><img src="site/img/settings/home-1.webp" alt="Settings, Home: the rows on Home and their order"><br><sub>Settings, Home: the rows on Home and their order</sub></td>
 </tr>
 <tr>
 <td width="50%" align="center"><img src="site/img/settings/recording-3.webp" alt="Settings, Recording & Live Pause: Timing"><br><sub>Settings, Recording & Live Pause: Timing</sub></td>
-<td width="50%" align="center"><img src="site/img/settings/vod-sort.webp" alt="Settings, Movies & Series: show the tabs, sort by and all as one list"><br><sub>Settings, Movies & Series: show the tabs, sort by and all as one list</sub></td>
+<td width="50%" align="center"><img src="site/img/settings/movies-series-1.webp" alt="Settings, Movies & Series: Automatic Library, auto-play next episode and TMDB ratings"><br><sub>Settings, Movies & Series: Automatic Library, auto-play and TMDB</sub></td>
 </tr>
 </table>
 
@@ -405,7 +405,7 @@ Nine themes, all with the same fast guide:
 
 <table>
 <tr>
-<td width="50%" align="center"><img src="site/img/settings/parental.webp" alt="Settings, Parental Controls: What's Locked and PIN"><br><sub>Settings, Parental Controls: What's Locked and PIN</sub></td>
+<td width="50%" align="center"><img src="site/img/settings/parental.webp" alt="Settings, Parental Controls: a PIN for rated programmes and locked categories"><br><sub>Settings, Parental Controls: What's Locked and PIN</sub></td>
 </tr>
 </table>
 
