@@ -297,11 +297,11 @@ Nine themes, all with the same fast guide:
 <td width="50%" align="center"><img src="site/img/settings/plex-link.webp" alt="Add Plex server: a code to enter at plex.tv/link, and a QR code"><br><sub>Add Plex server: a code to enter at plex.tv/link, and a QR code</sub></td>
 </tr>
 <tr>
-<td width="50%" align="center"><img src="site/img/settings/jellyfin-add.webp" alt="Add Jellyfin server: type the server address, for example http://192.168.1.10:8096"><br><sub>Add Jellyfin server: type the server address, for example http://192.168.1.10:8096</sub></td>
+<td width="50%" align="center"><img src="site/img/settings/jellyfin-add.webp" alt="Add Jellyfin server: type the server address"><br><sub>Add Jellyfin server: type the server address</sub></td>
 <td width="50%" align="center"><img src="site/img/settings/jellyfin-quickconnect.webp" alt="Add Jellyfin server: a Quick Connect code, or sign in with username and password"><br><sub>Add Jellyfin server: a Quick Connect code, or sign in with username and password</sub></td>
 </tr>
 <tr>
-<td width="50%" align="center"><img src="site/img/settings/jellyfin-libraries.webp" alt="Jellyfin: choose the libraries to load from the server"><br><sub>Jellyfin: choose the libraries to load from the server</sub></td>
+<td width="50%" align="center"><img src="site/img/settings/stremio-page.webp" alt="Settings, Stremio: add a Stremio account, or add-ons by URL"><br><sub>Settings, Stremio: add a Stremio account, or add-ons by URL</sub></td>
 <td width="50%" align="center"><img src="site/img/settings/stremio-add.webp" alt="Add Stremio account: a code to enter at link.stremio.com, and a QR code"><br><sub>Add Stremio account: a code to enter at link.stremio.com, and a QR code</sub></td>
 </tr>
 </table>
@@ -417,11 +417,11 @@ Nine themes, all with the same fast guide:
 <table>
 <tr>
 <td width="50%" align="center"><img src="site/img/settings/backup-1.webp" alt="Settings, Backup & Sync: Backup & Restore and Sync"><br><sub>Settings, Backup & Sync: Backup & Restore and Sync</sub></td>
-<td width="50%" align="center"><img src="site/img/settings/sync-1.webp" alt="Settings, Sync: this box is the master"><br><sub>Settings, Sync: this box is the master</sub></td>
+<td width="50%" align="center"><img src="site/img/settings/backup-2.webp" alt="Backup & Restore: back up now, backup folder and restore"><br><sub>Backup & Restore: back up now, backup folder and restore</sub></td>
 </tr>
 <tr>
-<td width="50%" align="center"><img src="site/img/settings/sync-2.webp" alt="Settings, Sync: the master and its followers"><br><sub>Settings, Sync: the master and its followers</sub></td>
-<td width="50%" align="center"><img src="site/img/settings/backup-3.webp" alt="Settings, Sync: this box is a follower, looking for a master on the network"><br><sub>Settings, Sync: this box is a follower, looking for a master on the network</sub></td>
+<td width="50%" align="center"><img src="site/img/settings/sync.webp" alt="Settings, Sync: role, off, master or follower"><br><sub>Settings, Sync: role, off, master or follower</sub></td>
+<td width="50%" align="center"><img src="site/img/settings/about-1.webp" alt="Settings, About: version, website, source, licence and contact"><br><sub>Settings, About: version, website, source, licence and contact</sub></td>
 </tr>
 </table>
 
