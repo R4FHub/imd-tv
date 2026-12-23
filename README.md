@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-<b>Live TV, films and series on Android TV. One app.</b><br>
+<b>Live TV, films and series on Android TV. One player.</b><br>
 Free and open source, with no ads, accounts or tracking.
 </p>
 
@@ -54,11 +54,6 @@ boxes. Your logins stay encrypted on your box, and nothing about what you watch 
 > guide and player, SportsHub **game reminders** and **spoiler-free** mode, and OK straight to full screen.
 > [1.1 changes](https://github.com/majorleeevil/imd-tv/releases/tag/v1.1.0).
 >
-> **New in 1.0.0:** a new logo, **live pause and rewind**, Multi-Watch **picture in picture**, a step-by-step way to add a
-> playlist, **Next episode** and **Skip intro**, catch-up in search, and SportsHub tennis, baseball, rugby league, Aussie
-> rules, darts and more. [All the changes](https://github.com/majorleeevil/imd-tv/releases/tag/v1.0.0).
->
-> **0.9.1** brought Multi-Watch and a much bigger SportsHub. [0.9.1 changes](https://github.com/majorleeevil/imd-tv/releases/tag/v0.9.1).
 
 > [!NOTE]
 > IMD TV is a media player. It does not provide, sell or link to any channels or content. Use the playlist you
