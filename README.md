@@ -2,8 +2,6 @@
 <a href="https://imd-tv.com"><picture><source media="(prefers-color-scheme: dark)" srcset="art/logo.svg"><img src="art/logo_on_light.svg" width="300" alt="IMD TV logo"></picture></a>
 </p>
 
-<h1 align="center">IMD TV</h1>
-
 <p align="center">
 <b>Live TV, films and series on Android TV. One app.</b><br>
 Free and open source, with no ads, accounts or tracking.
