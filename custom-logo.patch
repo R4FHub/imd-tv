@@ -10,6 +10,27 @@ index 22e3b90..c9bb7b1 100644
          org.imdtv.iptvtv.data.support.CrashReport.install(this)
          container = AppContainer(this)
          org.imdtv.iptvtv.data.net.LenientTls.forPlayer()
+diff --git a/app/src/main/java/org/imdtv/iptvtv/data/settings/AppSettings.kt b/app/src/main/java/org/imdtv/iptvtv/data/settings/AppSettings.kt
+index d0b01e5..2b98a5b 100644
+--- a/app/src/main/java/org/imdtv/iptvtv/data/settings/AppSettings.kt
++++ b/app/src/main/java/org/imdtv/iptvtv/data/settings/AppSettings.kt
+@@ -78,6 +78,7 @@ fun withUserGuides(old: List<GuideKind>): List<GuideKind> = when {
+ }
+ 
+ val EPG_INTERVALS = listOf(6, 12, 24, 48)
++val PLAYLIST_INTERVALS = listOf(2, 4) + EPG_INTERVALS
+ val START_EARLY = listOf(0, 1, 2, 5, 10)
+ val END_LATE = listOf(0, 2, 5, 10, 15, 30)
+ 
+@@ -499,7 +500,7 @@ data class AppSettings(
+ 
+     fun clamped() = copy(
+         epgUpdateIntervalHours = epgUpdateIntervalHours.takeIf { it in EPG_INTERVALS } ?: 12,
+-        playlistUpdateHours = playlistUpdateHours.takeIf { it in EPG_INTERVALS } ?: 24,
++        playlistUpdateHours = playlistUpdateHours.takeIf { it in PLAYLIST_INTERVALS } ?: 24,
+         serverUpdateHours = serverUpdateHours.takeIf { it in EPG_INTERVALS } ?: 24,
+         epgDaysToKeep = epgDaysToKeep.coerceIn(1, 14),
+         epgPastDays = epgPastDays.coerceIn(0, 7),
 diff --git a/app/src/main/java/org/imdtv/iptvtv/ui/Common.kt b/app/src/main/java/org/imdtv/iptvtv/ui/Common.kt
 index 2ffbf89..17b0bb8 100644
 --- a/app/src/main/java/org/imdtv/iptvtv/ui/Common.kt
@@ -338,6 +359,42 @@ index 0000000..ce6406c
 +    // Always present, so focus never loses its row after a reset.
 +    SettingRow(stringResource(R.string.custom_logo_reset), stringResource(R.string.custom_logo_reset_expl), null, indent) { CustomLogo.remove(context) }
 +}
+diff --git a/app/src/main/java/org/imdtv/iptvtv/ui/settings/PlaylistSettings.kt b/app/src/main/java/org/imdtv/iptvtv/ui/settings/PlaylistSettings.kt
+index d2fbd34..5d6054c 100644
+--- a/app/src/main/java/org/imdtv/iptvtv/ui/settings/PlaylistSettings.kt
++++ b/app/src/main/java/org/imdtv/iptvtv/ui/settings/PlaylistSettings.kt
+@@ -65,7 +65,7 @@ fun PlaylistGroupRows(vm: SettingsViewModel, first: Modifier, openers: MutableMa
+ @Composable
+ fun PlaylistUpdateRow(vm: SettingsViewModel) {
+     val s by vm.settings.collectAsState()
+-    ChoiceRow(stringResource(R.string.set_a_update_playlists_every), stringResource(R.string.set_a_update_playlists_every_expl), org.imdtv.iptvtv.data.settings.EPG_INTERVALS,
++    ChoiceRow(stringResource(R.string.set_a_update_playlists_every), stringResource(R.string.set_a_update_playlists_every_expl), org.imdtv.iptvtv.data.settings.PLAYLIST_INTERVALS,
+         s.playlistUpdateHours, { androidx.compose.ui.res.pluralStringResource(R.plurals.set_a_hours, it, it) }, default = org.imdtv.iptvtv.data.settings.AppSettings().playlistUpdateHours) { h ->
+         vm.update { it.copy(playlistUpdateHours = h) }
+     }
+diff --git a/app/src/main/java/org/imdtv/iptvtv/ui/settings/SupportRow.kt b/app/src/main/java/org/imdtv/iptvtv/ui/settings/SupportRow.kt
+index 32f6bbb..8804f84 100644
+--- a/app/src/main/java/org/imdtv/iptvtv/ui/settings/SupportRow.kt
++++ b/app/src/main/java/org/imdtv/iptvtv/ui/settings/SupportRow.kt
+@@ -63,16 +63,8 @@ const val CONTACT_EMAIL = "support@imd-tv.com"
+ /** Settings › About: version, website, source, licence, contact, and the quiet Support IMD TV entry. */
+ @Composable
+ fun AboutRows(first: Modifier) {
+-    // Support IMD TV first (user, 15 Dec).
+-    SettingsHeading(R.string.set_h_support, top = false)
+-    QrRow(stringResource(R.string.set_b_support), stringResource(R.string.set_b_support_expl), null, R.drawable.support_qr, SUPPORT_LABEL, first)
+-    SettingsHeading(R.string.app_name)
+-    VersionRow(Modifier)
+-    QrRow(stringResource(R.string.set_b_website), stringResource(R.string.set_b_website_expl), WEBSITE_LABEL, R.drawable.website_qr, WEBSITE_LABEL)
+-    QrRow(stringResource(R.string.set_b_source), stringResource(R.string.set_b_source_expl), SITE_LABEL, R.drawable.site_qr, SITE_LABEL)
+-    SettingRow(stringResource(R.string.set_b_licence), stringResource(R.string.set_b_licence_expl), "GPL-3.0") {}
+-    SettingRow(stringResource(R.string.set_b_contact), stringResource(R.string.set_b_contact_expl), CONTACT_EMAIL) {}
+-    SendLogsRow()
++    SettingsHeading(R.string.app_name, top = false)
++    VersionRow(first)
+ }
+ 
+ /** Version: OK opens the update prompt when there is one, else checks GitHub now. */
 diff --git a/app/src/main/res/values/strings.xml b/app/src/main/res/values/strings.xml
 index ae5666b..4a52391 100644
 --- a/app/src/main/res/values/strings.xml
