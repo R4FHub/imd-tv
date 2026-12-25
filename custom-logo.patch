@@ -11,10 +11,10 @@ index 22e3b90..c9bb7b1 100644
          container = AppContainer(this)
          org.imdtv.iptvtv.data.net.LenientTls.forPlayer()
 diff --git a/app/src/main/java/org/imdtv/iptvtv/ui/Common.kt b/app/src/main/java/org/imdtv/iptvtv/ui/Common.kt
-index 2ffbf89..599a440 100644
+index 2ffbf89..17b0bb8 100644
 --- a/app/src/main/java/org/imdtv/iptvtv/ui/Common.kt
 +++ b/app/src/main/java/org/imdtv/iptvtv/ui/Common.kt
-@@ -305,8 +305,12 @@ private val DARK_LETTER_THEMES = setOf(org.imdtv.iptvtv.data.settings.ThemeId.LI
+@@ -305,8 +305,20 @@ private val DARK_LETTER_THEMES = setOf(org.imdtv.iptvtv.data.settings.ThemeId.LI
  @Composable
  fun AppLogo(modifier: Modifier = Modifier, onLight: Boolean = LocalTheme.current.let { t ->
      // The middle stop too: a light custom colour sits there (Celestial Glass and TV Friend darken their first stop).
@@ -22,8 +22,16 @@ index 2ffbf89..599a440 100644
 -    androidx.compose.foundation.Image(painterResource(if (onLight) R.drawable.logo_on_light else R.drawable.logo), contentDescription = stringResource(R.string.app_name), modifier = modifier)
 +    t.id in DARK_LETTER_THEMES || listOfNotNull(t.colors.bg.firstOrNull(), t.colors.bg.getOrNull(t.colors.bg.size / 2)).any { it.luminance() > .5f } }) {
 +    val custom = CustomLogo.image
-+    if (custom != null) androidx.compose.foundation.Image(custom, contentDescription = stringResource(R.string.app_name), modifier = modifier,
-+        contentScale = androidx.compose.ui.layout.ContentScale.Fit)
++    if (custom != null) {
++        // A denser "dp" scales whatever height the caller asked for, and the layout makes room for it.
++        val d = androidx.compose.ui.platform.LocalDensity.current
++        androidx.compose.runtime.CompositionLocalProvider(
++            androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(d.density * CustomLogo.size / 100f, d.fontScale),
++        ) {
++            androidx.compose.foundation.Image(custom, contentDescription = stringResource(R.string.app_name), modifier = modifier,
++                contentScale = androidx.compose.ui.layout.ContentScale.Fit)
++        }
++    }
 +    else androidx.compose.foundation.Image(painterResource(if (onLight) R.drawable.logo_on_light else R.drawable.logo), contentDescription = stringResource(R.string.app_name), modifier = modifier)
 +}
  
@@ -31,16 +39,17 @@ index 2ffbf89..599a440 100644
  @Composable
 diff --git a/app/src/main/java/org/imdtv/iptvtv/ui/CustomLogo.kt b/app/src/main/java/org/imdtv/iptvtv/ui/CustomLogo.kt
 new file mode 100644
-index 0000000..f876f82
+index 0000000..0ecfde6
 --- /dev/null
 +++ b/app/src/main/java/org/imdtv/iptvtv/ui/CustomLogo.kt
-@@ -0,0 +1,46 @@
+@@ -0,0 +1,61 @@
 +package org.imdtv.iptvtv.ui
 +
 +import android.content.Context
 +import android.graphics.BitmapFactory
 +import android.net.Uri
 +import androidx.compose.runtime.getValue
++import androidx.compose.runtime.mutableIntStateOf
 +import androidx.compose.runtime.mutableStateOf
 +import androidx.compose.runtime.setValue
 +import androidx.compose.ui.graphics.ImageBitmap
@@ -52,9 +61,23 @@ index 0000000..f876f82
 +    var image by mutableStateOf<ImageBitmap?>(null)
 +        private set
 +
++    /** Size of the custom logo, as a percentage of the original's. */
++    var size by mutableIntStateOf(100)
++        private set
++
++    private fun prefs(context: Context) = context.getSharedPreferences("custom_logo", Context.MODE_PRIVATE)
++
++    fun resize(context: Context, percent: Int) {
++        size = percent.coerceIn(50, 200)
++        prefs(context).edit().putInt("size", size).apply()
++    }
++
 +    private fun file(context: Context) = File(context.filesDir, "custom_logo")
 +
-+    fun load(context: Context) { image = decode(file(context)) }
++    fun load(context: Context) {
++        image = decode(file(context))
++        size = prefs(context).getInt("size", 100)
++    }
 +
 +    /** False when the picture can't be read; the current logo then stays. Call off the main thread. */
 +    fun set(context: Context, uri: Uri): Boolean = runCatching {
@@ -68,7 +91,7 @@ index 0000000..f876f82
 +        } finally { tmp.delete() }
 +    }.getOrDefault(false)
 +
-+    fun remove(context: Context) { file(context).delete(); image = null }
++    fun remove(context: Context) { file(context).delete(); image = null; resize(context, 100) }
 +
 +    /** Scaled down to about 1024 px, so a large photo doesn't run a small box out of memory. */
 +    private fun decode(f: File): ImageBitmap? {
@@ -82,7 +105,7 @@ index 0000000..f876f82
 +    }
 +}
 diff --git a/app/src/main/java/org/imdtv/iptvtv/ui/OpeningLogo.kt b/app/src/main/java/org/imdtv/iptvtv/ui/OpeningLogo.kt
-index 07d335b..260f1b0 100644
+index 07d335b..1b536ae 100644
 --- a/app/src/main/java/org/imdtv/iptvtv/ui/OpeningLogo.kt
 +++ b/app/src/main/java/org/imdtv/iptvtv/ui/OpeningLogo.kt
 @@ -84,11 +84,12 @@ internal fun logoParts(res: android.content.res.Resources): List<Pair<Path, Brus
@@ -99,14 +122,15 @@ index 07d335b..260f1b0 100644
          opening.end()
      }
      LaunchedEffect(opening.phase) {
-@@ -100,7 +101,14 @@ private fun OpeningLogo(opening: Opening) {
+@@ -100,7 +101,15 @@ private fun OpeningLogo(opening: Opening) {
      }
      Canvas(Modifier.fillMaxSize().graphicsLayer { alpha = fade.value }) {
          drawRect(Brush.linearGradient(0f to Color(0xFF0A1753), .55f to Color(0xFF1A39A6), 1f to Color(0xFF3459CA), end = Offset(size.width, size.height)))
 -        parts?.let { drawOpening(it, openingFrame(ms.value)) }
 +        if (custom != null) {
 +            // The user's own logo fades in, centred, within 40% of the screen each way.
-+            val scale = minOf(size.width * .4f / custom.width, size.height * .4f / custom.height)
++            val part = (.4f * CustomLogo.size / 100f).coerceAtMost(.9f)
++            val scale = minOf(size.width * part / custom.width, size.height * part / custom.height)
 +            val w = (custom.width * scale).toInt()
 +            val h = (custom.height * scale).toInt()
 +            drawImage(custom, dstOffset = androidx.compose.ui.unit.IntOffset((size.width.toInt() - w) / 2, (size.height.toInt() - h) / 2),
@@ -142,10 +166,10 @@ index 6853b1e..431aada 100644
  }
 diff --git a/app/src/main/java/org/imdtv/iptvtv/ui/settings/CustomLogoRows.kt b/app/src/main/java/org/imdtv/iptvtv/ui/settings/CustomLogoRows.kt
 new file mode 100644
-index 0000000..7c5fa11
+index 0000000..ce6406c
 --- /dev/null
 +++ b/app/src/main/java/org/imdtv/iptvtv/ui/settings/CustomLogoRows.kt
-@@ -0,0 +1,63 @@
+@@ -0,0 +1,65 @@
 +package org.imdtv.iptvtv.ui.settings
 +
 +import android.Manifest
@@ -206,14 +230,16 @@ index 0000000..7c5fa11
 +    }
 +    SettingRow(stringResource(R.string.custom_logo_refresh), stringResource(R.string.custom_logo_refresh_expl), null, indent) { refresh++ }
 +    files.forEach { f -> SettingRow(f.name, f.volume, null, indent) { use(f.uri) } }
++    SettingRow(stringResource(R.string.custom_logo_bigger), stringResource(R.string.custom_logo_size_expl), "${CustomLogo.size}%", indent) { CustomLogo.resize(context, CustomLogo.size + 10) }
++    SettingRow(stringResource(R.string.custom_logo_smaller), stringResource(R.string.custom_logo_size_expl), "${CustomLogo.size}%", indent) { CustomLogo.resize(context, CustomLogo.size - 10) }
 +    // Always present, so focus never loses its row after a reset.
 +    SettingRow(stringResource(R.string.custom_logo_reset), stringResource(R.string.custom_logo_reset_expl), null, indent) { CustomLogo.remove(context) }
 +}
 diff --git a/app/src/main/res/values/strings.xml b/app/src/main/res/values/strings.xml
-index ae5666b..7f4cff7 100644
+index ae5666b..07f1cac 100644
 --- a/app/src/main/res/values/strings.xml
 +++ b/app/src/main/res/values/strings.xml
-@@ -4,4 +4,13 @@
+@@ -4,4 +4,16 @@
      <string name="crash_title">IMD TV stopped while starting. Copy the details below into a GitHub issue.</string>
      <string name="crash_copy">Copy</string>
      <string name="crash_open_anyway">Open Anyway</string>
@@ -226,4 +252,7 @@ index ae5666b..7f4cff7 100644
 +    <string name="custom_logo_reset_expl">Remove your custom logo</string>
 +    <string name="custom_logo_set">Logo changed</string>
 +    <string name="custom_logo_failed">That picture could not be read</string>
++    <string name="custom_logo_bigger">Make logo bigger</string>
++    <string name="custom_logo_smaller">Make logo smaller</string>
++    <string name="custom_logo_size_expl">Each press changes the size by 10%</string>
  </resources>
