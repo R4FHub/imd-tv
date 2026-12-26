@@ -57,7 +57,7 @@ index d0b01e5..2b98a5b 100644
          epgDaysToKeep = epgDaysToKeep.coerceIn(1, 14),
          epgPastDays = epgPastDays.coerceIn(0, 7),
 diff --git a/app/src/main/java/org/imdtv/iptvtv/ui/AppViewModel.kt b/app/src/main/java/org/imdtv/iptvtv/ui/AppViewModel.kt
-index 51e2c04..891338f 100644
+index 51e2c04..7a95b66 100644
 --- a/app/src/main/java/org/imdtv/iptvtv/ui/AppViewModel.kt
 +++ b/app/src/main/java/org/imdtv/iptvtv/ui/AppViewModel.kt
 @@ -130,7 +130,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
@@ -86,6 +86,15 @@ index 51e2c04..891338f 100644
      fun makeMultiMain(ch: org.imdtv.iptvtv.data.db.ChannelEntity) { multi.value = listOf(ch) + multi.value.filter { it.id != ch.id } }
  
      fun setMultiFrame(on: Boolean) { viewModelScope.launch { c.settings.update { it.copy(multiFrame = on) } } }
+@@ -572,7 +582,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
+ }
+ 
+ /** Four tiles: more is beyond most TV boxes' video decoders. */
+-const val MULTI_MAX = 4
++const val MULTI_MAX = 9
+ 
+ /** [ch] added to Multi-Watch's [list] once; a fifth replaces the last. */
+ internal fun withMulti(list: List<org.imdtv.iptvtv.data.db.ChannelEntity>, ch: org.imdtv.iptvtv.data.db.ChannelEntity) =
 diff --git a/app/src/main/java/org/imdtv/iptvtv/ui/Common.kt b/app/src/main/java/org/imdtv/iptvtv/ui/Common.kt
 index 2ffbf89..17b0bb8 100644
 --- a/app/src/main/java/org/imdtv/iptvtv/ui/Common.kt
@@ -303,7 +312,7 @@ index 91e3419..872718b 100644
              }
          }
 diff --git a/app/src/main/java/org/imdtv/iptvtv/ui/MultiWatchScreen.kt b/app/src/main/java/org/imdtv/iptvtv/ui/MultiWatchScreen.kt
-index a47a87d..1e22908 100644
+index a47a87d..106ba11 100644
 --- a/app/src/main/java/org/imdtv/iptvtv/ui/MultiWatchScreen.kt
 +++ b/app/src/main/java/org/imdtv/iptvtv/ui/MultiWatchScreen.kt
 @@ -1,5 +1,15 @@
@@ -558,7 +567,7 @@ index a47a87d..1e22908 100644
      }
  }
  
-@@ -138,22 +270,35 @@ internal fun addTileSlots(n: Int, pip: Boolean): List<Int> = if (pip || n == 0 |
+@@ -138,22 +270,46 @@ internal fun addTileSlots(n: Int, pip: Boolean): List<Int> = if (pip || n == 0 |
  
  internal class MultiRect(val x: Float, val y: Float, val w: Float, val h: Float)
  
@@ -572,18 +581,30 @@ index a47a87d..1e22908 100644
 +internal fun multiRect(i: Int, n: Int, pip: Boolean, w: Float, h: Float, large: Int = -1): MultiRect {
 +    val gap = 2f
      if (pip) return if (i == 0) MultiRect(0f, 0f, w, h) else {
-         val tw = w / 4; val th = tw * 9 / 16
+-        val tw = w / 4; val th = tw * 9 / 16
 -        MultiRect(w - tw - 24, h - 24 - th * i - gap * (i - 1), tw, th) // up from the bottom right corner
++        // Up to eight corner screens: smaller when a full-size column wouldn't fit.
++        val th = minOf(w / 4 * 9 / 16, (h - 24) / (n - 1) - 8f); val tw = th * 16 / 9
 +        MultiRect(w - tw - 24, h - 24 - th * i - 8f * (i - 1), tw, th)
-     }
--    val cols = if (n == 1) 1 else 2
++    }
 +    if (large >= 0 && n > 1) {
 +        val bw = minOf(w, h * 4 / 3); val bh = bw * 9 / 16
 +        val left = (w - bw) / 2
 +        if (i == large) return MultiRect(left, 0f, bw, bh)
 +        val at = if (i < large) i else i - 1
-+        val sw = bw / 3; val sh = sw * 9 / 16
++        val sw = bw / maxOf(3, n - 1); val sh = sw * 9 / 16
 +        return MultiRect(left + (bw - sw * (n - 1)) / 2 + at * sw, bh + gap, sw - gap, sh - gap)
+     }
+-    val cols = if (n == 1) 1 else 2
++    if (n > 4) {
++        // Five to nine: three across, the last row centred.
++        val rows = (n + 2) / 3
++        val tw = minOf((w - gap * 2) / 3, (h - gap * (rows - 1)) / rows * 16 / 9); val th = tw * 9 / 16
++        val row = i / 3
++        val inRow = minOf(3, n - row * 3)
++        val left = (w - tw * inRow - gap * (inRow - 1)) / 2
++        val top = (h - th * rows - gap * (rows - 1)) / 2
++        return MultiRect(left + (i % 3) * (tw + gap), top + row * (th + gap), tw, th)
 +    }
 +    val tw = (w - gap) / 2; val th = tw * 9 / 16
 +    if (n == 1) return MultiRect((w - tw) / 2, (h - th) / 2, tw, th)
@@ -603,7 +624,7 @@ index a47a87d..1e22908 100644
      // The app releases the player (#138); away from the screen (picking a channel to add) it only goes quiet.
      DisposableEffect(pm) { onDispose { runCatching { pm.player.volume = 0f } } }
      var problem by remember { mutableStateOf<String?>(null) }
-@@ -167,10 +312,9 @@ private fun Tile(ch: ChannelEntity, pm: org.imdtv.iptvtv.player.PlayerManager, n
+@@ -167,10 +323,9 @@ private fun Tile(ch: ChannelEntity, pm: org.imdtv.iptvtv.player.PlayerManager, n
      // The player is only rebuilt for a decoder change, which tiles never get: the volume stays set.
      LaunchedEffect(sound) { pm.player.volume = if (sound) 1f else 0f }
      val buffering by pm.buffering.collectAsState()
@@ -616,7 +637,7 @@ index a47a87d..1e22908 100644
              // A video surface is put above another before it is first shown: a tile that moves into or out of the corner gets a new view.
              key(over) { AndroidView(factory = { ctx -> PlayerView(ctx).also {
                      if (over) (it.videoSurfaceView as? android.view.SurfaceView)?.setZOrderMediaOverlay(true)
-@@ -179,15 +323,11 @@ private fun Tile(ch: ChannelEntity, pm: org.imdtv.iptvtv.player.PlayerManager, n
+@@ -179,15 +334,11 @@ private fun Tile(ch: ChannelEntity, pm: org.imdtv.iptvtv.player.PlayerManager, n
                      it.resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
                      pm.attach(it)
                  } }, onRelease = { pm.detach(it) }, modifier = Modifier.fillMaxSize()) }
@@ -737,7 +758,7 @@ index 60ec3ff..5b44ede 100644
          // The Chromecast GPU is the bottleneck: rasterise the full-screen gradients once, then just blit them.
          val img = backdrop?.sharp ?: backgroundBitmap(colors, this, size, Offset.Zero, size)
 diff --git a/app/src/main/java/org/imdtv/iptvtv/ui/live/LiveOverlay.kt b/app/src/main/java/org/imdtv/iptvtv/ui/live/LiveOverlay.kt
-index b84309f..85744a6 100644
+index b84309f..816f32d 100644
 --- a/app/src/main/java/org/imdtv/iptvtv/ui/live/LiveOverlay.kt
 +++ b/app/src/main/java/org/imdtv/iptvtv/ui/live/LiveOverlay.kt
 @@ -33,6 +33,8 @@ import androidx.compose.foundation.layout.size
@@ -757,7 +778,14 @@ index b84309f..85744a6 100644
      androidx.activity.compose.BackHandler(enabled = recentsOpen) { recentsOpen = false }
      LaunchedEffect(Unit) {
          androidx.compose.runtime.snapshotFlow { recentsOpen }.drop(1).collect { open -> withFrameNanos { }; runCatching { (if (open) firstCard else start).requestFocus() } }
-@@ -131,7 +134,7 @@ private fun GlassLiveOverlay(vm: LiveViewModel, showClock: Boolean, onPick: (Cha
+@@ -124,70 +127,107 @@ private fun GlassLiveOverlay(vm: LiveViewModel, showClock: Boolean, onPick: (Cha
+ 
+     Box(Modifier.fillMaxSize()) {
+         Box(Modifier.fillMaxSize().background(Brush.verticalGradient((if (recentsOpen || guideOpen) .2f else .4f) to Color.Transparent, (if (recentsOpen || guideOpen) .55f else .72f) to Color(0xB3000000), 1f to Color(0xE6000000))))
+-        if (showClock) Text(clockTime(now), fontSize = 20.sp, fontWeight = FontWeight.SemiBold, color = Color.White,
+-            modifier = Modifier.align(Alignment.TopEnd).padding(end = 48.dp, top = 26.dp))
+         val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
+         Column(Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(bottom = 18.dp).onKeyEvent { e ->
              // Up / Down move focus as ever (the live pause bar); with nothing further that way they open the guide / recent channels.
              if (e.type != androidx.compose.ui.input.key.KeyEventType.KeyDown || guideOpen || recentsOpen) return@onKeyEvent false
              when (e.key) {
@@ -766,17 +794,146 @@ index b84309f..85744a6 100644
                  androidx.compose.ui.input.key.Key.DirectionDown -> { if (!focusManager.moveFocus(androidx.compose.ui.focus.FocusDirection.Down) && recents.isNotEmpty()) { label = ""; recentsOpen = true }; true }
                  else -> false
              }
-@@ -181,8 +184,7 @@ private fun GlassLiveOverlay(vm: LiveViewModel, showClock: Boolean, onPick: (Cha
-                     onClick = { menus.menu = GuideMenu.Player(ch) }) { f -> OsdIcon(R.drawable.ic_tab_settings, f) }
-                 RoundButton(stringResource(R.string.multi_add), { label = it }, onClick = { vm.multiWatch.tryEmit(ch) }) { f -> OsdIcon(R.drawable.ic_multiwatch, f) }
-                 // User, 21 Dec: what Up / Down do, beside the last button instead of rows of their own (more picture).
+         }) {
+             if (guideOpen) UpGuide(channels, ch.id, now, programmes, recentProgs, strip, logoSource, guideRow, onPick)
+-            else Column(Modifier.fillMaxWidth().padding(horizontal = 48.dp)) {
+-            org.imdtv.iptvtv.ui.HeaderLogo(ch, logoSource, 64.dp, 40.dp, fontSize = 14.sp)
+-            Text(cur?.title ?: ch.displayName(strip), fontSize = 30.sp * org.imdtv.iptvtv.ui.LocalTitleScale.current, fontWeight = FontWeight.SemiBold, color = Color.White,
+-                maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
+-            Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+-                if (cur != null) Text(ch.displayName(strip), fontSize = 13.sp, color = Color.White.copy(alpha = .85f), maxLines = 1)
+-                if (vm.settings.collectAsState().value.playlistInPlayer) vm.playlistNames.collectAsState().value[ch.providerId]?.let {
+-                    Text(it, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 220.dp)) }
+-                if (ch.hasCatchUp) CatchUpClock(Color.White)
+-                badges(formats).forEach { b -> // resolution, the FPS counter (#127), audio
+-                    Text(b, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, color = Color.White,
+-                        modifier = Modifier.border(1.dp, Color(0xB3FFFFFF), RoundedCornerShape(3.dp)).padding(horizontal = 5.dp, vertical = 1.dp))
++            else Column(Modifier.fillMaxWidth().padding(horizontal = 40.dp)) {
++                val next = nowNext(progs, now).second
++                // The info card: channel on the left; what's on, its details and what's next beside it.
++                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Color(0xE61B1614)).padding(16.dp)) {
++                    Column(Modifier.width(140.dp)) {
++                        org.imdtv.iptvtv.ui.HeaderLogo(ch, logoSource, 90.dp, 52.dp, fontSize = 14.sp)
++                        Text(ch.displayName(strip), fontSize = 14.sp, fontWeight = FontWeight.Medium, color = Color.White, maxLines = 2,
++                            overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 8.dp))
++                    }
++                    Column(Modifier.weight(1f).padding(start = 14.dp)) {
++                        Row(verticalAlignment = Alignment.CenterVertically) {
++                            Text(cur?.title ?: ch.displayName(strip), fontSize = 18.sp * org.imdtv.iptvtv.ui.LocalTitleScale.current, fontWeight = FontWeight.SemiBold,
++                                color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
++                            val date = java.text.SimpleDateFormat("EEE, d MMM", java.util.Locale.getDefault()).format(java.util.Date(now))
++                            Text(if (showClock) "$date, ${clockTime(now)}" else date, fontSize = 14.sp, color = Color.White.copy(alpha = .65f), modifier = Modifier.padding(start = 12.dp))
++                        }
++                        Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
++                            if (cur != null) {
++                                Text("${clockTime(cur.start)} – ${clockTime(cur.stop)}", fontSize = 12.sp, color = Color.White.copy(alpha = .8f))
++                                Box(Modifier.width(48.dp).height(3.dp).clip(RoundedCornerShape(2.dp)).background(Color(0x33FFFFFF))) {
++                                    Box(Modifier.fillMaxHeight().fillMaxWidth(progress ?: 0f).background(Color.White))
++                                }
++                                Text(stringResource(R.string.osd_time_left, org.imdtv.iptvtv.ui.duration((cur.stop - now).coerceAtLeast(0))), fontSize = 12.sp, color = Color.White.copy(alpha = .8f))
++                            }
++                            if (vm.settings.collectAsState().value.playlistInPlayer) vm.playlistNames.collectAsState().value[ch.providerId]?.let {
++                                Text(it, fontSize = 12.sp, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 160.dp)) }
++                            if (ch.hasCatchUp) CatchUpClock(Color.White)
++                            badges(formats).forEach { b ->
++                                Text(b, fontSize = 10.sp, fontWeight = FontWeight.Bold, color = Color.Black,
++                                    modifier = Modifier.clip(RoundedCornerShape(3.dp)).background(Color(0xFFB9B9B9)).padding(horizontal = 5.dp, vertical = 1.dp))
++                            }
++                        }
++                        cur?.desc?.takeIf { it.isNotBlank() }?.let {
++                            Text(it, fontSize = 12.sp, color = Color.White.copy(alpha = .7f), maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
++                        }
++                        next?.let {
++                            Text("${clockTime(it.start)} – ${clockTime(it.stop)}   ${it.title}", fontSize = 12.sp, color = Color.White.copy(alpha = .6f),
++                                maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
++                        }
++                    }
+                 }
+-            }
+-            // The timeline: live pause's kept stretch when it's on, else how far through the programme.
+-            Row(Modifier.padding(top = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+-                Text(cur?.let { clockTime(it.start) }.orEmpty(), fontSize = 13.sp, color = Color.White, modifier = Modifier.width(64.dp))
+-                if (shift != null) ShiftSeekBar(vm.player, Modifier.weight(1f))
+-                else Box(Modifier.weight(1f).height(3.dp).clip(RoundedCornerShape(2.dp)).background(Color(0x33FFFFFF))) {
+-                    if (progress != null) Box(Modifier.fillMaxHeight().fillMaxWidth(progress).background(LocalTheme.current.colors.focus))
++                // Live pause's kept stretch when it's on, else how far through the programme.
++                Box(Modifier.fillMaxWidth().padding(top = 12.dp)) {
++                    if (shift != null) ShiftSeekBar(vm.player, Modifier.fillMaxWidth())
++                    else Box(Modifier.fillMaxWidth().height(3.dp).clip(RoundedCornerShape(2.dp)).background(Color(0x33FFFFFF))) {
++                        if (progress != null) Box(Modifier.fillMaxHeight().fillMaxWidth(progress).background(LocalTheme.current.colors.focus))
++                    }
+                 }
+-                Text(cur?.let { stringResource(R.string.osd_time_left, org.imdtv.iptvtv.ui.duration((it.stop - now).coerceAtLeast(0))) }.orEmpty(),
+-                    fontSize = 13.sp, color = Color.White, textAlign = androidx.compose.ui.text.style.TextAlign.End, modifier = Modifier.width(96.dp))
+-            }
+-            Row(Modifier.fillMaxWidth().padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
+-                if (recordingOn && recordButtons) { // #254: the buttons can be hidden with recording left on
+-                    RoundButton(stringResource(R.string.live_menu_record_now), { label = it }, onClick = { if (rec == null) vm.recordNow(ch) }) { f ->
+-                        Box(Modifier.size(14.dp).clip(androidx.compose.foundation.shape.CircleShape).background(Color(0xFFE5332A).copy(alpha = if (rec != null || f) 1f else .9f)))
++                val at = channels.indexOfFirst { it.id == ch.id }
++                val before = if (at > 0) channels[at - 1] else null
++                val after = if (at >= 0) channels.getOrNull(at + 1) else null
++                val behindBy = shift?.second
++                Row(Modifier.fillMaxWidth().padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
++                    Text(if (behindBy != null && (shift.first || behindBy >= org.imdtv.iptvtv.ui.SHIFT_LIVE)) org.imdtv.iptvtv.ui.shiftLabel(behindBy)
++                        else cur?.let { "${panelTime(now - it.start)} / ${panelTime(it.stop - it.start)}" }.orEmpty(),
++                        fontSize = 13.sp, color = Color.White, modifier = Modifier.width(150.dp))
++                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
++                        RoundButton(stringResource(R.string.panel_previous), { label = it }, enabled = before != null, onClick = { before?.let(onPick) }) { f ->
++                            OsdIcon(androidx.media3.ui.R.drawable.exo_icon_previous, f) }
++                        if (shift != null) RoundScan(stringResource(R.string.live_shift_back), androidx.media3.ui.R.drawable.exo_icon_rewind, -1, vm.player) { label = it }
++                        else RoundButton(stringResource(R.string.panel_needs_pause), { label = it }, enabled = false, onClick = {}) { f -> OsdIcon(androidx.media3.ui.R.drawable.exo_icon_rewind, f) }
++                        val paused = shift?.first == true
++                        RoundButton(stringResource(if (shift == null) R.string.panel_needs_pause else if (paused) R.string.live_shift_play else R.string.live_shift_pause),
++                            { label = it }, if (shift != null) Modifier.focusRequester(start) else Modifier, big = true, enabled = shift != null,
++                            onClick = { vm.player.shiftPause(!paused) }) { f -> OsdIcon(if (paused) androidx.media3.ui.R.drawable.exo_icon_play else androidx.media3.ui.R.drawable.exo_icon_pause, f) }
++                        if (shift != null) RoundScan(stringResource(R.string.live_shift_forward), androidx.media3.ui.R.drawable.exo_icon_fastforward, 1, vm.player) { label = it }
++                        else RoundButton(stringResource(R.string.panel_needs_pause), { label = it }, enabled = false, onClick = {}) { f -> OsdIcon(androidx.media3.ui.R.drawable.exo_icon_fastforward, f) }
++                        RoundButton(stringResource(R.string.panel_next), { label = it }, enabled = after != null, onClick = { after?.let(onPick) }) { f ->
++                            OsdIcon(androidx.media3.ui.R.drawable.exo_icon_next, f) }
+                     }
+-                    RoundButton(stringResource(R.string.live_menu_stop_recording), { label = it }, enabled = rec != null, onClick = { rec?.let(vm::stopRecording) }) { f ->
+-                        Box(Modifier.size(12.dp).background(if (f) Color.Black else Color.White.copy(alpha = if (rec != null) 1f else .4f)))
++                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
++                        RoundButton(stringResource(R.string.live_menu_from_start), { label = it }, enabled = ch.hasCatchUp, onClick = { vm.jumpBack(ch, fromStart = true) }) { f ->
++                            Text("\u21ba", fontSize = 20.sp, color = if (f) Color.Black else Color.White.copy(alpha = if (ch.hasCatchUp) 1f else .4f)) }
++                        RoundButton(stringResource(R.string.live_badge_live), { label = it }, onClick = {
++                            if (shift != null) { vm.player.shiftBy(shift.second); vm.player.shiftPause(false) }
++                        }) { f -> Text(stringResource(R.string.live_badge_live), fontSize = 10.sp, fontWeight = FontWeight.Bold, color = if (f) Color.Black else Color.White) }
++                        if (recordingOn && recordButtons) RoundButton(stringResource(if (rec != null) R.string.live_menu_stop_recording else R.string.live_menu_record_now), { label = it },
++                            onClick = { if (rec == null) vm.recordNow(ch) else vm.stopRecording(rec) }) { f ->
++                            Box(Modifier.size(14.dp).clip(if (rec != null) RoundedCornerShape(2.dp) else androidx.compose.foundation.shape.CircleShape).background(Color(0xFFE5332A)))
++                        }
++                        RoundButton(stringResource(R.string.multi_add), { label = it }, onClick = { vm.multiWatch.tryEmit(ch) }) { f -> OsdIcon(R.drawable.ic_multiwatch, f) }
++                        RoundButton(stringResource(R.string.live_overlay_settings), { label = it }, if (shift == null) Modifier.focusRequester(start) else Modifier,
++                            onClick = { menus.menu = GuideMenu.Player(ch) }) { f -> OsdIcon(R.drawable.ic_tab_settings, f) }
+                     }
+                 }
+-                if (shift != null) {
+-                    val (paused, _) = shift
+-                    RoundScan(stringResource(R.string.live_shift_back), androidx.media3.ui.R.drawable.exo_icon_rewind, -1, vm.player) { label = it }
+-                    RoundButton(stringResource(if (paused) R.string.live_shift_play else R.string.live_shift_pause), { label = it }, Modifier.focusRequester(start), big = true,
+-                        onClick = { vm.player.shiftPause(!paused) }) { f -> OsdIcon(if (paused) androidx.media3.ui.R.drawable.exo_icon_play else androidx.media3.ui.R.drawable.exo_icon_pause, f) }
+-                    RoundScan(stringResource(R.string.live_shift_forward), androidx.media3.ui.R.drawable.exo_icon_fastforward, 1, vm.player) { label = it }
+-                }
+-                RoundButton(stringResource(R.string.live_overlay_settings), { label = it }, if (shift == null) Modifier.focusRequester(start) else Modifier,
+-                    onClick = { menus.menu = GuideMenu.Player(ch) }) { f -> OsdIcon(R.drawable.ic_tab_settings, f) }
+-                RoundButton(stringResource(R.string.multi_add), { label = it }, onClick = { vm.multiWatch.tryEmit(ch) }) { f -> OsdIcon(R.drawable.ic_multiwatch, f) }
+-                // User, 21 Dec: what Up / Down do, beside the last button instead of rows of their own (more picture).
 -                if (!guideOpen && !recentsOpen && (channels.isNotEmpty() || recents.isNotEmpty())) Column(Modifier.padding(start = 4.dp)) {
 -                    if (channels.isNotEmpty()) KeyHint(up = true, stringResource(R.string.live_tv_guide))
-+                if (!guideOpen && !recentsOpen && recents.isNotEmpty()) Column(Modifier.padding(start = 4.dp)) {
-                     if (recents.isNotEmpty()) KeyHint(up = false, stringResource(R.string.q_home_channels))
+-                    if (recents.isNotEmpty()) KeyHint(up = false, stringResource(R.string.q_home_channels))
++                Box(Modifier.fillMaxWidth().padding(top = 6.dp)) {
++                    Text(label, fontSize = 12.sp, color = Color.White, modifier = Modifier.align(Alignment.Center))
++                    if (!recentsOpen && recents.isNotEmpty()) Box(Modifier.align(Alignment.CenterStart)) { KeyHint(up = false, stringResource(R.string.q_home_channels)) }
                  }
              }
-@@ -196,7 +198,25 @@ private fun GlassLiveOverlay(vm: LiveViewModel, showClock: Boolean, onPick: (Cha
+-            Text(label, fontSize = 13.sp, color = Color.White, modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 6.dp))
+-        }
+             androidx.compose.animation.AnimatedVisibility(recentsOpen, enter = androidx.compose.animation.expandVertically() + androidx.compose.animation.fadeIn(),
+                 exit = androidx.compose.animation.shrinkVertically() + androidx.compose.animation.fadeOut()) {
+                 LazyRow(Modifier.padding(top = 10.dp).height(ROW_HEIGHT).onPreviewKeyEvent { e ->
+@@ -196,21 +236,39 @@ private fun GlassLiveOverlay(vm: LiveViewModel, showClock: Boolean, onPick: (Cha
                      contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 48.dp)) {
                      items(recents, key = { it.id }) { r ->
                          val rp = recentProgs[r.id].orEmpty().firstOrNull { it.start <= now && now < it.stop }
@@ -803,7 +960,28 @@ index b84309f..85744a6 100644
                      }
                  }
              }
-@@ -347,6 +367,35 @@ private fun OverlayCard(onClick: () -> Unit, modifier: Modifier = Modifier, widt
+         }
+-        // ● LIVE only while the controls show (user, 18 Dec); behind live it says how far. The open cards take its place.
+-        val behind = shift?.second
+-        if (!recentsOpen && !guideOpen) Row(Modifier.align(Alignment.BottomEnd).padding(end = 48.dp, bottom = 22.dp), verticalAlignment = Alignment.CenterVertically) {
+-            Box(Modifier.size(8.dp).clip(androidx.compose.foundation.shape.CircleShape).background(Color(0xFFE5332A)))
+-            Text("  " + if (behind == null || (!shift.first && behind < org.imdtv.iptvtv.ui.SHIFT_LIVE)) stringResource(R.string.live_badge_live) else org.imdtv.iptvtv.ui.shiftLabel(behind),
+-                fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
+-        }
+     }
+ }
+ 
++/** 2:37:15, or 37:15 under an hour. */
++private fun panelTime(ms: Long): String {
++    val t = ms.coerceAtLeast(0) / 1000
++    return if (t >= 3600) String.format(java.util.Locale.US, "%d:%02d:%02d", t / 3600, t / 60 % 60, t % 60)
++        else String.format(java.util.Locale.US, "%d:%02d", t / 60, t % 60)
++}
++
+ /** The Up guide: about five rows of [channels], opened on the one playing ([playing]; else the first); Up/Down stop at the ends. */
+ @Composable
+ private fun UpGuide(channels: List<ChannelEntity>, playing: Long, now: Long, programmes: Map<Long, List<GuideProgramme>>, recentProgs: Map<Long, List<GuideProgramme>>,
+@@ -347,6 +405,35 @@ private fun OverlayCard(onClick: () -> Unit, modifier: Modifier = Modifier, widt
      }
  }
  
@@ -1175,10 +1353,10 @@ index d8cf689..6784f05 100644
      <string name="live_rail_recent">Son izlenenler</string>
      <string name="live_genre_entertainment">Tüm eğlence</string>
 diff --git a/app/src/main/res/values/strings.xml b/app/src/main/res/values/strings.xml
-index ae5666b..587b336 100644
+index ae5666b..1847f53 100644
 --- a/app/src/main/res/values/strings.xml
 +++ b/app/src/main/res/values/strings.xml
-@@ -4,4 +4,38 @@
+@@ -4,4 +4,41 @@
      <string name="crash_title">IMD TV stopped while starting. Copy the details below into a GitHub issue.</string>
      <string name="crash_copy">Copy</string>
      <string name="crash_open_anyway">Open Anyway</string>
@@ -1216,6 +1394,9 @@ index ae5666b..587b336 100644
 +    <string name="multi_press_ok">Press OK to show menu</string>
 +    <string name="multi_limit_note">Your provider may limit the number of concurrent connections</string>
 +    <string name="multi_menu_sub">Choose what to do with this screen</string>
++    <string name="panel_previous">Previous channel</string>
++    <string name="panel_next">Next channel</string>
++    <string name="panel_needs_pause">Turn on Live Pause in Settings</string>
  </resources>
 diff --git a/app/src/main/res/values/strings_live.xml b/app/src/main/res/values/strings_live.xml
 index 1520532..1250776 100644
