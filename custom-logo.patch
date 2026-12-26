@@ -10,6 +10,18 @@ index 22e3b90..c9bb7b1 100644
          org.imdtv.iptvtv.data.support.CrashReport.install(this)
          container = AppContainer(this)
          org.imdtv.iptvtv.data.net.LenientTls.forPlayer()
+diff --git a/app/src/main/java/org/imdtv/iptvtv/MainActivity.kt b/app/src/main/java/org/imdtv/iptvtv/MainActivity.kt
+index 9810b7a..2f12454 100644
+--- a/app/src/main/java/org/imdtv/iptvtv/MainActivity.kt
++++ b/app/src/main/java/org/imdtv/iptvtv/MainActivity.kt
+@@ -395,6 +395,7 @@ class MainActivity : ComponentActivity() {
+                         org.imdtv.iptvtv.ui.MultiWatchScreen(multi, live, settings.multiPip, onPip = app::setMultiPip, frame = settings.multiFrame, onFrame = app::setMultiFrame, onMain = app::makeMultiMain, onFull = { ch -> app.leaveMulti(); searchChannel(ch) }, onRemove = app::removeFromMulti, onAdd = { app.multiPickerOpen = true }, tilePlayer = { id -> app.tilePlayer(id, live::tilePlayer) },
+                             pickerOpen = app.multiPickerOpen, onPicker = { open -> app.multiPickerOpen = open; if (!open && multi.isEmpty()) app.back() },
+                             onToggle = { ch -> if (multi.any { it.id == ch.id }) app.removeFromMulti(ch) else app.addToMulti(ch) },
++                            onReplace = app::replaceInMulti,
+                             onLeave = { close -> if (close) app.multi.value = emptyList(); app.back() })
+                     }
+                     val screens = @androidx.compose.runtime.Composable { card: XcubeCard? ->
 diff --git a/app/src/main/java/org/imdtv/iptvtv/data/settings/AppSettings.kt b/app/src/main/java/org/imdtv/iptvtv/data/settings/AppSettings.kt
 index d0b01e5..2b98a5b 100644
 --- a/app/src/main/java/org/imdtv/iptvtv/data/settings/AppSettings.kt
@@ -32,7 +44,7 @@ index d0b01e5..2b98a5b 100644
          epgDaysToKeep = epgDaysToKeep.coerceIn(1, 14),
          epgPastDays = epgPastDays.coerceIn(0, 7),
 diff --git a/app/src/main/java/org/imdtv/iptvtv/ui/AppViewModel.kt b/app/src/main/java/org/imdtv/iptvtv/ui/AppViewModel.kt
-index 51e2c04..287ad7a 100644
+index 51e2c04..891338f 100644
 --- a/app/src/main/java/org/imdtv/iptvtv/ui/AppViewModel.kt
 +++ b/app/src/main/java/org/imdtv/iptvtv/ui/AppViewModel.kt
 @@ -130,7 +130,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
@@ -48,6 +60,19 @@ index 51e2c04..287ad7a 100644
              // Must belong to the active playlist: the id may be left over from one since switched or deleted.
              val last = s.lastLiveChannelId?.let { c.db.channelDao().get(it) }?.takeIf { it.providerId == active }
              val start = startStack(hasProvider, s, last != null)
+@@ -237,6 +241,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
+     }
+ 
+     /** #81: [ch] takes the main picture. */
++    /** Changes the channel on one screen, leaving it where it is. */
++    fun replaceInMulti(old: org.imdtv.iptvtv.data.db.ChannelEntity, new: org.imdtv.iptvtv.data.db.ChannelEntity) {
++        multi.value = multi.value.map { if (it.id == old.id) new else it }
++        dropTiles(multi.value.mapTo(HashSet()) { it.id })
++    }
++
+     fun makeMultiMain(ch: org.imdtv.iptvtv.data.db.ChannelEntity) { multi.value = listOf(ch) + multi.value.filter { it.id != ch.id } }
+ 
+     fun setMultiFrame(on: Boolean) { viewModelScope.launch { c.settings.update { it.copy(multiFrame = on) } } }
 diff --git a/app/src/main/java/org/imdtv/iptvtv/ui/Common.kt b/app/src/main/java/org/imdtv/iptvtv/ui/Common.kt
 index 2ffbf89..17b0bb8 100644
 --- a/app/src/main/java/org/imdtv/iptvtv/ui/Common.kt
@@ -142,6 +167,347 @@ index 0000000..0ecfde6
 +        return BitmapFactory.decodeFile(f.path, BitmapFactory.Options().apply { inSampleSize = sample })?.asImageBitmap()
 +    }
 +}
+diff --git a/app/src/main/java/org/imdtv/iptvtv/ui/MultiPicker.kt b/app/src/main/java/org/imdtv/iptvtv/ui/MultiPicker.kt
+index 91e3419..872718b 100644
+--- a/app/src/main/java/org/imdtv/iptvtv/ui/MultiPicker.kt
++++ b/app/src/main/java/org/imdtv/iptvtv/ui/MultiPicker.kt
+@@ -61,7 +61,7 @@ import org.imdtv.iptvtv.ui.theme.glass
+  */
+ @OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
+ @Composable
+-fun MultiPicker(chosen: List<ChannelEntity>, live: LiveViewModel, tileProgs: Map<Long, List<GuideProgramme>>, onToggle: (ChannelEntity) -> Unit, onWatch: () -> Unit) {
++fun MultiPicker(chosen: List<ChannelEntity>, live: LiveViewModel, tileProgs: Map<Long, List<GuideProgramme>>, onToggle: (ChannelEntity) -> Unit, onWatch: () -> Unit, /** One pick: only channels not already on screen. */ single: Boolean = false) {
+     val strip by live.strip.collectAsState()
+     val rail by live.rail.collectAsState()
+     // Catch-up is a list of programmes, not channels to watch together.
+@@ -88,20 +88,20 @@ fun MultiPicker(chosen: List<ChannelEntity>, live: LiveViewModel, tileProgs: Map
+             Text(stringResource(R.string.multi_create_title), fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
+             Text(stringResource(R.string.multi_create_sub, MULTI_MAX), fontSize = 12.sp, color = Color.White.copy(alpha = .75f))
+             LazyColumn(Modifier.padding(top = 12.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+-                if (chosen.isNotEmpty()) item("watch") {
++                if (chosen.isNotEmpty() && !single) item("watch") {
+                     FocusBox(onClick = onWatch, modifier = Modifier.focusRequester(first)) { f ->
+                         Box(Modifier.fillMaxWidth().height(44.dp).clip(RoundedCornerShape(10.dp)).background(if (f) Color.White else Color(0x33FFFFFF)), contentAlignment = Alignment.Center) {
+                             Text(stringResource(R.string.multi_watch_n, chosen.size), fontSize = 15.sp, fontWeight = FontWeight.Medium, color = if (f) Color.Black else Color.White)
+                         }
+                     }
+                 }
+-                if (chosen.isNotEmpty()) item("selected") { Text(stringResource(R.string.multi_selected), fontSize = 12.sp, color = Color.White.copy(alpha = .75f), modifier = Modifier.padding(top = 4.dp)) }
+-                items(chosen, key = { "c${it.id}" }) { ch ->
++                if (chosen.isNotEmpty() && !single) item("selected") { Text(stringResource(R.string.multi_selected), fontSize = 12.sp, color = Color.White.copy(alpha = .75f), modifier = Modifier.padding(top = 4.dp)) }
++                items(if (single) emptyList() else chosen, key = { "c${it.id}" }) { ch ->
+                     PickRow(ch, ch.displayName(strip), tileProgs.now(ch, now), now, chosen = true, enabled = true) { onToggle(ch) }
+                 }
+                 if (entry != null) item("cats") {
+                     // Left/Right on this line steps through the categories.
+-                    FocusBox(onClick = {}, modifier = (if (chosen.isEmpty()) Modifier.focusRequester(first) else Modifier).onPreviewKeyEvent { e ->
++                    FocusBox(onClick = {}, modifier = (if (chosen.isEmpty() || single) Modifier.focusRequester(first) else Modifier).onPreviewKeyEvent { e ->
+                         val dir = when (e.key) { Key.DirectionLeft -> -1; Key.DirectionRight -> 1; else -> 0 }
+                         if (dir != 0 && e.type == KeyEventType.KeyDown) at = cycle(at, dir, entries.size)
+                         dir != 0
+@@ -113,9 +113,9 @@ fun MultiPicker(chosen: List<ChannelEntity>, live: LiveViewModel, tileProgs: Map
+                         }
+                     }
+                 }
+-                items(list, key = { "l${it.id}" }) { ch ->
++                items(if (single) list.filter { c -> chosen.none { it.id == c.id } } else list, key = { "l${it.id}" }) { ch ->
+                     val isChosen = chosen.any { it.id == ch.id }
+-                    PickRow(ch, ch.displayName(strip), progs.now(ch, now), now, chosen = isChosen, enabled = isChosen || !full) { onToggle(ch) }
++                    PickRow(ch, ch.displayName(strip), progs.now(ch, now), now, chosen = isChosen, enabled = single || isChosen || !full) { onToggle(ch) }
+                 }
+             }
+         }
+diff --git a/app/src/main/java/org/imdtv/iptvtv/ui/MultiWatchScreen.kt b/app/src/main/java/org/imdtv/iptvtv/ui/MultiWatchScreen.kt
+index a47a87d..28f3a5f 100644
+--- a/app/src/main/java/org/imdtv/iptvtv/ui/MultiWatchScreen.kt
++++ b/app/src/main/java/org/imdtv/iptvtv/ui/MultiWatchScreen.kt
+@@ -1,5 +1,8 @@
+ package org.imdtv.iptvtv.ui
+ 
++import androidx.compose.ui.input.key.onPreviewKeyEvent
++import androidx.compose.ui.input.key.type
++import androidx.compose.ui.input.key.key
+ import androidx.compose.foundation.background
+ import androidx.compose.foundation.border
+ import androidx.compose.foundation.layout.Box
+@@ -50,74 +53,159 @@ fun MultiWatchScreen(channels: List<ChannelEntity>, live: LiveViewModel, /** #81
+                      onMain: (ChannelEntity) -> Unit, onFull: (ChannelEntity) -> Unit, onRemove: (ChannelEntity) -> Unit, onAdd: () -> Unit,
+                      /** #138: a channel's tile player, kept by the app while the guide is open to add one. */ tilePlayer: (Long) -> org.imdtv.iptvtv.player.PlayerManager,
+                      /** 1.3: the channel panel ("Create your own Multi-Watch"), and what its ✓/⊕ does. */ pickerOpen: Boolean = false, onPicker: (Boolean) -> Unit = {},
+-                     onToggle: (ChannelEntity) -> Unit = {}, /** Back's choice: true = close Multi-Watch (its channels go), false = keep them for next time. */ onLeave: ((Boolean) -> Unit)? = null) {
++                     onToggle: (ChannelEntity) -> Unit = {}, onReplace: (ChannelEntity, ChannelEntity) -> Unit = { _, _ -> }, /** Back's choice: true = close Multi-Watch (its channels go), false = keep them for next time. */ onLeave: ((Boolean) -> Unit)? = null) {
+     val strip by live.strip.collectAsState()
+     val lifecycle by androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle.currentStateFlow.collectAsState()
+     val onScreen = lifecycle.isAtLeast(Lifecycle.State.STARTED)
+     var focusedId by remember { mutableStateOf<Long?>(null) }
+     var menuFor by remember { mutableStateOf<ChannelEntity?>(null) }
++    // The screen shown large over a row of small ones; the one that keeps the sound; the paused ones.
++    var largeId by remember { mutableStateOf<Long?>(null) }
++    var soundId by remember { mutableStateOf<Long?>(null) }
++    var paused by remember { mutableStateOf(emptySet<Long>()) }
++    // The channel list for one pick: adding a screen, or changing [changing]'s channel.
++    var adding by remember { mutableStateOf(false) }
++    var changing by remember { mutableStateOf<ChannelEntity?>(null) }
++    val picking = adding || changing != null
+     val first = remember { FocusRequester() }
+-    // Tile labels: what's on, refreshed each minute.
++    val of = remember { HashMap<Long, FocusRequester>() }
+     val progs by androidx.compose.runtime.produceState(emptyMap<Long, List<org.imdtv.iptvtv.data.repo.GuideProgramme>>(), channels) {
+         while (true) { value = live.programmesNow(channels); kotlinx.coroutines.delay(60_000) }
+     }
+-    val now = System.currentTimeMillis()
++    val large = channels.indexOfFirst { it.id == largeId }
++    val canAdd = channels.size < org.imdtv.iptvtv.ui.MULTI_MAX
++    fun add() { if (canAdd) adding = true }
++    fun pause(ch: ChannelEntity) { paused = if (ch.id in paused) paused - ch.id else paused + ch.id }
++    fun enlarge(ch: ChannelEntity) {
++        if (channels.size < 2) return
++        if (pip) onPip(false)
++        largeId = if (largeId == ch.id) null else ch.id
++    }
+     Box(Modifier.fillMaxSize().background(Color.Black)) {
+         // One box whatever the layout, so a tile keeps its player (and stream) when the layout changes.
+         androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
+-            val of = remember { HashMap<Long, FocusRequester>().let { all -> { ch: ChannelEntity? -> ch?.let { all.getOrPut(it.id) { FocusRequester() } } ?: FocusRequester.Default } } }
+-            val adds = addTileSlots(channels.size, pip)
+-            val slots = channels.size + adds.size
+             channels.forEachIndexed { i, ch ->
+                 key(ch.id) {
+-                    val r = multiRect(i, slots, pip, maxWidth.value, maxHeight.value)
+-                    val p = progs[ch.id]?.firstOrNull { it.start <= now && now < it.stop }
+-                    val label = listOfNotNull(ch.number?.toString(), ch.displayName(strip)).joinToString("  ") + (p?.let { " · " + it.title } ?: "")
+-                    Tile(ch, tilePlayer(ch.id), label, live, onScreen, sound = focusedId == ch.id,
+-                        Modifier.offset(r.x.dp, r.y.dp).size(r.w.dp, r.h.dp).focusRequester(of(ch)).then(if (i == 0) Modifier.focusRequester(first) else Modifier).then(if (pip) cornerKeys(i, channels, of) else Modifier),
+-                        onFocused = { focusedId = ch.id }, over = pip && i > 0, bare = pip && i == 0, frame = frame && !pip,
+-                        progress = p?.let { org.imdtv.iptvtv.ui.home.progressOf(it, now) }) { menuFor = ch }
++                    val r = multiRect(i, channels.size, pip, maxWidth.value, maxHeight.value, large)
++                    val own = of.getOrPut(ch.id) { FocusRequester() }
++                    val name = ch.displayName(strip)
++                    Tile(ch, tilePlayer(ch.id), live, onScreen, sound = (soundId?.takeIf { id -> channels.any { it.id == id } } ?: focusedId) == ch.id,
++                        paused = ch.id in paused, dimmed = menuFor != null && menuFor?.id != ch.id, name = name,
++                        modifier = Modifier.offset(r.x.dp, r.y.dp).size(r.w.dp, r.h.dp).focusRequester(own).then(if (i == 0) Modifier.focusRequester(first) else Modifier)
++                            .then(if (pip) cornerKeys(i, channels) { c -> c?.let { of.getOrPut(it.id) { FocusRequester() } } ?: FocusRequester.Default } else Modifier)
++                            .holdKeys(onRight = ::add, onLeft = { changing = ch }, onDown = { pause(ch) }, onUp = { onFull(ch) },
++                                onOk = { enlarge(ch) }, onClick = { menuFor = ch }),
++                        onFocused = { focusedId = ch.id }, over = pip && i > 0, onClick = { menuFor = ch })
+                 }
+             }
+-            // "+ Add a channel" in the next empty space of the grid: opens the panel.
+-            adds.forEach { i ->
+-                val r = multiRect(i, slots, false, maxWidth.value, maxHeight.value)
+-                FocusBox(onClick = { onPicker(true) }, modifier = Modifier.offset(r.x.dp, r.y.dp).size(r.w.dp, r.h.dp)) { f ->
+-                    androidx.compose.foundation.layout.Column(Modifier.fillMaxSize().clip(RoundedCornerShape(10.dp)).background(if (f) Color(0xFF2A3560) else Color(0xFF1B2244))
+-                        .border(if (f) 3.dp else 0.dp, Color.White, RoundedCornerShape(10.dp)),
+-                        verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+-                        Text("+", fontSize = 34.sp, color = Color.White)
+-                        Text(stringResource(R.string.multi_add_tile), fontSize = 14.sp, color = Color.White)
+-                    }
+-                }
++        }
++        if (channels.size == 1 && menuFor == null && !pickerOpen && !picking) {
++            androidx.compose.foundation.layout.Column(Modifier.align(Alignment.BottomCenter).padding(bottom = 60.dp), horizontalAlignment = Alignment.CenterHorizontally) {
++                Text(stringResource(R.string.multi_press_ok), fontSize = 14.sp, color = Color.White.copy(alpha = .6f))
++                Text(stringResource(R.string.multi_limit_note), fontSize = 12.sp, color = Color.White.copy(alpha = .45f))
+             }
+         }
+-        // Shown for a few seconds when Multi-Watch opens or a tile is added or removed, then out of the way.
+-        var hint by remember { mutableStateOf(true) }
+-        LaunchedEffect(channels.size) { hint = true; kotlinx.coroutines.delay(6_000); hint = false }
+-        if (hint && !pickerOpen && channels.isNotEmpty() && channels.size < org.imdtv.iptvtv.ui.MULTI_MAX) Text(stringResource(R.string.multi_hint), fontSize = 11.sp, color = Color.White,
+-            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 14.dp).clip(RoundedCornerShape(10.dp)).background(Color(0x99000000))
+-                .padding(horizontal = 12.dp, vertical = 5.dp))
+     }
+     if (pickerOpen) {
+         androidx.activity.compose.BackHandler { onPicker(false) }
+         MultiPicker(channels, live, progs, onToggle = onToggle, onWatch = { onPicker(false) })
++    } else if (picking) {
++        androidx.activity.compose.BackHandler { adding = false; changing = null }
++        MultiPicker(channels, live, progs, single = true, onToggle = { new ->
++            val old = changing
++            if (old == null) onToggle(new) else {
++                if (largeId == old.id) largeId = new.id
++                if (soundId == old.id) soundId = new.id
++                onReplace(old, new)
++            }
++            adding = false; changing = null
++        }, onWatch = {})
+     }
+     var leaving by remember { mutableStateOf(false) }
+-    if (onLeave != null) androidx.activity.compose.BackHandler(enabled = !pickerOpen && menuFor == null && !leaving) { leaving = true }
++    if (onLeave != null) androidx.activity.compose.BackHandler(enabled = !pickerOpen && !picking && menuFor == null && !leaving) { leaving = true }
+     if (leaving && onLeave != null) MenuFrame(stringResource(R.string.multi_leave_title), onDismiss = { leaving = false }) { f ->
+         MenuItem(stringResource(R.string.multi_leave_close), Modifier.focusRequester(f)) { leaving = false; onLeave(true) }
+         MenuItem(stringResource(R.string.multi_leave_keep), Modifier) { leaving = false; onLeave(false) }
+     }
+-    // The panel closed (or never open): focus goes back to the tiles.
+-    LaunchedEffect(pickerOpen) { if (!pickerOpen) { androidx.compose.runtime.withFrameNanos { }; runCatching { first.requestFocus() } } }
++    // A list closed (or never open): focus goes back to the screen it was on.
++    LaunchedEffect(pickerOpen, picking, channels.size) {
++        if (!pickerOpen && !picking) {
++            androidx.compose.runtime.withFrameNanos { }
++            if (runCatching { of.getValue(focusedId!!).requestFocus() }.isFailure) runCatching { first.requestFocus() }
++        }
++    }
+     menuFor?.let { ch ->
+-        ContextMenu(ch.displayName(strip), listOf(stringResource(R.string.sports_watch_full) to { menuFor = null; onFull(ch) }) +
+-            (if (pip && ch.id != channels.firstOrNull()?.id) listOf(stringResource(R.string.multi_make_main) to { menuFor = null; onMain(ch) }) else emptyList()) + listOf(
+-            stringResource(if (pip) R.string.multi_layout_grid else R.string.multi_layout_pip) to { menuFor = null; onPip(!pip) },
+-        ) + (if (!pip) listOf(stringResource(if (frame) R.string.multi_frame_tile else R.string.multi_frame_picture) to { menuFor = null; onFrame(!frame) }) else emptyList()) + listOf(
+-            stringResource(R.string.multi_remove) to { menuFor = null; onRemove(ch) },
+-        ) + (if (channels.size < org.imdtv.iptvtv.ui.MULTI_MAX) listOf(stringResource(R.string.multi_add_channel) to { menuFor = null; onAdd() }) else emptyList())) { menuFor = null }
++        val holdRight = stringResource(R.string.multi_hold_right)
++        val holdLeft = stringResource(R.string.multi_hold_left)
++        val holdDown = stringResource(R.string.multi_hold_down)
++        val holdUp = stringResource(R.string.multi_hold_up)
++        val holdOk = stringResource(R.string.multi_hold_ok)
++        val addLabel = stringResource(R.string.multi_add_screen)
++        val changeLabel = stringResource(R.string.multi_change_channel)
++        val pauseLabel = stringResource(if (ch.id in paused) R.string.multi_resume else R.string.multi_pause)
++        val enlargeLabel = stringResource(if (largeId == ch.id && !pip) R.string.multi_layout_grid_even else R.string.multi_enlarge)
++        val fullLabel = stringResource(R.string.sports_watch_full)
++        val cornerLabel = stringResource(if (pip) R.string.multi_layout_grid else R.string.multi_to_corner)
++        val soundLabel = stringResource(if (soundId == ch.id) R.string.multi_sound_follow else R.string.multi_sound_keep)
++        val removeLabel = stringResource(R.string.multi_remove_screen)
++        fun item(label: String, hint: String? = null, action: () -> Unit): Pair<String, () -> Unit> =
++            (if (hint == null) label else "$label   ·   $hint") to { menuFor = null; action() }
++        val items = mutableListOf<Pair<String, () -> Unit>>()
++        if (canAdd) items.add(item(addLabel, holdRight) { add() })
++        items.add(item(changeLabel, holdLeft) { changing = ch })
++        items.add(item(pauseLabel, holdDown) { pause(ch) })
++        if (channels.size > 1) items.add(item(enlargeLabel, holdOk) { enlarge(ch) })
++        items.add(item(fullLabel, holdUp) { onFull(ch) })
++        if (channels.size > 1) {
++            items.add(item(cornerLabel) {
++                largeId = null
++                // The first channel fills the screen in this layout, so the chosen one goes second.
++                if (!pip && channels.first().id == ch.id) onMain(channels[1])
++                onPip(!pip)
++            })
++            items.add(item(soundLabel) { soundId = if (soundId == ch.id) null else ch.id })
++        }
++        items.add(item(removeLabel) { onRemove(ch) })
++        ContextMenu(ch.displayName(strip), items) { menuFor = null }
++    }
++}
++
++/**
++ * Remote shortcuts on a screen: a short press moves or opens the menu as usual, a held button does its action.
++ * Both act when the button is let go, so the release never lands on whatever opens next.
++ */
++@Composable
++private fun Modifier.holdKeys(onRight: () -> Unit, onLeft: () -> Unit, onDown: () -> Unit, onUp: () -> Unit, onOk: () -> Unit, onClick: () -> Unit): Modifier {
++    val focus = androidx.compose.ui.platform.LocalFocusManager.current
++    // The button that went down on this screen, and whether it has been held.
++    val down = remember { arrayOfNulls<androidx.compose.ui.input.key.Key>(1) }
++    val held = remember { BooleanArray(1) }
++    return onPreviewKeyEvent { e ->
++        val k = androidx.compose.ui.input.key.Key
++        val ok = e.key == k.DirectionCenter || e.key == k.Enter || e.key == k.NumPadEnter
++        val direction = when (e.key) {
++            k.DirectionLeft -> androidx.compose.ui.focus.FocusDirection.Left
++            k.DirectionRight -> androidx.compose.ui.focus.FocusDirection.Right
++            k.DirectionUp -> androidx.compose.ui.focus.FocusDirection.Up
++            k.DirectionDown -> androidx.compose.ui.focus.FocusDirection.Down
++            else -> null
++        }
++        if (!ok && direction == null) return@onPreviewKeyEvent false
++        if (e.type == androidx.compose.ui.input.key.KeyEventType.KeyDown) {
++            if (e.nativeKeyEvent.repeatCount == 0) { down[0] = e.key; held[0] = false }
++            else if (down[0] == e.key) held[0] = true
++        } else if (down[0] == e.key) {
++            down[0] = null
++            when {
++                !held[0] -> if (ok) onClick() else focus.moveFocus(direction!!)
++                ok -> onOk()
++                e.key == k.DirectionLeft -> onLeft()
++                e.key == k.DirectionRight -> onRight()
++                e.key == k.DirectionUp -> onUp()
++                else -> onDown()
++            }
++        }
++        true
+     }
+ }
+ 
+@@ -138,22 +226,35 @@ internal fun addTileSlots(n: Int, pip: Boolean): List<Int> = if (pip || n == 0 |
+ 
+ internal class MultiRect(val x: Float, val y: Float, val w: Float, val h: Float)
+ 
+-/** Where tile [i] of [n] goes on a [w] x [h] dp screen. Grid: 1 = whole screen, 2 = side by side, 3–4 = two rows of two. */
+-internal fun multiRect(i: Int, n: Int, pip: Boolean, w: Float, h: Float): MultiRect {
+-    val gap = 8f
++/**
++ * Where screen [i] of [n] goes on a [w] x [h] dp display. Equal screens: one in the middle, two side by side, three as two
++ * over one, four as two by two. [large] >= 0: that screen big at the top, the others in a row below. [pip]: corner layout.
++ */
++internal fun multiRect(i: Int, n: Int, pip: Boolean, w: Float, h: Float, large: Int = -1): MultiRect {
++    val gap = 2f
+     if (pip) return if (i == 0) MultiRect(0f, 0f, w, h) else {
+         val tw = w / 4; val th = tw * 9 / 16
+-        MultiRect(w - tw - 24, h - 24 - th * i - gap * (i - 1), tw, th) // up from the bottom right corner
++        MultiRect(w - tw - 24, h - 24 - th * i - 8f * (i - 1), tw, th)
++    }
++    if (large >= 0 && n > 1) {
++        val bw = minOf(w, h * 4 / 3); val bh = bw * 9 / 16
++        val left = (w - bw) / 2
++        if (i == large) return MultiRect(left, 0f, bw, bh)
++        val at = if (i < large) i else i - 1
++        val sw = bw / 3; val sh = sw * 9 / 16
++        return MultiRect(left + (bw - sw * (n - 1)) / 2 + at * sw, bh + gap, sw - gap, sh - gap)
+     }
+-    val cols = if (n == 1) 1 else 2
++    val tw = (w - gap) / 2; val th = tw * 9 / 16
++    if (n == 1) return MultiRect((w - tw) / 2, (h - th) / 2, tw, th)
+     val rows = if (n <= 2) 1 else 2
+-    val tw = (w - gap * (cols + 1)) / cols; val th = (h - gap * (rows + 1)) / rows
+-    return MultiRect(gap + i % cols * (tw + gap), gap + i / cols * (th + gap), tw, th)
++    val top = (h - th * rows - gap * (rows - 1)) / 2
++    val x = if (n == 3 && i == 2) (w - tw) / 2 else (i % 2) * (tw + gap)
++    return MultiRect(x, top + (i / 2) * (th + gap), tw, th)
+ }
+ 
+ @Composable
+-private fun Tile(ch: ChannelEntity, pm: org.imdtv.iptvtv.player.PlayerManager, name: String, live: LiveViewModel, onScreen: Boolean, sound: Boolean, modifier: Modifier, onFocused: () -> Unit, over: Boolean, bare: Boolean, frame: Boolean,
+-                 /** How far through its programme, for the thin line under the label. */ progress: Float? = null, onClick: () -> Unit) {
++private fun Tile(ch: ChannelEntity, pm: org.imdtv.iptvtv.player.PlayerManager, live: LiveViewModel, onScreen: Boolean, sound: Boolean,
++                 paused: Boolean, dimmed: Boolean, name: String, modifier: Modifier, onFocused: () -> Unit, over: Boolean, onClick: () -> Unit) {
+     // The app releases the player (#138); away from the screen (picking a channel to add) it only goes quiet.
+     DisposableEffect(pm) { onDispose { runCatching { pm.player.volume = 0f } } }
+     var problem by remember { mutableStateOf<String?>(null) }
+@@ -167,10 +268,9 @@ private fun Tile(ch: ChannelEntity, pm: org.imdtv.iptvtv.player.PlayerManager, n
+     // The player is only rebuilt for a decoder change, which tiles never get: the volume stays set.
+     LaunchedEffect(sound) { pm.player.volume = if (sound) 1f else 0f }
+     val buffering by pm.buffering.collectAsState()
++    LaunchedEffect(paused, buffering) { pm.player.playWhenReady = !paused }
+     FocusBox(onClick, modifier, onFocused) { f ->
+-        // #210: the tile shrinks to the picture's 16:9 so the frame hugs the picture instead of the letterboxed half.
+-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+-        Box((if (frame) Modifier.aspectRatio(16f / 9) else Modifier.fillMaxSize()).clip(RoundedCornerShape(if (bare) 0.dp else 10.dp)).background(Color(0xFF111111))) {
++        Box(Modifier.fillMaxSize().background(Color(0xFF111111))) {
+             // A video surface is put above another before it is first shown: a tile that moves into or out of the corner gets a new view.
+             key(over) { AndroidView(factory = { ctx -> PlayerView(ctx).also {
+                     if (over) (it.videoSurfaceView as? android.view.SurfaceView)?.setZOrderMediaOverlay(true)
+@@ -179,15 +279,11 @@ private fun Tile(ch: ChannelEntity, pm: org.imdtv.iptvtv.player.PlayerManager, n
+                     it.resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
+                     pm.attach(it)
+                 } }, onRelease = { pm.detach(it) }, modifier = Modifier.fillMaxSize()) }
+-            if (buffering && problem == null) Spinner(Modifier.align(Alignment.Center), 28.dp, Color.White)
+-            problem?.let { Text(it, fontSize = 12.sp, color = Color.White, modifier = Modifier.align(Alignment.Center).padding(12.dp)) }
+-            if (!bare) androidx.compose.foundation.layout.Column(Modifier.align(Alignment.BottomStart).padding(8.dp).clip(RoundedCornerShape(8.dp)).background(Color(0x99000000))
+-                .padding(horizontal = 8.dp, vertical = 3.dp)) {
+-                Text(name + if (sound) "  🔊" else "", fontSize = 12.sp, color = Color.White, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+-                progress?.let { Box(Modifier.padding(top = 3.dp).size(120.dp, 2.dp).background(Color(0x40FFFFFF))) { Box(Modifier.fillMaxHeight().fillMaxWidth(it).background(Color.White)) } }
+-            }
+-            if (f && !bare) Box(Modifier.fillMaxSize().border(if (frame) 1.5.dp else 3.dp, if (frame) Color.White.copy(alpha = .7f) else Color.White, RoundedCornerShape(10.dp)))
+-        }
++            if (dimmed) Box(Modifier.fillMaxSize().background(Color(0x99000000)))
++            if (buffering && problem == null && !paused) Spinner(Modifier.align(Alignment.Center), 28.dp, Color.White)
++            problem?.let { Text("$name\n$it", fontSize = 12.sp, color = Color.White, modifier = Modifier.align(Alignment.Center).padding(12.dp)) }
++            if (paused) Text("II", fontSize = 24.sp, color = Color.White, modifier = Modifier.align(Alignment.Center))
++            if (f) Box(Modifier.fillMaxSize().border(1.5.dp, Color.White.copy(alpha = .8f)))
+         }
+     }
+ }
 diff --git a/app/src/main/java/org/imdtv/iptvtv/ui/OpeningLogo.kt b/app/src/main/java/org/imdtv/iptvtv/ui/OpeningLogo.kt
 index 07d335b..1b536ae 100644
 --- a/app/src/main/java/org/imdtv/iptvtv/ui/OpeningLogo.kt
@@ -452,10 +818,10 @@ index 32f6bbb..8804f84 100644
  
  /** Version: OK opens the update prompt when there is one, else checks GitHub now. */
 diff --git a/app/src/main/res/values/strings.xml b/app/src/main/res/values/strings.xml
-index ae5666b..b181dc1 100644
+index ae5666b..50f1f71 100644
 --- a/app/src/main/res/values/strings.xml
 +++ b/app/src/main/res/values/strings.xml
-@@ -4,4 +4,20 @@
+@@ -4,4 +4,37 @@
      <string name="crash_title">IMD TV stopped while starting. Copy the details below into a GitHub issue.</string>
      <string name="crash_copy">Copy</string>
      <string name="crash_open_anyway">Open Anyway</string>
@@ -475,4 +841,21 @@ index ae5666b..b181dc1 100644
 +    <string name="start_channel">Start channel</string>
 +    <string name="start_channel_expl">Choose a favourite to play when the app opens</string>
 +    <string name="start_channel_none">None</string>
++    <string name="multi_layout_grid_even">Equal screens</string>
++    <string name="multi_change_channel">Change channel</string>
++    <string name="multi_add_screen">Add screen</string>
++    <string name="multi_hold_right">Hold Right</string>
++    <string name="multi_hold_left">Hold Left</string>
++    <string name="multi_hold_down">Hold Down</string>
++    <string name="multi_hold_up">Hold Up</string>
++    <string name="multi_hold_ok">Hold OK</string>
++    <string name="multi_pause">Pause</string>
++    <string name="multi_resume">Resume</string>
++    <string name="multi_enlarge">Enlarge screen</string>
++    <string name="multi_to_corner">Move to corner</string>
++    <string name="multi_sound_keep">Keep sound on this screen</string>
++    <string name="multi_sound_follow">Sound follows selection</string>
++    <string name="multi_remove_screen">Remove screen</string>
++    <string name="multi_press_ok">Press OK to show menu</string>
++    <string name="multi_limit_note">Your provider may limit the number of concurrent connections</string>
  </resources>
