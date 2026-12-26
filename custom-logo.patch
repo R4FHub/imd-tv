@@ -22,6 +22,19 @@ index 9810b7a..2f12454 100644
                              onLeave = { close -> if (close) app.multi.value = emptyList(); app.back() })
                      }
                      val screens = @androidx.compose.runtime.Composable { card: XcubeCard? ->
+diff --git a/app/src/main/java/org/imdtv/iptvtv/data/repo/RailRepository.kt b/app/src/main/java/org/imdtv/iptvtv/data/repo/RailRepository.kt
+index 3244357..60e7055 100644
+--- a/app/src/main/java/org/imdtv/iptvtv/data/repo/RailRepository.kt
++++ b/app/src/main/java/org/imdtv/iptvtv/data/repo/RailRepository.kt
+@@ -23,7 +23,7 @@ sealed interface RailEntry {
+     /** String resource for a fixed, app-defined title (0 = [title] is data: a category or group name). */
+     @get:androidx.annotation.StringRes val titleRes: Int get() = 0
+ 
+-    data object Favourites : RailEntry { override val key = "fav"; override val title = "★ Favourites"; override val titleRes = org.imdtv.iptvtv.R.string.live_rail_favourites }
++    data object Favourites : RailEntry { override val key = "fav"; override val title = "Favourites"; override val titleRes = org.imdtv.iptvtv.R.string.live_rail_favourites }
+     data object Recent : RailEntry { override val key = "recent"; override val title = "Recently watched"; override val titleRes = org.imdtv.iptvtv.R.string.live_rail_recent }
+     /** Every channel with catch-up (#75), whatever its category. */
+     data object CatchUp : RailEntry { override val key = "catchup"; override val title = "Catch-up"; override val titleRes = org.imdtv.iptvtv.R.string.live_menu_catchup }
 diff --git a/app/src/main/java/org/imdtv/iptvtv/data/settings/AppSettings.kt b/app/src/main/java/org/imdtv/iptvtv/data/settings/AppSettings.kt
 index d0b01e5..2b98a5b 100644
 --- a/app/src/main/java/org/imdtv/iptvtv/data/settings/AppSettings.kt
@@ -100,6 +113,78 @@ index 2ffbf89..17b0bb8 100644
  
  /** The small bottom information bar ("Press ↩ to exit application", "5 channels hidden"); the caller places and times it. */
  @Composable
+diff --git a/app/src/main/java/org/imdtv/iptvtv/ui/ContextMenu.kt b/app/src/main/java/org/imdtv/iptvtv/ui/ContextMenu.kt
+index da688f7..e5ced09 100644
+--- a/app/src/main/java/org/imdtv/iptvtv/ui/ContextMenu.kt
++++ b/app/src/main/java/org/imdtv/iptvtv/ui/ContextMenu.kt
+@@ -7,6 +7,7 @@ import org.imdtv.iptvtv.R
+ import org.imdtv.iptvtv.ui.theme.LocalTheme
+ 
+ import androidx.compose.foundation.background
++import androidx.compose.foundation.border
+ import androidx.compose.foundation.layout.Arrangement
+ import androidx.compose.foundation.layout.Column
+ import androidx.compose.foundation.layout.Row
+@@ -108,7 +109,8 @@ internal fun MenuFrame(title: String, onDismiss: () -> Unit, /** Beside the list
+                 .then(if (anchor != null) Modifier.heightIn(max = 540.dp - with(androidx.compose.ui.platform.LocalDensity.current) { (-anchor.y).toDp() } - 24.dp)
+                     // A dialog taller than the screen (Guide time offset) ran to its edges: kept inside, title fixed, only the items scroll.
+                     else Modifier.heightIn(max = (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp - 64).dp))
+-                .clip(RoundedCornerShape(12.dp)).background(Color(0xF2101A3A)).padding(20.dp),
++                .clip(RoundedCornerShape(18.dp)).background(LocalTheme.current.colors.cell.copy(alpha = .96f))
++                .border(1.dp, Color(0x40FFFFFF), RoundedCornerShape(18.dp)).padding(18.dp),
+         ) {
+             Text(title, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = LocalTheme.current.colors.muted, maxLines = 2,
+                 overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(bottom = 10.dp))
+@@ -120,19 +122,16 @@ internal fun MenuFrame(title: String, onDismiss: () -> Unit, /** Beside the list
+         if (side == null) body()
+         else androidx.compose.foundation.layout.Row(verticalAlignment = Alignment.CenterVertically) { body(); androidx.compose.foundation.layout.Spacer(Modifier.width(20.dp)); side() }
+     }
+-    val glass = LocalTheme.current.id.let { it in setOf(org.imdtv.iptvtv.data.settings.ThemeId.CELESTIAL_GLASS, org.imdtv.iptvtv.data.settings.ThemeId.LIQUID_GLASS, org.imdtv.iptvtv.data.settings.ThemeId.CELESTIAL_Q) }
+-    if (glass) SidePanel(onDismiss, side, okGuard = { e ->
++    if (anchor == null) SidePanel(onDismiss, side, okGuard = { e ->
+         if (armed || e.key !in OK_KEYS) false
+         else if (e.type == KeyEventType.KeyDown && e.nativeKeyEvent.repeatCount == 0) { armed = true; false } else true
+     }) {
+-        Row(Modifier.padding(start = 14.dp, bottom = 14.dp), verticalAlignment = Alignment.CenterVertically) {
++        Row(Modifier.padding(bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+             LocalMenuIcon.current?.let { androidx.compose.foundation.layout.Box(Modifier.padding(end = 12.dp).width(56.dp).then(Modifier.height(34.dp)), contentAlignment = Alignment.Center) { it() } }
+-            Text(title, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = LocalTheme.current.colors.muted, maxLines = 3, overflow = TextOverflow.Ellipsis)
++            Text(title, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = Color.White, maxLines = 3, overflow = TextOverflow.Ellipsis)
+         }
+-        Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(2.dp)) { content(first) }
++        Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) { content(first) }
+     }
+-    // With a side panel the dialog is wider than the platform's default width allows.
+-    else if (anchor == null) Dialog(onDismissRequest = onDismiss, properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = side == null)) { withSide() }
+     else Popup(Alignment.BottomStart, anchor, onDismissRequest = onDismiss, properties = PopupProperties(focusable = true)) { withSide() }
+ }
+ 
+@@ -150,8 +149,9 @@ private fun SidePanel(onDismiss: () -> Unit, side: (@Composable () -> Unit)?, ok
+                 if (side != null) androidx.compose.foundation.layout.Box(Modifier.padding(end = 24.dp)) { side() }
+             }
+             Column(Modifier.layout { m, c -> val pl = m.measure(c); layout(pl.width, pl.height) { pl.place((pl.width * slide.value).toInt(), 0) } }
+-                .onPreviewKeyEvent(okGuard).width(460.dp).fillMaxHeight().background(Color(0xF7101A3A))
+-                .padding(horizontal = 28.dp, vertical = 36.dp), content = body)
++                .onPreviewKeyEvent(okGuard).padding(end = 28.dp, top = 24.dp, bottom = 24.dp).width(330.dp).fillMaxHeight()
++                .clip(RoundedCornerShape(18.dp)).background(LocalTheme.current.colors.cell.copy(alpha = .96f))
++                .border(1.dp, Color(0x40FFFFFF), RoundedCornerShape(18.dp)).padding(18.dp), content = body)
+         }
+     }
+ }
+@@ -167,10 +167,10 @@ internal fun MenuItem(label: String, modifier: Modifier, enabled: Boolean = true
+         // stayed below the edge: scroll to it once laid out.
+         val bring = remember { androidx.compose.foundation.relocation.BringIntoViewRequester() }
+         if (f) LaunchedEffect(Unit) { withFrameNanos { }; bring.bringIntoView() }
+-        Row(Modifier.fillMaxWidth().bringIntoViewRequester(bring).clip(RoundedCornerShape(8.dp)).background(if (f) Color.White else Color.Transparent)
+-            .padding(horizontal = 14.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
++        Row(Modifier.fillMaxWidth().bringIntoViewRequester(bring).clip(RoundedCornerShape(10.dp)).background(if (f) Color.White else Color(0x1FFFFFFF))
++            .padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+             androidx.compose.foundation.layout.Column(Modifier.weight(1f)) {
+-                Text(label, fontSize = 15.sp, color = fg)
++                Text(label, fontSize = 14.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Medium, color = fg)
+                 if (note != null) Text(note, fontSize = 12.sp, color = fg.copy(alpha = .7f), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+             }
+             if (badge != null) Text(badge, fontSize = 11.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, color = Color.Black,
 diff --git a/app/src/main/java/org/imdtv/iptvtv/ui/CustomLogo.kt b/app/src/main/java/org/imdtv/iptvtv/ui/CustomLogo.kt
 new file mode 100644
 index 0000000..0ecfde6
@@ -218,19 +303,26 @@ index 91e3419..872718b 100644
              }
          }
 diff --git a/app/src/main/java/org/imdtv/iptvtv/ui/MultiWatchScreen.kt b/app/src/main/java/org/imdtv/iptvtv/ui/MultiWatchScreen.kt
-index a47a87d..28f3a5f 100644
+index a47a87d..1e22908 100644
 --- a/app/src/main/java/org/imdtv/iptvtv/ui/MultiWatchScreen.kt
 +++ b/app/src/main/java/org/imdtv/iptvtv/ui/MultiWatchScreen.kt
-@@ -1,5 +1,8 @@
+@@ -1,5 +1,15 @@
  package org.imdtv.iptvtv.ui
  
++import androidx.compose.foundation.layout.width
++import androidx.compose.foundation.layout.height
++import androidx.compose.ui.focus.onFocusChanged
++import androidx.compose.foundation.verticalScroll
++import androidx.compose.foundation.clickable
++import androidx.compose.ui.input.pointer.pointerInput
++import androidx.compose.foundation.gestures.detectTapGestures
 +import androidx.compose.ui.input.key.onPreviewKeyEvent
 +import androidx.compose.ui.input.key.type
 +import androidx.compose.ui.input.key.key
  import androidx.compose.foundation.background
  import androidx.compose.foundation.border
  import androidx.compose.foundation.layout.Box
-@@ -50,74 +53,159 @@ fun MultiWatchScreen(channels: List<ChannelEntity>, live: LiveViewModel, /** #81
+@@ -50,74 +60,196 @@ fun MultiWatchScreen(channels: List<ChannelEntity>, live: LiveViewModel, /** #81
                       onMain: (ChannelEntity) -> Unit, onFull: (ChannelEntity) -> Unit, onRemove: (ChannelEntity) -> Unit, onAdd: () -> Unit,
                       /** #138: a channel's tile player, kept by the app while the guide is open to add one. */ tilePlayer: (Long) -> org.imdtv.iptvtv.player.PlayerManager,
                       /** 1.3: the channel panel ("Create your own Multi-Watch"), and what its ✓/⊕ does. */ pickerOpen: Boolean = false, onPicker: (Boolean) -> Unit = {},
@@ -368,9 +460,8 @@ index a47a87d..28f3a5f 100644
 +        val cornerLabel = stringResource(if (pip) R.string.multi_layout_grid else R.string.multi_to_corner)
 +        val soundLabel = stringResource(if (soundId == ch.id) R.string.multi_sound_follow else R.string.multi_sound_keep)
 +        val removeLabel = stringResource(R.string.multi_remove_screen)
-+        fun item(label: String, hint: String? = null, action: () -> Unit): Pair<String, () -> Unit> =
-+            (if (hint == null) label else "$label   ·   $hint") to { menuFor = null; action() }
-+        val items = mutableListOf<Pair<String, () -> Unit>>()
++        fun item(label: String, hint: String? = null, action: () -> Unit) = Triple(label, hint, { menuFor = null; action() })
++        val items = mutableListOf<Triple<String, String?, () -> Unit>>()
 +        if (canAdd) items.add(item(addLabel, holdRight) { add() })
 +        items.add(item(changeLabel, holdLeft) { changing = ch })
 +        items.add(item(pauseLabel, holdDown) { pause(ch) })
@@ -386,7 +477,45 @@ index a47a87d..28f3a5f 100644
 +            items.add(item(soundLabel) { soundId = if (soundId == ch.id) null else ch.id })
 +        }
 +        items.add(item(removeLabel) { onRemove(ch) })
-+        ContextMenu(ch.displayName(strip), items) { menuFor = null }
++        ScreenMenu(ch.displayName(strip), items) { menuFor = null }
++    }
++}
++
++/** The OK menu, in the same card as the "Create Your Own Multi-Watch" channel list. */
++@Composable
++private fun ScreenMenu(title: String, items: List<Triple<String, String?, () -> Unit>>, onDismiss: () -> Unit) {
++    androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss,
++        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
++        // The card brings its own shade, the same as the channel list's.
++        (androidx.compose.ui.platform.LocalView.current.parent as? androidx.compose.ui.window.DialogWindowProvider)?.window?.setDimAmount(0f)
++        val top = remember { FocusRequester() }
++        val panel = androidx.compose.foundation.shape.RoundedCornerShape(18.dp)
++        val card = androidx.compose.foundation.shape.RoundedCornerShape(10.dp)
++        Box(Modifier.fillMaxSize().background(Color(0x66000000)).pointerInput(Unit) { detectTapGestures { onDismiss() } }) {
++            androidx.compose.foundation.layout.Column(
++                Modifier.align(Alignment.CenterEnd).padding(end = 28.dp, top = 24.dp, bottom = 24.dp).width(330.dp).fillMaxHeight()
++                    .clip(panel).background(org.imdtv.iptvtv.ui.theme.LocalTheme.current.colors.cell.copy(alpha = .96f))
++                    .border(1.dp, Color(0x40FFFFFF), panel).pointerInput(Unit) { detectTapGestures { } }.padding(18.dp),
++            ) {
++                Text(title, fontSize = 18.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, color = Color.White, maxLines = 1)
++                Text(stringResource(R.string.multi_menu_sub), fontSize = 12.sp, color = Color.White.copy(alpha = .75f))
++                androidx.compose.foundation.layout.Column(Modifier.padding(top = 12.dp).fillMaxWidth()
++                    .verticalScroll(androidx.compose.foundation.rememberScrollState()),
++                    verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
++                    items.forEachIndexed { i, (label, hint, action) ->
++                        FocusBox(onClick = action, modifier = if (i == 0) Modifier.focusRequester(top) else Modifier) { f ->
++                            val fg = if (f) Color.Black else Color.White
++                            androidx.compose.foundation.layout.Column(Modifier.fillMaxWidth().clip(card)
++                                .background(if (f) Color.White else Color(0x1FFFFFFF)).padding(horizontal = 12.dp, vertical = 8.dp)) {
++                                Text(label, fontSize = 14.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Medium, color = fg, maxLines = 1)
++                                if (hint != null) Text(hint, fontSize = 11.sp, color = fg.copy(alpha = .7f), maxLines = 1)
++                            }
++                        }
++                    }
++                }
++            }
++        }
++        LaunchedEffect(Unit) { androidx.compose.runtime.withFrameNanos { }; runCatching { top.requestFocus() } }
 +    }
 +}
 +
@@ -429,7 +558,7 @@ index a47a87d..28f3a5f 100644
      }
  }
  
-@@ -138,22 +226,35 @@ internal fun addTileSlots(n: Int, pip: Boolean): List<Int> = if (pip || n == 0 |
+@@ -138,22 +270,35 @@ internal fun addTileSlots(n: Int, pip: Boolean): List<Int> = if (pip || n == 0 |
  
  internal class MultiRect(val x: Float, val y: Float, val w: Float, val h: Float)
  
@@ -446,7 +575,8 @@ index a47a87d..28f3a5f 100644
          val tw = w / 4; val th = tw * 9 / 16
 -        MultiRect(w - tw - 24, h - 24 - th * i - gap * (i - 1), tw, th) // up from the bottom right corner
 +        MultiRect(w - tw - 24, h - 24 - th * i - 8f * (i - 1), tw, th)
-+    }
+     }
+-    val cols = if (n == 1) 1 else 2
 +    if (large >= 0 && n > 1) {
 +        val bw = minOf(w, h * 4 / 3); val bh = bw * 9 / 16
 +        val left = (w - bw) / 2
@@ -454,8 +584,7 @@ index a47a87d..28f3a5f 100644
 +        val at = if (i < large) i else i - 1
 +        val sw = bw / 3; val sh = sw * 9 / 16
 +        return MultiRect(left + (bw - sw * (n - 1)) / 2 + at * sw, bh + gap, sw - gap, sh - gap)
-     }
--    val cols = if (n == 1) 1 else 2
++    }
 +    val tw = (w - gap) / 2; val th = tw * 9 / 16
 +    if (n == 1) return MultiRect((w - tw) / 2, (h - th) / 2, tw, th)
      val rows = if (n <= 2) 1 else 2
@@ -474,7 +603,7 @@ index a47a87d..28f3a5f 100644
      // The app releases the player (#138); away from the screen (picking a channel to add) it only goes quiet.
      DisposableEffect(pm) { onDispose { runCatching { pm.player.volume = 0f } } }
      var problem by remember { mutableStateOf<String?>(null) }
-@@ -167,10 +268,9 @@ private fun Tile(ch: ChannelEntity, pm: org.imdtv.iptvtv.player.PlayerManager, n
+@@ -167,10 +312,9 @@ private fun Tile(ch: ChannelEntity, pm: org.imdtv.iptvtv.player.PlayerManager, n
      // The player is only rebuilt for a decoder change, which tiles never get: the volume stays set.
      LaunchedEffect(sound) { pm.player.volume = if (sound) 1f else 0f }
      val buffering by pm.buffering.collectAsState()
@@ -487,7 +616,7 @@ index a47a87d..28f3a5f 100644
              // A video surface is put above another before it is first shown: a tile that moves into or out of the corner gets a new view.
              key(over) { AndroidView(factory = { ctx -> PlayerView(ctx).also {
                      if (over) (it.videoSurfaceView as? android.view.SurfaceView)?.setZOrderMediaOverlay(true)
-@@ -179,15 +279,11 @@ private fun Tile(ch: ChannelEntity, pm: org.imdtv.iptvtv.player.PlayerManager, n
+@@ -179,15 +323,11 @@ private fun Tile(ch: ChannelEntity, pm: org.imdtv.iptvtv.player.PlayerManager, n
                      it.resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
                      pm.attach(it)
                  } }, onRelease = { pm.detach(it) }, modifier = Modifier.fillMaxSize()) }
@@ -561,6 +690,52 @@ index 0000000..964a823
 +
 +    fun set(context: Context, id: Long) = prefs(context).edit().putLong("id", id).apply()
 +}
+diff --git a/app/src/main/java/org/imdtv/iptvtv/ui/live/CategoryRail.kt b/app/src/main/java/org/imdtv/iptvtv/ui/live/CategoryRail.kt
+index c342cb4..907bc60 100644
+--- a/app/src/main/java/org/imdtv/iptvtv/ui/live/CategoryRail.kt
++++ b/app/src/main/java/org/imdtv/iptvtv/ui/live/CategoryRail.kt
+@@ -1,5 +1,6 @@
+ package org.imdtv.iptvtv.ui.live
+ 
++import androidx.compose.ui.graphics.graphicsLayer
+ import androidx.compose.foundation.layout.height
+ import org.imdtv.iptvtv.ui.onSwipe
+ import androidx.compose.ui.res.stringResource
+@@ -116,7 +117,7 @@ internal fun Rail(
+     val sides = org.imdtv.iptvtv.ui.LocalRailHoldSides.current || both
+     val leftArmed = remember { booleanArrayOf(false) }
+     Column(
+-        Modifier.fillMaxHeight().width(if (inColumn) org.imdtv.iptvtv.ui.celestialq.QCOL - 22.dp else 260.dp).railFocusTrap(enterable, trapUp = !inColumn, onUpOut = onUpOut)
++        Modifier.fillMaxHeight().width(if (inColumn) org.imdtv.iptvtv.ui.celestialq.QCOL - 22.dp else 244.dp).railFocusTrap(enterable, trapUp = !inColumn, onUpOut = onUpOut)
+             // Docked beside the grid it takes the grid's look (#101): Liquid's plain glass panel, or Glass's cell colour.
+             // Celestial Glass and TV Friend: a little darker than the guide, so it reads as the category list.
+             .then(if (inColumn) Modifier else if (docked) { if (LocalTheme.current.id == org.imdtv.iptvtv.data.settings.ThemeId.TV_FRIEND) Modifier.background(RAIL_SHADE, RoundedCornerShape(4.dp)).border(1.dp, Color.White.copy(alpha = .16f), RoundedCornerShape(4.dp)) // the light edge the guide's cells have (user, 15 Dec)
+@@ -172,6 +173,12 @@ internal fun Rail(
+                     onClick = { if (move != null) onMoveEnd(false) else onPick(rc.entry) }, // touch: a tap drops a move
+                     onFocused = { if (move == null) onFocusPick?.invoke(rc.entry) },
+                     modifier = (if (i == start) Modifier.focusRequester(focus) else Modifier)
++                        // A row cut off by the top or bottom of the list isn't drawn: no slivers of names while scrolling.
++                        .graphicsLayer {
++                            val info = state.layoutInfo
++                            val row = info.visibleItemsInfo.firstOrNull { it.key == rc.entry.key }
++                            alpha = if (row != null && (row.offset < info.viewportStartOffset || row.offset + row.size > info.viewportEndOffset)) 0f else 1f
++                        }
+                         .then(if (isMoving) Modifier.focusRequester(moveFocus).onSwipe(horizontal = false) { _, dy -> onMove(dy) } else Modifier)
+                         .then(if (rc.entry.key == focusKey) Modifier.focusRequester(keyFocus) else Modifier)
+                         .then(track(rc.entry.key))
+diff --git a/app/src/main/java/org/imdtv/iptvtv/ui/live/LiveGuideScreen.kt b/app/src/main/java/org/imdtv/iptvtv/ui/live/LiveGuideScreen.kt
+index 60ec3ff..5b44ede 100644
+--- a/app/src/main/java/org/imdtv/iptvtv/ui/live/LiveGuideScreen.kt
++++ b/app/src/main/java/org/imdtv/iptvtv/ui/live/LiveGuideScreen.kt
+@@ -70,7 +70,7 @@ fun LiveGuideScreen(vm: LiveViewModel, nav: @Composable () -> Unit, onFullScreen
+     val boxH = 232.dp - shift
+     // #101: the category list docked on the left of the grid, which moves right to make room.
+     val docked = settings.railDocked
+-    val gridStart = if (docked) 24.dp + 260.dp + 8.dp else 24.dp
++    val gridStart = if (docked) 24.dp + 244.dp + 8.dp else 24.dp
+     Box(Modifier.fillMaxSize().onSizeChanged { screen = Size(it.width.toFloat(), it.height.toFloat()) }.drawWithCache {
+         // The Chromecast GPU is the bottleneck: rasterise the full-screen gradients once, then just blit them.
+         val img = backdrop?.sharp ?: backgroundBitmap(colors, this, size, Offset.Zero, size)
 diff --git a/app/src/main/java/org/imdtv/iptvtv/ui/live/LiveOverlay.kt b/app/src/main/java/org/imdtv/iptvtv/ui/live/LiveOverlay.kt
 index b84309f..85744a6 100644
 --- a/app/src/main/java/org/imdtv/iptvtv/ui/live/LiveOverlay.kt
@@ -817,11 +992,193 @@ index 32f6bbb..8804f84 100644
  }
  
  /** Version: OK opens the update prompt when there is one, else checks GitHub now. */
+diff --git a/app/src/main/java/org/imdtv/iptvtv/ui/tvfriend/TvFriendGuideScreen.kt b/app/src/main/java/org/imdtv/iptvtv/ui/tvfriend/TvFriendGuideScreen.kt
+index 741c7bf..3277e7b 100644
+--- a/app/src/main/java/org/imdtv/iptvtv/ui/tvfriend/TvFriendGuideScreen.kt
++++ b/app/src/main/java/org/imdtv/iptvtv/ui/tvfriend/TvFriendGuideScreen.kt
+@@ -108,7 +108,7 @@ private val NAV_W = 80.dp
+ val HIDDEN_START = 16.dp
+ /** The slide: eased over 350 ms (the default spring covered most of it in one frame on a Chromecast). */
+ val FRIEND_SLIDE = androidx.compose.animation.core.tween<androidx.compose.ui.unit.Dp>(350, easing = androidx.compose.animation.core.FastOutSlowInEasing)
+-private val RAIL_W = 260.dp // CategoryRail's own width
++private val RAIL_W = 244.dp // CategoryRail's own width
+ private val PREVIEW_H = 176.dp
+ /** Down to just above the grid's time line: logo row, times, five lines of description and the progress bar. */
+ private val HERO_H = 184.dp // leaves the hint line above the grid clear
+diff --git a/app/src/main/res/values-de/strings_live.xml b/app/src/main/res/values-de/strings_live.xml
+index b256ba8..ad21b70 100644
+--- a/app/src/main/res/values-de/strings_live.xml
++++ b/app/src/main/res/values-de/strings_live.xml
+@@ -98,7 +98,7 @@
+     <string name="live_ping_offline">offline</string>
+     <string name="live_press_left">"  Links gedrückt halten für Kategorien  |  Rechts gedrückt halten für ganz oben"</string>
+     <string name="live_press_select">SELECT drücken zum Ansehen</string>
+-    <string name="live_rail_favourites">★ Favoriten</string>
++    <string name="live_rail_favourites">Favoriten</string>
+     <string name="live_rail_move_hint">Auf/Ab bewegen · OK ablegen · Zurück abbrechen</string>
+     <string name="live_rail_recent">Zuletzt gesehen</string>
+     <string name="live_genre_entertainment">Alle Unterhaltung</string>
+diff --git a/app/src/main/res/values-el/strings_live.xml b/app/src/main/res/values-el/strings_live.xml
+index 2f9bfed..e99cf8f 100644
+--- a/app/src/main/res/values-el/strings_live.xml
++++ b/app/src/main/res/values-el/strings_live.xml
+@@ -98,7 +98,7 @@
+     <string name="live_ping_offline">εκτός σύνδεσης</string>
+     <string name="live_press_left">"  Κρατήστε πατημένο το αριστερά για κατηγορίες  |  Κρατήστε πατημένο το δεξιά για την κορυφή"</string>
+     <string name="live_press_select">Πατήστε SELECT για προβολή</string>
+-    <string name="live_rail_favourites">★ Αγαπημένα</string>
++    <string name="live_rail_favourites">Αγαπημένα</string>
+     <string name="live_rail_move_hint">Πάνω/Κάτω μετακίνηση · OK απόθεση · Πίσω ακύρωση</string>
+     <string name="live_rail_recent">Πρόσφατες προβολές</string>
+     <string name="live_genre_entertainment">Όλη η ψυχαγωγία</string>
+diff --git a/app/src/main/res/values-es/strings_live.xml b/app/src/main/res/values-es/strings_live.xml
+index 5c5cbfe..72d0caf 100644
+--- a/app/src/main/res/values-es/strings_live.xml
++++ b/app/src/main/res/values-es/strings_live.xml
+@@ -98,7 +98,7 @@
+     <string name="live_ping_offline">sin conexión</string>
+     <string name="live_press_left">"  Mantén pulsado izquierda para ver categorías  |  Mantén pulsado derecha para ir arriba"</string>
+     <string name="live_press_select">Pulsa SELECT para ver</string>
+-    <string name="live_rail_favourites">★ Favoritos</string>
++    <string name="live_rail_favourites">Favoritos</string>
+     <string name="live_rail_move_hint">Arriba/Abajo mover · OK soltar · Atrás cancelar</string>
+     <string name="live_rail_recent">Vistos recientemente</string>
+     <string name="live_genre_entertainment">Todo entretenimiento</string>
+diff --git a/app/src/main/res/values-fr/strings_live.xml b/app/src/main/res/values-fr/strings_live.xml
+index 715a96e..98f2fc3 100644
+--- a/app/src/main/res/values-fr/strings_live.xml
++++ b/app/src/main/res/values-fr/strings_live.xml
+@@ -98,7 +98,7 @@
+     <string name="live_ping_offline">hors ligne</string>
+     <string name="live_press_left">"  Maintenez gauche pour les catégories  |  Maintenez droite pour revenir en haut"</string>
+     <string name="live_press_select">Appuyez sur SELECT pour afficher</string>
+-    <string name="live_rail_favourites">★ Favoris</string>
++    <string name="live_rail_favourites">Favoris</string>
+     <string name="live_rail_move_hint">Haut/Bas déplacer · OK déposer · Retour annuler</string>
+     <string name="live_rail_recent">Regardées récemment</string>
+     <string name="live_genre_entertainment">Tout le divertissement</string>
+diff --git a/app/src/main/res/values-it/strings_live.xml b/app/src/main/res/values-it/strings_live.xml
+index 1b5ade6..5e4b0f7 100644
+--- a/app/src/main/res/values-it/strings_live.xml
++++ b/app/src/main/res/values-it/strings_live.xml
+@@ -98,7 +98,7 @@
+     <string name="live_ping_offline">offline</string>
+     <string name="live_press_left">"  Tieni premuto sinistra per le categorie  |  Tieni premuto destra per tornare in cima"</string>
+     <string name="live_press_select">Premi SELECT per vedere</string>
+-    <string name="live_rail_favourites">★ Preferiti</string>
++    <string name="live_rail_favourites">Preferiti</string>
+     <string name="live_rail_move_hint">Su/Giù sposta · OK rilascia · Indietro annulla</string>
+     <string name="live_rail_recent">Visti di recente</string>
+     <string name="live_genre_entertainment">Tutto intrattenimento</string>
+diff --git a/app/src/main/res/values-ja/strings_live.xml b/app/src/main/res/values-ja/strings_live.xml
+index 702e012..008429f 100644
+--- a/app/src/main/res/values-ja/strings_live.xml
++++ b/app/src/main/res/values-ja/strings_live.xml
+@@ -114,7 +114,7 @@
+     <string name="live_ping_offline">オフライン</string>
+     <string name="live_press_left">"  左長押しでカテゴリ  |  右長押しで先頭へ"</string>
+     <string name="live_press_select">選択で表示</string>
+-    <string name="live_rail_favourites">★ お気に入り</string>
++    <string name="live_rail_favourites">お気に入り</string>
+     <string name="live_rail_move_hint">上下で移動 · OKで確定 · 戻るでキャンセル</string>
+     <string name="live_rail_recent">最近見たチャンネル</string>
+     <string name="live_genre_entertainment">すべてのエンタメ</string>
+diff --git a/app/src/main/res/values-nl/strings_live.xml b/app/src/main/res/values-nl/strings_live.xml
+index 489ad4f..d054f8b 100644
+--- a/app/src/main/res/values-nl/strings_live.xml
++++ b/app/src/main/res/values-nl/strings_live.xml
+@@ -98,7 +98,7 @@
+     <string name="live_ping_offline">offline</string>
+     <string name="live_press_left">"  Houd links ingedrukt voor categorieën  |  Houd rechts ingedrukt voor bovenaan"</string>
+     <string name="live_press_select">Druk op SELECT om te bekijken</string>
+-    <string name="live_rail_favourites">★ Favorieten</string>
++    <string name="live_rail_favourites">Favorieten</string>
+     <string name="live_rail_move_hint">Omhoog/Omlaag verplaatsen · OK neerzetten · Terug annuleren</string>
+     <string name="live_rail_recent">Onlangs bekeken</string>
+     <string name="live_genre_entertainment">Alle entertainment</string>
+diff --git a/app/src/main/res/values-pl/strings_live.xml b/app/src/main/res/values-pl/strings_live.xml
+index e2cdcee..5764c05 100644
+--- a/app/src/main/res/values-pl/strings_live.xml
++++ b/app/src/main/res/values-pl/strings_live.xml
+@@ -98,7 +98,7 @@
+     <string name="live_ping_offline">offline</string>
+     <string name="live_press_left">"  Przytrzymaj w lewo, aby zobaczyć kategorie  |  Przytrzymaj w prawo, aby wrócić na górę"</string>
+     <string name="live_press_select">Naciśnij SELECT, aby zobaczyć</string>
+-    <string name="live_rail_favourites">★ Ulubione</string>
++    <string name="live_rail_favourites">Ulubione</string>
+     <string name="live_rail_move_hint">Góra/Dół przenosi · OK upuszcza · Wstecz anuluje</string>
+     <string name="live_rail_recent">Ostatnio oglądane</string>
+     <string name="live_genre_entertainment">Wszystkie rozrywkowe</string>
+diff --git a/app/src/main/res/values-pt/strings_live.xml b/app/src/main/res/values-pt/strings_live.xml
+index 2b5e093..1105258 100644
+--- a/app/src/main/res/values-pt/strings_live.xml
++++ b/app/src/main/res/values-pt/strings_live.xml
+@@ -98,7 +98,7 @@
+     <string name="live_ping_offline">sem ligação</string>
+     <string name="live_press_left">"  Mantenha premida a esquerda para ver categorias  |  Mantenha premida a direita para ir ao topo"</string>
+     <string name="live_press_select">Prima SELECIONAR para ver</string>
+-    <string name="live_rail_favourites">★ Favoritos</string>
++    <string name="live_rail_favourites">Favoritos</string>
+     <string name="live_rail_move_hint">Cima/Baixo mover · OK largar · Voltar cancelar</string>
+     <string name="live_rail_recent">Vistos recentemente</string>
+     <string name="live_genre_entertainment">Todo o entretenimento</string>
+diff --git a/app/src/main/res/values-ro/strings_live.xml b/app/src/main/res/values-ro/strings_live.xml
+index 8e3874b..3849d6b 100644
+--- a/app/src/main/res/values-ro/strings_live.xml
++++ b/app/src/main/res/values-ro/strings_live.xml
+@@ -98,7 +98,7 @@
+     <string name="live_ping_offline">offline</string>
+     <string name="live_press_left">"  Ține apăsat stânga pentru categorii  |  Ține apăsat dreapta pentru început"</string>
+     <string name="live_press_select">Apasă SELECT pentru a vedea</string>
+-    <string name="live_rail_favourites">★ Favorite</string>
++    <string name="live_rail_favourites">Favorite</string>
+     <string name="live_rail_move_hint">Sus/Jos mută · OK plasează · Înapoi anulează</string>
+     <string name="live_rail_recent">Vizionate recent</string>
+     <string name="live_genre_entertainment">Tot divertismentul</string>
+diff --git a/app/src/main/res/values-sq/strings_live.xml b/app/src/main/res/values-sq/strings_live.xml
+index dbc05a0..e7dce28 100644
+--- a/app/src/main/res/values-sq/strings_live.xml
++++ b/app/src/main/res/values-sq/strings_live.xml
+@@ -98,7 +98,7 @@
+     <string name="live_ping_offline">joaktiv</string>
+     <string name="live_press_left">"  Mbani majtas për kategoritë  |  Mbani djathtas për në krye"</string>
+     <string name="live_press_select">Shtypni SELECT për të parë</string>
+-    <string name="live_rail_favourites">★ Të preferuarat</string>
++    <string name="live_rail_favourites">Të preferuarat</string>
+     <string name="live_rail_move_hint">Lart/Poshtë zhvendos · OK lësho · Prapa anulo</string>
+     <string name="live_rail_recent">Shikuar së fundmi</string>
+     <string name="live_genre_entertainment">Gjithë argëtimi</string>
+diff --git a/app/src/main/res/values-sv/strings_live.xml b/app/src/main/res/values-sv/strings_live.xml
+index 63c1da2..a6072a2 100644
+--- a/app/src/main/res/values-sv/strings_live.xml
++++ b/app/src/main/res/values-sv/strings_live.xml
+@@ -98,7 +98,7 @@
+     <string name="live_ping_offline">offline</string>
+     <string name="live_press_left">"  Håll vänster för kategorier  |  Håll höger för att gå till toppen"</string>
+     <string name="live_press_select">Tryck på SELECT för att visa</string>
+-    <string name="live_rail_favourites">★ Favoriter</string>
++    <string name="live_rail_favourites">Favoriter</string>
+     <string name="live_rail_move_hint">Upp/Ned flyttar · OK släpper · Tillbaka avbryter</string>
+     <string name="live_rail_recent">Nyligen sedda</string>
+     <string name="live_genre_entertainment">Alla underhållning</string>
+diff --git a/app/src/main/res/values-tr/strings_live.xml b/app/src/main/res/values-tr/strings_live.xml
+index d8cf689..6784f05 100644
+--- a/app/src/main/res/values-tr/strings_live.xml
++++ b/app/src/main/res/values-tr/strings_live.xml
+@@ -98,7 +98,7 @@
+     <string name="live_ping_offline">çevrimdışı</string>
+     <string name="live_press_left">"  Kategoriler için sola basılı tutun  |  En üste gitmek için sağa basılı tutun"</string>
+     <string name="live_press_select">Görüntülemek için SEÇ tuşuna basın</string>
+-    <string name="live_rail_favourites">★ Favoriler</string>
++    <string name="live_rail_favourites">Favoriler</string>
+     <string name="live_rail_move_hint">Yukarı/Aşağı taşı · OK bırak · Geri iptal</string>
+     <string name="live_rail_recent">Son izlenenler</string>
+     <string name="live_genre_entertainment">Tüm eğlence</string>
 diff --git a/app/src/main/res/values/strings.xml b/app/src/main/res/values/strings.xml
-index ae5666b..50f1f71 100644
+index ae5666b..587b336 100644
 --- a/app/src/main/res/values/strings.xml
 +++ b/app/src/main/res/values/strings.xml
-@@ -4,4 +4,37 @@
+@@ -4,4 +4,38 @@
      <string name="crash_title">IMD TV stopped while starting. Copy the details below into a GitHub issue.</string>
      <string name="crash_copy">Copy</string>
      <string name="crash_open_anyway">Open Anyway</string>
@@ -858,4 +1215,18 @@ index ae5666b..50f1f71 100644
 +    <string name="multi_remove_screen">Remove screen</string>
 +    <string name="multi_press_ok">Press OK to show menu</string>
 +    <string name="multi_limit_note">Your provider may limit the number of concurrent connections</string>
++    <string name="multi_menu_sub">Choose what to do with this screen</string>
  </resources>
+diff --git a/app/src/main/res/values/strings_live.xml b/app/src/main/res/values/strings_live.xml
+index 1520532..1250776 100644
+--- a/app/src/main/res/values/strings_live.xml
++++ b/app/src/main/res/values/strings_live.xml
+@@ -115,7 +115,7 @@
+     <string name="live_ping_offline">offline</string>
+     <string name="live_press_left">"  Hold left for categories  |  Hold right to jump to top"</string>
+     <string name="live_press_select">Press SELECT to view</string>
+-    <string name="live_rail_favourites">★ Favourites</string>
++    <string name="live_rail_favourites">Favourites</string>
+     <string name="live_rail_move_hint">Up/Down move · OK drop · Back cancel</string>
+     <string name="live_rail_recent">Recently Watched</string>
+     <string name="live_genre_entertainment">All Entertainment</string>
