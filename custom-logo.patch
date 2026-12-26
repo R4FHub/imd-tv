@@ -31,6 +31,23 @@ index d0b01e5..2b98a5b 100644
          serverUpdateHours = serverUpdateHours.takeIf { it in EPG_INTERVALS } ?: 24,
          epgDaysToKeep = epgDaysToKeep.coerceIn(1, 14),
          epgPastDays = epgPastDays.coerceIn(0, 7),
+diff --git a/app/src/main/java/org/imdtv/iptvtv/ui/AppViewModel.kt b/app/src/main/java/org/imdtv/iptvtv/ui/AppViewModel.kt
+index 51e2c04..287ad7a 100644
+--- a/app/src/main/java/org/imdtv/iptvtv/ui/AppViewModel.kt
++++ b/app/src/main/java/org/imdtv/iptvtv/ui/AppViewModel.kt
+@@ -130,7 +130,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
+             val active = c.providerRepository.activeProviderId.first()
+             hasProvider = active != null
+             // A home screen card (#67): its channel plays, whatever Last channel on start says.
+-            val s = c.settings.settings.first().let { if (link == org.imdtv.iptvtv.home.WatchNext.LIVE) it.copy(lastChannelOnStart = true) else it }
++            val saved = c.settings.settings.first().let { if (link == org.imdtv.iptvtv.home.WatchNext.LIVE) it.copy(lastChannelOnStart = true) else it }
++            // A chosen start channel beats the last one, unless a home screen card asked for a channel.
++            val preferred = if (link == org.imdtv.iptvtv.home.WatchNext.LIVE) null
++                else c.db.channelDao().get(StartChannel.get(getApplication()))?.takeIf { it.providerId == active && !it.hidden }
++            val s = if (preferred != null) saved.copy(lastChannelOnStart = true, lastLiveChannelId = preferred.id) else saved
+             // Must belong to the active playlist: the id may be left over from one since switched or deleted.
+             val last = s.lastLiveChannelId?.let { c.db.channelDao().get(it) }?.takeIf { it.providerId == active }
+             val start = startStack(hasProvider, s, last != null)
 diff --git a/app/src/main/java/org/imdtv/iptvtv/ui/Common.kt b/app/src/main/java/org/imdtv/iptvtv/ui/Common.kt
 index 2ffbf89..17b0bb8 100644
 --- a/app/src/main/java/org/imdtv/iptvtv/ui/Common.kt
@@ -160,6 +177,24 @@ index 07d335b..1b536ae 100644
      }
  }
  
+diff --git a/app/src/main/java/org/imdtv/iptvtv/ui/StartChannel.kt b/app/src/main/java/org/imdtv/iptvtv/ui/StartChannel.kt
+new file mode 100644
+index 0000000..964a823
+--- /dev/null
++++ b/app/src/main/java/org/imdtv/iptvtv/ui/StartChannel.kt
+@@ -0,0 +1,12 @@
++package org.imdtv.iptvtv.ui
++
++import android.content.Context
++
++/** The favourite chosen to open when the app starts; 0 = none. */
++object StartChannel {
++    private fun prefs(context: Context) = context.getSharedPreferences("start_channel", Context.MODE_PRIVATE)
++
++    fun get(context: Context): Long = prefs(context).getLong("id", 0L)
++
++    fun set(context: Context, id: Long) = prefs(context).edit().putLong("id", id).apply()
++}
 diff --git a/app/src/main/java/org/imdtv/iptvtv/ui/live/LiveOverlay.kt b/app/src/main/java/org/imdtv/iptvtv/ui/live/LiveOverlay.kt
 index b84309f..85744a6 100644
 --- a/app/src/main/java/org/imdtv/iptvtv/ui/live/LiveOverlay.kt
@@ -288,6 +323,27 @@ index 6853b1e..431aada 100644
      }
      }
  }
+diff --git a/app/src/main/java/org/imdtv/iptvtv/ui/settings/ChannelSettings.kt b/app/src/main/java/org/imdtv/iptvtv/ui/settings/ChannelSettings.kt
+index 4f5e7c2..c14f182 100644
+--- a/app/src/main/java/org/imdtv/iptvtv/ui/settings/ChannelSettings.kt
++++ b/app/src/main/java/org/imdtv/iptvtv/ui/settings/ChannelSettings.kt
+@@ -119,6 +119,16 @@ private fun ChannelsPageRows(vm: SettingsViewModel, first: FocusRequester, opene
+         SettingsHeading(R.string.set_h_manage, top = false)
+         val manage = ChannelPage.MANAGE_CHANNELS
+         SettingRow(stringResource(manage.titleRes), stringResource(manage.explanationRes), "›", Modifier.focusRequester(first).focusRequester(openers.getValue(manage))) { onOpen(manage) }
++        val context = androidx.compose.ui.platform.LocalContext.current
++        val favourites by remember { vm.orderedChannels(null) }.collectAsState(emptyList())
++        var startId by remember { androidx.compose.runtime.mutableLongStateOf(org.imdtv.iptvtv.ui.StartChannel.get(context)) }
++        val none = stringResource(R.string.start_channel_none)
++        ChoiceRow(stringResource(R.string.start_channel), stringResource(R.string.start_channel_expl), listOf(0L) + favourites.map { it.id },
++            startId.takeIf { id -> favourites.any { it.id == id } } ?: 0L,
++            { id -> favourites.firstOrNull { it.id == id }?.let { it.customName ?: it.name } ?: none }) { id ->
++            startId = id
++            org.imdtv.iptvtv.ui.StartChannel.set(context, id)
++        }
+         SettingsHeading(R.string.set_h_merging)
+         // On: Merge options › appears (Merge across, Merge by, Playlists), so all of them hide at once when it's off.
+         // Spinner while a merge run works in the background (about 10 s for a 46k-channel playlist on a Chromecast).
 diff --git a/app/src/main/java/org/imdtv/iptvtv/ui/settings/CustomLogoRows.kt b/app/src/main/java/org/imdtv/iptvtv/ui/settings/CustomLogoRows.kt
 new file mode 100644
 index 0000000..ce6406c
@@ -396,10 +452,10 @@ index 32f6bbb..8804f84 100644
  
  /** Version: OK opens the update prompt when there is one, else checks GitHub now. */
 diff --git a/app/src/main/res/values/strings.xml b/app/src/main/res/values/strings.xml
-index ae5666b..4a52391 100644
+index ae5666b..b181dc1 100644
 --- a/app/src/main/res/values/strings.xml
 +++ b/app/src/main/res/values/strings.xml
-@@ -4,4 +4,17 @@
+@@ -4,4 +4,20 @@
      <string name="crash_title">IMD TV stopped while starting. Copy the details below into a GitHub issue.</string>
      <string name="crash_copy">Copy</string>
      <string name="crash_open_anyway">Open Anyway</string>
@@ -416,4 +472,7 @@ index ae5666b..4a52391 100644
 +    <string name="custom_logo_smaller">Make logo smaller</string>
 +    <string name="custom_logo_size_expl">Each press changes the size by 10%</string>
 +    <string name="recents_clear_all">Clear all</string>
++    <string name="start_channel">Start channel</string>
++    <string name="start_channel_expl">Choose a favourite to play when the app opens</string>
++    <string name="start_channel_none">None</string>
  </resources>
